@@ -24,9 +24,9 @@ to the next key. Keys are **stepped** — a surface type does not blend.
 Add it to any real lane; it is not offered on the section center line, which has no surface of its own.
 
 ```{important}
-The **kind** of surface cannot be changed. A driving lane stays a driving lane and a sidewalk stays a sidewalk —
-height, curb profile and curb flags always come from the lane itself. To turn part of a lane into a sidewalk, add
-a new [lane section](/editing/SectionMode.md) instead.
+Neither the **kind** of surface nor its **curb** can be changed. A driving lane stays a driving lane and a sidewalk
+stays a sidewalk; height, curb profile and curb flags always come from the lane itself. To change either, add a new
+[lane section](/editing/SectionMode.md) instead.
 ```
 
 The boundary between two stretches is a **straight line across the lane**, and neighbouring lanes get a matching

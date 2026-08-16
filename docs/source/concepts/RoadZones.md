@@ -45,6 +45,33 @@ type's defaults for this one surface:
 | **Override Priority** | Use a custom material priority instead of the default |
 | **Override UV Density** | Use a custom texture density for this one surface. Wins over the Zone Type's UV Density, which in turn wins over the road-wide Default UV Density |
 
+### Curb (any surface)
+
+Every Road Zone can grow a curb along its edges — set a **Curb Profile** and tick the edges you want.
+
+| Property | Meaning |
+|----------|---------|
+| **Inside Curb** / **Outside Curb** | Build the curb on the inner / outer edge of the surface |
+| **Begin Curb** / **End Curb** (+ cap curves) | Round off the start / end of the surface with the given curve and run the curb around it |
+| **Curb Profile** | The [Curb Profile](/profiles/CurbProfile.md) asset defining the curb's cross-section |
+| **Override Curb Material** | Use a custom curb material instead of the profile's default |
+
+The curb's top sits at the surface it belongs to, and the profile hangs **downward** from there — so where that
+surface sits decides what you see:
+
+- on a **Sidewalk**, the top is at kerb level and the profile falls to the carriageway — the familiar kerb;
+- on a **Driving** zone, the top is flush with the lane and the profile falls below it — the edge of the road slab,
+  for a bridge deck, an elevated carriageway or a road edge over open ground.
+
+```{note}
+A driving-zone curb hangs *below* the road, so terrain fitted to the road hides it. Narrow the flattened band with a
+negative **Landscape Side Offset**, or switch the fit off, to see it.
+```
+
+<!-- ![The same curb profile on a sidewalk and on a driving lane](/img/curb-sidewalk-vs-driving.png) -->
+
+Only **Sidewalk** and **Driving** surfaces are drawn at all, so only they can carry a visible curb.
+
 ### Driving and Sidewalk zones
 
 A Road Zone comes in two kinds, matching the two surface families. Both bake all of their zones into a **single mesh**
@@ -57,16 +84,13 @@ option on top of the shared Road Zone fields:
 |----------|---------|
 | **Invert UV0** | Flip the U texture coordinate of this lane's surface |
 
-**Sidewalk** (`FRoadZoneSidewalk`) — a pedestrian surface with **curb generation**. Besides the shared Road Zone fields
-it adds:
+**Sidewalk** (`FRoadZoneSidewalk`) — a raised pedestrian surface. Besides the shared Road Zone fields it adds:
 
 | Property | Meaning |
 |----------|---------|
 | **Default Height** | Sidewalk height (cm); can be varied along the lane by the [Sidewalk Height attribute](/attributes/SidewalkHeightAttribute.md) |
-| **Inside Curb** / **Outside Curb** | Build the curb on the inner / outer edge of the sidewalk |
-| **Begin Curb** / **End Curb** (+ cap curves) | Build a cap curb at the start / end of the sidewalk, shaped by a curve |
-| **Curb Profile** | The [Curb Profile](/profiles/CurbProfile.md) asset defining the curb's cross-section |
-| **Override Curb Material** | Use a custom curb material instead of the profile's default |
+
+Its Inside and Outside curbs are **on by default**; on every other kind of zone they start off.
 
 ## Where Road Zones are used
 
@@ -74,7 +98,7 @@ it adds:
   [Section Mode](/editing/SectionMode.md) (the *Road Zone* / *Zone Type* rows).
 - **Per stretch of a lane** — the [Road Zone attribute](/attributes/RoadZoneAttribute.md) overrides the shared
   Road Zone fields (Zone Type, material, priority, UV density) between two keys along a lane. It cannot change
-  the *kind* (Driving ↔ Sidewalk) — that still needs a new lane section.
+  the *kind* (Driving ↔ Sidewalk) or the **curb** — either still needs a new lane section.
 - **Closed-loop fill** — a closed spline fills its outline with a Road Zone via **`LoopedRoadZone`** — used for refuge
   islands, pedestrian crossings, and arrow markings. See
   [Closed Loop Spline](/concepts/ClosedLoopSpline.md).
