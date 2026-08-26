@@ -83,12 +83,17 @@ vertices the gutter comes out as one straight wedge.
 | Property | Default | Meaning |
 |----------|---------|---------|
 | `Edge Profile` | off | Master switch for the gutter on this road |
-| `Edge Profile Blend Radius` *(Advanced)* | 0 cm = auto | How far two roads' settings blend into each other along the edge. Raise it to smooth the handover at a junction |
-| `Lane Cuts Are Edges` *(Advanced)* | on | Whether a lane that runs out mid-road counts as an edge and gets a gutter across its cut |
+| `Override Edge Profile Blend Radius` | off | Off = automatic: settings blend over the widest `Falloff Width` on this road's edge — the width the drop itself reaches. Turn it on only to widen the handover deliberately |
+| `Edge Profile Blend Radius` | 300 cm | How far two roads' settings blend into each other along the edge |
+| `Lane Cuts Are Edges` *(Advanced)* | on | Whether a lane that runs out mid-road counts as an edge. It gets a gutter across its cut, and finer triangles there |
 
 The edges it finds belong to the **merged driveable area**, so a lane boundary inside a junction stays flat, and
 a spline end is a joint rather than an edge. A spline connected into another `AMetaRoad` takes that road's
 settings, so the two meshes join without a step.
+
+A road carrying **no** Cross Section attribute stays flat, even where it meets one with a deep gutter: the two
+blend down to nothing across the joint instead of the flat road inheriting a drop it never asked for. The ground
+*between* two facing roads ramps between their depths rather than stepping halfway across.
 
 ```{tip}
 Rather than butting a lane on at full width, open its `Width` curve from zero. The taper leaves no cross-cut for
@@ -113,6 +118,17 @@ Where two splines pass over the same place, one height has to win. **Overlap Str
 |----------|---------|---------|
 | `Overlap Strategy` | Use Max Z | Which surface wins where splines cross — see above |
 | `Overlap Radius` | 500 cm | How far the winning height reaches into the surrounding surface. Larger = a longer, gentler ramp into the crossing; `0` = the surfaces meet in a step |
+| `Overlap Blend Height` | 60 cm | How far apart two surfaces may be, in **height**, and still be treated as one surface |
+
+```{note}
+**A junction is not an overpass, and `Overlap Blend Height` is what tells them apart.** At a junction the roads
+are trying to *be* one surface and differ only by their cross-slopes; picking the higher one there builds a ridge
+along every line where they meet. Within this height the surfaces are averaged instead. Further apart — an
+overpass, a bridge — `Overlap Strategy` decides as before, so a road six metres up is never pulled down toward
+the one beneath it.
+
+Lower it if a junction looks dished; `0` switches blending off entirely.
+```
 
 ```{note}
 The blend only moves **interior** vertices — a road's own outer boundary keeps its authored height, so raising
@@ -148,6 +164,23 @@ the Landscape settings deform the terrain to fit the road.
 |----------|---------|---------|
 | `Smooth` | on | Smooth the surface height where several splines meet, removing creases at their seams |
 | `Smoothness` | 0.5 | How strong the smoothing is. Not linear — larger is smoother |
+| `Smooth Seams Only` | off | Smooth only around the joints where splines actually meet |
+| `Smooth Seam Radius` | 1000 cm | How far from a joint that reaches |
+
+```{note}
+Smoothing needs **at least two splines** in one road — it exists to remove the creases where they meet, so on a
+single-spline road `Smooth` does nothing. It also never moves the road outline, only the surface inside it.
+```
+
+```{tip}
+Turn `Smooth Seams Only` on if your road has **big height changes**. Without it the filter has no idea where the
+joints are and gently bends the whole surface, which flattens a climb or a dip you meant to keep — and if the
+splines in the actor never touch each other, it bends them for no reason at all. With it on, anything further
+than the radius from a joint keeps exactly the height you drew.
+```
+
+<!-- ![A road climbing a steep bank, with Smooth Seams Only off and on, showing the flattened climb come back](/img/triangulation-smooth-seams.png) -->
+
 
 ```{note}
 **Changed in 3.2.0.** Normals now come from the smoothed surface, so shading matches the geometry you see. Any
@@ -183,7 +216,8 @@ multi-spline road with `Smooth` on will shade slightly differently.
 | The editor stalls on every edit | `Snap to Ground` with a small `Target Edge Length`. Raise the edge length |
 | A warning says densification "stopped after N vertices" | `Target Edge Length` is too small for this road. Raise it, or split the network into smaller units |
 | The gutter is one straight wedge whatever the `Exponent` | Density is `None`, or `Target Edge Length` is not below the attribute's `Falloff Width` |
-| A step in the ground between two roads | They use a different `Depth`. Raise `Edge Profile Blend Radius` |
+| A step in the ground between two roads | They use a different `Depth`. Tick `Override Edge Profile Blend Radius` and raise the value |
+| A warning names a **pit**, with a spline and an offset along it | That spline's Cross Section `Depth` is far deeper than its neighbours'. Open the attribute where the warning points |
 | The gutter is missing and the log says the contour could not be traced | Overlapping splines. Connect them instead of laying one over the other |
 
 ## See also
