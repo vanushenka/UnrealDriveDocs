@@ -96,22 +96,45 @@ group without redirects, so their saved values reset to the defaults on the firs
 
 ## Vertex color
 
-For road-surface materials, use the **Vertex Color** attribute to mask where the UV0/UV1 textures appear — puddles,
-ruts, patches. It removes the artifacts at seams where several road splines meet:
+UV0 and UV1 both **break** somewhere — UV0 where two lanes disagree, UV1 where a spline ends — and a rut or a patch
+texture read across a break tears. The drive surface writes two **masks** into its vertex color so the material can
+fade the texture out exactly there:
 
 ![Vertex color removing texture artifacts at seams where road spline components meet](/img/VertexColor2.gif)
 
-MetaRoad writes a color at the center of the road, another along its edges and where lanes intersect, controlled by
-the Drive Surface build settings:
+| Mask | Fades | For | Default component |
+|------|-------|-----|-------------------|
+| **Rut mask** (UV0) | Where two surfaces disagree about UV0 — roads crossing, a lane-count change, lanes of different width — and over every world-mapped fill (crosswalk, polygon stamp) | ruts, tram tracks, wheel-path wear | **Red** |
+| **Patch mask** (UV1) | At the start and end of every spline, and over world-mapped fills. Not at the curb, not at a section joint | patches, repairs, puddles | **Blue** (off by default) |
 
-![Suggested vertex color parameters for the Drive Surface material](/img/VertexColor3.png)
+Both are in the **Drive Surface → Vertex Color** build settings, each as one expandable group — **Rut** and
+**Patch** — with the same five rows: `Compute`, the `Component` it writes, the `Value` away from a break and the
+one `At Seam`, and a `Smooth Radius` — the width of the fade **on the ground**, 200 cm for ruts and 1000 cm for
+patches. Swap the two values to invert a mask. **Rut** adds the sources that seed it:
 
-![Vertex colors applied at the mesh center, edges, and lane intersections](/img/VertexColor.png)
+| Property (under **Rut**) | Default | Meaning |
+|----------|---------|---------|
+| `Seam Extent` | `Overlap Area` | Mask the whole region two roads share, or only the **lines** where one road's edge crosses the other (`Seam Lines`) — leaving the rut running through the junction |
+| `Seam Ignore Below` / `Full Above` | 0.1 / 0.5 | How much two surfaces must disagree before the seam is masked at all, and where it is masked in full. A 90° crossing measures 1.0, a shallow merge much less |
+| `Lane Width Min` / `Max` / `Falloff` | 300 / 450 / 150 cm | The lane widths the rut texture was authored for. Narrower or wider lanes are faded, since UV0 stretches with the lane; the narrow end also covers the tip of every taper |
+| `Road Edge Strength` | 0 | Darken the outer edge of the road too, so wear fades toward the curb. Off, because the edge is not a break — turn it up for the look |
+| `Mask Junction Interior` + `Strength` / `Fade Radius` | off, 1 / 500 cm | Fade the rut out over the **middle of a junction** — the filled area that belongs to no lane, where there is no rut direction at all. The radius is the halo around it, and is its own so softening a junction does not smear every lane seam |
 
-For complex intersections you may still need to paint vertices by hand in **Mesh Paint** mode.
+Two settings sit outside both groups because they serve both: `Planar Fill Mask Strength` (1 — how fully a
+world-mapped fill such as a crosswalk or a polygon stamp is masked; lower it to let a faint rut carry across one)
+and `Base Vertex Color` (white — what the components no mask writes to are filled with).
+
+<!-- ![The rut mask visualized on a junction: red fading to black along the seams where the two roads cross](/img/vertex-color-rut-mask.png) -->
+
+```{tip}
+Read the masks as plain multipliers in your material — `VertexColor.R` for the rut texture, `.B` for the patch.
+The [decal layer](/baking/Decals.md#vertex-color) writes its overlap share into **R** as well, so on every MetaRoad
+mesh, R is the strength of the wear layer.
+```
 
 ## See also
 
 - [Baking](/baking/BakeStaticMesh.md) — running a bake and where the generated assets go.
 - [Triangulation](/baking/Triangulation.md) — where `Default UV Density` and the per-channel scales live.
+- [Decals](/baking/Decals.md) — the decal layer and its overlap share.
 - [Road Zones](/concepts/RoadZones.md) — the zones that can override the density.
