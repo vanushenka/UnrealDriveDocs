@@ -83,6 +83,15 @@ A node of a [Sidewalk Spline](/create-tools/SidewalkSplineTool.md) *(Pro)* can c
 Both routes share one implementation, so the ramp is identical however it is authored — use whichever host the
 sidewalk is built on.
 
+## Finding the ramp from PCG
+
+Every cut is recorded in the [road snapshot](/concepts/RoadSnapshot.md), so
+[Project To Road](/integrations/PCG.md) answers `bOnRamp` and `DistanceToCurbCut` for any point — useful for
+keeping bollards, planters and street furniture clear of a wheelchair ramp.
+
+Ask through those columns rather than by reading heights: a ramp is far shorter than the spacing the road's lanes
+are sampled at, so a height query between two samples reports an unbroken curb.
+
 ## See also
 
 - [Triangulation](/baking/Triangulation.md) — surface density, which the ramp needs in order to bend.

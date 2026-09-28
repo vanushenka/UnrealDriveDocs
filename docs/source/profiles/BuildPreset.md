@@ -1,7 +1,7 @@
 # Build Preset
 
 A **Build Preset** is a reusable **Road Build Preset** asset (`URoadBuildPreset`) in the Content Browser. It stores a
-complete snapshot of a road's **mesh-build settings** — the same `UMetaRoadBuildSettings` a road actor carries
+complete copy of a road's **mesh-build settings** — the same `UMetaRoadBuildSettings` a road actor carries
 ([triangulation parameters](/baking/Triangulation.md) plus one property set per mesh layer: surface, decals,
 sidewalks, curbs, marks, spline meshes, …) — together with a **Display Name** and **Description**. You apply it to
 roads from [Preset Mode](/editing/PresetMode.md).
@@ -10,8 +10,9 @@ roads from [Preset Mode](/editing/PresetMode.md).
 
 ```{note}
 A Build Preset bundles **how a road bakes**. It is *not* one of the content [Profiles](/profiles/Profiles.md)
-(`Road` / `Curb` / `Mark` / `Attribute` / `Polygon`), which describe road **content**. No Build Preset ships with the
-plugin — you create your own.
+(`Road` / `Curb` / `Mark` / `Attribute` / `Polygon`), which describe road **content**. Four ship with the plugin —
+`Default` and the three [UV debug](/baking/Texturing.md#the-three-uv-channels) presets — and you create your own alongside
+them.
 ```
 
 | Field | Meaning |

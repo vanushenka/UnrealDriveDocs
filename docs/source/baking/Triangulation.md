@@ -17,7 +17,7 @@ better place to tune them.
 ```
 
 They apply to one **generation unit** — one `(AMetaRoad actor, SubGroup)` pair — not the whole level. Each mesh
-layer below Triangulation (Drive Surface, Decals, Sidewalks, Curbs, Marks, …) has its own section; see
+layer below Triangulation (Drive Surface, Overlays, Decals, Sidewalks, Curbs, Marks, …) has its own section; see
 [Baking](/baking/BakeStaticMesh.md).
 
 ## Sampling the splines
@@ -26,8 +26,8 @@ How closely the boundary outlines follow the true spline curve.
 
 | Property | Default | Meaning |
 |----------|---------|---------|
-| `Error Tolerance` *(Advanced)* | 5.0 cm | How far an outline may deviate from the curve before another point is added. Lower = smoother curves, more vertices |
-| `Sidewalk Cap Error Tolerance` *(Advanced)* | 2.0 cm | The same, for the curved cap at the end of a sidewalk |
+| `Error Tolerance` | 5.0 cm | How far an outline may deviate from the curve before another point is added. Lower = smoother curves, more vertices |
+| `Sidewalk Cap Error Tolerance` | 2.0 cm | The same, for the curved cap at the end of a sidewalk |
 | `Max Segment Length` | 375 cm | The longest a sampled segment may be, so a straight lane still gets points at regular intervals |
 
 ```{important}
@@ -47,7 +47,10 @@ drape onto the landscape, smooth, or carry a gutter. Surface density fills the s
 | Property | Default | Meaning |
 |----------|---------|---------|
 | `Surface Density Mode` | **None** | Whether the surface is filled, and how |
-| `Target Edge Length` | 150 cm | Target mesh-edge length, in every direction. Minimum 50 cm. Editable only when the mode is not `None` |
+| `Triangle Size` | 150 cm | How big a triangle on the surface should be, in every direction. Minimum 50 cm. Editable only when the mode is not `None` |
+| `Edge Density` | off | Use a **finer** size near the edges of the driving surface than in the middle — see below |
+| `Edge Triangle Size` | 50 cm | Triangle size at the edges. Must be below `Triangle Size` |
+| `Edge Size Blend Distance` | 300 cm | How far from the edge the fine size relaxes back to `Triangle Size`. Type a value too short for the drop between the two sizes and the panel raises it as you type — it never narrows a generous transition back down |
 
 | Mode | Use it when |
 |------|-------------|
@@ -63,8 +66,24 @@ leaving a fan of thin triangles. Use `Refined (Delaunay)` wherever splines cross
 ```
 
 ```{note}
-Triangles come out at or below `Target Edge Length` with no angle under 30°, except where the road itself forces
+Triangles come out at or below `Triangle Size` with no angle under 30°, except where the road itself forces
 one — splines crossing at a shallow angle, or a lane tapering to zero width.
+```
+
+**Fine at the curb, coarse in the middle.** The surface only bends near its edges — the gutter, the curb — so that is
+where the triangles need to be small. `Edge Density` refines the mesh there and leaves the carriageway coarse, and
+usually **lowers** the total vertex count. "Edge" is the border of the driving surface: a lane boundary inside the
+carriageway is not one, and neither is a spline end. The band reaches both ways from the edge, so a sidewalk beside
+the curb is refined too.
+
+<!-- ![A road in wireframe with Edge Density on: small triangles along both curbs, large ones across the middle](/img/edge-density.png) -->
+
+```{important}
+**Give connected roads the same density settings.** Two roads that meet build the edge they share at the **finer**
+of the two, so the coarser road's triangles at that joint come out thinner than its own `Triangle Size` asks for —
+the build says so in the log. A neighbour left at `Surface Density Mode = None` cannot be matched at all, and the
+row tears. All six settings have to agree: the mode, `Triangle Size`, `Edge Density`, `Edge Triangle Size`,
+`Edge Size Blend Distance` and `Vertex Snap Tolerance`.
 ```
 
 ## Edge profile
@@ -85,7 +104,7 @@ vertices the gutter comes out as one straight wedge.
 | `Edge Profile` | off | Master switch for the gutter on this road |
 | `Override Edge Profile Blend Radius` | off | Off = automatic: settings blend over the widest `Falloff Width` on this road's edge — the width the drop itself reaches. Turn it on only to widen the handover deliberately |
 | `Edge Profile Blend Radius` | 300 cm | How far two roads' settings blend into each other along the edge |
-| `Lane Cuts Are Edges` *(Advanced)* | on | Whether a lane that runs out mid-road counts as an edge. It gets a gutter across its cut, and finer triangles there |
+| `Lane Cuts Are Edges` | on | Whether a lane that runs out mid-road counts as an edge. It gets a gutter across its cut, and finer triangles there |
 
 The edges it finds belong to the **merged driveable area**, so a lane boundary inside a junction stays flat, and
 a spline end is a joint rather than an edge. A spline connected into another `AMetaRoad` takes that road's
@@ -101,6 +120,39 @@ the profile to treat as an edge.
 ```
 
 ![Two roads meeting at a junction at a small and a large Edge Profile Depth, showing the handover smooth out](/img/edge-profile-blend-radius.png)
+
+## Surface noise
+
+Breaks up the flatness of the drive surface — worn asphalt, a rutted dirt track — by moving its interior vertices
+up and down.
+
+<!-- ![The same stretch of road with Surface Noise off and on, in a raking light that shows the unevenness](/img/surface-noise.png) -->
+
+| Property | Default | Meaning |
+|----------|---------|---------|
+| `Surface Noise` | off | Master switch for this road |
+| `Surface Noise Amplitude` | 5 cm | How far the surface rises and falls — the peak, so the road spans about twice this. 2–5 for worn asphalt, 10–20 for a dirt track |
+| `Override Surface Noise Field` | off | Give this road a pattern of its own instead of the project's — see the warning below |
+| `Surface Noise Field` | — | That pattern: `Seed`, `Scale` (600 cm), `Octaves` (3), `Lacunarity` (2.0), `Persistence` (0.5) |
+
+**The pattern is one field for the whole project**, in **Project Settings → Plugins → Meta Road → Surface Noise**,
+and it is sampled in world coordinates. That is the whole design: two roads meeting at a junction agree about the
+ground they share with nothing to set up, and the road itself carries only how strong the effect is. Editing the
+project field rebuilds nothing — roads pick it up on their next **Update** or bake.
+
+```{important}
+It needs interior vertices to move, so `Surface Density Mode` must not be `None` — with none, only the road's own
+edges move and the build says so.
+```
+
+```{warning}
+`Override Surface Noise Field` is the one way to break that agreement. A road with a pattern of its own **steps
+against every road it touches**, and the step shows up on the *neighbour* rather than here. The build warns when
+two connected roads resolve different fields.
+
+A different **amplitude** between neighbours is not warned about — asphalt running into a dirt track is a real
+thing to want — so put that change where a change of surface is meant to be visible.
+```
 
 ## Overlapping roads and the ground
 
@@ -147,11 +199,11 @@ Only with **Snap to Ground**:
 | `Snap Trace Height Above` | 1000 cm | How far above each vertex the trace starts |
 | `Snap Trace Depth Below` | 10000 cm | How far below each vertex it reaches |
 | `Snap Ground Offset` | 0 cm | Offset above the hit point; negative sinks the road in |
-| `Snap Trace Complex` *(Advanced)* | on | Trace against per-polygon collision. Off is faster |
+| `Snap Trace Complex` | on | Trace against per-polygon collision. Off is faster |
 | `Smooth After Snap` | off | Re-smooth after draping, so the road follows the terrain gently instead of every bump |
 
 ```{warning}
-**Snap to Ground traces once per vertex, on the game thread.** Paired with a small `Target Edge Length` it stalls
+**Snap to Ground traces once per vertex, on the game thread.** Paired with a small `Triangle Size` it stalls
 the editor on every rebuild. Raise the edge length, or use a different overlap strategy.
 ```
 
@@ -193,11 +245,11 @@ multi-spline road with `Smooth` on will shade slightly differently.
 
 | Property | Default | Meaning |
 |----------|---------|---------|
-| `Vertex Snap Tolerance` *(Advanced)* | 0.01 cm | Points closer than this are welded into one vertex |
+| `Vertex Snap Tolerance` | 0.01 cm | Points closer than this are welded into one vertex |
 | `Split By Sections` | off | Split the road into one component per section instead of a single mesh |
 | `Merge Sections Area Threshold` | 100 m² | With `Split By Sections` on, smaller sections merge into a neighbour |
 | `Output Mesh Type` | Static Mesh | Static Mesh, or a Dynamic Mesh actor. Static Mesh needs no plugin at runtime |
-| `Force Assign Material` *(Advanced)* | off | Ignore per-surface material overrides. A debugging aid |
+| `Force Assign Material` | off | Ignore per-surface material overrides. A debugging aid |
 
 ## Texture density
 
@@ -213,9 +265,9 @@ multi-spline road with `Smooth` on will shade slightly differently.
 | Symptom | Fix |
 |---------|-----|
 | The mesh looks coarse, and draping only moves its borders | `Surface Density Mode` is `None`. Set it to `Refined (Delaunay)` |
-| The editor stalls on every edit | `Snap to Ground` with a small `Target Edge Length`. Raise the edge length |
-| A warning says densification "stopped after N vertices" | `Target Edge Length` is too small for this road. Raise it, or split the network into smaller units |
-| The gutter is one straight wedge whatever the `Exponent` | Density is `None`, or `Target Edge Length` is not below the attribute's `Falloff Width` |
+| The editor stalls on every edit | `Snap to Ground` with a small `Triangle Size`. Raise it |
+| A warning says densification "stopped after N vertices" | `Triangle Size` is too small for this road. Raise it, or split the network into smaller units |
+| The gutter is one straight wedge whatever the `Exponent` | Density is `None`, or `Triangle Size` is not below the attribute's `Falloff Width`. Turn on `Edge Density` instead of refining the whole road |
 | A step in the ground between two roads | They use a different `Depth`. Tick `Override Edge Profile Blend Radius` and raise the value |
 | A warning names a **pit**, with a spline and an offset along it | That spline's Cross Section `Depth` is far deeper than its neighbours'. Open the attribute where the warning points |
 | The gutter is missing and the log says the contour could not be traced | Overlapping splines. Connect them instead of laying one over the other |

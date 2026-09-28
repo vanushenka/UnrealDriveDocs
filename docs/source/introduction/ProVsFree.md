@@ -48,12 +48,15 @@ network — are Pro in full: the draw tools, the components, the viewport editin
 ### Integrations
 
 - [ZoneGraph generation](/integrations/ZoneGraph.md) — AI navigation data
-- [PCG integration](/integrations/PCG.md) — the **Get Road Lane Data** node, for driving PCG graphs from the road
-  network
+- [PCG integration](/integrations/PCG.md) — ten nodes for driving PCG graphs from the road network: lanes,
+  boundaries, the built surface, authored features, attribute keys, one row per road, a projector that
+  annotates your own points with the road under them, a node that cuts patches out of the road itself, a
+  spawner that lays generated meshes back onto the road as decals, and a node that varies each of those
+  patches at random from a weighted list of looks. A gallery of 29 sample graphs ships with them
 
 ```{note}
 The Free edition also ships without the ready-made **Arrows** and **Lofting** sample profiles, since the attributes
-that use them are Pro.
+that use them are Pro, and without the **PCG sample gallery** and its level.
 ```
 
 ## Included in Free
@@ -66,8 +69,21 @@ Everything else, including the complete create → edit → bake loop: the
 
 In particular, these are **not** Pro features:
 
-- **[Surface density](/baking/Triangulation.md#surface-density)** — fill the road surface with generated vertices
-  at a target edge length, in either of two modes, so it can drape, smooth and carry detail
+- **[The Road Snapshot](/concepts/RoadSnapshot.md)** — every build stores the built road as data on the actor, and
+  Blueprint can query which road, lane and zone is under a point, in the editor and in a packaged game
+- **[Building roads at runtime](/baking/RuntimeBuild.md)** — spawn a road, fill its lanes and build its meshes in a
+  running game, with no editor and no assets
+- **[Overlays](/baking/Overlays.md)** — `Surface Mode`, and the overlay layer that stamps crosswalks and stamped
+  shapes onto the finished road instead of cutting them into it
+- **[The decal overlap budget](/baking/Decals.md#overlap-budget)** — cap how many decals stack over one spot and
+  fade the losers out
+- **[Surface density](/baking/Triangulation.md#surface-density)** and
+  **[Edge Density](/baking/Triangulation.md#surface-density)** — fill the road surface with generated vertices at a
+  target triangle size, in either of two modes, so it can drape, smooth and carry detail, finer at the edges
+- **[Surface noise](/baking/Triangulation.md#surface-noise)** — one noise field for the whole project, so
+  neighbouring roads agree about the ground they share
+- **[A curb on any surface](/concepts/RoadZones.md#curb-any-surface)** and the **`Undirected`** junction interior
+- **[Start Mesh / End Mesh](/attributes/SplineMeshAttribute.md)** — a terminal piece at each end of a spline-mesh run
 - **[Edge profile](/baking/Triangulation.md#edge-profile)** and the
   [Cross Section attribute](/attributes/CrossSectionAttribute.md) — sink the driving surface toward its edges
   into a gutter, authored along the road

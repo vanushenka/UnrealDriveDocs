@@ -26,14 +26,15 @@ In the **Pick Parent Class** dialog choose `RoadLaneAttributeSplineMeshDescripto
 | Property | Description |
 |----------|-------------|
 | `StaticMesh` | The mesh swept into a `USplineMeshComponent` along each segment. |
-| `StartMesh` | End piece for the beginning of each run — a guardrail terminal. Keeps its own length instead of stretching to `LengthOfSegment`. Empty = `StaticMesh`. |
+| `StartMesh` | End piece for the beginning of each run — a guardrail terminal. Keeps its own length — its bounding box **along X** — instead of stretching to `LengthOfSegment`. Empty = `StaticMesh`. |
 | `EndMesh` | The same at the end of the run. |
 | `BodyInstance` | Collision settings applied to the generated spline mesh. |
 | `LengthOfSegment` | Target arc-length [cm] of each generated segment (segment density). |
 | `Sampler` | How the lane is subdivided — **By Length of Segment** or **Between Keys**. |
 
 A `Skip Segment` key splits the lane into several runs, and each one gets its own pair of end pieces. A closed loop
-has no ends and takes neither.
+has no ends and takes neither. "Start" follows the swept mesh, so `Revers Spline Direction` swaps the two. A run
+shorter than its own two terminals is built from them alone, squeezed to fit, with no ordinary segment between.
 
 <!-- ![A guardrail run capped with a sloped terminal at each end](/img/spline-mesh-caps.png) -->
 

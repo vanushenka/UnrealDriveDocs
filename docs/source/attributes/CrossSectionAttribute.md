@@ -20,9 +20,14 @@ lane: the profile describes the whole cross-section, and two lanes must not disa
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `Depth` | 30 cm | How far the surface is lowered at the edge [0–50 cm]. `0` = flat, no gutter |
-| `Falloff Width` | 150 cm | How far the drop reaches inward [1–1000 cm]. Beyond it the surface is flat |
-| `Exponent` | 2.0 | Shape of the falloff [0.05–5] |
+| `Depth` | 30 cm | How far the surface is lowered at the edge. `0` = flat, no gutter |
+| `Falloff Width` | 150 cm | How far the drop reaches inward. Beyond it the surface is flat |
+| `Exponent` | 2.0 | Shape of the falloff |
+
+```{note}
+The sliders stop at 50 / 1000 / 5, but you can **type** past them. `Depth` and `Falloff Width` together are a
+slope: 200 cm over 150 cm is close to a vertical wall, 150 over 150 is 45°.
+```
 
 ```{image} /img/cross-section-exponent.svg
 :align: center
@@ -31,10 +36,13 @@ lane: the profile describes the whole cross-section, and two lanes must not disa
 ```
 
 Everything outside the driving surface — a shoulder, a sidewalk — rides down as a flat plateau at the full
-`Depth`, so a curb standing on it keeps its own height.
+`Depth`, so a curb standing on it keeps its own height. It follows **the curb it stands behind**: a sidewalk
+beside a road with no Cross Section stays level however deep the road on the other side of it is. Where two roads
+face each other, the ground between them ramps from one depth to the other.
 
 ```{tip}
-Keep `Target Edge Length` comfortably below `Falloff Width` — say 50 against 150. The falloff needs several
+Keep `Triangle Size` — or better, `Edge Triangle Size` with `Edge Density` on — comfortably below `Falloff Width`,
+say 50 against 150. The falloff needs several
 vertices across it, or every `Exponent` looks the same.
 ```
 

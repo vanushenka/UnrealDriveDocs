@@ -43,6 +43,7 @@ After placement, edit the `UCrosswalkComponent` in the **Details** panel (all le
 | `Rectangular Stripes` | off | on — each stripe is a uniform-width rectangle; off — a trapezoid (width interpolated at the stripe edges) |
 | `Road Zone` | — | Road surface type (material/color) applied to the generated stripe polygons |
 | `Texture` | — | UV placement of the stripe polygons: `Angle` (deg), `Scale` (multiplier on the road-wide [UV density](/baking/Texturing.md#uv-density)) and `Shift` (world cm) — see [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group) |
+| `Surface Mode` | `Overlay` | How deeply the stripes take part in the road body — see [Surface Mode](/baking/Overlays.md#surface-mode). `Overlay` keeps them out of the road mesh, so they cross lane edges and kerbs without splitting them |
 
 ![The crosswalk component's Details panel with its stripe properties](/img/crosswalk-details.png)
 

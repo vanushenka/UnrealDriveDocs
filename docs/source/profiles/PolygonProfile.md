@@ -19,6 +19,7 @@ Each profile holds an array of **Polygon** entries. Every entry defines:
 | `Holes` | **Edited on the canvas only** — inner contours cut out of `Curve`. They are deliberately not shown in the Details panel, because restructuring them from there would renumber the canvas's shapes with no warning |
 | `RoadZone` | Road surface type applied to this polygon (determines its material and color) |
 | `Texture` | UV placement of this polygon: `Angle` (deg), `Scale` (multiplier on the road-wide [UV density](/baking/Texturing.md#uv-density)) and `Shift` (world cm) — see [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group) |
+| `Surface Mode` | How deeply this shape takes part in the road body — see [Surface Mode](/baking/Overlays.md#surface-mode). `Overlay` by default: a polygon profile is drawn to be laid *on* a road. Set `Surface` on one that really is ground, such as a raised platform. It lives on the asset, so a shape stamps the same way wherever it is placed |
 | `Chord Tolerance` | 2.0 cm — a curve segment is subdivided while its midpoint deviates from the chord by more than this **distance**. Lower = a smoother outline, more vertices |
 
 ```{note}

@@ -6,8 +6,8 @@ project = 'MetaRoad'
 copyright = '2026, Ivan Zhukov'
 author = 'Ivan Zhukov'
 
-release = '3.2'
-version = '3.2.0'
+release = '3.3'
+version = '3.3.0'
 
 # -- General configuration
 

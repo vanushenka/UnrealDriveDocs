@@ -75,6 +75,10 @@ The **Edit** palette is where you edit it — one sub-mode per part:
 
 Baking turns your splines into meshes inside a generated `_Gen` actor (see [Baking](/baking/BakeStaticMesh.md)).
 
+Every build — the live Preview included — also stores the **[Road Snapshot](/concepts/RoadSnapshot.md)** on the
+actor: the built road as data (lane lines, outline, surface heights). Baking writes the **meshes**; ZoneGraph, PCG
+and the landscape fit read the **snapshot**, and need no bake.
+
 ```{important}
 **A generation unit = `AMetaRoad actor` + `SubGroup`.** That pair *is* the group MetaRoad bakes together into one
 mesh. Splines in the **same actor _and_ the same `SubGroup`** are fused into one seamless mesh; a **different actor
@@ -90,7 +94,10 @@ wired by [connections](/concepts/Junctions.md).
 :alt: Each (AMetaRoad actor, SubGroup) is one generation unit that bakes into one mesh
 ```
 
-- **Keep a junction in one actor and sub-group** so its surfaces stitch into one mesh (split across actors/sub-groups → seams).
+- **Keep a junction in one actor and sub-group** so its surfaces stitch into one mesh. A deliberate split elsewhere
+  is cheap: two connected units now put the **same vertices** on the edge they share and agree about the normal
+  there, so the joint does not show — provided both carry the same
+  [density settings](/baking/Triangulation.md#surface-density).
 - **Split the levels of a grade-separated (multi-level) junction** into different sub-groups or actors — the crossing roads sit at different heights and must **not** fuse into one surface.
 - **Don't put too much in one sub-group** — one unit becomes one static mesh; give each junction (plus its approaches) its
   own sub-group so Unreal can cull, LOD, and collide efficiently.
@@ -124,4 +131,6 @@ bakes — see [Preset Mode](/editing/PresetMode.md).
 
 - New here? Do the [Quick Start](/getting-started/QuickStart.md).
 - The data model in depth: [The Road Model](/concepts/RoadModel.md).
-- Output: [Baking](/baking/BakeStaticMesh.md) and [FBX Export](/baking/FbxExport.md).
+- Output: [Baking](/baking/BakeStaticMesh.md), [FBX Export](/baking/FbxExport.md) and
+  [Building Roads at Runtime](/baking/RuntimeBuild.md).
+- The built road as data: [The Road Snapshot](/concepts/RoadSnapshot.md).

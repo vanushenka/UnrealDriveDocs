@@ -63,6 +63,7 @@ spline segment** plus the lane widths at each end:
 | `StartTangent` / `EndTangent` | Hermite tangents — the segment curves smoothly between them. |
 | `StartScale` / `EndScale` · `StartRoll` / `EndRoll` · `StartOffset` / `EndOffset` | The per-key `Scale` / `Roll` / `Offset` transform, resolved for this segment. |
 | `StartLeftWidth` / `StartRightWidth` · `EndLeftWidth` / `EndRightWidth` | Distance [cm] from the anchor to the left / right lane boundary at each end — use these to size geometry to the lane. |
+| `bIsRunStart` / `bIsRunEnd` | This segment fills the terminal window at the first / last segment of a run. **Always false in a Blueprint descriptor** — reserving that window is a C++ step, so [Start / End Mesh](/attributes/SplineMeshAttribute.md) is available to the built-in Spline Mesh type and to C++ subclasses only. |
 
 It **extends** `FSplineMeshParams`, so it drops straight into a `USplineMeshComponent` (its `SplineParams`) — that is
 exactly how the built-in [Spline Mesh](/attributes/SplineMeshAttribute.md) type works.
@@ -104,9 +105,18 @@ Details panel, survives every rebuild, is saved with the level, and exists in Pl
 | **`Get Or Add Generated Component`** | Creates the component on the first call, finds it on every later one. The `Was Created` output tells you which happened. | One component shared by the whole run: created in `BeginGenerateAsset`, fetched back in `GenerateAsset`. |
 | **`Add Generated Component`** | Always creates another component. | One component **per segment**, from `GenerateAsset` — what the built-in [Spline Mesh](/attributes/SplineMeshAttribute.md) type does. |
 | **`Get Default Component`** | Finds only, never creates — returns nothing if it does not exist yet. | Branching on "did I already prepare this actor?" |
+| **`Spawn Generated Actor`** | Spawns an actor of the given class, attaches it to the target and **returns it**, typed to the class you passed — so the next node can configure it. Returns nothing if the target or the class is empty. The transform is relative to the target actor — exactly what `CalcSliceTransformAtSplineOffset` returns. | One **actor** per segment, from `GenerateAsset` — what the built-in [Actor Template](/attributes/ActorTemplateAttribute.md) type does. |
 
-All of them take the **Target Actor** and the **Component Class** you want. The two that create also take the event's
-**Is Preview** pin — preview components are made without collision, so previews stay cheap.
+All of them take the **Target Actor** and the **Component Class** (or **Actor Class**) you want. The two that create
+components also take the event's **Is Preview** pin — preview components are made without collision, so previews
+stay cheap.
+
+```{warning}
+Unreal's own **SpawnActor** nodes cannot be placed in a descriptor Blueprint (it has no world of its own), and the
+editor-only **Spawn Actor From Class** the older samples used no longer compiles there. Replace it with
+`Spawn Generated Actor`: **Target Actor** from the event, the same **Actor Class**, and the transform straight from
+`Calc Slice Transform At Spline Offset` — the attach step is built in.
+```
 
 They identify the component by a **tag** they put on it. The two creating nodes expose that tag on a `Tag` pin in
 their advanced (collapsed) section, and you normally leave it alone: when empty it defaults to your descriptor's own
@@ -138,6 +148,8 @@ an explicit `Tag`, otherwise they share the default tag and a lookup may return 
    - *One shared component* (instanced meshes, a single procedural mesh) — create it in `BeginGenerateAsset` with
      **`Get Or Add Generated Component`**, feed it from `GenerateAsset` with the same node, and finalize it in
      `EndGenerateAsset`.
+   - *One actor per segment* — override `GenerateAsset` only and call **`Spawn Generated Actor`** with the
+     transform from `CalcSliceTransformAtSplineOffset`.
 
    Branch on `bIsPreview` to keep the preview lightweight, and do one-time setup (assigning the mesh, materials) under
    the `Was Created` output so it does not run for every segment.

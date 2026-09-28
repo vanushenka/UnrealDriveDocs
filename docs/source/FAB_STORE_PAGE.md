@@ -14,6 +14,8 @@ logical road graph.
 MetaRoad turns Unreal Engine into a procedural **road-network and HD-map editor**. You design roads interactively with
 splines in a dedicated editor mode, preview the result live, and bake actual `StaticMesh` geometry — drive surface,
 sidewalks, curbs, markings, guardrails, bridges and more — together with a logical lane graph for traffic and AI.
+The finished network then drives **PCG**: scatter props, foliage and crowds along the road or keep them off it, with
+every point knowing which lane and surface it landed on.
 
 **Built for:** city digital twins · ADAS / autonomous-driving validation · games & cinematics · archviz.
 
@@ -42,10 +44,16 @@ sidewalks, curbs, markings, guardrails, bridges and more — together with a log
 - Configurable asset output location, per-user folders, and **automatic cleanup** of previous bakes.
 - **FBX export** for any pipeline.
 
+**Populate the world with PCG** *(Pro)*
+- **Scatter that knows the road.** MetaRoad hands Unreal's Procedural Content Generation the whole network — every lane, the outline of the paved area, the built surface itself, your crosswalks and islands, and the markers you placed along the road.
+- **Props land where they belong.** Every scattered point comes back knowing which lane it is on, which surface it landed on, how far it sits from the kerb, which way traffic runs and how steep the ground is. "Street lights every 25 m, half a metre inside the pavement, facing traffic" becomes a graph instead of an afternoon of hand placement.
+- **Nothing floats and nothing sinks.** Points sit on the real baked surface — kerb height, camber and drainage gutter included — so a bench on the pavement and a manhole on the carriageway are both exactly on the ground.
+- **Keep the world off the asphalt.** Use the road outline as a mask and grass, trees and debris stop precisely at the kerb, however complex the junction. The island inside a roundabout comes back as a hole in that outline, so you can still plant in it.
+- **Scales to a city.** Point the graph at your roads once and every node follows the same selection; edit a road and the scatter regenerates with it.
+
 **Integrations**
 - **ZoneGraph** AI-navigation data generation. *(Pro)*
 - **Landscape deformation** — carve and paint the Unreal landscape to follow your roads, or flatten the area enclosed by a closed detail spline. *(Pro)*
-- **PCG integration** — a **Get Road Lane Data** node feeds lane geometry and attributes into Procedural Content Generation graphs. *(Pro)*
 - **Real-world map tiles** (Google Maps / OSM / Bing) for georeferenced building.
 - Compatible with the **City Sample** pack.
 
@@ -76,21 +84,23 @@ use the road **graph** in-game (for example, to drive traffic).
 **Features:**
 - Spline-based road-network editor with a live mesh preview; split a spline or a section anywhere in the network
 - Multi-lane model: asymmetric sections, per-lane zone types, offset/width curves, junctions, closed-loop fills
-- Automated Intersection / Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping *(Pro)*
+- Automated Intersection / Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping — stamped shapes can carry holes *(Pro)*
 - Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators), lofted bridges & tunnels, landscape deformation, sidewalk ramps, curb cuts, surface polygons — extensible in Blueprint or C++
 - Traffic Controller component: phases, per-signal states and a looping runtime clock
 - Adjustable surface mesh density with a target edge length, in two modes (well-shaped triangles, or rows aligned to the road)
 - Bake to StaticMesh/SplineMesh + decals with materials, multi-channel UVs (UV0/UV1/UV2) and vertex colors; configurable output + auto-cleanup
-- FBX export; ZoneGraph AI-navigation generation *(Pro)*; PCG lane-data node *(Pro)*; real-world map tiles; City Sample compatible
+- PCG integration *(Pro)*: scatter along lanes or over the baked road surface, mask the world off the asphalt, and read back the lane, surface type, distance to the kerb and slope under every point
+- FBX export; ZoneGraph AI-navigation generation *(Pro)*; real-world map tiles; City Sample compatible
 - Reusable profile & build-preset assets; C++ and Blueprint APIs
 
 **Code Modules:**
 - `MetaRoad` — Runtime
+- `MetaRoadMeshBuild` — Runtime (the mesh build, so a game can build a road)
 - `MetaRoadEditor` — Editor
 - `MetaRoadPCG` — Runtime (PCG integration) *(Pro)*
 
-**Number of C++ Classes:** ‹fill in›
-**Number of Blueprints:** ‹fill in›
+**Number of C++ Classes:** 122
+**Number of Blueprints:** 20 *(Pro; the arrow and lofting libraries are stripped from Free)*
 **Supported Engine Versions:** 5.6, 5.7, 5.8
 **Network Replicated:** No
 **Supported Development Platforms:** Win64, Linux, macOS

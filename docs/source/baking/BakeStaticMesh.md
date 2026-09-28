@@ -1,7 +1,8 @@
 # Baking (Mesh Generation)
 
 **Baking** converts the road layout data stored in your `URoadSplineComponent`s into actual 3D assets placed in the
-level: static meshes for the drive surface, sidewalks and curbs; spline meshes for road markings; and decals for surface
+level: static meshes for the drive surface, sidewalks and curbs; a separate [overlay](/baking/Overlays.md) mesh for
+painted markings such as crosswalks; spline meshes for road markings; and decals for surface
 overlays.
 
 Baking is an **action of the Meta Road editor mode**, not a separate tool. Open the mode, select the **Bake** tile in
@@ -32,20 +33,26 @@ the generated assets:
 
 ![The generated actor's mesh components referencing the baked static and spline mesh assets](/img/buid-mesh3.png)
 
+The `_Gen` actor inherits the source road's **World Partition placement** — runtime grid, HLOD layer, the
+spatially-loaded flag and its data layers — so the mesh streams with the road that made it. Move it afterwards if
+you want it somewhere else; the next bake will put it back.
+
 **Clear** (on the same tile) removes the generated `_Gen` actors/assets without generating new ones.
 
 Each bake generates assets for these layers:
 
-- Drive Surface + Decals
+- Drive Surface + [Decals](/baking/Decals.md)
 - Sidewalks
 - Curbs
 - Marks
 - Spline Meshes (road attributes such as guardrails)
+- Road Snapshot — no mesh; the built road as data, stored on the actor (see
+  [The Road Snapshot](/concepts/RoadSnapshot.md))
 
 ## Where the settings live
 
-- **Per-actor build settings** (`UMetaRoadBuildSettings`) — which layers to build, their materials, and
-  [triangulation parameters](/baking/Triangulation.md). Edit them per road in the
+- **Per-actor build settings** (`UMetaRoadBuildSettings`) — which layers to build, their materials, the
+  [triangulation parameters](/baking/Triangulation.md) and the [decal layer](/baking/Decals.md). Edit them per road in the
   **[Preset](/editing/PresetMode.md)** sub-mode (with a live preview), or from the actor's Details panel via
   **Meta Road → Build Settings → Edit...**, which opens them in their own window. Baking always uses each
   actor's committed build settings.
@@ -127,5 +134,7 @@ junction is its own unit. This rule is explained in full — with examples — i
 - [Texturing](/baking/Texturing.md) — lane materials, the UV channels, texture density and vertex color.
 - [Triangulation](/baking/Triangulation.md) — the shared build settings every layer reads: spline sampling,
   surface density, the edge profile, overlap handling and smoothing.
+- [Decals](/baking/Decals.md) — the decal layer and its overlap budget.
 - [FBX Export](/baking/FbxExport.md) — export the road meshes to `.fbx` files.
+- [Building Roads at Runtime](/baking/RuntimeBuild.md) — build a road in a running game instead.
 - [Preset Mode](/editing/PresetMode.md) — stage build settings against the live preview.

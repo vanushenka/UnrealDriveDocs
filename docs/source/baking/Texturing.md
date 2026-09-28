@@ -34,9 +34,11 @@ The material is resolved in this order, first one set wins:
 UV0 and UV1 are normalized, so their density follows the road's width — that is the point of those channels. UV2
 is the one that keeps a constant texel size.
 
-To visualize them, apply the **UV0 Debug** or **UV1 Debug** preset material:
+To visualize them, apply the **`UV0_Debug`**, **`UV1_Debug`** or **`UV2_Debug`** [Build Preset](/profiles/BuildPreset.md)
+from the **Apply Preset** section in [Preset Mode](/editing/PresetMode.md). Each forces a debug material over every
+Zone Type's own, so the channel it names is the only thing you see.
 
-![The UV0 Debug and UV1 Debug preset materials visualizing the texture-coordinate channels](/img/debug-tex-coords.png)
+![The UV debug presets visualizing the texture-coordinate channels](/img/debug-tex-coords.png)
 
 ## UV density
 
@@ -104,8 +106,15 @@ fade the texture out exactly there:
 
 | Mask | Fades | For | Default component |
 |------|-------|-----|-------------------|
-| **Rut mask** (UV0) | Where two surfaces disagree about UV0 — roads crossing, a lane-count change, lanes of different width — and over every world-mapped fill (crosswalk, polygon stamp) | ruts, tram tracks, wheel-path wear | **Red** |
-| **Patch mask** (UV1) | At the start and end of every spline, and over world-mapped fills. Not at the curb, not at a section joint | patches, repairs, puddles | **Blue** (off by default) |
+| **Rut mask** (UV0) | Where two surfaces disagree about UV0 — roads crossing, a lane-count change, lanes of different width — and over every world-mapped fill cut into the road | ruts, tram tracks, wheel-path wear | **Red** |
+| **Patch mask** (UV1) | At the start and end of every spline, and over those same fills. Not at the curb, not at a section joint | patches, repairs, puddles | **Blue** (off by default) |
+
+```{warning}
+**Upgrading from 3.2: these masks come back at their defaults.** The settings moved into the two groups below,
+and a property redirect cannot follow a property into a group — so a road or a [Build Preset](/profiles/BuildPreset.md)
+saved before 3.3 loads every value here as if it had never been touched, silently. `Base Vertex Color` (was
+`Default Vertex Color`) resets too, and `Edge Vertex Color` is gone. Note down what you tuned before you upgrade.
+```
 
 Both are in the **Drive Surface → Vertex Color** build settings, each as one expandable group — **Rut** and
 **Patch** — with the same five rows: `Compute`, the `Component` it writes, the `Value` away from a break and the
@@ -121,8 +130,16 @@ patches. Swap the two values to invert a mask. **Rut** adds the sources that see
 | `Mask Junction Interior` + `Strength` / `Fade Radius` | off, 1 / 500 cm | Fade the rut out over the **middle of a junction** — the filled area that belongs to no lane, where there is no rut direction at all. The radius is the halo around it, and is its own so softening a junction does not smear every lane seam |
 
 Two settings sit outside both groups because they serve both: `Planar Fill Mask Strength` (1 — how fully a
-world-mapped fill such as a crosswalk or a polygon stamp is masked; lower it to let a faint rut carry across one)
-and `Base Vertex Color` (white — what the components no mask writes to are filled with).
+world-mapped fill is masked; lower it to let a faint rut carry across one) and `Base Vertex Color` (white — what
+the components no mask writes to are filled with).
+
+```{note}
+A fill only seeds these masks when it is cut **into** the road — `Surface Mode` = `Surface` or `Inlay`. Crosswalks,
+chevrons and Polygon stamps default to [`Overlay`](/baking/Overlays.md), which is stamped on top and never enters
+the surface, so `Planar Fill Mask Strength` does nothing to them.
+
+The two masks also cannot share a component: point one at the other's and it moves itself to the first free one.
+```
 
 <!-- ![The rut mask visualized on a junction: red fading to black along the seams where the two roads cross](/img/vertex-color-rut-mask.png) -->
 

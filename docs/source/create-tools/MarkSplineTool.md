@@ -82,6 +82,7 @@ Marking** on becomes the apex of a wedge filled with chevron bands.
 | `Section Size` / `Section Interval` | 100 / 200 | Depth of one chevron band and the gap between bands, cm |
 | `Road Zone` | `Marking` | Surface zone of the chevron polygons, carrying its own material and UV-density overrides |
 | `Texture` | — | `Angle` / `Scale` / `Shift` — see [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group) |
+| `Surface Mode` | `Overlay` | How deeply a chevron island takes part in the road body — see [Surface Mode](/baking/Overlays.md#surface-mode) |
 
 **Per node:** `Draw Chevron Marking` turns the island on, `Size (cm)` and `Offset (cm)` set its length along the
 wedge bisector and where it starts, `Reverse Direction` flips which end the chevrons point at, and
@@ -134,6 +135,7 @@ Fills the area enclosed by a **closed** spline with a surface zone — a marking
 | `Draw Looped Zone` | off | Fill the enclosed area. Needs a closed loop |
 | `Looped Road Zone` | `Driving` | The surface zone that fills it |
 | `Texture` | — | `Angle` / `Scale` / `Shift` of the fill's UVs |
+| `Looped Surface Mode` | `Surface` | How deeply the fill takes part in the road body — see [Surface Mode](/baking/Overlays.md#surface-mode). A fill *is* ground by default, because the same field builds refuge islands; a painted island wants `Inlay`. `Overlay` is not available here and falls back to `Inlay` |
 
 **No per-node override** — the fill belongs to the whole loop.
 

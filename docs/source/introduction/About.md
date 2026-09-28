@@ -19,6 +19,8 @@ interactively — draw, edit, preview, bake — and get real, game-ready meshes 
   multi-channel UVs, and vertex colors. Export to **FBX** for any pipeline.
 - **Logical road graph** — connections and junctions for traffic, pathfinding, and *(Pro)* **ZoneGraph** AI navigation.
 - **Landscape integration** — deform the Unreal landscape to follow the roads *(Pro)*.
+- **Road data** — every build stores the [built road as data](/concepts/RoadSnapshot.md) for ZoneGraph, *(Pro)* PCG
+  and Blueprint queries; roads can also be [spawned and built at runtime](/baking/RuntimeBuild.md).
 - **Extensible** — C++ and Blueprint APIs to add lane types, custom attributes, generators, and importers/exporters.
 
 ## Free vs Pro
@@ -29,7 +31,8 @@ Sidewalk), ZoneGraph, Landscape support, and several attributes are Pro — see 
 ## Good to know
 
 Baked content is plain `StaticMesh` assets and works **without** the plugin. The plugin is only required at runtime if
-you use the road **graph** in-game (e.g. to generate traffic).
+you use the road **data** in-game — the road graph for traffic, the PCG nodes, Blueprint road queries — or build
+roads at runtime.
 
 ## See also
 

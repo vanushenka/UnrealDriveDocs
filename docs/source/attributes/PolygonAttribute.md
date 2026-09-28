@@ -11,6 +11,9 @@ surface overlay that doesn't fit the standard marking system. Each key reference
 | `Profile` | The [Polygon Profile](/profiles/PolygonProfile.md) asset containing the polygon shapes. |
 | `Alpha` | Lateral position [0.1–1.0] within the lane width where the polygon anchor is placed (0.1 = inner edge, 0.5 = center, 1.0 = outer edge). |
 
+Whether the shape is painted *on* the road or built *as* road is [Surface Mode](/baking/Overlays.md#surface-mode),
+and it lives on the **profile's polygon entry**, not here — so one shape stamps the same way wherever it is placed.
+
 ![A 2D polygon overlay placed on a lane](/img/polygone-attributr.gif)
 
 ```{note}

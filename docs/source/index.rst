@@ -29,6 +29,7 @@ Welcome to MetaRoad documentation!
    concepts/Junctions
    concepts/ClosedLoopSpline
    concepts/DetailSplines
+   concepts/RoadSnapshot
 
 .. toctree::
    :maxdepth: 2
@@ -91,7 +92,10 @@ Welcome to MetaRoad documentation!
    baking/BakeStaticMesh
    baking/Triangulation
    baking/Texturing
+   baking/Decals
+   baking/Overlays
    baking/FbxExport
+   baking/RuntimeBuild
 
 .. toctree::
    :maxdepth: 2

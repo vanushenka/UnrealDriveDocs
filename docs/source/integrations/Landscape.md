@@ -9,27 +9,54 @@ they flatten the **area they enclose** instead of a ribbon along the road. See
 To use this feature, you first need to add a **RoadSplines** layer to Landscape:  
 ![Adding the RoadSplines edit layer to the Landscape](/img/landscape-add-layer.png)  
 
-After that, for each `URoadSplineComponent` for which you want to use the Landscape features, you need to select the corresponding Landscape:  
-![Selecting the target Landscape on a road spline component](/img/landscape-set.png)  
+After that, select the **road actor** and set its **Landscape** in the **Landscape** group of the Details panel. Every
+spline on the actor then deforms and paints that landscape:  
+<!-- ![The Landscape group of a road actor, with the target Landscape and the Fit Mode set](/img/landscape-actor-settings.png) -->
 
-That's all, the landscape should update automatically whenever the `URoadSplineComponent` changes:  
+That's all, the landscape should update automatically whenever the road changes:  
 ![The Landscape deforming automatically as the road spline is edited](/img/landscape.gif)  
 
-The landscape support feature is experimental, and if for some reason the landscape under the `URoadSplineComponent` hasn't updated, you can do it manually. To do this, in the context menu of the **RoadSpline layers**, you must select the **Update Splines** item:
+If the terrain ever looks out of sync with the roads, the same group has a **Landscape Layer → Rebuild** button that
+clears the road layer and redraws it from every road in the level. The **Update Splines** item in the layer's context
+menu does the same:
 ![The Update Splines item in the RoadSplines layer context menu](/img/landscape-update.png)  
 
-You can also repaint a single spline's imprint from its own **Details** panel with the **Update Landscape** button in the
-**Landscape** group.
+```{warning}
+**Under World Partition, only roads in memory redraw.** A layer update erases whole landscape components and
+redraws them from the roads that are loaded, so a road in an unloaded cell whose imprint overlaps loses its cut and
+the ground flattens back over it. The log names how many roads were unreachable. Load those regions and press
+**Rebuild** in a road's Details to restore them.
+```
+
+## Fit Mode
+
+`Fit Mode`, beside the Landscape on the actor, decides **what** the terrain is fitted to:
+
+| Mode | Fits the terrain to | Updates |
+|------|---------------------|---------|
+| **Splines** *(default)* | A ribbon computed from each spline's lane widths, plus the area inside each closed detail spline | Live, as you drag |
+| **Generated Mesh** | The road's own built surface, from its [snapshot](/concepts/RoadSnapshot.md) — junction seams, the [cross-section gutter](/attributes/CrossSectionAttribute.md) and ground-snapped heights all match the real mesh exactly | When the snapshot is refreshed: a Preview rebuild, a Bake or **Update** |
+
+<!-- ![The same junction fitted in Splines mode and in Generated Mesh mode, the second following the built seams exactly](/img/landscape-fit-mode.png) -->
+
+```{note}
+`Generated Mesh` needs the road's surface in the snapshot; it is captured for you while this mode is on, and
+`Surface Storage` is held at `Persistent` so the fit survives a reload. `Landscape Resolution` is not used in this
+mode, and a **negative `Landscape Side Offset` is treated as 0** — the built mesh cannot be eroded, so the
+documented way to reveal a curb below a driving lane does nothing here.
+```
 
 ## Properties
 
-The **Landscape** group of the component's **Details** panel. The same eight properties exist on a road spline and on a
-detail spline; where the meaning differs, the difference is described in
+The **Landscape** group of the **road actor's** Details panel holds the defaults for every spline on it. Each road
+spline and detail spline carries the same properties with a checkbox beside each: tick one to override that value
+for that spline only. Where the meaning differs on a detail spline, the difference is described in
 [Detail splines](/integrations/Landscape.md#detail-splines).
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `Landscape` | none | The Landscape actor this spline deforms and paints. Leave it empty to switch the whole feature off for this spline. |
+| `Fit Mode` | `Splines` | See [Fit Mode](#fit-mode) above. Actor only. |
+| `Landscape` | none | The Landscape actor this road deforms and paints. Leave it empty to switch the whole feature off for this actor. Actor only. |
 | `Landscape Blend Mode` | `Default` | How overlapping splines resolve their heights. `Default` uses the project-wide setting (**Project Settings → Plugins → Meta Road Editor → Landscape → Landscape Blend Mode**, itself `Maximum`). `Maximum` takes the higher of the overlapping splines, so end-to-end junctions close up by themselves. `Legacy` blends the way a stock Unreal landscape spline does, and always wins over `Maximum` where the two overlap. |
 | `Landscape Layer Name` | none | Paint layer written under the spline — see [Paint](/integrations/Landscape.md#paint). `None` = nothing is painted. |
 | `Landscape Layer Factor` | 1.0 | Width of the **painted** band's fade, as a fraction [0–1] of `Landscape Side Falloff`. `0` ends the paint exactly at the flattened area's edge; `1` fades it out over the same distance as the terrain. |
@@ -66,8 +93,8 @@ Painting works the same way for a detail spline: the layer is written over the e
 ## Detail splines
 
 A **Mark spline** or **Sidewalk spline** ([detail splines](/concepts/DetailSplines.md)) can deform the Landscape too.
-Assign a **Landscape** in its **Details** panel exactly as you would on a road spline; the same eight properties and the
-same **Update Landscape** button are there.
+It uses the actor's Landscape and defaults exactly as a road spline does, and carries the same override checkboxes
+and the same **Update Landscape** button in its **Details** panel.
 
 The geometry, however, is different. A road flattens a **ribbon** derived from its lane widths. A detail spline has no
 lanes and no width — what it has is an enclosed region, so it flattens **the area inside its loop**, sunk by
@@ -116,5 +143,6 @@ is needed to clean up after removing a road or an island.
 
 - [Detail Splines](/concepts/DetailSplines.md) — Mark and Sidewalk splines, and how their nodes magnetise onto the road.
 - [Landscape Attribute](/attributes/LandscapeAttribute.md) — vary the deformation along a road spline.
+- [The Road Snapshot](/concepts/RoadSnapshot.md) — what the `Generated Mesh` fit reads.
 - [Baking](/baking/BakeStaticMesh.md) — generate the road meshes that sit on the deformed Landscape.
 - [Zone Graph](/integrations/ZoneGraph.md) — another Pro integration driven from road lane data.

@@ -76,6 +76,10 @@ At the top of the panel a toggle switches the viewport between two views:
 
 ![The Schematic and Preview toggle with the build-status and update buttons at the top of the mode panel](/img/schematic-vs-preview.png)
 
+Every preview rebuild also refreshes the road's **[snapshot](/concepts/RoadSnapshot.md)** — the built road as data,
+which ZoneGraph, PCG and the landscape fit read. When any road's snapshot is out of date, a notice at the top right
+of the viewport offers a **Rebuild** button.
+
 ## Editing splines outside the mode
 
 The default **Spline** editor is always active, even when you are **not** in the Meta Road mode: select an `AMetaRoad`
@@ -91,6 +95,7 @@ on other actors are ignored. The Create tools always produce `AMetaRoad` actors 
 ## See also
 
 - [The MetaRoad Workflow](/concepts/Workflow.md) — the end-to-end authoring pipeline.
+- [The Road Snapshot](/concepts/RoadSnapshot.md) — what every build stores besides the preview mesh.
 - Create tools: [Draw Spline Tool](/create-tools/DrawSplineTool.md),
   [Roundabout Tool](/create-tools/RoundaboutTool.md) (Pro),
   [Intersection Tool](/create-tools/IntersectionTool.md) (Pro),

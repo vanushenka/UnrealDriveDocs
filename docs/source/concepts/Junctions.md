@@ -21,6 +21,19 @@ There are only two rules for linking:
 These two rules are sufficient to model any intersections or interchanges, even the most complex ones.  
 ![A complex junction modeled from several linked road splines](/img/junction.png)  
 
+## The interior of a junction
+
+The area a junction's linked splines enclose is **paved as a surface of its own**, not left as a gap the lanes
+cover. It takes the Zone Type named by `Island Zone Type` in the Drive Surface build settings — **`Undirected`** by
+default — so it gets its own material slot and its own texture frame rather than inheriting whichever lane happened
+to be nearest.
+
+That has three consequences worth knowing: assign a material to `Undirected` in
+[Project Settings](/concepts/RoadZones.md#zone-types-project-wide) or the interior comes out unassigned; the
+interior can carry its own [decal](/baking/Decals.md) via `Include Junction Interior`; and the
+[rut mask](/baking/Texturing.md#vertex-color) can fade wear out across it, since a junction middle has no rut
+direction at all.
+
 ## See also
 
 - [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping) — keep a junction's splines in one actor + `SubGroup` so they bake seamlessly.

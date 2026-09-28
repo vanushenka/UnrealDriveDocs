@@ -14,9 +14,16 @@ A **Zone Type** defines what a surface *is* and how it looks when baked. Zone Ty
 details).
 
 MetaRoad ships a built-in set — **Driving, Sidewalk, Shoulder, Border, Stop, Median, Parking, Biking, Restricted,
-Marking, Tram, Rail, Bus** — and you can add your own.
+Marking, Tram, Rail, Bus, Undirected** — and you can add your own.
 
 ![The built-in Road Zone Types listed in Project Settings](/img/zone-types.png)
+
+**Undirected** is a driveable surface that names no direction of travel — a junction's filled interior, a forecourt,
+a parking area. It is what the interior of a junction takes by default (`Island Zone Type` in the road's Drive
+Surface settings), and it has a material slot of its own, so the interior can be textured separately from the lanes
+that enter it. Give it a **Decal Material** if the [decal layer](/baking/Decals.md) should cover junctions too.
+
+<!-- ![A junction whose interior is textured with the Undirected zone type's own material](/img/undirected-junction.png) -->
 
 Each Zone Type stores:
 
@@ -25,12 +32,34 @@ Each Zone Type stores:
 | **Mesh Material** | Default material applied to this surface when [baking](/baking/BakeStaticMesh.md) |
 | **Decal Material** | Default decal material — leave empty and no decal is built for this type |
 | **Material Priority** | Where surfaces overlap, the triangle takes the material with the **highest** priority |
-| **Is Decal** | The zone is a flat overlay projected onto the road surface (adds no height) — for asphalt markings such as arrows and stop lines. *(Unrelated to Unreal's `UDecalComponent`.)* |
 | **Editor Color** / **Editor Material** | Color and preview material used only in the editor (Schematic view) |
 | **Description** | Free-text note |
 | **Override UV Density** / **UV Density** | Give this zone type its own texture density instead of the road-wide [Default UV Density](/baking/Texturing.md#uv-density) — e.g. finer paving on sidewalks than on asphalt. Absolute (UV per cm), it *replaces* the default rather than scaling it |
 
 ![Zone types shown on a road](/img/lane-types.png)
+
+### Surface Mode replaces Is Decal
+
+**Is Decal** used to live here, on the Zone Type. It is gone: whether a surface *defines the road's shape* is a
+property of the **surface**, not of what it is paved with — the same `Marking` zone can be a painted arrow on
+asphalt and a raised refuge island, and one flag on the type could not say both. It is now
+[Surface Mode](/baking/Overlays.md#surface-mode), set by whatever produces the surface, and it has three steps
+rather than two: `Overlay` additionally keeps the fill out of the road mesh entirely.
+
+```{important}
+**Breaking change in 3.3.0 — there is no migration.** Two things move in existing content:
+
+- a **looped zone fill** typed `Marking` — an arrow or a hatched area painted on asphalt — loads as `Surface`
+  and starts setting height, embossing a crease under itself. Set it to `Inlay` or `Overlay` by hand. It cannot
+  default the other way: the same field fills refuge islands and pedestrian platforms, which really are ground.
+  This is the `Surface Mode` in the **Looped Road Zone** group, and it is the same field on a
+  [mark spline](/create-tools/MarkSplineTool.md#looped-zone-fill) and on a **closed road spline** — check both.
+- a **lane** typed `Marking` (or a [Road Zone attribute](/attributes/RoadZoneAttribute.md) span naming it) is now
+  always `Surface`. A lane *is* the road surface where it lies.
+
+Crosswalks, mark-spline chevrons and stamps, and Polygon-attribute fills are unaffected — they default to
+`Overlay`, which is how they already behaved.
+```
 
 ## Road Zones (per surface)
 

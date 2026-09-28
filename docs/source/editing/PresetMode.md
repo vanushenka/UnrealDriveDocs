@@ -32,14 +32,16 @@ back to the actors, and **baking always uses each actor's committed settings** (
 
 The panel has two parts:
 
-- **Preset combo** (star icon) — its **Apply Preset** section lists every [Build Preset](/profiles/BuildPreset.md) in the
-  project; picking one copies its settings onto the working copy (the Preview updates immediately). Its **Manage**
-  section (**Save As New** / **Save to Selected**) creates or updates a [Build Preset](/profiles/BuildPreset.md) from the
-  current settings.
+- **Preset combo** (star icon) — its **Apply Preset** section is a filter box over every
+  [Build Preset](/profiles/BuildPreset.md) in the project. The box takes focus as the menu opens, and Enter applies
+  once one match is left. Picking one copies its settings onto the working copy (the Preview updates immediately).
+  Its **Manage** section (**Save As New** / **Save to Selected**) creates or updates a
+  [Build Preset](/profiles/BuildPreset.md) from the current settings.
 - **Build settings** — a details view of the working copy: the
   [triangulation parameters](/baking/Triangulation.md) plus one property set per mesh layer (surface, decals,
   sidewalks, curbs, marks, spline meshes, …). Editing here updates the Preview; with several actors selected the
-  values are multi-edited across them.
+  values are multi-edited across them. Its **search box** spans every section at once, which is the quickest way
+  to a property whose category you do not know.
 
 ![Adjusting build settings with the live Preview updating](/img/preset-live.gif)
 
@@ -50,7 +52,11 @@ shows its Accept/Cancel buttons:
 
 **Apply** writes the working settings into the selected road actors (**commit**). It is the only action
 that changes an actor, and it is separate from saving a preset asset. The button is greyed out when there is nothing
-to commit (no road actor selected). Leaving the Preset tile without applying simply discards the working copy.
+to commit (no road actor selected), and it marks the roads for a rebuild.
+
+Leaving the Preset tile without applying discards the working copy — but every road that was previewed comes back
+**out of date**, since the Preview built it from settings that were never committed. Rebuild them from the
+[out-of-date notice](/concepts/RoadSnapshot.md#keeping-it-up-to-date).
 
 ![The Apply bar at the bottom of the viewport while Preset mode is active](/img/preset-apply-bar.png)
 

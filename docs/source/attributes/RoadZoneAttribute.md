@@ -34,8 +34,13 @@ vertex at the same position, so no crack appears along the lane border.
 
 ```{note}
 **Schematic** repaints the stretch in the color of its `Zone Type`, so a key that changes only a material,
-priority or UV density looks unchanged there — switch to **Preview** to see it. ZoneGraph and the PCG node
-`GetRoadLaneData` also read the lane's **own** zone and ignore the override.
+priority or UV density looks unchanged there — switch to **Preview** to see it.
+```
+
+```{note}
+[ZoneGraph](/integrations/ZoneGraph.md#a-lane-that-changes-type-along-its-length) exports each stretch as its own
+lane, tagged by the stretch's own type. Whether an agent can drive from one into the next depends on the two
+types' tag masks sharing a bit.
 ```
 
 ```{tip}
@@ -47,4 +52,6 @@ toggle off.
 
 - [Attribute Mode](/editing/AttributeMode.md) — add and edit this attribute along a lane.
 - [Road Zones](/concepts/RoadZones.md) — what a Road Zone is and how its material is resolved.
+- [Zone Graph](/integrations/ZoneGraph.md#a-lane-that-changes-type-along-its-length) — how a stretch becomes its
+  own navigation lane.
 - [Section Mode](/editing/SectionMode.md) — the way to change the *kind* of a surface along a road.
