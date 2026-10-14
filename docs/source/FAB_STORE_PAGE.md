@@ -14,7 +14,7 @@ logical road graph.
 MetaRoad turns Unreal Engine into a procedural **road-network and HD-map editor**. You design roads interactively with
 splines in a dedicated editor mode, preview the result live, and bake actual `StaticMesh` geometry — drive surface,
 sidewalks, curbs, markings, guardrails, bridges and more — together with a logical lane graph for traffic and AI.
-The finished network then drives **PCG**: scatter props, foliage and crowds along the road or keep them off it, with
+The finished network then drives **PCG** *(Pro)*: scatter props, foliage and crowds along the road or keep them off it, with
 every point knowing which lane and surface it landed on.
 
 **Built for:** city digital twins · ADAS / autonomous-driving validation · games & cinematics · archviz.
@@ -35,7 +35,7 @@ every point knowing which lane and surface it landed on.
 
 **Attributes — the extension engine**
 - Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road).
-- **Sidewalk ramps / curb cuts** and **surface polygons** (arrows, stop lines, hatching). *(Pro)*
+- **Sidewalk ramps / curb cuts** and **surface polygons** (stop lines, hatching, any stamped shape). *(Pro)*
 - **Traffic lights** — place signal heads with the **Signal** attribute (vehicle or pedestrian, with OpenDRIVE type codes), then wire them into a **Traffic Controller** component: named phases, a per-signal Red / Red-Yellow / Green / Yellow state grid, and a looping runtime clock that plays in PIE and packaged builds.
 - Generate **meshes, components, or actors** along lanes.
 - **Loft** 2D cross-sections into bridges, tunnels, and retaining walls. *(Pro)*
@@ -111,7 +111,7 @@ use the road **graph** in-game (for example, to drive traffic).
 - `MetaRoadOSM` — Editor (OpenStreetMap import) *(Pro)*
 - `MetaRoadOpenDrive` — Editor (OpenDRIVE import and export) *(Pro)*
 
-**Number of C++ Classes:** 143 *(Pro; 91 in Free)*
+**Number of C++ Classes:** 140 *(Pro; 88 in Free)*
 **Number of Blueprints:** 21 *(Pro; 17 in Free, which ships without the lofting samples and the test fixtures)*
 **Supported Engine Versions:** 5.6, 5.7, 5.8
 **Network Replicated:** No
