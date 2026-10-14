@@ -34,7 +34,8 @@ every point knowing which lane and surface it landed on.
 - **Closed-loop splines** to fill areas — plazas, parking lots, intersection interiors.
 
 **Attributes — the extension engine**
-- Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road), plus sidewalk ramps / curb cuts and surface polygons (arrows, stop lines, hatching) *(Pro)*.
+- Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road).
+- **Sidewalk ramps / curb cuts** and **surface polygons** (arrows, stop lines, hatching). *(Pro)*
 - **Traffic lights** — place signal heads with the **Signal** attribute (vehicle or pedestrian, with OpenDRIVE type codes), then wire them into a **Traffic Controller** component: named phases, a per-signal Red / Red-Yellow / Green / Yellow state grid, and a looping runtime clock that plays in PIE and packaged builds.
 - Generate **meshes, components, or actors** along lanes.
 - **Loft** 2D cross-sections into bridges, tunnels, and retaining walls. *(Pro)*
@@ -56,6 +57,8 @@ every point knowing which lane and surface it landed on.
 **Integrations**
 - **ZoneGraph** AI-navigation data generation. *(Pro)*
 - **Landscape deformation** — carve and paint the Unreal landscape to follow your roads, or flatten the area enclosed by a closed detail spline. *(Pro)*
+- **OpenStreetMap import** — bring a real area's roads and junctions into the level, from an `.osm` / `.osm.pbf` file or an Overpass query. *(Pro)*
+- **OpenDRIVE import and export** — read an `.xodr` road network (CARLA, esmini, SUMO and others) into the level, and write the level's roads back as OpenDRIVE. *(Pro)*
 - **Eyes** — top-view pictures of the road network that you and an AI agent can read: every pixel names its road and lane, and dedicated views point at defects; in the editor, headless, or as an MCP server for agents. *(Pro)*
 - **Real-world map tiles** (OpenStreetMap, or a tile server of your own) for georeferenced building.
 - Compatible with the **City Sample** pack.
@@ -66,7 +69,7 @@ every point knowing which lane and surface it landed on.
 
 ## Free vs Pro
 
-Core road authoring and baking are **FREE**. **Pro** unlocks the advanced automated tools and integrations.
+Core road authoring, junctions (the Intersection tool too) and baking are **FREE**. **Pro** adds the Roundabout, Crosswalk and detail-spline tools, the advanced attributes and the integrations.
 
 Full breakdown: https://unrealdrive.readthedocs.io/en/latest/introduction/ProVsFree.html
 
@@ -89,7 +92,8 @@ use the road **graph** in-game (for example, to drive traffic).
 - Multi-lane model: asymmetric sections, per-lane zone types, offset/width curves, junctions, closed-loop fills
 - Automated Intersection tool
 - Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping — stamped shapes can carry holes *(Pro)*
-- Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators) — extensible in Blueprint or C++; lofted bridges & tunnels, landscape deformation, sidewalk ramps / curb cuts and surface polygons *(Pro)*
+- Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators) — extensible in Blueprint or C++
+- Lofted bridges & tunnels, landscape deformation, sidewalk ramps / curb cuts and surface polygons *(Pro)*
 - Traffic Controller component: phases, per-signal states and a looping runtime clock
 - Adjustable surface mesh density with a target edge length, in two modes (well-shaped triangles, or rows aligned to the road)
 - Bake to StaticMesh/SplineMesh + decals with materials, multi-channel UVs (UV0/UV1/UV2) and vertex colors; configurable output + auto-cleanup
@@ -107,8 +111,8 @@ use the road **graph** in-game (for example, to drive traffic).
 - `MetaRoadOSM` — Editor (OpenStreetMap import) *(Pro)*
 - `MetaRoadOpenDrive` — Editor (OpenDRIVE import and export) *(Pro)*
 
-**Number of C++ Classes:** 122
-**Number of Blueprints:** 20 *(Pro; 17 in Free, which ships without the lofting samples)*
+**Number of C++ Classes:** 143 *(Pro; 91 in Free)*
+**Number of Blueprints:** 21 *(Pro; 17 in Free, which ships without the lofting samples and the test fixtures)*
 **Supported Engine Versions:** 5.6, 5.7, 5.8
 **Network Replicated:** No
 **Supported Development Platforms:** Win64, Linux, macOS
