@@ -25,7 +25,8 @@ every point knowing which lane and surface it landed on.
 - Draw roads as splines and connect them into networks — one **Meta Road** editor mode with Create / Edit / Bake tile palettes.
 - **Live, non-destructive preview** — the road stays editable data until you bake; nothing is written to disk until you choose to.
 - Reshape the network as you go: **Split Spline** cuts a road spline in two at the clicked point, sections split full-width or per side, and lanes are added, deleted or reversed straight from the viewport context menu.
-- One-click tools for the common cases: **Intersections** (T / X / multi-lane), **Roundabouts**, **Crosswalks**, **Mark** splines (chevron islands, stripes, box-junction and guide-island fill patterns, stamped polygons) and **Sidewalk** splines — with **magnetic snapping** that makes a detail spline follow the road's own geometry exactly, through curb cuts, crossings and junction seams. *(Pro)*
+- One-click **Intersections** (T / X / multi-lane).
+- One-click tools for the common cases: **Roundabouts**, **Crosswalks**, **Mark** splines (chevron islands, stripes, box-junction and guide-island fill patterns, stamped polygons) and **Sidewalk** splines — with **magnetic snapping** that makes a detail spline follow the road's own geometry exactly, through curb cuts, crossings and junction seams. *(Pro)*
 
 **Rich road model**
 - Any number of lanes with **asymmetric sections** and per-lane types: driving, sidewalk, bicycle, bus, parking, tram, shoulder, and custom.
@@ -33,9 +34,10 @@ every point knowing which lane and surface it landed on.
 - **Closed-loop splines** to fill areas — plazas, parking lots, intersection interiors.
 
 **Attributes — the extension engine**
-- Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, sidewalk ramps, curb cuts, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road), and surface polygons (arrows, stop lines, hatching).
+- Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road), plus sidewalk ramps / curb cuts and surface polygons (arrows, stop lines, hatching) *(Pro)*.
 - **Traffic lights** — place signal heads with the **Signal** attribute (vehicle or pedestrian, with OpenDRIVE type codes), then wire them into a **Traffic Controller** component: named phases, a per-signal Red / Red-Yellow / Green / Yellow state grid, and a looping runtime clock that plays in PIE and packaged builds.
-- Generate **meshes, components, or actors** along lanes, or **loft** 2D cross-sections into bridges, tunnels, and retaining walls.
+- Generate **meshes, components, or actors** along lanes.
+- **Loft** 2D cross-sections into bridges, tunnels, and retaining walls. *(Pro)*
 - Add **your own attribute types** in Blueprint (no C++) or C++ — they appear automatically, with no changes to the core plugin.
 
 **Baking & export**
@@ -54,7 +56,8 @@ every point knowing which lane and surface it landed on.
 **Integrations**
 - **ZoneGraph** AI-navigation data generation. *(Pro)*
 - **Landscape deformation** — carve and paint the Unreal landscape to follow your roads, or flatten the area enclosed by a closed detail spline. *(Pro)*
-- **Real-world map tiles** (Google Maps / OSM / Bing) for georeferenced building.
+- **Eyes** — top-view pictures of the road network that you and an AI agent can read: every pixel names its road and lane, and dedicated views point at defects; in the editor, headless, or as an MCP server for agents. *(Pro)*
+- **Real-world map tiles** (OpenStreetMap, or a tile server of your own) for georeferenced building.
 - Compatible with the **City Sample** pack.
 
 **Reusable content & API**
@@ -84,8 +87,9 @@ use the road **graph** in-game (for example, to drive traffic).
 **Features:**
 - Spline-based road-network editor with a live mesh preview; split a spline or a section anywhere in the network
 - Multi-lane model: asymmetric sections, per-lane zone types, offset/width curves, junctions, closed-loop fills
-- Automated Intersection / Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping — stamped shapes can carry holes *(Pro)*
-- Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators), lofted bridges & tunnels, landscape deformation, sidewalk ramps, curb cuts, surface polygons — extensible in Blueprint or C++
+- Automated Intersection tool
+- Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping — stamped shapes can carry holes *(Pro)*
+- Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators) — extensible in Blueprint or C++; lofted bridges & tunnels, landscape deformation, sidewalk ramps / curb cuts and surface polygons *(Pro)*
 - Traffic Controller component: phases, per-signal states and a looping runtime clock
 - Adjustable surface mesh density with a target edge length, in two modes (well-shaped triangles, or rows aligned to the road)
 - Bake to StaticMesh/SplineMesh + decals with materials, multi-channel UVs (UV0/UV1/UV2) and vertex colors; configurable output + auto-cleanup
@@ -96,11 +100,15 @@ use the road **graph** in-game (for example, to drive traffic).
 **Code Modules:**
 - `MetaRoad` — Runtime
 - `MetaRoadMeshBuild` — Runtime (the mesh build, so a game can build a road)
+- `MetaRoadFormat` — Runtime (the MR Network document, `.mrn`)
 - `MetaRoadEditor` — Editor
 - `MetaRoadPCG` — Runtime (PCG integration) *(Pro)*
+- `MetaRoadEyes` — Editor (the eyes) *(Pro)*
+- `MetaRoadOSM` — Editor (OpenStreetMap import) *(Pro)*
+- `MetaRoadOpenDrive` — Editor (OpenDRIVE import and export) *(Pro)*
 
 **Number of C++ Classes:** 122
-**Number of Blueprints:** 20 *(Pro; the arrow and lofting libraries are stripped from Free)*
+**Number of Blueprints:** 20 *(Pro; 17 in Free, which ships without the lofting samples)*
 **Supported Engine Versions:** 5.6, 5.7, 5.8
 **Network Replicated:** No
 **Supported Development Platforms:** Win64, Linux, macOS
