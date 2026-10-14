@@ -70,8 +70,8 @@
   - Roads are now **`AMetaRoad`** actors
   - **Spline grouping** — group a road's splines so they bake into one seamless mesh; added road underside generation
   - Added a segment **sampler** mode for generative attributes (by segment length / between keys)
-  - Landscape improvements and smoother meshes on sharp spline curvature
-  - Fixes: looped road marks, SVG-imported polygons, loft cap normals
+  - Landscape improvements *(Pro)* and smoother meshes on sharp spline curvature
+  - Fixes: looped road marks, SVG-imported polygons *(Pro)*, loft cap normals *(Pro)*
 
 ## v2.7.0
   - New **Chevron Marking Tool** *(Pro)* — chevron guide-island markings (now the [Mark Spline Tool](/create-tools/MarkSplineTool.md))
@@ -112,7 +112,7 @@
 ### Minor
   - **Per-point tangent modes on detail splines** *(Pro)* — `Auto`, `Aligned` and `Broken` in a unified **Spline Point Type** list, a matching **Tangent Type** on the draw tools, and a `Chord Tolerance (cm²)` driving the spline's sampling
   - **[Curb Cuts](/attributes/CurbCutAttribute.md) and [Sidewalk Height](/attributes/SidewalkHeightAttribute.md) on sidewalk island rings** — a curb cut *(Pro)* can now sit on the center line of a closed sidewalk island, where a new `Depth` replaces `Alpha`; a Sidewalk Height key there now lifts the island instead of leaving it flat
-  - **Landscape** — Mark and Sidewalk splines *(Pro)* gained the [Landscape](/integrations/Landscape.md) group and flatten the area inside their closed loop. `Landscape Side Offset` lost its zero minimum here, on the road spline and on the [Landscape attribute](/attributes/LandscapeAttribute.md), so a negative value narrows the band inward
+  - **Landscape** *(Pro)* — Mark and Sidewalk splines gained the [Landscape](/integrations/Landscape.md) group and flatten the area inside their closed loop. `Landscape Side Offset` lost its zero minimum here, on the road spline and on the [Landscape attribute](/attributes/LandscapeAttribute.md), so a negative value narrows the band inward
   - New **[Split Spline](/editing/SectionMode.md)** — right-click a section to cut a road spline in two. The second half becomes a new spline on the same actor, taking the connections of the lanes that moved with it. Closed loops are not supported
   - **Schematic view LOD** — the schematic thins out with distance and stops drawing past a cull threshold, tuned in **Project Settings → Plugins → Meta Road Editor → Performance**. A new `Road Always Visible` toggle in [Visibility](/misc/Visibility.md) draws roads outside the Meta Road mode
   - **[Generate attribute](/attributes/GenerateAttributes.md) Blueprint API** — the new `Add Generated Component` node creates a component per call, so a descriptor can emit one per segment; `Begin` / `End Generate Asset` now fire once per output actor
@@ -180,7 +180,7 @@
   - **[Pick the roads once for the whole graph](/integrations/PCG.md#choosing-the-roads-once)** *(Pro)* — a road node can take its actors from a pin instead of its own Actor Selector. Set **Actor Filter** to **From Input**, wire one `Get Road Info` into the rest, and the whole graph follows one selection. **Project To Road** gained a **Roads** pin for the same purpose, and its Actor Selector is now driveable from a graph parameter like every other road node's
   - **New PCG node: [Spawn Road Decal Mesh](/integrations/PCG.md#spawn-road-decal-mesh)** *(Pro)* — spawns a generated mesh onto the road with the settings a decal needs: no shadow, no collision, receives no decals, and **its own material**. The engine's own spawner exposes none of these, so a patch laid on the road used to arrive as the same asphalt as its surroundings, casting a shadow nobody asked for
   - **New PCG node: [Assign Road Patch Variants](/integrations/PCG.md#assign-road-patch-variants)** *(Pro)* — scattered patches are cut out of the road as one mesh, so they all looked identical. This gives every separate patch one look drawn at random from a weighted list, as a vertex colour (one material that varies itself, plus a per-patch random in the alpha) or as its own material slot. The look follows **where** a patch is, so adding one does not change the others
-  - **[Project To Road finds dropped curbs](/attributes/CurbCutAttribute.md#finding-the-ramp-from-pcg)** — two new columns, `bOnRamp` and `DistanceToCurbCut`. A [curb cut](/attributes/CurbCutAttribute.md) is far shorter than the spacing a lane is sampled at, so no height query could find one; the road now records each cut and answers directly. Use it to keep bollards and planters off a wheelchair ramp
+  - **[Project To Road finds dropped curbs](/attributes/CurbCutAttribute.md#finding-the-ramp-from-pcg)** *(Pro)* — two new columns, `bOnRamp` and `DistanceToCurbCut`. A [curb cut](/attributes/CurbCutAttribute.md) is far shorter than the spacing a lane is sampled at, so no height query could find one; the road now records each cut and answers directly. Use it to keep bollards and planters off a wheelchair ramp
   - **New `Lane From Surface` on [Project To Road](/integrations/PCG.md)** *(Pro)* — the road now stores which lane, junction interior or feature actually paved each triangle, so the node can report that instead of guessing from the nearest center line. The guess is least reliable exactly at a seam, where two lanes are equally close. **Off by default on purpose:** it is a different answer, not a fix, and on a junction about a tenth of the paved area reports a different lane with it on — so existing graphs keep scattering as they did until you tick it
 
 ### Fixes
@@ -198,7 +198,7 @@
   - Fixed: **spline-mesh segments cracked at their joints** on roads whose curvature changes, every `Length Of Segment`. Both sides of a joint now share one frame
   - Fixed *(Pro)*: **points scattered onto a pavement through `Get Road Surface` sank by a curb** — the surface now carries the curb lift, per triangle, so the carriageway beside it is not ramped
   - Fixed *(Pro)*: **`Get Road Surface` filtered by `Undirected` dropped every junction interior**, and `Project To Road` named the wrong zone standing in one. The interior was recorded under the first driving lane's zone instead of the road's `Island Zone Type`
-  - Fixed: **`Project To Road` reported the offset along the road of the previous sample** for points between two samples — up to half the sampling spacing out. Heights were unaffected; on a junction about a twelfth of the points also change which lane they report
+  - Fixed *(Pro)*: **`Project To Road` reported the offset along the road of the previous sample** for points between two samples — up to half the sampling spacing out. Heights were unaffected; on a junction about a twelfth of the points also change which lane they report
   - Fixed: **a pavement queried from Blueprint came back a curb too low at its edges**, and ramped across its width, on roads storing no surface — `Use With PCG` off and no `Generated Mesh` fit
   - Fixed: **Draw Boundaries showed a roundabout as a filled disc** — the overlay drew a set of contours with the holes deleted, while every reader saw the ring
   - Fixed: the **Preset sub-mode froze the snapshot of every previewed road** until the level was reloaded

@@ -2,8 +2,8 @@
 
 Every build of a road — the live **Preview**, a **Bake**, the **Update** button — also stores a compact description
 of the **built** road on the `AMetaRoad` actor: the **Road Snapshot**. It is the road *as data*: where the lanes and
-the edges actually are on the finished surface, heights included. ZoneGraph, the PCG nodes, the landscape fit and
-Blueprint's road projection all read it. None of them read the meshes, and none of them need a bake.
+the edges actually are on the finished surface, heights included. Blueprint's road projection reads it, and so do ZoneGraph, the PCG nodes and the landscape
+fit, which are Pro. None of them read the meshes, and none of them need a bake.
 
 ```{image} /img/road-snapshot-flow.svg
 :align: center
@@ -20,11 +20,11 @@ sub-groups:
 |---------|------|---------|
 | **Lane lines** | Three lines per lane — inner edge, center, outer edge — with the lane's zone, direction and offset along the road | [Get Road Lane Data](/integrations/PCG.md), [ZoneGraph](/integrations/ZoneGraph.md), Project To Road |
 | **Outer contours** | The outline of the whole paved area, holes included — one ring for a whole junction | Get Road Boundary, ZoneGraph, `Distance To Edge` |
-| **Surface** | The road's own triangulation, with the zone of every triangle and the curb lift | Get Road Surface, heights in Project To Road, the [Generated Mesh landscape fit](/integrations/Landscape.md#fit-mode) *(Pro)* |
+| **Surface** | The road's own triangulation, with the zone of every triangle and the curb lift | Get Road Surface, heights in Project To Road, the [Generated Mesh landscape fit](/integrations/Landscape.md#fit-mode) |
 | **Owners** | Which lane, junction interior or feature actually paved each triangle — the build's own answer, not a guess from the nearest center line | Project To Road, with `Lane From Surface` ticked |
-| **Curb cuts** | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are and how far each reaches along the road | `On Ramp` and `Distance To Curb Cut` in Project To Road |
+| **Curb cuts** *(Pro)* | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are and how far each reaches along the road | `On Ramp` and `Distance To Curb Cut` in Project To Road |
 
-The lane lines and the contours are always stored, and so are the curb cuts — they are a handful of numbers per
+The lane lines and the contours are always stored, and so are the curb cuts *(Pro)* — they are a handful of numbers per
 road. The surface and the owners are stored when the actor declares a reader for them — `Use With PCG` (on by
 default) or `Fit Mode = Generated Mesh` *(Pro)* — because it is the big part: a few hundred kilobytes per road.
 ZoneGraph is not one of them: it reads the lane lines and the contours, which every snapshot carries.

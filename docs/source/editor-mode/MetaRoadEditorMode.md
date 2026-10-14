@@ -102,7 +102,7 @@ on other actors are ignored. The Create tools always produce `AMetaRoad` actors 
   [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) (Pro),
   [Mark Spline Tool](/create-tools/MarkSplineTool.md) (Pro),
   [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) (Pro).
-- [Detail Splines](/concepts/DetailSplines.md) — the Mark/Sidewalk splines and their magnetism.
+- [Detail Splines](/concepts/DetailSplines.md) (Pro) — the Mark/Sidewalk splines and their magnetism.
 - Edit sub-modes: [Spline Mode](/editing/SplineMode.md), [Section Mode](/editing/SectionMode.md),
   [Offset Mode](/editing/OffsetMode.md), [Width Mode](/editing/WidthMode.md),
   [Attribute Mode](/editing/AttributeMode.md), [Preset Mode](/editing/PresetMode.md).

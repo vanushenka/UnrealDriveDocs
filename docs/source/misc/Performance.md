@@ -75,7 +75,7 @@ large network readable in the range where the lines would be sub-pixel anyway.
 The view LOD is applied by the schematic drawing itself, so it covers:
 
 - **Road splines** — lane fills, lane and section boundary lines, and the direction arrow of the selected spline.
-- **Crosswalks** — the outline and the orange center line drop at the simplified level; the semi-transparent stripe
+- **Crosswalks** *(Pro)* — the outline and the orange center line drop at the simplified level; the semi-transparent stripe
   fill stays until the component is culled.
 - **Mark and Sidewalk detail spline previews** *(Pro)* — the outline, the curb-cut windows and the green magnetic
   dashes. The outline is only dropped when a filled shape will still be drawn in its place, so a spline that has

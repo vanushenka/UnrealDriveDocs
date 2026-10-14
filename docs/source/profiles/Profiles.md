@@ -16,7 +16,7 @@ A set of default profiles ships at **/MetaRoad/DefaultPreset**; keep it unchange
 | [Road Profile](/profiles/RoadProfile.md) | The lane layout a new road starts with |
 | [Curb Profile](/profiles/CurbProfile.md) | Curb material + geometry for sidewalk lanes |
 | [Mark Profile](/profiles/MarkProfile.md) | A road-marking strip (type, size, color) |
-| [Attribute Profile](/profiles/AttributeProfile.md) | A custom lane-attribute type (Generate / Spline Mesh / Component / Actor / Lofting) |
+| [Attribute Profile](/profiles/AttributeProfile.md) | A custom lane-attribute type (Generate / Spline Mesh / Component / Actor / Lofting *(Pro)*) |
 | [Polygon Profile](/profiles/PolygonProfile.md) (Pro) | Reusable 2D polygon shapes for lane overlays |
 
 Most profiles open a **dedicated editor** when you double-click them — described on each profile's page. Many can also be

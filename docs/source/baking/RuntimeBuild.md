@@ -77,7 +77,7 @@ really is the intent.
 ## After the build
 
 - **Blueprint** — [Make Road Projector](/concepts/RoadSnapshot.md#in-a-packaged-game) on the new road to query
-  the surface, or the PCG nodes *(Pro)*.
+  the surface; in a PCG graph, the PCG nodes *(Pro)* read it.
 - **C++** — `FMetaRoadDelegates::OnRoadSnapshotCommittedDelegate` fires once per built road; subscribe to it to
   regenerate whatever depends on the surface.
 
