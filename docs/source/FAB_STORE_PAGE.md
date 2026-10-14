@@ -110,6 +110,8 @@ use the road **graph** in-game (for example, to drive traffic).
 - `MetaRoadEyes` — Editor (the eyes) *(Pro)*
 - `MetaRoadOSM` — Editor (OpenStreetMap import) *(Pro)*
 - `MetaRoadOpenDrive` — Editor (OpenDRIVE import and export) *(Pro)*
+- `MetaRoadTests` — Editor (the automation tests) *(Pro)*
+- `MetaRoadRuntimeTests` — UncookedOnly (the automation tests of the runtime API) *(Pro)*
 
 **Number of C++ Classes:** 140 *(Pro; 88 in Free)*
 **Number of Blueprints:** 21 *(Pro; 17 in Free, which ships without the lofting samples and the test fixtures)*
