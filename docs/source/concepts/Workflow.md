@@ -43,11 +43,11 @@ Three tools create road splines:
 
 - **[Draw Spline Tool](/create-tools/DrawSplineTool.md)** — the universal way; draw any spline and connect them by hand.
   Complex or non-standard interchanges are built here.
-- **[Intersection Tool](/create-tools/IntersectionTool.md)** *(Pro)* — a shortcut that generates and connects junction
+- **[Intersection Tool](/create-tools/IntersectionTool.md)** — a shortcut that generates and connects junction
   splines from road ends.
 - **[Roundabout Tool](/create-tools/RoundaboutTool.md)** *(Pro)* — a shortcut for a circular road.
 
-The Pro tools are just faster ways to produce ordinary splines — there is no special "intersection" or "roundabout"
+Both are just faster ways to produce ordinary splines — there is no special "intersection" or "roundabout"
 object underneath.
 
 ![A straight road, a T-junction, a roundabout and an overpass, each built from ordinary connected splines](/img/road-elements.png)  

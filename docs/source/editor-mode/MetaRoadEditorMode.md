@@ -17,13 +17,13 @@ The categories, in order (**Create** is the default when the mode opens):
 
 ![The Create category tiles in the Meta Road mode panel](/img/create-panel.png)
 
-Interactive tools that place new roads. (All except **Spline** are Pro.)
+Interactive tools that place new roads. (All except **Spline** and **Intersection** are Pro.)
 
 | Tile | Creates |
 |------|---------|
 | **Spline** | A new road spline (`URoadSplineComponent`) drawn on a surface — see [Draw Spline Tool](/create-tools/DrawSplineTool.md) |
 | **Roundabout** (Pro) | A circular roundabout road — see [Roundabout Tool](/create-tools/RoundaboutTool.md) |
-| **Intersection** (Pro) | A junction linking several roads — see [Intersection Tool](/create-tools/IntersectionTool.md) |
+| **Intersection** | A junction linking several roads — see [Intersection Tool](/create-tools/IntersectionTool.md) |
 | **Crosswalk** (Pro) | A pedestrian crossing on the selected road — see [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
 | **Mark** (Pro) | A mark spline — chevron islands, stripes, marking fills — see [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
 | **Sidewalk** (Pro) | A sidewalk spline — raised surface + curb — see [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
@@ -98,7 +98,7 @@ on other actors are ignored. The Create tools always produce `AMetaRoad` actors 
 - [The Road Snapshot](/concepts/RoadSnapshot.md) — what every build stores besides the preview mesh.
 - Create tools: [Draw Spline Tool](/create-tools/DrawSplineTool.md),
   [Roundabout Tool](/create-tools/RoundaboutTool.md) (Pro),
-  [Intersection Tool](/create-tools/IntersectionTool.md) (Pro),
+  [Intersection Tool](/create-tools/IntersectionTool.md),
   [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) (Pro),
   [Mark Spline Tool](/create-tools/MarkSplineTool.md) (Pro),
   [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) (Pro).

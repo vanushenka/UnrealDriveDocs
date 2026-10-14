@@ -37,5 +37,5 @@ direction at all.
 ## See also
 
 - [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping) — keep a junction's splines in one actor + `SubGroup` so they bake seamlessly.
-- [Intersection Tool](/create-tools/IntersectionTool.md) *(Pro)* — generate and wire a junction from road ends automatically.
+- [Intersection Tool](/create-tools/IntersectionTool.md) — generate and wire a junction from road ends automatically.
 - [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) — a hands-on walkthrough.

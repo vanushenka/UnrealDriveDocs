@@ -2,14 +2,10 @@
 
 This is **part 3 of the Quick Start**. Here you build the same kind of T-junction as
 [part 2](/getting-started/QuickStartTJunctionManual.md), but let the **[Intersection Tool](/create-tools/IntersectionTool.md)**
-*(Pro)* wire it for you — it creates the junction splines and connects all the lanes automatically.
+wire it for you — it creates the junction splines and connects all the lanes automatically.
 
 ```{container} qs-nav
 **Quick Start series:** 1. [Create a Road](/getting-started/QuickStart.md) → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → **3. Build a T-Junction with the Intersection Tool** *(you are here)*
-```
-
-```{note}
-**Prerequisite:** the [Intersection Tool](/create-tools/IntersectionTool.md) is a **Pro** feature.
 ```
 
 ## How the tool thinks

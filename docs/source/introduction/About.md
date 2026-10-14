@@ -25,8 +25,9 @@ interactively — draw, edit, preview, bake — and get real, game-ready meshes 
 
 ## Free vs Pro
 
-Core authoring and baking are in the Free version; advanced tools (Intersection, Roundabout, Crosswalk, Mark,
-Sidewalk), ZoneGraph, Landscape support, and several attributes are Pro — see [Pro vs Free](/introduction/ProVsFree.md).
+Core authoring, junctions (the Intersection tool too) and baking are in the Free version; the Roundabout, Crosswalk,
+Mark and Sidewalk tools, ZoneGraph, PCG, Landscape support, the OpenStreetMap and OpenDRIVE imports, the eyes and several
+attributes are Pro — see [Pro vs Free](/introduction/ProVsFree.md).
 
 ## Good to know
 
