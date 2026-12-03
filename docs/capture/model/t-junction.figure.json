@@ -1,0 +1,14 @@
+{
+  "network": "t-junction.mrn",
+  "frame": {"box": [-32, -8, 32, 26]},
+  "width": 980,
+  "draw": ["lanes", "inside", "lane-lines", "reference-line", "seams", "direction-arrows"],
+  "labels": [
+    {"target": "j:ef4923a4/r:36547386@hi", "side": "right", "title": "Seam",
+     "text": ["where the junction meets a road:", "a road's end or a cut across it"]},
+    {"target": "j:ef4923a4", "side": "bottom", "title": "Inside roads",
+     "text": ["the turns and the ways through", "that MetaRoad builds"]},
+    {"target": [-24, 1.75], "side": "left", "title": "Approach",
+     "text": ["an ordinary road", "outside the junction"]}
+  ]
+}

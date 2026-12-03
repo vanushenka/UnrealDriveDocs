@@ -1,0 +1,14 @@
+{
+  "network": "road-sections.mrn",
+  "frame": {"fit": 1},
+  "width": 980,
+  "draw": ["lanes", "lane-lines", "reference-line", "section-boundaries", "lane-numbers", "direction-arrows"],
+  "labels": [
+    {"target": [8, 0], "side": "bottom", "title": "Reference line",
+     "text": ["the road's spline; lanes are", "counted outwards from it"]},
+    {"target": "r:e9721867/1@lo", "side": "top", "title": "Section boundary",
+     "text": ["a new section starts: the lanes", "on each side may change here"]},
+    {"target": "r:e9721867/1/R2", "side": "bottom", "title": "Lane added",
+     "text": ["R2 is born at width 0 and widens;", "the sidewalk becomes R3"]}
+  ]
+}

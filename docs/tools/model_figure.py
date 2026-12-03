@@ -1,0 +1,667 @@
+"""Model figures of the user docs: a top view of a small MR Network document (`.mrn`) as a clean SVG with labels.
+
+    python model_figure.py <name>.figure.json [--plugin <MetaRoad plugin folder>] [--out <file.svg>]
+
+The spec (`<name>.figure.json`, beside its `.mrn`):
+
+    {
+      "network": "<name>.mrn",
+      "frame": {"box": [west, south, east, north]} | {"fit": <margin m>} | {"at": "<address>", "margin": <m>},
+      "width": 980,
+      "draw": ["lanes", "lane-lines", "reference-line", "section-boundaries", "lane-numbers", "direction-arrows",
+               "seams", "inside", "movements", "lane-arrows"],
+      "highlight": ["<address>", ...],
+      "labels": [{"target": "<address>" | [east, north], "title": "...", "text": ["...", "..."],
+                  "side": "left" | "right" | "top" | "bottom"}]
+    }
+
+Everything about the network -- reading the document, the lanes' edges in metres, section boundaries, seams, the inside's
+roads, movements, addresses -- is the eyes' (`metaroad_eyes`, Python of the MetaRoad plugin, found by `--plugin` or the
+environment variable METAROAD_PLUGIN). This file adds only the look of the docs' picture standard (docs/IMAGES.md,
+"Diagrams and model figures"), the placing of labels and the writing of the SVG. The same spec gives the same bytes.
+
+A layer a document cannot give is refused in one line with exit code 1, never drawn half: `movements` and `lane-arrows`
+need the block `junction.movements` a document gets only from the editor; `inside` over a junction with no inside needs
+`junction.firstPlace` (the eyes' outline of where a record is).
+"""
+
+import argparse
+import json
+import math
+import os
+import sys
+
+# -- the canvas and the type (IMAGES.md: a 980 px canvas, title 15 px semibold, text 12.5 px) --------------------------------
+REFERENCE_WIDTH_PX = 980        # every pixel size below is at this canvas width and scales with the spec's `width`
+FONT_FAMILY = 'Segoe UI, system-ui, sans-serif'
+TITLE_PX = 15.0
+TEXT_PX = 12.5
+LANE_NUMBER_PX = 11.0
+TITLE_TO_TEXT_PX = 19.0         # baseline of the title to the first line of text
+TEXT_LINE_PX = 16.0             # baseline to baseline of the text lines
+TITLE_CHAR_EM = 0.56            # mean advance of a semibold character, in ems: the width a label is given
+TEXT_CHAR_EM = 0.52             # the same of a regular character
+LABEL_ASCENT_EM = 0.75          # a title's height above its baseline, in ems
+TITLE_MIDDLE_EM = 0.32          # the middle of a title's lower-case letters above its baseline, where a leader ends
+TEXT_DESCENT_EM = 0.3           # below the last baseline of a label
+LANE_NUMBER_DROP_EM = 0.36      # a lane number's baseline below the lane's middle, to centre it
+CARD_PAD_PX = 14.0              # white card around everything
+GUTTER_GAP_PX = 34.0            # from the map's edge to a label in its gutter (the leader's elbow lives here)
+LABEL_GAP_PX = 14.0             # the least room between two labels of one side
+LEADER_STUB_PX = 12.0           # the leader's last, level run into a side label
+LEADER_TO_TEXT_PX = 6.0         # from the leader's end to the label's text
+LEADER_SLANT_PX = 26.0          # a top or bottom label stands this far right of its target, so its leader slants
+LEADER_WIDTH_PX = 1.1
+DOT_RADIUS_PX = 2.6
+MAX_LABELS = 6
+MAX_TEXT_LINES = 2
+SIDES = ('left', 'right', 'top', 'bottom')
+
+# -- the palette (IMAGES.md: the editor's own colours) -------------------------------------------------------------------------
+WHITE = '#ffffff'
+INK = '#1f2733'
+INK_SECONDARY = '#5b6470'
+ACCENT = '#1b6ca8'              # the site's brand colour (docs/source/conf.py, color-brand-primary)
+ZONE_FILL = {'Driving': '#7fb2e8', 'Sidewalk': '#8cc79a'}
+REFERENCE_LINE = '#e8559a'
+SEAM = '#f08a1c'
+INSIDE_FILL = {'built': '#4fae69', 'assembled': '#8a63c9', 'none': '#9aa3ad'}
+INSIDE_WALK_FILL = {'built': '#3f9558', 'assembled': '#7352b0'}     # a sidewalk of the inside, a shade darker
+DIM_OPACITY = 0.35              # what a highlight leaves out
+
+# -- strokes and marks, px at the reference width ------------------------------------------------------------------------------
+LANE_LINE_PX = 1.2
+LANE_LINE_DASH = (9.0, 7.0)
+LANE_LINE_OPACITY = 0.9
+REFERENCE_LINE_PX = 1.6
+BOUNDARY_PX = 1.4
+BOUNDARY_DASH = (5.0, 4.0)
+SEAM_PX = 5.0
+MOVEMENT_PX = 2.2
+HIGHLIGHT_OUTLINE_PX = 2.0
+FILL_SEAL_PX = 1.0
+DIRECTION_ARROW_LONG_PX = 14.0  # a direction arrow's length along the lane
+DIRECTION_ARROW_WIDE_PX = 10.0
+DIRECTION_ARROW_MIN_LANE_PX = 60.0   # a lane piece shorter than this on the canvas gets no direction arrow
+DIRECTION_ARROWS_AT = (0.2, 0.8)     # where along a lane piece its direction arrows stand (its number is at the middle)
+LANE_TARGET_AT = 0.65                # where along its longest piece a label's leader ends on a lane
+LANE_ARROW_LONG_PX = 22.0       # a lane arrow's stem and branches, before the junction
+LANE_ARROW_SETBACK_PX = 10.0    # from the lane's end to the arrow's tip
+LANE_ARROW_PX = 2.2
+LANE_NUMBER_ROOM_PX = 12.0      # the least width of a lane on the canvas its number is written in
+COORDINATE_PLACES = 2           # an SVG coordinate's decimals
+
+# Zones a lane line is drawn between (two neighbours both of one of them) and a direction arrow is drawn on.
+TRAFFIC_ZONES = ('Driving',)
+# Records that are a seam alone, where a road goes on (MR Network's derived `junction.kind`): no inside to tint, no
+# movements or lane arrows of a junction.
+SEAM_ONLY_KINDS = ('link',)
+# Records whose movements need an inside: one without is a junction not built (a `direct` record joins its roads at seams).
+INSIDE_KINDS = ('junction',)
+# The layers a spec may draw, in the order they are painted.
+LAYERS = ('lanes', 'inside', 'lane-lines', 'reference-line', 'section-boundaries', 'seams', 'movements', 'lane-arrows',
+          'direction-arrows', 'lane-numbers')
+SPEC_SUFFIX = '.figure.json'
+SPEC_KEYS = {'network', 'frame', 'width', 'draw', 'highlight', 'labels'}
+LABEL_KEYS = {'target', 'title', 'text', 'side'}
+# The movements' `turn` (MR Network: straight, left, right, uTurn) as a lane arrow's branch: points along the travel (u)
+# and to its left (v), in lane-arrow lengths, from the stem's top.
+TURN_BRANCH = {
+    'straight': ((0.0, 0.0), (0.55, 0.0)),
+    'left': ((0.0, 0.0), (0.25, 0.05), (0.35, 0.4)),
+    'right': ((0.0, 0.0), (0.25, -0.05), (0.35, -0.4)),
+    'uTurn': ((0.0, 0.0), (0.2, 0.0), (0.25, 0.2), (0.05, 0.35), (-0.25, 0.35)),
+}
+ARROW_HEAD_LONG = 0.22          # a lane arrow's head, in lane-arrow lengths
+ARROW_HEAD_WIDE = 0.16
+
+
+class Refused(Exception):
+    """A spec or a document this tool cannot draw: one line, said as it is."""
+
+
+def eyes_from(plugin):
+    """The eyes' modules, from the plugin's Content/Python (and its project's installed packages, where present)."""
+    if not plugin:
+        raise Refused('no MetaRoad plugin named: give --plugin <folder> or set METAROAD_PLUGIN')
+    python = os.path.join(plugin, 'Content', 'Python')
+    if not os.path.isdir(os.path.join(python, 'metaroad_eyes')):
+        raise Refused('%s holds no metaroad_eyes under Content/Python' % plugin)
+    packages = os.path.join(plugin, '..', '..', 'Saved', 'MetaRoad', 'Eyes', 'Python', 'site-packages')
+    for path in (python, os.path.normpath(packages)):
+        if os.path.isdir(path) and path not in sys.path:
+            sys.path.insert(0, path)
+    import metaroad_eyes.features as features
+    import metaroad_eyes.frame as frame
+    import metaroad_eyes.network as network
+    import metaroad_eyes.places as places
+    import metaroad_eyes.render_selection as selection
+    import metaroad_eyes.spec as spec
+    from metaroad_eyes.refusal import InWords
+    return argparse.Namespace(features=features, frame=frame, network=network, places=places, selection=selection,
+                              spec=spec, InWords=InWords)
+
+
+# -- the spec -------------------------------------------------------------------------------------------------------------------
+
+def read_spec(path):
+    with open(path, encoding='utf-8') as f:
+        spec = json.load(f)
+    unknown = sorted(set(spec) - SPEC_KEYS)
+    if unknown:
+        raise Refused('%s: unknown member(s) %s -- a spec holds %s' % (path, ', '.join(unknown), ', '.join(sorted(SPEC_KEYS))))
+    if 'network' not in spec or 'frame' not in spec:
+        raise Refused('%s: a spec names its `network` and its `frame`' % path)
+    bad = [d for d in spec.get('draw', []) if d not in LAYERS]
+    if bad:
+        raise Refused('%s: unknown layer(s) %s -- the layers are %s' % (path, ', '.join(bad), ', '.join(LAYERS)))
+    labels = spec.get('labels', [])
+    if len(labels) > MAX_LABELS:
+        raise Refused('%s: %d labels -- a figure holds %d at most (IMAGES.md); make it two figures'
+                      % (path, len(labels), MAX_LABELS))
+    for i, label in enumerate(labels):
+        where = '%s: label %d' % (path, i + 1)
+        if set(label) - LABEL_KEYS or not {'target', 'title', 'side'} <= set(label):
+            raise Refused('%s holds target, title, side and an optional text, not %s' % (where, ', '.join(sorted(label))))
+        if label['side'] not in SIDES:
+            raise Refused('%s: side %r is one of %s' % (where, label['side'], ', '.join(SIDES)))
+        text = label.get('text', [])
+        if isinstance(text, str) or len(text) > MAX_TEXT_LINES:
+            raise Refused('%s: text is a list of at most %d lines' % (where, MAX_TEXT_LINES))
+    return spec
+
+
+def area_of(spec, net, eyes):
+    """The frame's box in metres: as given, the whole network grown by a margin, or the box of an address grown by one."""
+    frame = spec['frame']
+    if 'box' in frame:
+        return tuple(float(v) for v in frame['box'])
+    if 'fit' in frame:
+        w, s, e, n = eyes.features.network_extent(net)
+        grow = float(frame['fit'])
+    elif 'at' in frame:
+        (w, s, e, n), _ = eyes.frame.extent_of(net, frame['at'])
+        grow = float(frame.get('margin', 0.0))
+    else:
+        raise Refused('the frame is {"box": [w, s, e, n]}, {"fit": margin} or {"at": address, "margin": m}')
+    return w - grow, s - grow, e + grow, n + grow
+
+
+# -- the SVG --------------------------------------------------------------------------------------------------------------------
+
+def num(v):
+    text = ('%.*f' % (COORDINATE_PLACES, v)).rstrip('0').rstrip('.')
+    return '0' if text in ('-0', '') else text
+
+
+def esc(text):
+    return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+
+
+def path_of(points, closed=False):
+    d = 'M' + ' L'.join('%s,%s' % (num(x), num(y)) for x, y in points)
+    return d + (' Z' if closed else '')
+
+
+class Figure:
+    """The canvas: the map's projection (metres -> px), the elements in painting order, the highlight's verdict per row."""
+
+    def __init__(self, area, k, origin, scale, highlight):
+        self.west, self.south, self.east, self.north = area
+        self.k = k                  # px sizes of the standard -> this canvas
+        self.ox, self.oy = origin   # the map's top left on the canvas
+        self.scale = scale          # canvas px a metre
+        self.highlight = highlight  # render_selection.Highlight, None without one
+        self.out = []
+
+    def px(self, xy):
+        return (self.ox + (xy[0] - self.west) * self.scale, self.oy + (self.north - xy[1]) * self.scale)
+
+    def pxs(self, points):
+        return [self.px(p) for p in points]
+
+    def held(self, row):
+        return None if self.highlight is None else self.highlight.holds(row)
+
+    def add(self, element, row=None):
+        """An element; dimmed where a highlight leaves its row out."""
+        if row is not None and self.held(row) is False:
+            element = element.replace('<', '<g opacity="%s"><' % num(DIM_OPACITY), 1) + '</g>'
+        self.out.append(element)
+
+
+def fill(fig, points, colour, row):
+    """An area; outlined in its own colour, thinly, so two areas that share an edge show no hairline of the background."""
+    held = fig.held(row)
+    colour = ACCENT if held else colour
+    width = HIGHLIGHT_OUTLINE_PX if held else FILL_SEAL_PX
+    fig.add('<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>'
+            % (path_of(fig.pxs(points), True), colour, colour, num(width * fig.k)), row)
+
+
+def stroke(fig, points, colour, width, row, extra=''):
+    colour = ACCENT if fig.held(row) else colour
+    fig.add('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>'
+            % (path_of(fig.pxs(points)), colour, num(width * fig.k), extra), row)
+
+
+def arrow_head(fig, tip, direction, long_m, wide_m, colour, row):
+    """A filled triangle in plan: its tip, the unit direction it points, its length and width in metres."""
+    ux, uy = direction
+    vx, vy = -uy, ux
+    base = (tip[0] - ux * long_m, tip[1] - uy * long_m)
+    corners = [tip, (base[0] + vx * wide_m / 2, base[1] + vy * wide_m / 2), (base[0] - vx * wide_m / 2, base[1] - vy * wide_m / 2)]
+    fig.add('<path d="%s" fill="%s"/>' % (path_of(fig.pxs(corners), True), colour), row)
+
+
+def unit(dx, dy):
+    n = math.hypot(dx, dy)
+    return (dx / n, dy / n) if n > 0 else (0.0, 0.0)
+
+
+def length_of(points):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
+
+
+def point_along(points, fraction):
+    """The point at a fraction of a line's length, and the line's direction there."""
+    left = length_of(points) * fraction
+    for a, b in zip(points, points[1:]):
+        step = math.hypot(b[0] - a[0], b[1] - a[1])
+        if left <= step or b is points[-1]:
+            u = unit(b[0] - a[0], b[1] - a[1])
+            return (a[0] + u[0] * left, a[1] + u[1] * left), u
+        left -= step
+
+
+# -- the layers: each reads the eyes' features and draws them ---------------------------------------------------------------
+
+def inside_roads(net):
+    """{road id: the state of the inside it is a road of} -- built or assembled (the record's `interior`)."""
+    return {rid: ('assembled' if j.interior == 'assembled' else 'built') for j in net.junctions for rid in j.interior_roads}
+
+
+def zone_fill(piece, source):
+    colour = ZONE_FILL.get(piece.zone)
+    if colour is None:
+        raise Refused("the lane %s is of the zone '%s', which has no colour in the docs' palette (IMAGES.md: %s)"
+                      % (source.rows[piece.row]['address'], piece.zone, ', '.join(ZONE_FILL)))
+    return colour
+
+
+def outline(piece):
+    return [tuple(p) for p in piece.inner[:, :2]] + [tuple(p) for p in piece.outer[::-1, :2]]
+
+
+def draw_lanes(fig, source, ctx):
+    for p in source.pieces:
+        if p.road.id not in ctx.inside:
+            fill(fig, outline(p), zone_fill(p, source), p.row)
+
+
+def draw_inside(fig, source, ctx):
+    """The inside of each junction tinted by its state: the roads of a built or an assembled inside, lane by lane; a record
+    with no inside by the eyes' outline of where it is (the `junctions` type)."""
+    for p in source.pieces:
+        state = ctx.inside.get(p.road.id)
+        if state is not None:
+            zone_fill(p, source)
+            colour = INSIDE_WALK_FILL[state] if p.zone == 'Sidewalk' else INSIDE_FILL[state]
+            fill(fig, outline(p), colour, p.row)
+    if any(not j.interior_roads for j in source.net.junctions):
+        fs = source.features('junctions', '/draw/inside')
+        for f in range(len(fs)):
+            if fs.props['interior'][f] == 'none' and fs.props['kind'][f] in INSIDE_KINDS:
+                fill(fig, [tuple(q) for q in fs.points[f]], INSIDE_FILL['none'], fs.rows[f])
+
+
+def draw_lane_lines(fig, source, ctx):
+    """A dashed white line between two neighbouring lanes of a traffic zone, outside a junction's inside."""
+    by_slot = {(p.road.id, p.span.index, p.side, p.number): p for p in source.pieces}
+    dash = ' stroke-dasharray="%s %s" opacity="%s"' % (num(LANE_LINE_DASH[0] * fig.k), num(LANE_LINE_DASH[1] * fig.k),
+                                                       num(LANE_LINE_OPACITY))
+    for p in source.pieces:
+        outer = by_slot.get((p.road.id, p.span.index, p.side, p.number + 1))
+        if p.road.id in ctx.inside or outer is None or p.zone not in TRAFFIC_ZONES or outer.zone not in TRAFFIC_ZONES:
+            continue
+        stroke(fig, [tuple(q) for q in p.outer[:, :2]], WHITE, LANE_LINE_PX, p.row, dash)
+
+
+def draw_reference_line(fig, source, ctx):
+    """The reference line of every road of the network outside an inside; a decoration's (a painted shape) is not a road's."""
+    fs = source.features('centre', '/draw/reference-line')
+    for f in range(len(fs)):
+        if fs.props['role'][f] == 'network' and source.rows[fs.rows[f]]['address'] not in ctx.inside_addresses:
+            stroke(fig, [tuple(q) for q in fs.points[f]], REFERENCE_LINE, REFERENCE_LINE_PX, fs.rows[f])
+
+
+def draw_section_boundaries(fig, source, ctx):
+    fs = source.features('boundaries', '/draw/section-boundaries')
+    dash = ' stroke-dasharray="%s %s"' % (num(BOUNDARY_DASH[0] * fig.k), num(BOUNDARY_DASH[1] * fig.k))
+    for f in range(len(fs)):
+        stroke(fig, [tuple(q) for q in fs.points[f]], INK, BOUNDARY_PX, fs.rows[f], dash)
+
+
+def draw_seams(fig, source, ctx):
+    fs = source.features('seams', '/draw/seams')
+    for f in range(len(fs)):
+        stroke(fig, [tuple(q) for q in fs.points[f]], SEAM, SEAM_PX, fs.rows[f], ' stroke-linecap="round"')
+
+
+def through_junctions(source, layer):
+    """The eyes' movements and the indices of those through a junction -- not across a link, a seam where a road goes on."""
+    fs = source.features('movements', layer)
+    kept = []
+    for f in range(len(fs)):
+        records = [source.net.junction_by_id[i] for what, i in source.row_objects[fs.rows[f]][0] if what == 'junction']
+        if any(r.kind not in SEAM_ONLY_KINDS for r in records):
+            kept.append(f)
+    return fs, kept
+
+
+def draw_movements(fig, source, ctx):
+    """Every movement through a junction, from the eyes' curve (a line) with a head where it ends; one across a seam (a
+    point) as a head alone, along its heading."""
+    fs, kept = through_junctions(source, '/draw/movements')
+    long_m, wide_m = ctx.metres(LANE_ARROW_LONG_PX * ARROW_HEAD_LONG), ctx.metres(LANE_ARROW_LONG_PX * ARROW_HEAD_WIDE * 2)
+    for f in kept:
+        points = [tuple(q) for q in fs.points[f]]
+        if fs.geometry[f] == 'line':
+            tip = points[-1]
+            direction = unit(tip[0] - points[-2][0], tip[1] - points[-2][1])
+            stroke(fig, points[:-1] + [(tip[0] - direction[0] * long_m * 0.5, tip[1] - direction[1] * long_m * 0.5)],
+                   WHITE, MOVEMENT_PX, fs.rows[f], ' stroke-linecap="round"')
+        else:
+            tip = points[0]
+            heading = math.radians(fs.props['heading'][f])
+            direction = (math.cos(heading), math.sin(heading))
+        arrow_head(fig, tip, direction, long_m, wide_m, ACCENT if fig.held(fs.rows[f]) else WHITE, fs.rows[f])
+
+
+def draw_lane_arrows(fig, source, ctx):
+    """A lane arrow before the junction on every lane a movement leaves by: one branch a turn of its movements."""
+    places = ctx.eyes.places
+    fs, kept = through_junctions(source, '/draw/lane-arrows')
+    ends = {}
+    for f in kept:
+        pair = source.book.parse(source.rows[fs.rows[f]]['address'])
+        at = places.lane_end_at(source.book, pair['from'])
+        key = (id(at.lane), at.high)
+        entry = ends.setdefault(key, [at, set(), fs.rows[f]])
+        entry[1].add(fs.props['turn'][f])
+    size = ctx.metres(LANE_ARROW_LONG_PX)
+    for key in sorted(ends, key=lambda k: (ends[k][2], k[1])):
+        at, turns, row = ends[key]
+        u = places.shape_of(at).travel
+        v = (-u[1], u[0])
+        tip = (at.point[0] - u[0] * ctx.metres(LANE_ARROW_SETBACK_PX), at.point[1] - u[1] * ctx.metres(LANE_ARROW_SETBACK_PX))
+        top = (tip[0] - u[0] * size * 0.55, tip[1] - u[1] * size * 0.55)
+
+        def plan(a, b):
+            return (top[0] + (u[0] * a + v[0] * b) * size, top[1] + (u[1] * a + v[1] * b) * size)
+
+        stem = [plan(-0.45, 0.0), plan(0.0, 0.0)]
+        stroke(fig, stem, WHITE, LANE_ARROW_PX, row, ' stroke-linecap="round"')
+        for turn in sorted(turns):
+            branch = [plan(a, b) for a, b in TURN_BRANCH[turn]]
+            end, before = branch[-1], branch[-2]
+            direction = unit(end[0] - before[0], end[1] - before[1])
+            stroke(fig, branch, WHITE, LANE_ARROW_PX, row, ' stroke-linejoin="round" stroke-linecap="round"')
+            arrow_head(fig, (end[0] + direction[0] * size * ARROW_HEAD_LONG * 0.6, end[1] + direction[1] * size * ARROW_HEAD_LONG * 0.6),
+                       direction, size * ARROW_HEAD_LONG, size * ARROW_HEAD_WIDE * 2, WHITE, row)
+
+
+def draw_direction_arrows(fig, source, ctx):
+    """A white arrow at the middle of each traffic lane piece outside an inside, along its direction of travel (the eyes'
+    lane axes run that way)."""
+    fs = source.features('lane-axes', '/draw/direction-arrows')
+    long_m, wide_m = ctx.metres(DIRECTION_ARROW_LONG_PX), ctx.metres(DIRECTION_ARROW_WIDE_PX)
+    for f in range(len(fs)):
+        row = fs.rows[f]
+        if fs.props['zone'][f] not in TRAFFIC_ZONES or source.rows[row]['road'] in ctx.inside_addresses:
+            continue
+        points = [tuple(q) for q in fs.points[f][:, :2]]
+        if length_of(points) * fig.scale < DIRECTION_ARROW_MIN_LANE_PX * fig.k:
+            continue
+        for fraction in DIRECTION_ARROWS_AT:
+            at, direction = point_along(points, fraction)
+            tip = (at[0] + direction[0] * long_m / 2, at[1] + direction[1] * long_m / 2)
+            arrow_head(fig, tip, direction, long_m, wide_m, WHITE, row)
+
+
+def draw_lane_numbers(fig, source, ctx):
+    """Each lane piece's number (R1, L2, ...) at its middle, outside an inside; a lane too narrow on the canvas is refused."""
+    fs = source.features('lane-labels', '/draw/lane-numbers')
+    for f in range(len(fs)):
+        row = fs.rows[f]
+        if source.rows[row]['road'] in ctx.inside_addresses:
+            continue
+        anchor, inner, outer = fig.pxs([tuple(q) for q in fs.points[f][:3]])
+        room = math.hypot(outer[0] - inner[0], outer[1] - inner[1])
+        if room < LANE_NUMBER_ROOM_PX * fig.k:
+            raise Refused('lane-numbers: the lane %s is %s px wide on the canvas, its number needs %s -- a smaller frame, a '
+                          'wider canvas, or no lane numbers' % (source.rows[row]['address'], num(room),
+                                                                num(LANE_NUMBER_ROOM_PX * fig.k)))
+        fig.add('<text x="%s" y="%s" class="n" text-anchor="middle"%s>%s</text>'
+                % (num(anchor[0]), num(anchor[1] + LANE_NUMBER_PX * fig.k * LANE_NUMBER_DROP_EM),
+                   ' fill="%s"' % WHITE if fig.held(row) else '', esc(fs.texts[f])), row)
+
+
+DRAW = {'lanes': draw_lanes, 'inside': draw_inside, 'lane-lines': draw_lane_lines, 'reference-line': draw_reference_line,
+        'section-boundaries': draw_section_boundaries, 'seams': draw_seams, 'movements': draw_movements,
+        'lane-arrows': draw_lane_arrows, 'direction-arrows': draw_direction_arrows, 'lane-numbers': draw_lane_numbers}
+
+
+# -- labels ---------------------------------------------------------------------------------------------------------------------
+
+def mean(points):
+    return (sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points))
+
+
+def target_point(target, source, eyes, where):
+    """The point in metres a label's leader ends on: a point as given; an address by the eyes' features of what it names --
+    a road or its reference line at its label's place, a lane on its middle line past its number, a boundary or a seam at
+    its middle, a junction
+    at the middle of its seams, a movement at the middle of its curve."""
+    if isinstance(target, list):
+        return float(target[0]), float(target[1])
+    try:
+        kind = source.book.parse(target)['kind']
+    except (ValueError, KeyError) as e:
+        raise Refused('%s: %r names nothing in this document: %s' % (where, target, e))
+    held = eyes.selection.Highlight([target], source)
+    if held.resolve():
+        raise Refused('%s: %r: nothing of it is in this frame' % (where, target))
+    if kind == 'junction':
+        record = source.book.parse(target)['junction']
+        fs = source.features('seams', where)
+        points = [mean(fs.points[f]) for f in range(len(fs)) if source.rows[fs.rows[f]].get('junction') == record]
+        if points:
+            return mean(points)
+        raise Refused('%s: the junction %s has no seam in this frame' % (where, target))
+    if kind == 'lane':
+        fs = source.features('lane-axes', where)
+        pieces = [[tuple(q) for q in fs.points[f][:, :2]] for f in range(len(fs)) if held.holds(fs.rows[f])]
+        return point_along(max(pieces, key=length_of), LANE_TARGET_AT)[0]
+    types = {'road': ('road-labels',), 'centre': ('road-labels',), 'place': ('boundaries', 'seams'),
+             'approach': ('seams',), 'pair': ('movements', 'links')}.get(kind)
+    if types is None:
+        raise Refused('%s: %r names a %s -- a label stands on a road, a lane, a reference line, a place, a seam, a junction, '
+                      'a movement or a point' % (where, target, kind))
+    for name in types:
+        fs = source.features(name, where)
+        for f in range(len(fs)):
+            if held.holds(fs.rows[f]):
+                points = [tuple(q) for q in fs.points[f]]
+                return points[0] if fs.geometry[f] in ('label', 'point') else mean(points[:1] + points[-1:])
+    raise Refused('%s: %r: nothing of it is in this frame' % (where, target))
+
+
+def text_width(label, k):
+    widths = [len(label['title']) * TITLE_PX * TITLE_CHAR_EM] + [len(t) * TEXT_PX * TEXT_CHAR_EM for t in label.get('text', [])]
+    return max(widths) * k
+
+
+def label_height(label, k):
+    return (TITLE_PX * LABEL_ASCENT_EM + TITLE_TO_TEXT_PX * bool(label.get('text')) +
+            TEXT_LINE_PX * max(0, len(label.get('text', [])) - 1) + TEXT_PX * TEXT_DESCENT_EM) * k
+
+
+def spread(wanted, sizes, low, high, gap):
+    """Starts of blocks along one axis, each as near its wanted start as the order, the gap and the bounds allow."""
+    starts, at = [], low
+    for want, size in zip(wanted, sizes):
+        at = max(want, at)
+        starts.append(at)
+        at += size + gap
+    over = starts[-1] + sizes[-1] - high if starts else 0
+    if over > 0:
+        for i in range(len(starts) - 1, -1, -1):
+            limit = high - sizes[i] if i == len(starts) - 1 else starts[i + 1] - gap - sizes[i]
+            starts[i] = min(starts[i], limit)
+    return starts
+
+
+def draw_label(out, label, x, top, anchor, dot, elbow_x, k):
+    """A label: title and text, its leader from the dot on the target -- through an elbow level with the title where one
+    is given (a side label) -- to the text."""
+    baseline = top + TITLE_PX * LABEL_ASCENT_EM * k
+    mid = baseline - TITLE_PX * TITLE_MIDDLE_EM * k
+    end_x = x - LEADER_TO_TEXT_PX * k if anchor == 'start' else x + LEADER_TO_TEXT_PX * k
+    points = [dot] + ([(elbow_x, mid)] if elbow_x is not None else []) + [(end_x, mid)]
+    out.append('<path d="%s" class="lead"/>' % path_of(points))
+    out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (num(dot[0]), num(dot[1]), num(DOT_RADIUS_PX * k), INK))
+    out.append('<text x="%s" y="%s" class="h" text-anchor="%s">%s</text>' % (num(x), num(baseline), anchor, esc(label['title'])))
+    y = baseline + TITLE_TO_TEXT_PX * k
+    for line in label.get('text', []):
+        out.append('<text x="%s" y="%s" class="s" text-anchor="%s">%s</text>' % (num(x), num(y), anchor, esc(line)))
+        y += TEXT_LINE_PX * k
+
+
+# -- the figure -----------------------------------------------------------------------------------------------------------------
+
+def figure(spec_path, eyes):
+    spec = read_spec(spec_path)
+    folder = os.path.dirname(os.path.abspath(spec_path))
+    net = eyes.network.read_network(os.path.join(folder, spec['network']))
+    area = area_of(spec, net, eyes)
+    width = float(spec.get('width', REFERENCE_WIDTH_PX))
+    k = width / REFERENCE_WIDTH_PX
+    labels = spec.get('labels', [])
+    side_of = {s: [lb for lb in labels if lb['side'] == s] for s in SIDES}
+    gutter = {s: (max([text_width(lb, k) for lb in side_of[s]]) + GUTTER_GAP_PX * k if side_of[s] else 0.0)
+              for s in ('left', 'right')}
+    gutter.update({s: (max([label_height(lb, k) for lb in side_of[s]]) + GUTTER_GAP_PX * k if side_of[s] else 0.0)
+                   for s in ('top', 'bottom')})
+    pad = CARD_PAD_PX * k
+    map_w = width - 2 * pad - gutter['left'] - gutter['right']
+    w, s, e, n = area
+    if not (e > w and n > s):
+        raise Refused('the frame %s encloses nothing' % ', '.join(num(v) for v in area))
+    if map_w <= 0:
+        raise Refused('the labels at the sides leave no room for the map: fewer or shorter labels at left and right')
+    scale = map_w / (e - w)
+    map_h = (n - s) * scale
+    origin = (pad + gutter['left'], pad + gutter['top'])
+    # The eyes sample their lines to a quarter of the frame's pixel: the frame is the canvas's own.
+    frame = eyes.frame.Frame(w, n, max(1, int(round(map_w))), max(1, int(math.ceil(map_h))), 1.0 / scale)
+    source = eyes.features.Source(net, eyes.spec.specification(), frame)
+    highlight = None
+    if spec.get('highlight'):
+        highlight = eyes.selection.Highlight(spec['highlight'], source)
+        refusals = highlight.resolve()
+        if refusals:
+            raise Refused('highlight: %s' % refusals[0].words)
+    fig = Figure(area, k, origin, scale, highlight)
+    inside = inside_roads(net)
+    ctx = argparse.Namespace(eyes=eyes, inside=inside, inside_addresses={source.book.road(r) for r in inside},
+                             metres=lambda px: px * k / scale)
+    for layer in LAYERS:
+        if layer in spec.get('draw', []):
+            try:
+                DRAW[layer](fig, source, ctx)
+            except eyes.InWords as r:
+                # A block only the editor writes (the eyes' `missing-block`) is had by writing the level from the editor.
+                hint = ' -- write the level from the editor' if getattr(r, 'code', None) == 'missing-block' else ''
+                raise Refused('%s cannot be drawn from %s: %s%s' % (layer, spec['network'], r.words, hint))
+
+    # Labels: each side's in the order of their targets, so no two leaders cross.
+    out = []
+    height = origin[1] + map_h + gutter['bottom'] + pad
+    for side in SIDES:
+        placed = []
+        for lb in side_of[side]:
+            where = 'label %r' % lb['title']
+            dot = fig.px(target_point(lb['target'], source, eyes, where))
+            if not (origin[0] <= dot[0] <= origin[0] + map_w and origin[1] <= dot[1] <= origin[1] + map_h):
+                raise Refused('%s: its target lies outside the frame' % where)
+            placed.append((dot, lb))
+        if not placed:
+            continue
+        across = 1 if side in ('left', 'right') else 0
+        placed.sort(key=lambda t: (t[0][across], t[1]['title']))
+        if across:
+            sizes = [label_height(lb, k) for _, lb in placed]
+            # A side label's title stands level with its target where the others let it.
+            wanted = [p[1] - TITLE_PX * (LABEL_ASCENT_EM - TITLE_MIDDLE_EM) * k for p, _ in placed]
+            starts = spread(wanted, sizes, pad, height - pad, LABEL_GAP_PX * k)
+            if starts[0] < pad:
+                raise Refused('the labels at the %s are taller than the figure: move one to another side' % side)
+            stub = (LEADER_STUB_PX + LEADER_TO_TEXT_PX) * k
+            for (dot, lb), top in zip(placed, starts):
+                if side == 'right':
+                    x = origin[0] + map_w + GUTTER_GAP_PX * k
+                    draw_label(out, lb, x, top, 'start', dot, x - stub, k)
+                else:
+                    x = origin[0] - GUTTER_GAP_PX * k
+                    draw_label(out, lb, x, top, 'end', dot, x + stub, k)
+        else:
+            sizes = [text_width(lb, k) + LEADER_TO_TEXT_PX * k for _, lb in placed]
+            starts = spread([p[0] + LEADER_SLANT_PX * k for p, _ in placed], sizes, pad, width - pad, LABEL_GAP_PX * k)
+            if starts[0] < pad:
+                raise Refused('the labels at the %s are wider than the figure: move one to another side' % side)
+            for (dot, lb), left in zip(placed, starts):
+                top = (pad if side == 'top' else origin[1] + map_h + GUTTER_GAP_PX * k)
+                draw_label(out, lb, left + LEADER_TO_TEXT_PX * k, top, 'start', dot, None, k)
+
+    style = ('.lead{stroke:%s;stroke-width:%s;fill:none}.h{fill:%s;font-weight:600;font-size:%spx}'
+             '.s{fill:%s;font-size:%spx}.n{fill:%s;font-weight:600;font-size:%spx}'
+             % (INK, num(LEADER_WIDTH_PX * k), INK, num(TITLE_PX * k), INK_SECONDARY, num(TEXT_PX * k), INK,
+                num(LANE_NUMBER_PX * k)))
+    lines = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s" font-family="%s">'
+             % (num(width), num(height), num(width), num(height), FONT_FAMILY),
+             '<defs><style>%s</style><clipPath id="map"><rect x="%s" y="%s" width="%s" height="%s"/></clipPath></defs>'
+             % (style, num(origin[0]), num(origin[1]), num(map_w), num(map_h)),
+             '<rect width="100%%" height="100%%" fill="%s"/>' % WHITE,
+             '<g clip-path="url(#map)">'] + fig.out + ['</g>'] + out + ['</svg>']
+    return '\n'.join(lines) + '\n'
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='A model figure of the docs: an MR Network document as an SVG.')
+    parser.add_argument('spec', help='<name>.figure.json')
+    parser.add_argument('--plugin', default=os.environ.get('METAROAD_PLUGIN'), help='the MetaRoad plugin folder')
+    parser.add_argument('--out', help='the SVG to write (default: <name>.svg beside the spec)')
+    args = parser.parse_args(argv)
+    out = args.out
+    if out is None and args.spec.endswith(SPEC_SUFFIX):
+        out = args.spec[:-len(SPEC_SUFFIX)] + '.svg'
+    try:
+        if out is None:
+            raise Refused('the spec is named <name>%s, or --out names the SVG' % SPEC_SUFFIX)
+        eyes = eyes_from(args.plugin)
+        try:
+            svg = figure(args.spec, eyes)
+        except eyes.InWords as r:       # the eyes' refusals: a document or an address they cannot read, in one line
+            raise Refused(r.words)
+    except Refused as r:
+        print('model_figure refused: %s' % r, file=sys.stderr)
+        return 1
+    with open(out, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(svg)
+    print('model_figure wrote %s' % out)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
