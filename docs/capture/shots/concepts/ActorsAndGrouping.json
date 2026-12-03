@@ -1,0 +1,9 @@
+[
+  {
+    "file": "img/concepts/actors-and-grouping-split.svg",
+    "kind": "model",
+    "scene": "a small network: a four-arm junction built from four road ends; the west and east arms on one road actor, the north and south arms on another; the east arm leads to a small interchange (a road crossing over another with ramps); the junction's inside and the interchange each on a MetaRoad actor of their own",
+    "shows": "A small network from above, each MetaRoad actor tinted its own colour and labelled: Road actor 1 (west and east roads), Road actor 2 (north and south roads), Junction actor (the built junction's inside), Interchange actor (the interchange's ramps and roads).",
+    "ru": "Небольшая сеть сверху: перекрёсток на четыре ветки, построенный из четырёх концов дорог; западная и восточная дороги на одном актёре, северная и южная на другом; восточная дорога ведёт к маленькой развязке (дорога над дорогой со съездами). Середина перекрёстка и развязка каждая на своём MetaRoad actor. Каждый актёр залит своим полупрозрачным оттенком поверх дорог; четыре подписи с выносками: Road actor 1 (западная и восточная дороги), Road actor 2 (северная и южная), Junction actor (середина построенного перекрёстка), Interchange actor (съезды и дороги развязки)."
+  }
+]

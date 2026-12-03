@@ -1,0 +1,15 @@
+[
+  {
+    "file": "img/concepts/data-model-overview.svg",
+    "kind": "diagram",
+    "shows": "The whole model on one sheet: a box 'MetaRoad actor' holding three tinted groups -- Roads (blue: reference line > sections > lanes > attributes), Junctions (green: seams, inside, movement table, traffic control), Surface details (violet: marks, sidewalks, crosswalks) -- and an arrow to an amber box 'Built from it': preview and baked meshes, Road Snapshot, exports.",
+    "ru": "Схема из прямоугольников и стрелок на белой карточке. Большая рамка «MetaRoad actor», в ней три подписанные группы своими оттенками: Roads (голубая; внутри по вертикали со стрелками вложенности: reference line > sections > lanes > attributes), Junctions (зелёная; seams, inside, movement table, traffic control), Surface details (фиолетовая; marks, sidewalks, crosswalks). Из рамки одна стрелка вправо к янтарному блоку «Built from it»: preview and baked meshes, Road Snapshot, exports. Цвета групп из IMAGES.md."
+  },
+  {
+    "file": "img/concepts/data-model-t-junction.svg",
+    "kind": "model",
+    "scene": "t-junction: a main road running left to right (two lanes each way, sidewalks, two sections: the lane count changes once) and a side road (one lane each way) ending on it from below; the T built by MetaRoad, its inside laid",
+    "shows": "A T-junction from above with six labels: Road (the side road), Reference line (the main road's pink line), Section (the main road's section boundary and the stretch after it), Lane (one driving lane of the main road), Seam (one orange seam), Inside (the junction's turn roads).",
+    "ru": "Т-образный перекрёсток сверху: главная дорога слева направо (по две полосы в каждую сторону, тротуары; на ней две секции, число полос меняется один раз в стороне от узла), снизу на неё примыкает боковая дорога (по одной полосе в сторону); узел построен MetaRoad, середина проложена. Шесть подписей с выносками: Road (боковая дорога), Reference line (розовая линия главной дороги), Section (граница секции главной дороги и участок после неё), Lane (одна полоса движения главной дороги), Seam (один оранжевый шов), Inside (дороги-повороты середины узла)."
+  }
+]
