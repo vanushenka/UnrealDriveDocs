@@ -81,6 +81,41 @@ Russian description of what must be in the frame and how to take it. The page li
 picture later changes no text. Every card has a row in `docs/IMAGES-TODO.md` (Russian): the page, the path, the
 description, why a script could not take it.
 
+## The shot list
+
+Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>.json` (the page's file name without
+`.md`). The list is the one source for the placeholder, the storyboard and `IMAGES-TODO.md`. One object a picture:
+
+```json
+[
+  {
+    "file": "img/junctions/connect-drag-t.mp4",
+    "kind": "video",
+    "scene": "two-roads",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A side road's end is dragged onto the main road; the road lights up, a T is built on release.",
+    "steps": ["Select the side road's end point", "Drag it onto the main road", "Release"],
+    "ru": "Конец боковой дороги тянут на главную: главная подсвечивается, при отпускании строится Т-образный перекрёсток. Вид сверху, схема, панель слева."
+  }
+]
+```
+
+| Key | Values |
+|---|---|
+| `file` | the final path under `docs/source/`, as the page links it |
+| `kind` | `diagram`, `model`, `screenshot`, `still`, `video` |
+| `scene` | a demo scene's name, or a short description of a scene that is not there yet; none for a diagram |
+| `camera`, `view`, `crop` | as "Captures from the editor" names them; none for a diagram or a model figure |
+| `shows` | one English sentence: what the reader must see. It is also the picture's alt text |
+| `steps` | for a video or a picture of a state that needs actions: the actions in order, in UI words |
+| `callouts` | optional: the numbered controls a screenshot marks, in order |
+| `ru` | the same in Russian, for the placeholder card and `IMAGES-TODO.md`: what is in the frame and how to take it |
+
+`python docs/tools/placeholder.py` reads every list, makes a card for each file that is not there yet, and rewrites
+`IMAGES-TODO.md`. A picture that was taken replaces its card; the list keeps its row.
+
 ## Alt text and captions
 
 - Alt text: one sentence saying what the picture shows -- "A side road dragged onto a main road, landing as a T".
