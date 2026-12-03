@@ -1,62 +1,40 @@
 # Visibility
 
 ```{note}
-This is the **Visibility** tile in the **Misc** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)).
+**Misc → Visibility** in the [Meta Road mode](/editor-mode/MetaRoadEditorMode.md).
 ```
 
-The **Visibility** panel holds editor-only visibility and debug-draw settings for MetaRoad. They affect only the editor
-viewport, not the baked meshes.
+The **Visibility** panel sets what the editor draws. It changes the viewport only, never the baked meshes.
 
-![The Visibility tile panel with its editor visibility and debug-draw toggles](/img/misc-visibility.png)
+![The Visibility panel with its options under Meta Road and Debug](/img/editor/visibility-panel.png)
 
-<!-- RE-CAPTURE /img/misc-visibility.png: it predates the Road Always Visible toggle. -->
+| Option | Default | What it does |
+|---|---|---|
+| **Tiles Visibility** | on | Shows the map tiles of [Tile Map Window](/integrations/TileWindow.md) actors. It is on again each time the editor starts. |
+| **Road Always Visible** | off | Draws every road and every Mark and Sidewalk spline while the mode is off. See below. |
+| **Draw Boundaries** | off | In **Preview**, draws the outline of each previewed road's surface over the mesh. |
+| **Show Wireframe** | off | In **Preview**, shows the preview mesh as wireframe. |
+| **Unhide All Splines** | button | Shows again every road hidden with **Hide**, on every actor of the level. |
 
-| Setting | Description |
-|---------|-------------|
-| **Tiles Visibility** | Show/hide tile-map renders (`UTileMapWindowComponent`) — see [Tile Window](/integrations/TileWindow.md) |
-| **Road Always Visible** | Keep every road spline and every Mark/Sidewalk spline drawn in the level viewport even while the Meta Road mode is **not** active — see [Road always visible](#road-always-visible) below |
-| **Draw Boundaries** | Draw the triangulation boundaries of roads (debug) |
-| **Show Wireframe** | Draw roads in wireframe (debug) |
-| **Unhide All Splines** | Un-hide every road spline hidden for the current actor |
+**Road Always Visible**, **Draw Boundaries** and **Show Wireframe** are yours alone and kept between sessions.
 
-You can hide an individual selected road spline and later restore all of them with **Unhide All Splines** — handy when
-working on a busy junction.
+To hide one road, select it and right-click it in the **Spline**, **Section** or **Offset** edit mode: **Hide**. The same
+menu has **Unhide All**, which does what **Unhide All Splines** does.
 
 ## Road always visible
 
-Outside the Meta Road mode the level viewport is decluttered: only the road splines and detail splines you have
-**selected** draw their schematic. Inside the mode everything draws.
-
-**Road Always Visible** switches that decluttering off, so the whole network stays on screen while you work with other
-Unreal tools — placing props, painting landscape, wiring Blueprints — without having to select the road actors first.
-
-What it does and does not cover:
-
-- **No effect inside the Meta Road mode** — everything is drawn there anyway.
-- Covers road splines and both detail splines ([Mark and Sidewalk](/concepts/DetailSplines.md)).
-- Does **not** cover crosswalk components: they still draw only while selected or while the mode is active.
-- Does **not** bypass the distance culling described below.
-- The toggle is a per-user editor preference and is remembered between sessions.
-
-```{note}
-The decluttering itself only ever applies to the main level viewport. In asset and Blueprint editor preview scenes,
-thumbnails, Play In Editor and packaged games these components are never decluttered, so this setting changes nothing
-there.
-```
-
-## Distance culling
+Outside the Meta Road mode, the level viewport draws only the roads you selected. Inside the mode it draws them all.
+Turn on **Road Always Visible** to keep the whole network on screen while you work with other Unreal tools: placing
+props, painting landscape. It has no effect inside the mode, and none outside the level viewport.
 
 ```{important}
-**Road Always Visible does not override the view-LOD culling.** If your roads disappear when you zoom out, that is the
-distance/zoom culling of the schematic view, not this toggle. Its thresholds and its master switch live in
-**Project Settings → Plugins → Meta Road Editor → Performance**, not in this panel — see
-[Performance](/misc/Performance.md).
+**Road Always Visible** does not stop the distance culling. If roads disappear as you zoom out, see
+[Performance](/misc/Performance.md): its thresholds are in **Project Settings → Plugins → MetaRoad Editor → Performance**.
 ```
 
 ## See also
 
-- [Performance](/misc/Performance.md) — the view-LOD thresholds that hide the schematic at a distance.
-- [Tile Window](/integrations/TileWindow.md) — the tile-map renders toggled by **Tiles Visibility**.
-- [Detail Splines](/concepts/DetailSplines.md) — the Mark and Sidewalk splines covered by **Road Always Visible**.
-- [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md) — the mode and palette this tile belongs to.
+- [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)
+- [Performance](/misc/Performance.md)
+- [Tile Map Window](/integrations/TileWindow.md)
+- [Detail Splines](/concepts/DetailSplines.md)

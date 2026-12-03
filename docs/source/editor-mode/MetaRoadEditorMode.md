@@ -1,109 +1,148 @@
 # The Meta Road Editor Mode
 
-MetaRoad ships its own Unreal **editor mode**, shown as **Meta Road** in the level-editor mode dropdown. It is the
-**single entry point** for all road authoring — drawing roads, editing them, previewing, and baking all happen here.
-There is no separate "road" toolset in Modeling Mode any more.
+```{note}
+Open the level editor's mode list and choose **Meta Road**. The mode panel opens on the left with the **Create**
+palette. The mode has no keyboard shortcut of its own.
+```
 
-![The Meta Road editor mode selected in the level-editor mode dropdown](/img/meta-road-editor-mode.png)
+Every MetaRoad tool lives in this mode: drawing roads, editing them, building junctions, previewing, baking, import and
+export.
 
-## The tile palette
+## What you see
 
-The mode's panel is an integrated **tile palette** at the top, split into four categories. Selecting a category shows
-its tiles; selecting a tile activates that tool or editing sub-mode and shows its panel below.
+```{figure} /img/editor/editor-mode-window.png
+:alt: The Meta Road mode open on a small T-junction, with the mode panel on the left and the viewport on the right, six numbered callouts
 
-The categories, in order (**Create** is the default when the mode opens):
+The Meta Road mode on a T-junction, a road end being dragged.
+```
 
-### Create — make road geometry
+1. The mode panel.
+2. The palettes: **Create**, **Edit**, **I/O**, **Misc**.
+3. The tiles of the open palette.
+4. **Schematic** / **Preview**: which view the viewport shows.
+5. The **Selection** panel: the numbers of what you selected.
+6. The drag hint: what releasing the mouse here will do.
 
-![The Create category tiles in the Meta Road mode panel](/img/create-panel.png)
+## The palettes
 
-Interactive tools that place new roads. (All except **Spline** and **Junction** are Pro.)
+A palette is a row of tiles of one kind. Click a tile to start its tool or edit mode; its options appear below the
+palettes.
 
-| Tile | Creates |
-|------|---------|
-| **Spline** | A new road spline (`URoadSplineComponent`) drawn on a surface — see [Draw Spline Tool](/create-tools/DrawSplineTool.md) |
-| **Roundabout** {{pro}} | A circular roundabout road — see [Roundabout Tool](/create-tools/RoundaboutTool.md) |
-| **Junction** | A junction linking several roads — see [Junction Tool](/create-tools/JunctionTool.md) |
-| **Crosswalk** {{pro}} | A pedestrian crossing on the selected road — see [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
-| **Mark** {{pro}} | A mark spline — chevron islands, stripes, marking fills — see [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
-| **Sidewalk** {{pro}} | A sidewalk spline — raised surface + curb — see [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+### Create
 
-### Edit — shape the selected road
+| Tile | What it does | Page |
+|---|---|---|
+| **Spline** | Draws a new road. | [Draw Spline Tool](/create-tools/DrawSplineTool.md) |
+| **Roundabout** {{pro}} | Draws a ring road. | [Roundabout Tool](/create-tools/RoundaboutTool.md) |
+| **Junction** | Builds a junction over the roads you pick. | [Junction Tool](/create-tools/JunctionTool.md) |
+| **Crosswalk** {{pro}} | Draws a striped crossing on the selected road actor. | [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
+| **Mark** {{pro}} | Draws a painted line or shape on the selected road actor. | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
+| **Sidewalk** {{pro}} | Draws a closed island of sidewalk on the selected road actor. | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+| **Bake** | Saves the road meshes as assets and actors: **Bake Selected**, **Bake All**, **Clear Selected**, **Clear All**. | [Bake](/baking/BakeStaticMesh.md) |
 
-![The Edit category tiles in the Meta Road mode panel](/img/edite-panel.png)
+**Crosswalk**, **Mark** and **Sidewalk** are grey until one MetaRoad actor with a road is selected; hover the tile to
+read why.
 
-Sub-modes for editing a selected road. Each swaps in a viewport editor and a Details "Selection" panel.
+### Edit
 
-| Tile | Edits |
-|------|-------|
-| **Spline** | The reference line: nodes, tangents, arc nodes, endpoint connections — see [Spline Mode](/editing/SplineMode.md) |
-| **Section** | Lanes and lane sections — see [Section Mode](/editing/SectionMode.md) |
-| **Offset** | The center-line offset curve — see [Offset Mode](/editing/OffsetMode.md) |
-| **Width** | Per-lane width curves — see [Width Mode](/editing/WidthMode.md) |
-| **Junction** | The actor's junctions: lane arrows, control, shape, finding junctions — see [Junction Mode](/editing/JunctionMode.md) |
-| **Attribute** | Lane attributes (markings, guardrails, …) — see [Attribute Mode](/editing/AttributeMode.md) |
-| **Preset** | Stage mesh-build settings/presets against the live preview — see [Preset Mode](/editing/PresetMode.md) |
+| Tile | What it does | Page |
+|---|---|---|
+| **Spline** | Edits the road's points and tangents; drag a road end to join it to another road. | [Spline Mode](/editing/SplineMode.md) |
+| **Section** | Edits lanes and sections. | [Section Mode](/editing/SectionMode.md) |
+| **Offset** | Moves the road's centre line sideways along the road. | [Offset Mode](/editing/OffsetMode.md) |
+| **Width** | Edits lane width keys. | [Width Mode](/editing/WidthMode.md) |
+| **Junction** | Shows and edits the junctions of the selected road actor. | [Junction Mode](/editing/JunctionMode.md) |
+| **Attribute** | Edits lane attribute keys; pick the attribute in the tree in the panel. | [Attribute Mode](/editing/AttributeMode.md) |
+| **Preset** | Tries build settings on the live preview, then **Apply** writes them to the selected road actors. | [Preset Mode](/editing/PresetMode.md) |
 
-### Bake — generate output
+### I/O
 
-![The Bake category tiles in the Meta Road mode panel](/img/bake-panel.png)
+Two groups, **Import** above **Export**.
 
-| Tile | Does |
-|------|------|
-| **Bake** | Generate or clear road mesh assets/actors (Bake / Clear, Selected / All) — see [Baking](/baking/BakeStaticMesh.md) |
-| **Export** | Export road meshes to `.fbx` files — see [FBX Export](/baking/FbxExport.md) |
+| Tile | What it does | Page |
+|---|---|---|
+| **Import → MRN** | Loads a `.mrn` file into the level, as one undo step. | [MR Network](/io/MRN.md) |
+| **Import → OSM** {{pro}} {{experimental}} | Imports roads and junctions from OpenStreetMap. | [OpenStreetMap](/integrations/OpenStreetMap.md) |
+| **Import → XODR** {{pro}} | Imports the roads of an OpenDRIVE `.xodr` file. | [OpenDRIVE](/integrations/OpenDrive.md) |
+| **Export → MRN** | Writes roads and junctions to a `.mrn` file. | [MR Network](/io/MRN.md) |
+| **Export → FBX** | Writes road meshes to `.fbx` files. | [FBX Export](/baking/FbxExport.md) |
+| **Export → XODR** {{pro}} | Writes every MetaRoad road of the level to an `.xodr` file. | [OpenDRIVE](/integrations/OpenDrive.md) |
 
 ### Misc
 
-![The Misc category tile in the Meta Road mode panel](/img/misc-panel.png)
+| Tile | What it does | Page |
+|---|---|---|
+| **Visibility** | What the editor draws: map tiles, roads outside the mode, debug lines. | [Visibility](/misc/Visibility.md) |
 
-| Tile | Does |
-|------|------|
-| **Visibility** | Editor visibility settings (tile renders, unhide splines, debug draw) — see [Visibility](/misc/Visibility.md) |
+## Tools and edit modes
 
-## Schematic vs Preview
+A tool (the **Create** palette) is started, worked with, then finished with **Accept**, which writes what it shows, or
+**Cancel**, which writes nothing. Both are on a bar at the bottom of the viewport while the tool runs.
 
-At the top of the panel a toggle switches the viewport between two views:
+![The Accept and Cancel bar at the bottom of the viewport while the Junction tool runs](/img/editor/editor-mode-accept-cancel.png)
 
-- **Schematic** — the editable lane graph drawn by the editing sub-modes. This is where you author.
-- **Preview** — a live, non-destructive preview of the generated road mesh. Nothing is written to disk; it rebuilds as
-  you edit. Two icon buttons appear next to the toggle **while you are in Preview view**:
-  - **Build status** — reflects the live preview build: a spinning throbber while it computes, then a green **success**,
-    a yellow **warning** or a red **error** icon when it finishes. It is **hidden while the preview is idle**. Click it
-    to open the **Output Log** and read the full build messages.
-  - **Update / Stop** — normally a **refresh** icon that rebuilds the preview from the current spline data and build
-    settings. While a build is running it turns into a red **stop** icon that cancels the in-progress build. It is
-    disabled when there is no active preview to rebuild.
+An edit mode (the **Edit** palette) stays on: the viewport shows one side of the
+selected roads, such as lanes or width keys, and you edit it in place.
 
-![The Schematic and Preview toggle with the build-status and update buttons at the top of the mode panel](/img/schematic-vs-preview.png)
+## Schematic and Preview
 
-Every preview rebuild also refreshes the road's **[snapshot](/concepts/RoadSnapshot.md)** — the built road as data,
-which ZoneGraph, PCG and the landscape fit read. When any road's snapshot is out of date, a notice at the top right
-of the viewport offers a **Rebuild** button.
+| View | Shows |
+|---|---|
+| **Schematic** | The roads as lanes drawn in lines: the view you edit in. |
+| **Preview** | The road mesh of the selected road actors, built live and saved nowhere. |
 
-## Editing splines outside the mode
+![The T-junction in the Schematic view, lanes drawn as lines](/img/editor/editor-mode-schematic.png)
 
-The default **Spline** editor is always active, even when you are **not** in the Meta Road mode: select an `AMetaRoad`
-in the level and you can edit its road spline's points/tangents directly. The other Edit sub-modes
-(Section / Offset / Width / Junction / Attribute) require the Meta Road mode to be active.
+![The same T-junction in the Preview view, the road mesh built](/img/editor/editor-mode-preview.png)
 
-## AMetaRoad-only
+The preview rebuilds when the selection changes, when a road of a previewed actor is edited, and when its build settings
+change. **Preset** switches the view to **Preview** by itself.
 
-Road splines are only picked up by the build/preview/bake pipeline when they live on an **`AMetaRoad`** actor; splines
-on other actors are ignored. The Create tools always produce `AMetaRoad` actors for you. See
-[The MetaRoad Workflow](/concepts/Workflow.md) for the full picture.
+In **Preview**, two icons stand right of the switch:
+
+- The build status: a spinner while the preview builds, then success, warning or error. Click it to open the
+  **Output Log**.
+- The rebuild button, tooltip "Rebuild the road-mesh preview from the current spline data and settings". While a build
+  runs it turns into a stop button that cancels it.
+
+While the mode is on, the actors made by **Bake** are hidden; they show again when you leave the mode.
+
+## The Selection panel
+
+The **Selection** panel, below the palettes, shows the numbers of what the edit mode has selected: a point, a section,
+a lane, a key. With nothing selected it reads "Select a road spline to edit."; with an actor that is not a MetaRoad
+actor it offers **Convert to MetaRoad Actor**.
+
+## The viewport
+
+- **Context menu:** right-click a road in an edit mode for the commands of what is under the pointer.
+- **Drag hint:** a line at the bottom of the viewport while you drag a road end, such as "Hold to join into another
+  road: slip road, T-junction or crossing".
+- **Viewport notice:** a message at the top right about the whole level, with the button that fixes it.
+  "N roads not on MetaRoad actors -- not joined, not built" comes with **Convert**; "N road actors are out of date and
+  need to be rebuilt" comes with **Rebuild**.
+
+The mode needs a realtime viewport. If it is off, the panel says so: turn it on in the viewport's options or with
+{kbd}`Ctrl+R`.
+
+## Keys
+
+The tiles have no shortcuts. These keys work in more than one place of the mode:
+
+| Key | Where | What it does |
+|---|---|---|
+| {kbd}`Esc` | **Spline** and **Junction** edit modes; **Junction** tool | Clears the selection; in the tool, the nodes you clicked. It does not cancel a tool: **Cancel** does. |
+| {kbd}`Space`, held | Dragging a road end in the **Spline** edit mode; drawing with **Spline** | Lands the end on another road's side: a slip road, a T or a crossing. |
+| {kbd}`Space`, held | **Spline** edit mode, a road selected | Shows the lanes you can draw a new road from. |
+| {kbd}`Space`, held | **Width** edit mode, dragging a width key | Keeps the edit on that lane: the lanes that would follow it do not. |
+| Mouse wheel | Dragging a road end with {kbd}`Space` held | Changes the corner radius of the junction it makes. |
+
+{kbd}`Space` is the default of **Link Body Target Key** in **Project Settings → Plugins → MetaRoad Editor**.
 
 ## See also
 
-- [The MetaRoad Workflow](/concepts/Workflow.md) — the end-to-end authoring pipeline.
-- [The Road Snapshot](/concepts/RoadSnapshot.md) — what every build stores besides the preview mesh.
-- Create tools: [Draw Spline Tool](/create-tools/DrawSplineTool.md),
-  [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}},
-  [Junction Tool](/create-tools/JunctionTool.md),
-  [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) {{pro}},
-  [Mark Spline Tool](/create-tools/MarkSplineTool.md) {{pro}},
-  [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) {{pro}}.
-- [Detail Splines](/concepts/DetailSplines.md) {{pro}} — the Mark/Sidewalk splines and their magnetism.
-- Edit sub-modes: [Spline Mode](/editing/SplineMode.md), [Section Mode](/editing/SectionMode.md),
-  [Offset Mode](/editing/OffsetMode.md), [Width Mode](/editing/WidthMode.md), [Junction Mode](/editing/JunctionMode.md),
-  [Attribute Mode](/editing/AttributeMode.md), [Preset Mode](/editing/PresetMode.md).
+- [The MetaRoad Workflow](/concepts/Workflow.md)
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
+- [The Road Snapshot](/concepts/RoadSnapshot.md)
+- [Visibility](/misc/Visibility.md)
+- [Performance](/misc/Performance.md)

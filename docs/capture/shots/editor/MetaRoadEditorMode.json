@@ -1,0 +1,60 @@
+[
+  {
+    "file": "img/editor/editor-mode-window.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "window",
+    "shows": "The Meta Road mode open on a small T-junction, with the mode panel on the left and the viewport on the right, six numbered callouts.",
+    "steps": [
+      "Choose Meta Road in the level editor's mode list",
+      "Click the Edit palette, then the Spline tile",
+      "Select the side road and click its free end point, so the Selection panel shows it",
+      "Drag that end towards the main road and hold the frame mid-drag, so the drag hint shows"
+    ],
+    "callouts": [
+      "The mode panel",
+      "The palette row: Create, Edit, I/O, Misc",
+      "The tiles of the open palette",
+      "The Schematic / Preview switch",
+      "The Selection panel",
+      "The drag hint line at the bottom of the viewport"
+    ],
+    "ru": "Весь редактор: режим Meta Road открыт на сцене t-junction, камера сверху, вид Schematic. Панель режима слева, палитра Edit, плитка Spline, выбрана свободная конечная точка боковой дороги (панель Selection заполнена), этот конец тянут к главной дороге и кадр снимают посреди перетаскивания -- внизу вьюпорта строка подсказки. Шесть номерных выносок: панель режима, ряд палитр, плитки, переключатель Schematic / Preview, панель Selection, строка подсказки."
+  },
+  {
+    "file": "img/editor/editor-mode-accept-cancel.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The Accept and Cancel bar at the bottom of the viewport while the Junction tool runs.",
+    "steps": ["Choose Meta Road in the level editor's mode list", "Click Create, then the Junction tile"],
+    "callouts": ["The Accept / Cancel bar"],
+    "ru": "Только вьюпорт, сцена t-junction, камера сверху: запущен инструмент Junction (Create > Junction), внизу вьюпорта полоса с кнопками Accept и Cancel, одна выноска на полосе."
+  },
+  {
+    "file": "img/editor/editor-mode-schematic.png",
+    "kind": "still",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The T-junction in the Schematic view, lanes drawn as lines.",
+    "steps": ["Select both road actors", "Click Schematic"],
+    "ru": "Т-образный перекрёсток в виде Schematic: полосы нарисованы линиями. Камера сверху, только вьюпорт, оба актора дорог выбраны."
+  },
+  {
+    "file": "img/editor/editor-mode-preview.png",
+    "kind": "still",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same T-junction in the Preview view, the road mesh built.",
+    "steps": ["Select both road actors", "Click Preview", "Wait for the build status icon to turn green"],
+    "ru": "Тот же Т-образный перекрёсток в виде Preview: построена сетка дороги. Та же камера сверху и тот же кадр, что у снимка Schematic; дождаться зелёного значка статуса сборки."
+  }
+]

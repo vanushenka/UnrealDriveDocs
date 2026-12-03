@@ -1,0 +1,13 @@
+[
+  {
+    "file": "img/editor/visibility-panel.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel",
+    "shows": "The Visibility panel with its options under Meta Road and Debug.",
+    "steps": ["Choose Meta Road in the level editor's mode list", "Click the Misc palette, then the Visibility tile"],
+    "ru": "Только панель режима: палитра Misc, плитка Visibility, видны группы Meta Road (Tiles Visibility, Road Always Visible, кнопка Unhide All Splines) и Debug (Draw Boundaries, Show Wireframe), все параметры по умолчанию."
+  }
+]
