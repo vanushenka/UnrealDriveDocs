@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:metaroad:mrn:0.1",
+  "title": "MR Network -- MetaRoad Network Format, version 0.1",
+  "description": "MR Network, the network format of the MR family (files .mrn): a road network as one JSON document: roads with their lanes and the records of the places where roads meet, in the words of the MetaRoad editor. Members this schema does not know are allowed (a reader ignores them) -- derived members too, whose set is open; the members it knows are checked strictly. The rules a schema cannot say -- uniqueness of ids, every reference named, the ascending order of stations -- are checked by Docs/mrn/reference/mr_check.py.",
+  "type": "object",
+  "required": ["mrn", "frame"],
+  "properties": {
+    "mrn": { "$ref": "#/$defs/header" },
+    "frame": { "$ref": "#/$defs/frame" },
+    "types": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/type" }
+    },
+    "actors": { "type": "array", "items": { "$ref": "#/$defs/actor" } },
+    "roads": { "type": "array", "items": { "$ref": "#/$defs/road" } },
+    "junctions": { "type": "array", "items": { "$ref": "#/$defs/junction" } },
+    "components": { "type": "array", "items": { "$ref": "#/$defs/component" } },
+    "external": { "$ref": "#/$defs/external" },
+    "extensions": { "$ref": "#/$defs/extensions" },
+    "derived": { "$ref": "#/$defs/documentDerived" }
+  },
+  "$defs": {
+    "id": {
+      "description": "No / : @ > , # and no whitespace or control character (U+0000-U+001F, U+007F-U+009F). MetaRoad writes 32 lowercase hexadecimal digits for its GUIDs.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/:@>,#\\s\\x00-\\x1f\\x7f-\\x9f]+$"
+    },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "box": {
+      "description": "[xmin, ymin, zmin, xmax, ymax, zmax], metres.",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "points": { "type": "array", "items": { "$ref": "#/$defs/vec3" } },
+    "sampled": {
+      "description": "A derived sampled line: the tolerance it was sampled to, one list of stations in ascending order and, parallel to it, the points of each curve, metres. Within a span the lanes' edges share their stations and an edge two lanes share is the same points (checked by mr_check.py).",
+      "type": "object",
+      "required": ["sample", "s"],
+      "properties": {
+        "sample": { "type": "number", "exclusiveMinimum": 0 },
+        "s": { "type": "array", "items": { "type": "number" } },
+        "points": { "$ref": "#/$defs/points" },
+        "inner": { "$ref": "#/$defs/points" },
+        "outer": { "$ref": "#/$defs/points" },
+        "width": {
+          "description": "A lane's width at each station: its width curve's value, as authored -- a curve may dip a little below 0 where a lane tapers out.",
+          "type": "array",
+          "items": { "type": "number" }
+        }
+      }
+    },
+    "spanNumbers": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+    "heading": { "description": "Radians, counter-clockwise from east, in (-pi, pi], to 6 places: west is 3.141593, never -3.141593.", "type": "number", "minimum": -3.141592, "maximum": 3.141593 },
+    "key": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "derivedEnd": {
+      "type": "object",
+      "properties": {
+        "point": { "$ref": "#/$defs/vec3" },
+        "heading": { "$ref": "#/$defs/heading" },
+        "address": { "type": "string" }
+      }
+    },
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "extensions": {
+      "description": "An application's bindings, by namespace: the application's name in upper case.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" }
+    },
+    "header": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "generator": { "type": "string" },
+        "fragment": { "type": "boolean" }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["unit", "axes"],
+      "properties": {
+        "unit": { "const": "m" },
+        "axes": { "const": "ENU" },
+        "geo": {}
+      }
+    },
+    "type": {
+      "description": "A zone, attribute or component type: its value struct, whether its values blend between keys, its fields and the units of those whose unit is known; a component's type says so by its kind.",
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["component"] },
+        "struct": { "type": "string" },
+        "interpolation": { "enum": ["step", "interpolated"] },
+        "fields": { "type": "object", "additionalProperties": { "type": "string" } },
+        "units": { "type": "object", "additionalProperties": { "type": "string" } },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": {
+          "description": "The actor's derived members: the format's `address`, and what an application's module writes on the actor.",
+          "type": "object",
+          "properties": { "address": { "description": "a:<id>, the id whole.", "type": "string", "pattern": "^a:" } }
+        }
+      }
+    },
+    "component": {
+      "description": "Another component of an actor (a detail spline, a crosswalk, a traffic controller), whole: its id unique within its actor, its type described in `types` (kind component), a spline component's curve in the road's form, and the fields its type describes -- additional members, by reflection; a reference to a road or to a component is { road } / { component }.",
+      "type": "object",
+      "required": ["id", "actor", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "actor": { "$ref": "#/$defs/id" },
+        "type": { "type": "string" },
+        "spline": { "$ref": "#/$defs/spline" },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": {
+          "type": "object",
+          "properties": {
+            "key": { "$ref": "#/$defs/key" }
+          }
+        }
+      }
+    },
+    "roadReference": {
+      "description": "A reference to a road of the network, inside a component's value: by its id.",
+      "type": "object",
+      "required": ["road"],
+      "additionalProperties": false,
+      "properties": { "road": { "$ref": "#/$defs/id" } }
+    },
+    "componentReference": {
+      "description": "A reference to a component of the network, inside a component's value: by its own id.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": { "component": { "$ref": "#/$defs/id" } }
+    },
+    "road": {
+      "type": "object",
+      "required": ["id", "spline", "layout"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "actor": { "$ref": "#/$defs/id" },
+        "subGroup": { "type": "string" },
+        "kept": { "type": "boolean" },
+        "spline": { "$ref": "#/$defs/spline" },
+        "layout": { "$ref": "#/$defs/layout" },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": {
+          "type": "object",
+          "properties": {
+            "length": { "type": "number", "minimum": 0 },
+            "spans": { "type": "array", "items": { "type": "number" } },
+            "reparamTable": {
+              "description": "The table of lengths: the accumulated length at every entry, reparamStepsPerSegment entries a segment and the length last, metres.",
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "number", "minimum": 0 }
+            },
+            "address": { "type": "string", "pattern": "^r:" },
+            "box": { "$ref": "#/$defs/box" },
+            "polyline": { "$ref": "#/$defs/sampled" },
+            "ends": {
+              "type": "object",
+              "properties": { "lo": { "$ref": "#/$defs/derivedEnd" }, "hi": { "$ref": "#/$defs/derivedEnd" } }
+            },
+            "junctions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["junction", "key"],
+                "properties": {
+                  "junction": { "$ref": "#/$defs/id" },
+                  "key": { "$ref": "#/$defs/key" },
+                  "end": { "$ref": "#/$defs/place" },
+                  "address": { "type": "string" },
+                  "inside": { "const": true }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "spline": {
+      "type": "object",
+      "required": ["points"],
+      "properties": {
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+        "closedLoop": { "type": "boolean" },
+        "stationaryEndpoints": {
+          "description": "The first point's tangent, and an open spline's last point's, held at zero when automatic (default false).",
+          "type": "boolean"
+        },
+        "reparamStepsPerSegment": {
+          "description": "Entries of the table of lengths a segment (default 10): how a station is measured.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "point": {
+      "type": "object",
+      "required": ["p", "in", "out"],
+      "properties": {
+        "id": {
+          "description": "The point's own identity, unique among the points of its spline: what an anchor on the point names.",
+          "$ref": "#/$defs/id"
+        },
+        "p": { "$ref": "#/$defs/vec3" },
+        "in": { "$ref": "#/$defs/vec3" },
+        "out": { "$ref": "#/$defs/vec3" },
+        "rotation": {
+          "description": "The point's rotation in the world, a unit quaternion [x, y, z, w] (default [0, 0, 0, 1]), its sign as written: the road's up at the point is rotation * [0, 0, 1].",
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "type": { "enum": ["linear", "curve", "constant", "curveClamped", "curveCustomTangent", "arc", "broken"] }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "direction": { "enum": ["rightHand", "leftHand"] },
+        "offset": { "$ref": "#/$defs/curve" },
+        "loopedZone": { "$ref": "#/$defs/zone" },
+        "loopedTexture": {
+          "type": "object",
+          "properties": {
+            "angle": { "type": "number" },
+            "scale": { "type": "number" },
+            "shift": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          }
+        },
+        "loopedSurfaceMode": { "enum": ["surface", "inlay", "overlay"] },
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["id", "s", "left", "right"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "s": { "type": "number", "minimum": 0 },
+        "label": { "type": "string" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "left": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/subSection" } },
+        "right": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/subSection" } },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": { "$ref": "#/$defs/pieceDerived" }
+      }
+    },
+    "pieceDerived": {
+      "type": "object",
+      "properties": {
+        "sEnd": { "type": "number", "minimum": 0 },
+        "spans": { "$ref": "#/$defs/spanNumbers" }
+      }
+    },
+    "subSection": {
+      "type": "object",
+      "required": ["id", "lanes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "s": { "type": "number", "minimum": 0 },
+        "label": { "type": "string" },
+        "lanes": { "type": "array", "items": { "$ref": "#/$defs/lane" } },
+        "derived": { "$ref": "#/$defs/pieceDerived" }
+      }
+    },
+    "lane": {
+      "type": "object",
+      "required": ["id", "zone", "width"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "zone": { "$ref": "#/$defs/zone" },
+        "width": {
+          "allOf": [
+            { "$ref": "#/$defs/curve" },
+            { "required": ["keys"], "properties": { "keys": { "minItems": 1 } } }
+          ]
+        },
+        "direction": { "enum": ["default", "invert"] },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "tags": {
+          "type": "object",
+          "properties": {
+            "strings": { "type": "object", "additionalProperties": { "type": "string" } },
+            "floats": { "type": "object", "additionalProperties": { "type": "number" } }
+          }
+        },
+        "label": { "type": "string" },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": { "$ref": "#/$defs/laneDerived" }
+      }
+    },
+    "zone": {
+      "description": "A value of a zone type: the type's name (a member of `types`), the zone type's name, and the fields that differ from the type's defaults.",
+      "type": "object",
+      "required": ["type", "zoneType"],
+      "properties": {
+        "type": { "type": "string" },
+        "zoneType": { "type": "string" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "curve": {
+      "type": "object",
+      "properties": {
+        "keys": { "type": "array", "items": { "$ref": "#/$defs/curveKey" } },
+        "default": { "type": "number" },
+        "pre": { "$ref": "#/$defs/extrapolation" },
+        "post": { "$ref": "#/$defs/extrapolation" }
+      }
+    },
+    "extrapolation": { "enum": ["cycle", "cycleWithOffset", "oscillate", "linear", "constant", "none"] },
+    "curveKey": {
+      "type": "object",
+      "required": ["s", "value"],
+      "properties": {
+        "s": { "type": "number" },
+        "value": { "type": "number" },
+        "interp": { "enum": ["linear", "constant", "cubic", "none"] },
+        "tangentMode": { "enum": ["auto", "user", "break", "none", "smartAuto"] },
+        "tangentWeightMode": { "enum": ["weightedNone", "weightedArrive", "weightedLeave", "weightedBoth"] },
+        "arrive": { "type": "number" },
+        "leave": { "type": "number" },
+        "arriveWeight": { "type": "number" },
+        "leaveWeight": { "type": "number" }
+      }
+    },
+    "attributes": {
+      "description": "Attributes by the name of their type (a member of `types`): keys in ascending s, a key's value the fields that differ from the type's defaults (absent: all default).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["s"],
+              "properties": {
+                "s": { "type": "number" },
+                "value": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "laneDerived": {
+      "type": "object",
+      "properties": {
+        "forward": { "type": "boolean" },
+        "links": {
+          "type": "object",
+          "required": ["lo", "hi"],
+          "properties": {
+            "lo": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+            "hi": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+          }
+        },
+        "address": { "type": "string", "pattern": "^r:" },
+        "spans": { "$ref": "#/$defs/spanNumbers" },
+        "box": { "$ref": "#/$defs/box" },
+        "length": { "type": "number", "minimum": 0 },
+        "edges": { "$ref": "#/$defs/sampled" },
+        "centre": { "$ref": "#/$defs/sampled" },
+        "widths": {
+          "type": "object",
+          "required": ["start", "end", "min", "max"],
+          "properties": {
+            "start": { "type": "number" },
+            "end": { "type": "number" },
+            "min": { "type": "number" },
+            "max": { "type": "number" }
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["end", "lane", "kind"],
+      "properties": {
+        "end": { "$ref": "#/$defs/place" },
+        "lane": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["continuation", "maneuver"] },
+        "turn": { "enum": ["straight", "left", "right", "uTurn"] },
+        "state": { "enum": ["auto", "authored", "stale", "conflict"] },
+        "junction": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": ["road", "kind"],
+      "properties": {
+        "road": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["lowS", "highS", "sectionBoundary", "subSectionBoundary"] },
+        "boundary": { "$ref": "#/$defs/id" },
+        "side": { "enum": ["left", "right"] },
+        "boundarySide": { "enum": ["upstream", "downstream"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "enum": ["lowS", "highS"] } } },
+          "then": { "not": { "anyOf": [ { "required": ["boundary"] }, { "required": ["side"] }, { "required": ["boundarySide"] } ] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "sectionBoundary" } } },
+          "then": { "required": ["boundary", "boundarySide"], "not": { "required": ["side"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "subSectionBoundary" } } },
+          "then": { "required": ["boundary", "side", "boundarySide"] }
+        }
+      ]
+    },
+    "laneEnd": {
+      "type": "object",
+      "required": ["end", "lane"],
+      "properties": {
+        "end": { "$ref": "#/$defs/place" },
+        "lane": { "$ref": "#/$defs/id" }
+      }
+    },
+    "junction": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "approaches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["end"],
+            "properties": {
+              "end": { "$ref": "#/$defs/place" },
+              "bendToThePoint": { "description": "How far the approach's road turned on the stretch a set back cut away, from its end to the point the roads met: radians, counter-clockwise seen from above, as a heading. Absent: nothing was cut away (0).", "$ref": "#/$defs/heading" },
+              "heldAtItsCap": { "description": "The build left the road end at its cap under a crude inside: every end of the junction set back as far as it may go, the mouths still over each other. A build asks a held end to go no further. Written only when true; absent: not held, or nothing is known.", "type": "boolean" },
+              "derived": {
+                "type": "object",
+                "properties": {
+                  "point": { "$ref": "#/$defs/vec3" },
+                  "heading": { "$ref": "#/$defs/heading" },
+                  "address": { "type": "string", "pattern": "^r:" }
+                }
+              }
+            }
+          }
+        },
+        "pairingMode": { "enum": ["auto", "exhaustive"] },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "$ref": "#/$defs/laneEnd" },
+              "to": { "$ref": "#/$defs/laneEnd" },
+              "state": { "enum": ["authored", "measured", "inside"] }
+            }
+          }
+        },
+        "control": { "enum": ["none", "uncontrolled", "stop", "yield", "signal"] },
+        "interiorRoads": { "$ref": "#/$defs/ids" },
+        "interior": { "enum": ["built", "assembled"] },
+        "roadsBetweenParts": { "$ref": "#/$defs/ids" },
+        "buildRecipe": {
+          "type": "object",
+          "properties": {
+            "forwardSplines": { "type": "boolean" },
+            "turnSplines": { "type": "boolean" },
+            "armStubs": { "type": "boolean" },
+            "forwardIndent": { "type": "number", "minimum": 0 },
+            "armStubInMouth": { "type": "boolean" },
+            "corners": { "enum": ["atTheKerb", "roundThePavement", "own"] },
+            "ownCornerKerb": { "type": "number", "minimum": 0 }
+          }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" },
+        "derived": {
+          "type": "object",
+          "properties": {
+            "kind": { "enum": ["link", "junction", "direct"] },
+            "key": { "$ref": "#/$defs/key" },
+            "address": { "type": "string", "pattern": "^jk?:" },
+            "box": { "$ref": "#/$defs/box" },
+            "centre": { "$ref": "#/$defs/vec3" }
+          }
+        }
+      }
+    },
+    "external": {
+      "type": "object",
+      "properties": {
+        "actors": { "$ref": "#/$defs/ids" },
+        "roads": { "$ref": "#/$defs/ids" },
+        "junctions": { "$ref": "#/$defs/ids" },
+        "components": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "documentDerived": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "object",
+          "properties": {
+            "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+            "roads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["road", "length", "box"],
+                "properties": {
+                  "road": { "$ref": "#/$defs/id" },
+                  "length": { "type": "number", "minimum": 0 },
+                  "box": { "$ref": "#/$defs/box" }
+                }
+              }
+            }
+          }
+        },
+        "box": { "$ref": "#/$defs/box" },
+        "junctions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["junction", "key", "kind", "approaches"],
+            "properties": {
+              "junction": { "$ref": "#/$defs/id" },
+              "key": { "$ref": "#/$defs/key" },
+              "kind": { "enum": ["link", "junction", "direct"] },
+              "approaches": { "type": "integer", "minimum": 0 },
+              "box": { "$ref": "#/$defs/box" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

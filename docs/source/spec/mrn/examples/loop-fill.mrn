@@ -1,0 +1,134 @@
+{
+  "mrn": {
+    "version": "0.1",
+    "generator": "MetaRoad"
+  },
+  "frame": {
+    "unit": "m",
+    "axes": "ENU"
+  },
+  "types": {
+    "RoadZoneSidewalk": {
+      "struct": "RoadZoneSidewalk",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "defaultHeight": "double",
+        "isSoftBorder": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm",
+        "defaultHeight": "cm"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "MetaRoad_0"
+    }
+  ],
+  "roads": [
+    {
+      "id": "b7b591d34bdeb1de8e92fc9ab836a551",
+      "actor": "MetaRoad_0",
+      "spline": {
+        "points": [
+          {
+            "id": "8bea880f4895cdfea8047da5661934aa",
+            "p": [6, 0, 0],
+            "in": [0, -2.85317, 0],
+            "out": [0, -2.85317, 0]
+          },
+          {
+            "id": "dea5fcf74c505734908ecbbd5bdb0118",
+            "p": [1.854102, -2.85317, 0],
+            "in": [-5.427051, -0.881678, 0],
+            "out": [-5.427051, -0.881678, 0]
+          },
+          {
+            "id": "8b7b2e3b4d4a579e71add6a5d5c60747",
+            "p": [-4.854102, -1.763356, 0],
+            "in": [-3.354102, 2.308263, 0],
+            "out": [-3.354102, 2.308263, 0]
+          },
+          {
+            "id": "3750e19a4beb2e1e0369a2807ec7d227",
+            "p": [-4.854102, 1.763356, 0],
+            "in": [3.354103, 2.308262, 0],
+            "out": [3.354103, 2.308262, 0]
+          },
+          {
+            "id": "052d3e864e257c96fec6afaab3f64b39",
+            "p": [1.854103, 2.853169, 0],
+            "in": [5.427051, -0.881678, 0],
+            "out": [5.427051, -0.881678, 0]
+          }
+        ],
+        "closedLoop": true
+      },
+      "layout": {
+        "loopedZone": {
+          "type": "RoadZoneSidewalk",
+          "zoneType": "Sidewalk"
+        },
+        "sections": [
+          {
+            "id": "367a68e54829632810534c87486f90da",
+            "s": 0,
+            "left": [
+              {
+                "id": "4d832b0f44b907812f4f3eb2c0dcf544",
+                "lanes": []
+              }
+            ],
+            "right": [
+              {
+                "id": "93baa4d54f5a976a3e51c28f7149a731",
+                "lanes": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "derived": {
+    "index": {
+      "counts": {
+        "actors": 1,
+        "roads": 1,
+        "sections": 1,
+        "subSections": 2,
+        "lanes": 0,
+        "attributes": 0,
+        "junctions": 0,
+        "approaches": 0,
+        "pairs": 0,
+        "components": 0
+      },
+      "roads": [
+        {
+          "road": "b7b591d34bdeb1de8e92fc9ab836a551",
+          "length": 28.344084,
+          "box": [-5.6926, -2.9265, 0, 6, 2.9265, 0]
+        }
+      ]
+    }
+  }
+}

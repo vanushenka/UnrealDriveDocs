@@ -190,6 +190,7 @@ misc/Performance
 :caption: Import & Export
 
 io/MRN
+spec/mrn/index
 integrations/OpenStreetMap
 integrations/TileWindow
 integrations/OpenDrive

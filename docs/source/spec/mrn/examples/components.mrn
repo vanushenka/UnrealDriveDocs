@@ -1,0 +1,613 @@
+{
+  "mrn": {
+    "version": "0.1",
+    "generator": "MetaRoad"
+  },
+  "frame": {
+    "unit": "m",
+    "axes": "ENU"
+  },
+  "types": {
+    "MagneticSplineAnchor_LaneCorner": {
+      "struct": "MagneticSplineAnchor_LaneCorner",
+      "fields": {
+        "end": "RoadLaneEndRef",
+        "corner": "enum:EMagneticSplineLaneCorner"
+      }
+    },
+    "MagneticSplineAnchor_SplinePoint": {
+      "struct": "MagneticSplineAnchor_SplinePoint",
+      "fields": {
+        "targetSplineId": "Guid",
+        "targetPointGuid": "Guid"
+      }
+    },
+    "MarkSplineComponent": {
+      "kind": "component",
+      "fields": {
+        "subGroup": "name",
+        "polylineChordToleranceSq": "double",
+        "overrideLandscapeBlendMode": "bool",
+        "landscapeBlendMode": "enum:ERoadLandscapeBlendMode",
+        "overrideLandscapeLayerName": "bool",
+        "landscapeLayerName": "name",
+        "overrideLandscapeLayerFactor": "bool",
+        "landscapeLayerFactor": "float",
+        "overrideLandscapeSideFalloff": "bool",
+        "landscapeSideFalloff": "float",
+        "overrideLandscapeSideOffset": "bool",
+        "landscapeSideOffset": "float",
+        "overrideLandscapeResolution": "bool",
+        "landscapeResolution": "float",
+        "overrideLandscapeOffset": "bool",
+        "landscapeOffset": "double",
+        "magneticMetadata": "object:MagneticSplineMetadata",
+        "chevronProfile": "MarkChevronProfile",
+        "markProfile": "RoadMarkData",
+        "polygonProfile": "MarkPolygonProfile",
+        "drawLoopedZone": "bool",
+        "loopedRoadZone": "RoadZoneDriving",
+        "loopedTexture": "RoadTextureTransform",
+        "loopedSurfaceMode": "enum:ERoadSurfaceMode",
+        "fillProfile": "MarkFillProfile"
+      },
+      "units": {
+        "polylineChordToleranceSq": "cm2",
+        "landscapeSideFalloff": "cm",
+        "landscapeSideOffset": "cm",
+        "landscapeResolution": "cm",
+        "landscapeOffset": "cm",
+        "magneticMetadata.points[].chevronSize": "cm",
+        "magneticMetadata.points[].chevronOffset": "cm",
+        "magneticMetadata.points[].chevronProfileOverride.sectionSize": "cm",
+        "magneticMetadata.points[].chevronProfileOverride.sectionInterval": "cm",
+        "magneticMetadata.points[].chevronProfileOverride.roadZone.overrideUVDensity": "1/cm",
+        "magneticMetadata.points[].chevronProfileOverride.texture.angle": "deg",
+        "magneticMetadata.points[].chevronProfileOverride.texture.shift": "cm",
+        "magneticMetadata.points[].polygonProfileOverride.interval": "cm",
+        "chevronProfile.sectionSize": "cm",
+        "chevronProfile.sectionInterval": "cm",
+        "chevronProfile.roadZone.overrideUVDensity": "1/cm",
+        "chevronProfile.texture.angle": "deg",
+        "chevronProfile.texture.shift": "cm",
+        "polygonProfile.interval": "cm",
+        "loopedRoadZone.overrideUVDensity": "1/cm",
+        "loopedTexture.angle": "deg",
+        "loopedTexture.shift": "cm",
+        "fillProfile.cellSize": "cm",
+        "fillProfile.angle": "deg",
+        "fillProfile.shift": "cm",
+        "fillProfile.inset": "cm"
+      },
+      "extensions": {
+        "METAROAD": {
+          "class": "/Script/MetaRoad.MarkSplineComponent"
+        }
+      }
+    },
+    "MetaTrafficController": {
+      "kind": "component",
+      "fields": {
+        "displayName": "string",
+        "delay": "double",
+        "syncReference": "component",
+        "autoAdvance": "bool",
+        "signals": "array<MetaTrafficSignalLink>",
+        "phases": "array<MetaTrafficPhase>",
+        "onPhaseChanged": "FMetaTrafficPhaseChanged"
+      },
+      "units": {
+        "delay": "s",
+        "phases[].duration": "s"
+      },
+      "extensions": {
+        "METAROAD": {
+          "class": "/Script/MetaRoad.MetaTrafficController"
+        }
+      }
+    },
+    "RoadZoneDriving": {
+      "struct": "RoadZoneDriving",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "invertUV0": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm"
+      }
+    },
+    "RoadZoneSidewalk": {
+      "struct": "RoadZoneSidewalk",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "defaultHeight": "double",
+        "isSoftBorder": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm",
+        "defaultHeight": "cm"
+      }
+    },
+    "SidewalkSplineComponent": {
+      "kind": "component",
+      "fields": {
+        "subGroup": "name",
+        "polylineChordToleranceSq": "double",
+        "overrideLandscapeBlendMode": "bool",
+        "landscapeBlendMode": "enum:ERoadLandscapeBlendMode",
+        "overrideLandscapeLayerName": "bool",
+        "landscapeLayerName": "name",
+        "overrideLandscapeLayerFactor": "bool",
+        "landscapeLayerFactor": "float",
+        "overrideLandscapeSideFalloff": "bool",
+        "landscapeSideFalloff": "float",
+        "overrideLandscapeSideOffset": "bool",
+        "landscapeSideOffset": "float",
+        "overrideLandscapeResolution": "bool",
+        "landscapeResolution": "float",
+        "overrideLandscapeOffset": "bool",
+        "landscapeOffset": "double",
+        "magneticMetadata": "object:MagneticSplineMetadata",
+        "sidewalkZone": "RoadZoneSidewalk",
+        "texture": "RoadTextureTransform"
+      },
+      "units": {
+        "polylineChordToleranceSq": "cm2",
+        "landscapeSideFalloff": "cm",
+        "landscapeSideOffset": "cm",
+        "landscapeResolution": "cm",
+        "landscapeOffset": "cm",
+        "magneticMetadata.points[].height": "cm",
+        "magneticMetadata.points[].curbCut.widthA": "cm",
+        "magneticMetadata.points[].curbCut.falloffA": "cm",
+        "magneticMetadata.points[].curbCut.widthB": "cm",
+        "magneticMetadata.points[].curbCut.falloffB": "cm",
+        "magneticMetadata.points[].curbCut.depth": "cm",
+        "magneticMetadata.points[].curbCutOffset": "cm",
+        "sidewalkZone.overrideUVDensity": "1/cm",
+        "sidewalkZone.defaultHeight": "cm",
+        "texture.angle": "deg",
+        "texture.shift": "cm"
+      },
+      "extensions": {
+        "METAROAD": {
+          "class": "/Script/MetaRoad.SidewalkSplineComponent"
+        }
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "MetaRoad_0",
+      "extensions": {
+        "METAROAD": {
+          "useWithPCG": false,
+          "surfaceStorage": "transientRebuildOnDemand",
+          "landscapeSideFalloff": 750,
+          "buildSettings": {
+            "class": "/Script/MetaRoadMeshBuild.MetaRoadBuildSettings",
+            "propertySets": [
+              {
+                "class": "/Script/MetaRoadMeshBuild.TriangulateRoadToolProperties",
+                "mergeSectionsAreaThreshold": 100.25
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "MetaRoad_1",
+      "extensions": {
+        "METAROAD": {
+          "transform": {
+            "location": [-500, 100, 0]
+          }
+        }
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "2305f3e94e78362ede514183de7c344d",
+      "actor": "MetaRoad_0",
+      "spline": {
+        "points": [
+          {
+            "id": "4c1550d04c3e03258edeb7b21b74f338",
+            "p": [0, 0, 0],
+            "in": [0, 0, 0],
+            "out": [0, 0, 0]
+          },
+          {
+            "id": "5107550447e3b4eca34189b81561f120",
+            "p": [60, -10, 0],
+            "in": [60, 0, 0.5],
+            "out": [60, 0, 0.5]
+          },
+          {
+            "id": "7cc6782346499e7ed67d4c9b51411708",
+            "p": [120, 0, 1],
+            "in": [0, 0, 0],
+            "out": [0, 0, 0]
+          }
+        ],
+        "stationaryEndpoints": true
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "3a3d5e1f4872061d3b7ae3bbb057c790",
+            "s": 0,
+            "left": [
+              {
+                "id": "68fe534141f0caa7cc5eed931fe4de2e",
+                "lanes": [
+                  {
+                    "id": "8352782d4bc8a40717659ba65282cfa1",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    }
+                  },
+                  {
+                    "id": "d3831030435f2d29fa1f988c58444a04",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3
+                        }
+                      ],
+                      "default": 3.75
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "c5035d3d4e0bbf110435e596279b379e",
+                "lanes": [
+                  {
+                    "id": "c4c6b1af47f8e09a8653639c3a20e460",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    }
+                  },
+                  {
+                    "id": "a43608ca43ba77d6044d9cb4c437539b",
+                    "zone": {
+                      "type": "RoadZoneSidewalk",
+                      "zoneType": "Sidewalk"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 2.5
+                        }
+                      ],
+                      "default": 3.75
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "76eb61e44bd490805bf6ae91f336d770",
+      "actor": "MetaRoad_0",
+      "type": "MetaTrafficController",
+      "displayName": "follower",
+      "delay": 4,
+      "syncReference": {
+        "component": "fdd331f7455e798df499d5a4e8d6c654"
+      },
+      "extensions": {
+        "METAROAD": {
+          "name": "MetaTrafficController_1"
+        }
+      },
+      "derived": {
+        "key": "badd7c7a0ebc45ae090aaec8e6ddf1cb"
+      }
+    },
+    {
+      "id": "944ebba94ca5f6fc3144dd8434552edb",
+      "actor": "MetaRoad_1",
+      "type": "SidewalkSplineComponent",
+      "spline": {
+        "points": [
+          {
+            "id": "320fda6c4ad5f66be7e09cb05984f184",
+            "p": [0, -6, 0],
+            "in": [7.5, 4.75, 0],
+            "out": [7.5, 4.75, 0]
+          },
+          {
+            "id": "1439e7e34f804253b3f3e9878dbadff3",
+            "p": [0, 3.5, 0],
+            "in": [-7.5, 4.75, 0],
+            "out": [-7.5, 4.75, 0]
+          },
+          {
+            "id": "d5ff355840312fd75d940a9277fab680",
+            "p": [-15, 3.5, 0],
+            "in": [-7.5, -4.75, 0],
+            "out": [-7.5, -4.75, 0]
+          },
+          {
+            "id": "ddd7a995460b698bd0eb95a2762ba0ec",
+            "p": [-15, -6, 0],
+            "in": [7.5, -4.75, 0],
+            "out": [7.5, -4.75, 0]
+          }
+        ],
+        "closedLoop": true
+      },
+      "magneticMetadata": {
+        "points": [
+          {
+            "magnetic": {
+              "anchor": {
+                "type": "MagneticSplineAnchor_LaneCorner",
+                "end": {
+                  "end": {
+                    "road": "2305f3e94e78362ede514183de7c344d",
+                    "kind": "lowS"
+                  },
+                  "lane": "a43608ca43ba77d6044d9cb4c437539b"
+                },
+                "corner": "outer"
+              }
+            }
+          },
+          {
+            "magnetic": {
+              "anchor": {
+                "type": "MagneticSplineAnchor_LaneCorner",
+                "end": {
+                  "end": {
+                    "road": "2305f3e94e78362ede514183de7c344d",
+                    "kind": "lowS"
+                  },
+                  "lane": "d3831030435f2d29fa1f988c58444a04"
+                }
+              }
+            }
+          },
+          {},
+          {}
+        ]
+      },
+      "sidewalkZone": {
+        "zoneType": "Sidewalk"
+      },
+      "extensions": {
+        "METAROAD": {
+          "name": "SidewalkSplineComponent_0",
+          "transform": {
+            "location": [-500, 100, 0]
+          }
+        }
+      },
+      "derived": {
+        "key": "a991badda57c1a111eee37b0a8796855"
+      }
+    },
+    {
+      "id": "fa8d3a9d474368c0e4642093d4674dce",
+      "actor": "MetaRoad_0",
+      "type": "MarkSplineComponent",
+      "spline": {
+        "points": [
+          {
+            "id": "127d78ba4a3ae4359c951e93eed48d85",
+            "p": [120, -3.5, 1],
+            "in": [-45, 6.5, -1],
+            "out": [-45, 6.5, -1]
+          },
+          {
+            "id": "4c178e30492c0a8ace844fac836ec476",
+            "p": [75, 3, 0],
+            "in": [-30, -3.25, -0.5],
+            "out": [-30, -3.25, -0.5]
+          },
+          {
+            "id": "167d8f07462fce4b63118f997e8434d2",
+            "p": [60, -10, 0],
+            "in": [-15, -13, 0],
+            "out": [-15, -13, 0]
+          }
+        ]
+      },
+      "magneticMetadata": {
+        "points": [
+          {
+            "magnetic": {
+              "anchor": {
+                "type": "MagneticSplineAnchor_LaneCorner",
+                "end": {
+                  "end": {
+                    "road": "2305f3e94e78362ede514183de7c344d",
+                    "kind": "highS"
+                  },
+                  "lane": "c4c6b1af47f8e09a8653639c3a20e460"
+                },
+                "corner": "outer"
+              },
+              "isMagneticSegment": true
+            },
+            "chevronProfileOverride": {
+              "roadZone": {
+                "zoneType": "Marking"
+              }
+            }
+          },
+          {
+            "chevronProfileOverride": {
+              "roadZone": {
+                "zoneType": "Marking"
+              }
+            }
+          },
+          {
+            "magnetic": {
+              "anchor": {
+                "type": "MagneticSplineAnchor_SplinePoint",
+                "targetSplineId": "2305f3e94e78362ede514183de7c344d",
+                "targetPointGuid": "5107550447e3b4eca34189b81561f120"
+              }
+            },
+            "chevronProfileOverride": {
+              "roadZone": {
+                "zoneType": "Marking"
+              }
+            }
+          }
+        ]
+      },
+      "chevronProfile": {
+        "sectionSize": 120,
+        "roadZone": {
+          "zoneType": "Marking"
+        }
+      },
+      "loopedRoadZone": {
+        "zoneType": "Driving"
+      },
+      "extensions": {
+        "METAROAD": {
+          "name": "MarkSplineComponent_0"
+        }
+      },
+      "derived": {
+        "key": "05b57a0a0978dce57358ade13eaa086d"
+      }
+    },
+    {
+      "id": "fdd331f7455e798df499d5a4e8d6c654",
+      "actor": "MetaRoad_0",
+      "type": "MetaTrafficController",
+      "displayName": "main",
+      "delay": 2.5,
+      "signals": [
+        {
+          "signalId": "5161a100000000010000000200000003",
+          "spline": {
+            "road": "2305f3e94e78362ede514183de7c344d"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "name": "go",
+          "duration": 20,
+          "signalStates": [
+            "red"
+          ]
+        },
+        {
+          "name": "stop",
+          "signalStates": [
+            "red"
+          ]
+        }
+      ],
+      "extensions": {
+        "METAROAD": {
+          "name": "MetaTrafficController_0"
+        }
+      },
+      "derived": {
+        "key": "5a4c18377cd935bec5dccbbabf11c4a3"
+      }
+    }
+  ],
+  "derived": {
+    "index": {
+      "counts": {
+        "actors": 2,
+        "roads": 1,
+        "sections": 1,
+        "subSections": 2,
+        "lanes": 4,
+        "attributes": 0,
+        "junctions": 0,
+        "approaches": 0,
+        "pairs": 0,
+        "components": 4
+      },
+      "roads": [
+        {
+          "road": "2305f3e94e78362ede514183de7c344d",
+          "length": 121.875,
+          "box": [-0.592, -16, -0.0741, 120.5923, 6.1094, 1]
+        }
+      ]
+    }
+  }
+}

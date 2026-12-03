@@ -1,0 +1,245 @@
+{
+  "mrn": {
+    "version": "0.1",
+    "generator": "MetaRoad"
+  },
+  "frame": {
+    "unit": "m",
+    "axes": "ENU"
+  },
+  "types": {
+    "RoadZoneDriving": {
+      "struct": "RoadZoneDriving",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "invertUV0": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm"
+      }
+    },
+    "RoadZoneSidewalk": {
+      "struct": "RoadZoneSidewalk",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "defaultHeight": "double",
+        "isSoftBorder": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm",
+        "defaultHeight": "cm"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "MetaRoad_0"
+    }
+  ],
+  "roads": [
+    {
+      "id": "7fe49f4c4a19c9fd8b03aca567b8adaf",
+      "actor": "MetaRoad_0",
+      "spline": {
+        "points": [
+          {
+            "id": "859d7ef9489c4f92da2bcbbc9026406e",
+            "p": [0, 0, 0],
+            "in": [30, -3, 0],
+            "out": [30, -3, 0]
+          },
+          {
+            "id": "9cd7346b4805443a29462c8dbd776c5c",
+            "p": [30, -3, 0],
+            "in": [30, 0, 0],
+            "out": [30, 0, 0]
+          },
+          {
+            "id": "f0e3ebba41d7434010e918ada18fed07",
+            "p": [60, 0, 0],
+            "in": [30, 3, 0],
+            "out": [30, 3, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "ab1ec360481e3d6bd408e4a0477247c8",
+            "s": 0,
+            "left": [
+              {
+                "id": "da2b980d42831833443e959dd07281f2",
+                "lanes": [
+                  {
+                    "id": "dd497a4c44cbedec9380f09074d5e969",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "widths": {
+                        "start": 3.5,
+                        "end": 3.5,
+                        "min": 3.5,
+                        "max": 3.5
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "91d947c9417df5abbd3417a35b1ba53d",
+                "lanes": [
+                  {
+                    "id": "4f15b1824951e94335583eab5fbdc059",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        },
+                        {
+                          "s": 12,
+                          "value": 3,
+                          "tangentMode": "user",
+                          "arrive": -0.04,
+                          "leave": -0.04
+                        },
+                        {
+                          "s": 24,
+                          "value": 2.75,
+                          "arrive": 0.01041667,
+                          "leave": 0.01041667
+                        },
+                        {
+                          "s": 36,
+                          "value": 3.25,
+                          "tangentMode": "user",
+                          "tangentWeightMode": "weightedBoth",
+                          "arrive": 0.03,
+                          "leave": 0.03,
+                          "arriveWeight": 3,
+                          "leaveWeight": 5
+                        },
+                        {
+                          "s": 48,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "widths": {
+                        "start": 3.5,
+                        "end": 3.5,
+                        "min": 2.742459,
+                        "max": 3.5
+                      }
+                    }
+                  },
+                  {
+                    "id": "761b4ef34c39686b7b03bfaab3beeb51",
+                    "zone": {
+                      "type": "RoadZoneSidewalk",
+                      "zoneType": "Sidewalk"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 2
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "widths": {
+                        "start": 2,
+                        "end": 2,
+                        "min": 2,
+                        "max": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "derived": {
+    "index": {
+      "counts": {
+        "actors": 1,
+        "roads": 1,
+        "sections": 1,
+        "subSections": 2,
+        "lanes": 3,
+        "attributes": 0,
+        "junctions": 0,
+        "approaches": 0,
+        "pairs": 0,
+        "components": 0
+      },
+      "roads": [
+        {
+          "road": "7fe49f4c4a19c9fd8b03aca567b8adaf",
+          "length": 60.338789,
+          "box": [-0.5473, -8.0704, 0, 60.5473, 3.4826, 0]
+        }
+      ]
+    }
+  }
+}

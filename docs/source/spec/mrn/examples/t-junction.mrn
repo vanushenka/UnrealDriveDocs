@@ -1,0 +1,1566 @@
+{
+  "mrn": {
+    "version": "0.1",
+    "generator": "MetaRoad"
+  },
+  "frame": {
+    "unit": "m",
+    "axes": "ENU"
+  },
+  "types": {
+    "RoadZoneDriving": {
+      "struct": "RoadZoneDriving",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "invertUV0": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "MetaRoad_0"
+    },
+    {
+      "id": "MetaRoad_1"
+    },
+    {
+      "id": "MetaRoad_2"
+    }
+  ],
+  "roads": [
+    {
+      "id": "15b9650343c77e6405d4fe9629f8eaea",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "00f92022494986b99c02f38180c8abb0",
+            "p": [-2, 0, 0],
+            "in": [4, 0, 0],
+            "out": [4, 0, 0],
+            "type": "curveCustomTangent"
+          },
+          {
+            "id": "88a0de5b46c5533d309f76b188a3f963",
+            "p": [2, 0, 0],
+            "in": [4, 0, 0],
+            "out": [4, 0, 0],
+            "type": "curveCustomTangent"
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "6a8cac864948dd5e525400afe040189d",
+            "s": 0,
+            "left": [
+              {
+                "id": "aebc3d41424a1b36edd8e1acd35fab90",
+                "lanes": [
+                  {
+                    "id": "4d797cd24fe1c7bb26cb00a1dddd19bb",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "c313a1024d9c11fda9e668a640c1dddd",
+                              "kind": "highS"
+                            },
+                            "lane": "d3c52e524f7e492ffab802a591330435",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "8c01303c408eba4f823570a50165c883",
+                              "kind": "lowS"
+                            },
+                            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "db5e9b1044a0f59df736de81a20d34d5",
+                "lanes": [
+                  {
+                    "id": "8f2c9a4649ce6f674e4011b4894e27c3",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "c313a1024d9c11fda9e668a640c1dddd",
+                              "kind": "highS"
+                            },
+                            "lane": "b5e71e054843dd55a8b097b9ab4cce1c",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "8c01303c408eba4f823570a50165c883",
+                              "kind": "lowS"
+                            },
+                            "lane": "f00f39dd4374cf774dffefa823de432e",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 4,
+        "spans": [0, 4],
+        "reparamTable": [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4]
+      }
+    },
+    {
+      "id": "314e0cc7470f664f6a6db1822a29fe3f",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "4e534d2447d9dd52a101fc81557be26d",
+            "p": [8, 0, 0],
+            "in": [52, 0, 0],
+            "out": [52, 0, 0]
+          },
+          {
+            "id": "db9792534e43e7b8466e8fbf3fb211ab",
+            "p": [60, 0, 0],
+            "in": [52, 0, 0],
+            "out": [52, 0, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "56d183c743eb77a597dfb3b382cbe9c4",
+            "s": 0,
+            "left": [
+              {
+                "id": "86d329da4036bb02bb7f6dbe9c5088ac",
+                "lanes": [
+                  {
+                    "id": "073526fe444746c37ed661a2ca5313ba",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "8c01303c408eba4f823570a50165c883",
+                              "kind": "highS"
+                            },
+                            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": []
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "e1a808134005cacb7eaf75a046c6a4e0",
+                "lanes": [
+                  {
+                    "id": "d89d5b684fa184222209cb90603cf61c",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "8c01303c408eba4f823570a50165c883",
+                              "kind": "highS"
+                            },
+                            "lane": "f00f39dd4374cf774dffefa823de432e",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": []
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 52,
+        "spans": [0, 52],
+        "reparamTable": [0, 5.2, 10.4, 15.600001, 20.8, 26, 31.200002, 36.4, 41.6, 46.8, 52]
+      }
+    },
+    {
+      "id": "3654738644e03e6adcf8a991976d35b0",
+      "actor": "MetaRoad_2",
+      "spline": {
+        "points": [
+          {
+            "id": "1341f67f4145fd1d39dabba3753ad576",
+            "p": [0, 60, 0],
+            "in": [0, -52, 0],
+            "out": [0, -52, 0]
+          },
+          {
+            "id": "079135c443792d4c1ab5d3a77127e801",
+            "p": [0, 8, 0],
+            "in": [0, -52, 0],
+            "out": [0, -52, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "13ab1dbf4448d2b513166c9fbfa7f8a4",
+            "s": 0,
+            "left": [
+              {
+                "id": "7e9a0b5d4f835f1064ebd490de2fea75",
+                "lanes": [
+                  {
+                    "id": "4a940a18401c0fa53ed7f6a77cdf3804",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "8a4facf948dfb8f53fd300baae0f2980",
+                              "kind": "lowS"
+                            },
+                            "lane": "1f8bf42b4af8cd182bafcba0f702d067",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "90c8e90e452c7a4d461343a0cc08d423",
+                "lanes": [
+                  {
+                    "id": "de2e81a04d33911b2c61f7aabf237b30",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "8a4facf948dfb8f53fd300baae0f2980",
+                              "kind": "lowS"
+                            },
+                            "lane": "19280ab543d0e870509b1cb2fa9b7640",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 52,
+        "spans": [0, 52],
+        "reparamTable": [0, 5.2, 10.4, 15.600001, 20.8, 26, 31.200002, 36.4, 41.6, 46.8, 52]
+      }
+    },
+    {
+      "id": "5a2b53f5451abfcde0d13aaca513230a",
+      "actor": "MetaRoad_0",
+      "spline": {
+        "points": [
+          {
+            "id": "d81071d04e69ee958f3d8d9443f5568f",
+            "p": [-60, 0, 0],
+            "in": [52, 0, 0],
+            "out": [52, 0, 0]
+          },
+          {
+            "id": "bd7337614c98bc53d9c1508de07e4193",
+            "p": [-8, 0, 0],
+            "in": [52, 0, 0],
+            "out": [52, 0, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "491f65784869bb57271c8e9486009571",
+            "s": 0,
+            "left": [
+              {
+                "id": "787aea0e4871cb7414d60c8173abae24",
+                "lanes": [
+                  {
+                    "id": "04a928ef49193ba0b3e63e8e8d1aa87c",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "c313a1024d9c11fda9e668a640c1dddd",
+                              "kind": "lowS"
+                            },
+                            "lane": "d3c52e524f7e492ffab802a591330435",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "f8a1b8424aaff7c2233f4d8a94550436",
+                "lanes": [
+                  {
+                    "id": "125b714946a65b760ce9759e5d5aa59f",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "c313a1024d9c11fda9e668a640c1dddd",
+                              "kind": "lowS"
+                            },
+                            "lane": "b5e71e054843dd55a8b097b9ab4cce1c",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 52,
+        "spans": [0, 52],
+        "reparamTable": [0, 5.2, 10.4, 15.600001, 20.8, 26, 31.200002, 36.4, 41.6, 46.8, 52]
+      }
+    },
+    {
+      "id": "8a4facf948dfb8f53fd300baae0f2980",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "37746a1d46e3edadb480d2a9ca780f7b",
+            "p": [0, 8, 0],
+            "in": [0, -6, 0],
+            "out": [0, -6, 0],
+            "rotation": [0, 0, -0.707106781, 0.707106781]
+          },
+          {
+            "id": "a8e07f5e4e12b5100342b2b73306d207",
+            "p": [0, 2, 0],
+            "in": [0, -6, 0],
+            "out": [0, -6, 0],
+            "rotation": [0, 0, -0.707106781, 0.707106781]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "0d11deb94edabd96ed9dada8d50dc68b",
+            "s": 0,
+            "left": [
+              {
+                "id": "3b30c0854ccf54b1fa40fcb396493219",
+                "lanes": [
+                  {
+                    "id": "1f8bf42b4af8cd182bafcba0f702d067",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "3654738644e03e6adcf8a991976d35b0",
+                              "kind": "highS"
+                            },
+                            "lane": "4a940a18401c0fa53ed7f6a77cdf3804",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "f93e37314765f1fbe2b23689a62db909",
+                              "kind": "highS"
+                            },
+                            "lane": "d1d4f4e84fee63b7dc806c99b105e186",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "1f98ac9246a61f27e31a46acf88d9b63",
+                "lanes": [
+                  {
+                    "id": "19280ab543d0e870509b1cb2fa9b7640",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "3654738644e03e6adcf8a991976d35b0",
+                              "kind": "highS"
+                            },
+                            "lane": "de2e81a04d33911b2c61f7aabf237b30",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "b59323c549aedf0b97b80ca3c4387938",
+                              "kind": "lowS"
+                            },
+                            "lane": "a58c195640f6be3e1f6d0db880860964",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 6,
+        "spans": [0, 6],
+        "reparamTable": [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2, 4.8, 5.4, 6]
+      }
+    },
+    {
+      "id": "8c01303c408eba4f823570a50165c883",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "7678830b40a3ae73801a8cb7c773a50f",
+            "p": [2, 0, 0],
+            "in": [6, 0, 0],
+            "out": [6, 0, 0]
+          },
+          {
+            "id": "8e2acd694977de199c03bc980edbc66f",
+            "p": [8, 0, 0],
+            "in": [6, 0, 0],
+            "out": [6, 0, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "10e1cb2840fb1f36c3feb4b6a1e5cfa5",
+            "s": 0,
+            "left": [
+              {
+                "id": "464992fb4985017460bf8eaae16f26fc",
+                "lanes": [
+                  {
+                    "id": "7aeb09db43b4d9a7aa4430af1c742d3f",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "15b9650343c77e6405d4fe9629f8eaea",
+                              "kind": "highS"
+                            },
+                            "lane": "4d797cd24fe1c7bb26cb00a1dddd19bb",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          },
+                          {
+                            "end": {
+                              "road": "f93e37314765f1fbe2b23689a62db909",
+                              "kind": "lowS"
+                            },
+                            "lane": "d1d4f4e84fee63b7dc806c99b105e186",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "314e0cc7470f664f6a6db1822a29fe3f",
+                              "kind": "lowS"
+                            },
+                            "lane": "073526fe444746c37ed661a2ca5313ba",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "b61e733c4828379d0b1b068c12a0616f",
+                "lanes": [
+                  {
+                    "id": "f00f39dd4374cf774dffefa823de432e",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "15b9650343c77e6405d4fe9629f8eaea",
+                              "kind": "highS"
+                            },
+                            "lane": "8f2c9a4649ce6f674e4011b4894e27c3",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "314e0cc7470f664f6a6db1822a29fe3f",
+                              "kind": "lowS"
+                            },
+                            "lane": "d89d5b684fa184222209cb90603cf61c",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 6,
+        "spans": [0, 6],
+        "reparamTable": [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2, 4.8, 5.4, 6]
+      }
+    },
+    {
+      "id": "b59323c549aedf0b97b80ca3c4387938",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "6c91fb8f4f09a05f503b41b3f8acf6fe",
+            "p": [0, 2, 0],
+            "in": [0, -2.828427, 0],
+            "out": [0, -2.828427, 0],
+            "type": "curveCustomTangent"
+          },
+          {
+            "id": "c249a39b4eaceb8460b7459b37c2727c",
+            "p": [-2, 0, 0],
+            "in": [-2.828427, 0, 0],
+            "out": [-2.828427, 0, 0],
+            "type": "curveCustomTangent"
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "764d5c754935f22dca2c299072cdccc8",
+            "s": 0,
+            "left": [
+              {
+                "id": "a03bdd0e470e9d02ef7261a47fb9a606",
+                "lanes": []
+              }
+            ],
+            "right": [
+              {
+                "id": "707006cd475551771068fcbd4e12a395",
+                "lanes": [
+                  {
+                    "id": "a58c195640f6be3e1f6d0db880860964",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "8a4facf948dfb8f53fd300baae0f2980",
+                              "kind": "highS"
+                            },
+                            "lane": "19280ab543d0e870509b1cb2fa9b7640",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "c313a1024d9c11fda9e668a640c1dddd",
+                              "kind": "highS"
+                            },
+                            "lane": "d3c52e524f7e492ffab802a591330435",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 3.074476,
+        "spans": [0, 3.074476],
+        "reparamTable": [0, 0.287244, 0.585523, 0.895198, 1.213801, 1.537236, 1.860671, 2.179274, 2.488949, 2.78723, 3.074476]
+      }
+    },
+    {
+      "id": "c313a1024d9c11fda9e668a640c1dddd",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "53b628ac4c14657e4f68d0bc8662d460",
+            "p": [-8, 0, 0],
+            "in": [6, 0, 0],
+            "out": [6, 0, 0]
+          },
+          {
+            "id": "3aba83e647af21be59b3448fda36ab28",
+            "p": [-2, 0, 0],
+            "in": [6, 0, 0],
+            "out": [6, 0, 0]
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "667628d148d3d149da4c8d9ab8faefb2",
+            "s": 0,
+            "left": [
+              {
+                "id": "556f9d384fb3deba39dddeacdb27ebd6",
+                "lanes": [
+                  {
+                    "id": "d3c52e524f7e492ffab802a591330435",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": false,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "5a2b53f5451abfcde0d13aaca513230a",
+                              "kind": "highS"
+                            },
+                            "lane": "04a928ef49193ba0b3e63e8e8d1aa87c",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "15b9650343c77e6405d4fe9629f8eaea",
+                              "kind": "lowS"
+                            },
+                            "lane": "4d797cd24fe1c7bb26cb00a1dddd19bb",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          },
+                          {
+                            "end": {
+                              "road": "b59323c549aedf0b97b80ca3c4387938",
+                              "kind": "highS"
+                            },
+                            "lane": "a58c195640f6be3e1f6d0db880860964",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "right": [
+              {
+                "id": "0e0c660a4b1e94cdc74477ae79c9de92",
+                "lanes": [
+                  {
+                    "id": "b5e71e054843dd55a8b097b9ab4cce1c",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "5a2b53f5451abfcde0d13aaca513230a",
+                              "kind": "highS"
+                            },
+                            "lane": "125b714946a65b760ce9759e5d5aa59f",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "15b9650343c77e6405d4fe9629f8eaea",
+                              "kind": "lowS"
+                            },
+                            "lane": "8f2c9a4649ce6f674e4011b4894e27c3",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 6,
+        "spans": [0, 6],
+        "reparamTable": [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2, 4.8, 5.4, 6]
+      }
+    },
+    {
+      "id": "f93e37314765f1fbe2b23689a62db909",
+      "actor": "MetaRoad_1",
+      "spline": {
+        "points": [
+          {
+            "id": "253145064d6fea60eb14b09983b33a70",
+            "p": [2, 0, 0],
+            "in": [-2.828427, 0, 0],
+            "out": [-2.828427, 0, 0],
+            "type": "curveCustomTangent"
+          },
+          {
+            "id": "ed522c3f49d6d961df5430b8bb068daa",
+            "p": [0, 2, 0],
+            "in": [0, 2.828427, 0],
+            "out": [0, 2.828427, 0],
+            "type": "curveCustomTangent"
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "9438d17f4f43dc17fbdb40b96a8d037c",
+            "s": 0,
+            "left": [
+              {
+                "id": "99c3f16947dc13d573589eb7da8bc99b",
+                "lanes": []
+              }
+            ],
+            "right": [
+              {
+                "id": "630fa26e40aff42d2a9a9c966d8ab788",
+                "lanes": [
+                  {
+                    "id": "d1d4f4e84fee63b7dc806c99b105e186",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5,
+                          "interp": "linear"
+                        }
+                      ],
+                      "default": 3.75
+                    },
+                    "derived": {
+                      "forward": true,
+                      "links": {
+                        "lo": [
+                          {
+                            "end": {
+                              "road": "8c01303c408eba4f823570a50165c883",
+                              "kind": "lowS"
+                            },
+                            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ],
+                        "hi": [
+                          {
+                            "end": {
+                              "road": "8a4facf948dfb8f53fd300baae0f2980",
+                              "kind": "highS"
+                            },
+                            "lane": "1f8bf42b4af8cd182bafcba0f702d067",
+                            "kind": "continuation",
+                            "turn": "straight",
+                            "state": "authored",
+                            "junction": "ef4923a448cbf2f8f1743c98ec8f42c7",
+                            "key": "5eb2a035feb2214227fb03a95ca20e6a"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "derived": {
+        "length": 3.074476,
+        "spans": [0, 3.074476],
+        "reparamTable": [0, 0.287244, 0.585523, 0.895198, 1.213801, 1.537236, 1.860671, 2.179274, 2.488949, 2.78723, 3.074476]
+      }
+    }
+  ],
+  "junctions": [
+    {
+      "id": "ef4923a448cbf2f8f1743c98ec8f42c7",
+      "approaches": [
+        {
+          "end": {
+            "road": "314e0cc7470f664f6a6db1822a29fe3f",
+            "kind": "lowS"
+          }
+        },
+        {
+          "end": {
+            "road": "3654738644e03e6adcf8a991976d35b0",
+            "kind": "highS"
+          }
+        },
+        {
+          "end": {
+            "road": "5a2b53f5451abfcde0d13aaca513230a",
+            "kind": "highS"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "from": {
+            "end": {
+              "road": "15b9650343c77e6405d4fe9629f8eaea",
+              "kind": "lowS"
+            },
+            "lane": "4d797cd24fe1c7bb26cb00a1dddd19bb"
+          },
+          "to": {
+            "end": {
+              "road": "c313a1024d9c11fda9e668a640c1dddd",
+              "kind": "highS"
+            },
+            "lane": "d3c52e524f7e492ffab802a591330435"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "15b9650343c77e6405d4fe9629f8eaea",
+              "kind": "highS"
+            },
+            "lane": "8f2c9a4649ce6f674e4011b4894e27c3"
+          },
+          "to": {
+            "end": {
+              "road": "8c01303c408eba4f823570a50165c883",
+              "kind": "lowS"
+            },
+            "lane": "f00f39dd4374cf774dffefa823de432e"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "314e0cc7470f664f6a6db1822a29fe3f",
+              "kind": "lowS"
+            },
+            "lane": "073526fe444746c37ed661a2ca5313ba"
+          },
+          "to": {
+            "end": {
+              "road": "8c01303c408eba4f823570a50165c883",
+              "kind": "highS"
+            },
+            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "3654738644e03e6adcf8a991976d35b0",
+              "kind": "highS"
+            },
+            "lane": "de2e81a04d33911b2c61f7aabf237b30"
+          },
+          "to": {
+            "end": {
+              "road": "8a4facf948dfb8f53fd300baae0f2980",
+              "kind": "lowS"
+            },
+            "lane": "19280ab543d0e870509b1cb2fa9b7640"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "5a2b53f5451abfcde0d13aaca513230a",
+              "kind": "highS"
+            },
+            "lane": "125b714946a65b760ce9759e5d5aa59f"
+          },
+          "to": {
+            "end": {
+              "road": "c313a1024d9c11fda9e668a640c1dddd",
+              "kind": "lowS"
+            },
+            "lane": "b5e71e054843dd55a8b097b9ab4cce1c"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "8a4facf948dfb8f53fd300baae0f2980",
+              "kind": "lowS"
+            },
+            "lane": "1f8bf42b4af8cd182bafcba0f702d067"
+          },
+          "to": {
+            "end": {
+              "road": "3654738644e03e6adcf8a991976d35b0",
+              "kind": "highS"
+            },
+            "lane": "4a940a18401c0fa53ed7f6a77cdf3804"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "8a4facf948dfb8f53fd300baae0f2980",
+              "kind": "highS"
+            },
+            "lane": "19280ab543d0e870509b1cb2fa9b7640"
+          },
+          "to": {
+            "end": {
+              "road": "b59323c549aedf0b97b80ca3c4387938",
+              "kind": "lowS"
+            },
+            "lane": "a58c195640f6be3e1f6d0db880860964"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "8c01303c408eba4f823570a50165c883",
+              "kind": "lowS"
+            },
+            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f"
+          },
+          "to": {
+            "end": {
+              "road": "15b9650343c77e6405d4fe9629f8eaea",
+              "kind": "highS"
+            },
+            "lane": "4d797cd24fe1c7bb26cb00a1dddd19bb"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "8c01303c408eba4f823570a50165c883",
+              "kind": "lowS"
+            },
+            "lane": "7aeb09db43b4d9a7aa4430af1c742d3f"
+          },
+          "to": {
+            "end": {
+              "road": "f93e37314765f1fbe2b23689a62db909",
+              "kind": "lowS"
+            },
+            "lane": "d1d4f4e84fee63b7dc806c99b105e186"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "8c01303c408eba4f823570a50165c883",
+              "kind": "highS"
+            },
+            "lane": "f00f39dd4374cf774dffefa823de432e"
+          },
+          "to": {
+            "end": {
+              "road": "314e0cc7470f664f6a6db1822a29fe3f",
+              "kind": "lowS"
+            },
+            "lane": "d89d5b684fa184222209cb90603cf61c"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "b59323c549aedf0b97b80ca3c4387938",
+              "kind": "highS"
+            },
+            "lane": "a58c195640f6be3e1f6d0db880860964"
+          },
+          "to": {
+            "end": {
+              "road": "c313a1024d9c11fda9e668a640c1dddd",
+              "kind": "highS"
+            },
+            "lane": "d3c52e524f7e492ffab802a591330435"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "c313a1024d9c11fda9e668a640c1dddd",
+              "kind": "lowS"
+            },
+            "lane": "d3c52e524f7e492ffab802a591330435"
+          },
+          "to": {
+            "end": {
+              "road": "5a2b53f5451abfcde0d13aaca513230a",
+              "kind": "highS"
+            },
+            "lane": "04a928ef49193ba0b3e63e8e8d1aa87c"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "c313a1024d9c11fda9e668a640c1dddd",
+              "kind": "highS"
+            },
+            "lane": "b5e71e054843dd55a8b097b9ab4cce1c"
+          },
+          "to": {
+            "end": {
+              "road": "15b9650343c77e6405d4fe9629f8eaea",
+              "kind": "lowS"
+            },
+            "lane": "8f2c9a4649ce6f674e4011b4894e27c3"
+          },
+          "state": "measured"
+        },
+        {
+          "from": {
+            "end": {
+              "road": "f93e37314765f1fbe2b23689a62db909",
+              "kind": "highS"
+            },
+            "lane": "d1d4f4e84fee63b7dc806c99b105e186"
+          },
+          "to": {
+            "end": {
+              "road": "8a4facf948dfb8f53fd300baae0f2980",
+              "kind": "highS"
+            },
+            "lane": "1f8bf42b4af8cd182bafcba0f702d067"
+          },
+          "state": "measured"
+        }
+      ],
+      "interiorRoads": [
+        "15b9650343c77e6405d4fe9629f8eaea",
+        "8a4facf948dfb8f53fd300baae0f2980",
+        "8c01303c408eba4f823570a50165c883",
+        "b59323c549aedf0b97b80ca3c4387938",
+        "c313a1024d9c11fda9e668a640c1dddd",
+        "f93e37314765f1fbe2b23689a62db909"
+      ],
+      "extensions": {
+        "METAROAD": {
+          "home": "MetaRoad_1"
+        }
+      },
+      "derived": {
+        "kind": "junction",
+        "key": "5eb2a035feb2214227fb03a95ca20e6a"
+      }
+    }
+  ],
+  "derived": {
+    "index": {
+      "counts": {
+        "actors": 3,
+        "roads": 9,
+        "sections": 9,
+        "subSections": 18,
+        "lanes": 16,
+        "attributes": 0,
+        "junctions": 1,
+        "approaches": 3,
+        "pairs": 14,
+        "components": 0
+      },
+      "roads": [
+        {
+          "road": "15b9650343c77e6405d4fe9629f8eaea",
+          "length": 4,
+          "box": [-2, -3.5, 0, 2, 3.5, 0]
+        },
+        {
+          "road": "314e0cc7470f664f6a6db1822a29fe3f",
+          "length": 52,
+          "box": [8, -3.5, 0, 60, 3.5, 0]
+        },
+        {
+          "road": "3654738644e03e6adcf8a991976d35b0",
+          "length": 52,
+          "box": [-3.5, 8, 0, 3.5, 60, 0]
+        },
+        {
+          "road": "5a2b53f5451abfcde0d13aaca513230a",
+          "length": 52,
+          "box": [-60, -3.5, 0, -8, 3.5, 0]
+        },
+        {
+          "road": "8a4facf948dfb8f53fd300baae0f2980",
+          "length": 6,
+          "box": [-3.5, 2, 0, 3.5, 8, 0]
+        },
+        {
+          "road": "8c01303c408eba4f823570a50165c883",
+          "length": 6,
+          "box": [2, -3.5, 0, 8, 3.5, 0]
+        },
+        {
+          "road": "b59323c549aedf0b97b80ca3c4387938",
+          "length": 3.074476,
+          "box": [-3.5, 0, 0, 0, 3.5, 0]
+        },
+        {
+          "road": "c313a1024d9c11fda9e668a640c1dddd",
+          "length": 6,
+          "box": [-8, -3.5, 0, -2, 3.5, 0]
+        },
+        {
+          "road": "f93e37314765f1fbe2b23689a62db909",
+          "length": 3.074476,
+          "box": [0, 0, 0, 3.5, 3.5, 0]
+        }
+      ]
+    }
+  }
+}
