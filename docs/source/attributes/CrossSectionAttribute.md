@@ -50,5 +50,5 @@ vertices across it, or every `Exponent` looks the same.
 
 - [Attribute Mode](/editing/AttributeMode.md) — add and edit this attribute along a road.
 - [Triangulation](/baking/Triangulation.md#edge-profile) — the `Edge Profile` switch and surface density.
-- [Curb Cut Attribute](/attributes/CurbCutAttribute.md) *(Pro)* — lowers a sidewalk at a crossing; also needs surface density.
+- [Curb Cut Attribute](/attributes/CurbCutAttribute.md) {{pro}} — lowers a sidewalk at a crossing; also needs surface density.
 - [Sidewalk Height Attribute](/attributes/SidewalkHeightAttribute.md) — varies a sidewalk's height along its length, rather than across the road.

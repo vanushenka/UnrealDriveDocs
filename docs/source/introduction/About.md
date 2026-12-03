@@ -7,19 +7,19 @@ interactively — draw, edit, preview, bake — and get real, game-ready meshes 
 
 ## What it does
 
-- **Author roads interactively** — draw splines, roundabouts *(Pro)*, intersections, exits/entrances, and interchanges; edit
+- **Author roads interactively** — draw splines, roundabouts {{pro}}, intersections, exits/entrances, and interchanges; edit
   lanes, sections, offsets, and widths in a dedicated editor mode with a live mesh preview.
 - **Rich lane model** — any number of lanes with asymmetric sections and per-lane types: driving, sidewalk, bicycle,
   bus, parking, tram, and more.
-- **Road markings** — configurable lane markings, stop lines *(Pro)*, arrows, chevron guide-islands *(Pro)* and pedestrian crossings *(Pro)*.
+- **Road markings** — configurable lane markings, stop lines {{pro}}, arrows, chevron guide-islands {{pro}} and pedestrian crossings {{pro}}.
 - **Attributes** — data and geometry sampled along lanes: speed limits and metadata, guardrails/barriers/fences, lamp
-  posts, landscape deformation *(Pro)*, sidewalk ramps *(Pro)* and fully custom types. Attributes are the plugin's main extension
+  posts, landscape deformation {{pro}}, sidewalk ramps {{pro}} and fully custom types. Attributes are the plugin's main extension
   point — no core changes needed.
 - **Bake to meshes** — generate static/spline meshes (drive surface, sidewalks, curbs, marks, decals) with materials,
   multi-channel UVs, and vertex colors. Export to **FBX** for any pipeline.
-- **Logical road graph** — connections and junctions for traffic, pathfinding, and **ZoneGraph** *(Pro)* AI navigation.
-- **Landscape integration** — deform the Unreal landscape to follow the roads *(Pro)*.
-- **Road data** — every build stores the [built road as data](/concepts/RoadSnapshot.md) for ZoneGraph *(Pro)*, PCG *(Pro)*
+- **Logical road graph** — connections and junctions for traffic, pathfinding, and **ZoneGraph** {{pro}} AI navigation.
+- **Landscape integration** — deform the Unreal landscape to follow the roads {{pro}}.
+- **Road data** — every build stores the [built road as data](/concepts/RoadSnapshot.md) for ZoneGraph {{pro}}, PCG {{pro}}
   and Blueprint queries; roads can also be [spawned and built at runtime](/baking/RuntimeBuild.md).
 - **Extensible** — C++ and Blueprint APIs to add lane types, custom attributes, generators, and importers/exporters.
 

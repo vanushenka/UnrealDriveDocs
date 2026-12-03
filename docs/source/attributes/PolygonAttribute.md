@@ -1,4 +1,4 @@
-# Polygon Attribute (Pro)
+# Polygon Attribute {{pro}}
 
 Places custom **2D polygon shapes** on a lane at specific arc-length positions — stop lines, arrows, hatching, or any
 surface overlay that doesn't fit the standard marking system. Each key references a

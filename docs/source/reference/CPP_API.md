@@ -8,7 +8,7 @@ This page covers common patterns for working with MetaRoad data from C++ at runt
 
 ```{note}
 **Module:** `MetaRoad` (runtime). Add it to your module's `PublicDependencyModuleNames` in the `.Build.cs` file.
-To use the PCG nodes from C++, add `"MetaRoadPCG"` (Pro) too; it brings `PCG` with it.
+To use the PCG nodes from C++, add `"MetaRoadPCG"` {{pro}} too; it brings `PCG` with it.
 ```
 
 ---

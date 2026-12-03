@@ -20,7 +20,7 @@ itself on a junction: after a drag that built one (a T, a slip road, a crossing)
 
 For an interchange or ramps, draw the roads with the [Draw Spline Tool](/create-tools/DrawSplineTool.md), then make
 them one junction in [Junction Mode](/editing/JunctionMode.md) (**Assemble** → **Make Junction**, or **Find Junctions** →
-**Create Junction**). Roundabouts: the [Roundabout Tool](/create-tools/RoundaboutTool.md) *(Pro)*.
+**Create Junction**). Roundabouts: the [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}.
 
 ## Workflow
 

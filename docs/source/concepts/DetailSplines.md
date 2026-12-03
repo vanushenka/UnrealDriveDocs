@@ -9,7 +9,7 @@ The network itself is always built from road splines; see [The Road Model](/conc
 | **Mark spline** | Stripe markings, chevron guide-islands, polygon stamps, closed-loop fill patterns | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
 | **Sidewalk spline** | A raised sidewalk surface filling its outline, plus a curb around its boundary | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
 
-Both are *(Pro)*, live on the same **`AMetaRoad`** actor as the road splines, and bake into the same mesh.
+Both are {{pro}}, live on the same **`AMetaRoad`** actor as the road splines, and bake into the same mesh.
 
 ![Mark and Sidewalk detail splines laying markings and a raised sidewalk on top of a road network](/img/details-splines.png)
 
@@ -171,7 +171,7 @@ into one seamless unit; a different sub-group bakes into that sub-group's mesh i
 
 ## See also
 
-- [Mark Spline Tool](/create-tools/MarkSplineTool.md) *(Pro)* — draw a mark spline.
-- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) *(Pro)* — draw a sidewalk spline.
+- [Mark Spline Tool](/create-tools/MarkSplineTool.md) {{pro}} — draw a mark spline.
+- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) {{pro}} — draw a sidewalk spline.
 - [The Road Model](/concepts/RoadModel.md) — the road spline is the primary, network-building spline.
 - [Baking](/baking/BakeStaticMesh.md) — generate the meshes.

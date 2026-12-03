@@ -22,11 +22,11 @@ sub-groups:
 | **Outer contours** | The outline of the whole paved area, holes included — one ring for a whole junction | Get Road Boundary, ZoneGraph, `Distance To Edge` |
 | **Surface** | The road's own triangulation, with the zone of every triangle and the curb lift | Get Road Surface, heights in Project To Road, the [Generated Mesh landscape fit](/integrations/Landscape.md#fit-mode) |
 | **Owners** | Which lane, junction interior or feature actually paved each triangle — the build's own answer, not a guess from the nearest center line | Project To Road, with `Lane From Surface` ticked |
-| **Curb cuts** *(Pro)* | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are and how far each reaches along the road | `On Ramp` and `Distance To Curb Cut` in Project To Road |
+| **Curb cuts** {{pro}} | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are and how far each reaches along the road | `On Ramp` and `Distance To Curb Cut` in Project To Road |
 
-The lane lines and the contours are always stored, and so are the curb cuts *(Pro)* — they are a handful of numbers per
+The lane lines and the contours are always stored, and so are the curb cuts {{pro}} — they are a handful of numbers per
 road. The surface and the owners are stored when the actor declares a reader for them — `Use With PCG` (on by
-default) or `Fit Mode = Generated Mesh` *(Pro)* — because it is the big part: a few hundred kilobytes per road.
+default) or `Fit Mode = Generated Mesh` {{pro}} — because it is the big part: a few hundred kilobytes per road.
 ZoneGraph is not one of them: it reads the lane lines and the contours, which every snapshot carries.
 
 ```{note}
@@ -72,8 +72,8 @@ The contours and the surface come from the mesh itself, so their density is
 
 | Property | Default | Meaning |
 |----------|---------|---------|
-| `Use With PCG` | on | Store the surface for the [PCG nodes](/integrations/PCG.md) *(Pro)* |
-| `Use With ZoneGraph` | on | Include this road in the [ZoneGraph](/integrations/ZoneGraph.md) build *(Pro)*. Purely a gate on the export — storage is unaffected |
+| `Use With PCG` | on | Store the surface for the [PCG nodes](/integrations/PCG.md) {{pro}} |
+| `Use With ZoneGraph` | on | Include this road in the [ZoneGraph](/integrations/ZoneGraph.md) build {{pro}}. Purely a gate on the export — storage is unaffected |
 | `Cook Mode` | `Full` | What a packaged game gets: `Full` — everything, or `None` — nothing. A game cannot rebuild it |
 | `Surface Storage` | `Persistent` | `Persistent` saves the surface in the level. `Transient Rebuild On Demand` rebuilds it each editor session instead — smaller `.umap`, but the road loads **without its contours** (nothing for ZoneGraph or the exclusion mask) and shows as out of date until rebuilt. Suits a road being authored, not one being shipped. Ignored under `Fit Mode = Generated Mesh` |
 
@@ -83,7 +83,7 @@ The snapshot ships with the level (per `Cook Mode`) and nothing in the game can 
 before you package. The cook warns per road if you do not: once for an out-of-date snapshot, and once for
 `Cook Mode = None` on a road that still declares a reader.
 
-In the game it is read by the PCG nodes *(Pro)* and by Blueprint. **Make Road Projector** (a set of roads) or
+In the game it is read by the PCG nodes {{pro}} and by Blueprint. **Make Road Projector** (a set of roads) or
 **Make World Road Projector** (every road in the world) builds a handle; **Project** then answers, for a location,
 which road, lane and zone is under it, the surface height there and the distance to the edge of the pavement —
 within `Max Distance` (5000 cm), measured from the lane edge.

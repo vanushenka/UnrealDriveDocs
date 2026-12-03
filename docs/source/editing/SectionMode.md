@@ -42,7 +42,7 @@ count changes (for example before a ramp):
 ![Adding and removing road sections via the context menu](/img/section-split.gif)
 
 ```{note}
-**Delete Section** also refreshes the [detail splines](/concepts/DetailSplines.md) *(Pro)* attached to this road: their
+**Delete Section** also refreshes the [detail splines](/concepts/DetailSplines.md) {{pro}} attached to this road: their
 linked nodes re-pin and their magnetic segments re-follow the renumbered sections straight away, instead of staying
 attached to geometry that has moved.
 ```
@@ -135,7 +135,7 @@ deceleration lane before an exit or an acceleration lane after an entry; drop th
 
 ```{note}
 **Add Lane**, **Delete Lane** and **Reverse Direction** re-anchor the [detail splines](/concepts/DetailSplines.md)
-*(Pro)* attached to this road as soon as you use them — adding or removing a lane renumbers the lanes outside it, and
+{{pro}} attached to this road as soon as you use them — adding or removing a lane renumbers the lanes outside it, and
 every Mark or Sidewalk spline linked to the road re-pins its nodes and re-magnetizes its segments against the new
 numbering instead of keeping a stale attachment.
 ```
@@ -145,5 +145,5 @@ numbering instead of keeping a stale attachment.
 - [Road Lanes](/concepts/RoadModel.md#road-lanes) and [Lane Sections](/concepts/RoadModel.md#lane-sections) — the data model this mode edits.
 - [Road Zones and Zone Types](/concepts/RoadZones.md) — the lane surface types you assign here.
 - [Width Mode](/editing/WidthMode.md) and [Attribute Mode](/editing/AttributeMode.md) — other per-lane editing.
-- [Detail Splines](/concepts/DetailSplines.md) *(Pro)* — Mark and Sidewalk splines that anchor to the lanes and
+- [Detail Splines](/concepts/DetailSplines.md) {{pro}} — Mark and Sidewalk splines that anchor to the lanes and
   sections you edit here.

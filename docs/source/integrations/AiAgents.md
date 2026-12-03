@@ -1,4 +1,4 @@
-# AI Agents over MCP (Pro)
+# AI Agents over MCP {{pro}}
 
 An AI agent (Claude Code, Cursor, VS Code, Codex …) builds and checks the road network of the open level for you, through
 the same operations the editor's tools use: you ask in words, the roads appear in the viewport, and every change is one

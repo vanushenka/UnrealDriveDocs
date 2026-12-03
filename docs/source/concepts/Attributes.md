@@ -25,15 +25,15 @@ Each capability below is produced by a built-in attribute type — at bake time,
 - **Line the road with meshes and props** — [Spline Mesh](/attributes/SplineMeshAttribute.md) sweeps a mesh (guardrails,
   barriers, curbs) while [Component](/attributes/ComponentTemplateAttribute.md) and
   [Actor](/attributes/ActorTemplateAttribute.md) templates repeat props (lamp posts, cones, power lines) along the lane.
-- **Build bridges, tunnels and walls** — [Lofting](/attributes/LoftingAttribute.md) *(Pro)* extrudes a 2D cross-section
+- **Build bridges, tunnels and walls** — [Lofting](/attributes/LoftingAttribute.md) {{pro}} extrudes a 2D cross-section
   into a continuous surface that follows the road.
 - **Shape sidewalks and drop curbs** — [Sidewalk Height](/attributes/SidewalkHeightAttribute.md) ramps the walkway and
-  [Curb Cut](/attributes/CurbCutAttribute.md) *(Pro)* lowers the curb at crossings and driveways.
+  [Curb Cut](/attributes/CurbCutAttribute.md) {{pro}} lowers the curb at crossings and driveways.
 - **Shape the road across its width** — [Cross Section](/attributes/CrossSectionAttribute.md) sinks the driving
   surface toward its edges, so the road drains instead of holding water.
-- **Drop surface overlays** — the [Polygon](/attributes/PolygonAttribute.md) *(Pro)* attribute places stop lines,
+- **Drop surface overlays** — the [Polygon](/attributes/PolygonAttribute.md) {{pro}} attribute places stop lines,
   arrows, and hatching.
-- **Shape the terrain** — the [Landscape](/attributes/LandscapeAttribute.md) *(Pro)* attribute deforms the Unreal
+- **Shape the terrain** — the [Landscape](/attributes/LandscapeAttribute.md) {{pro}} attribute deforms the Unreal
   landscape along the road.
 - **Carry your own data** — [Speed](/attributes/SpeedAttribute.md) (and any custom struct) stores values along the lane
   that you can read at runtime to drive your own systems.
@@ -86,10 +86,10 @@ Every attribute type that ships with MetaRoad:
   over a stretch of its length.
 - **[Cross Section](/attributes/CrossSectionAttribute.md)** — lower the driving surface toward its edges (a
   gutter). Section center line only.
-- **[Curb Cut](/attributes/CurbCutAttribute.md)** *(Pro)* — dropped curbs on sidewalks.
-- **[Landscape](/attributes/LandscapeAttribute.md)** *(Pro)* — deform the Unreal landscape along the road.
+- **[Curb Cut](/attributes/CurbCutAttribute.md)** {{pro}} — dropped curbs on sidewalks.
+- **[Landscape](/attributes/LandscapeAttribute.md)** {{pro}} — deform the Unreal landscape along the road.
 - **[Sidewalk Height](/attributes/SidewalkHeightAttribute.md)** — vary sidewalk vertex height for ramps and slopes.
-- **[Polygon](/attributes/PolygonAttribute.md)** *(Pro)* — custom 2D overlays: stop lines, arrows, hatching.
+- **[Polygon](/attributes/PolygonAttribute.md)** {{pro}} — custom 2D overlays: stop lines, arrows, hatching.
 - **[Generate Attributes](/attributes/GenerateAttributes.md)** — generate geometry along a lane (guardrails, barriers, fences,
   lamp posts, power lines, bridges). A family of related types:
   - **[Generate (base)](/attributes/GenerateBlueprintAPI.md)** — the base class; subclass it in Blueprint to
@@ -97,7 +97,7 @@ Every attribute type that ships with MetaRoad:
   - **[Spline Mesh](/attributes/SplineMeshAttribute.md)** — sweep a static mesh into a spline mesh along the lane.
   - **[Component Template](/attributes/ComponentTemplateAttribute.md)** — repeat a scene component along the lane.
   - **[Actor Template](/attributes/ActorTemplateAttribute.md)** — spawn an actor repeatedly along the lane.
-  - **[Lofting](/attributes/LoftingAttribute.md)** *(Pro)* — extrude 2D cross-sections into a continuous surface
+  - **[Lofting](/attributes/LoftingAttribute.md)** {{pro}} — extrude 2D cross-sections into a continuous surface
     (bridges, tunnels, decks).
 
 ## Extending attributes

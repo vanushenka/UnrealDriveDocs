@@ -5,7 +5,7 @@ and bake it into a mesh — touching all three pillars of the workflow: **Create
 (see [The MetaRoad Workflow](/concepts/Workflow.md)).
 
 ```{container} qs-nav
-**Quick Start series:** **1. Create a Road** *(you are here)* → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → 3. [Build a T-Junction with the Junction Tool](/getting-started/QuickStartTJunctionAuto.md)
+**Quick Start series:** **1. Create a Road** *(you are here)* → 2. [Build a T-Junction Manually](/getting-started/QuickStartConnect.md) → 3. [Build a T-Junction with the Junction Tool](/getting-started/QuickStartJunction.md)
 ```
 
 ```{note}
@@ -62,7 +62,7 @@ the **same actor and the same SubGroup** so they fuse into one seamless mesh —
 
 ## Next steps
 
-- **Continue the Quick Start → [2. Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md).**
+- **Continue the Quick Start → [2. Build a T-Junction Manually](/getting-started/QuickStartConnect.md).**
 - Add **markings, guardrails, and more** with [Attributes](/concepts/Attributes.md).
 - Export to `.fbx` with [FBX Export](/baking/FbxExport.md).
 - Understand the underlying data with [The Road Model](/concepts/RoadModel.md).

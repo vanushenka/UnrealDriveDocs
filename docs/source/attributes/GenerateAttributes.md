@@ -13,7 +13,7 @@ the types below — then add it to a lane and place keys with the [Attribute sub
 - **[Spline Mesh](/attributes/SplineMeshAttribute.md)** — sweep a static mesh into a spline mesh along the lane.
 - **[Component Template](/attributes/ComponentTemplateAttribute.md)** — repeat a scene component along the lane.
 - **[Actor Template](/attributes/ActorTemplateAttribute.md)** — spawn an actor repeatedly along the lane.
-- **[Lofting](/attributes/LoftingAttribute.md)** *(Pro)* — extrude 2D cross-sections into a continuous surface (bridges, tunnels, decks).
+- **[Lofting](/attributes/LoftingAttribute.md)** {{pro}} — extrude 2D cross-sections into a continuous surface (bridges, tunnels, decks).
 
 They all derive from the **Generate** base class, so they share the anchor, alignment and per-key
 transform described below.

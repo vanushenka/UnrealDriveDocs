@@ -1,4 +1,4 @@
-# Zone Graph (Pro)
+# Zone Graph {{pro}}
 
 [ZoneGraph](https://dev.epicgames.com/community/learning/tutorials/qz6r/unreal-engine-zonegraph-quick-start-guide) is Unreal Engine's zone-based navigation graph used by MassAI and crowd simulation systems. MetaRoad can populate ZoneGraph lanes directly from road lane data, so AI agents can path-find along roads, tram lines, sidewalks, or any other lane type without manual zone shape placement. To use this feature you need the **Pro** edition of MetaRoad plus the **ZoneGraph** and **MassAI** plugins enabled in your project.
 

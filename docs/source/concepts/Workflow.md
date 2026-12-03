@@ -33,7 +33,7 @@ made of. Splines must live on an **`AMetaRoad`** actor (the pipeline ignores spl
 tools make the actor for you). Splines **link end-to-end through connections** to form junctions and let lanes flow
 between roads — the Create tools wire these for you (full model: [Intersections and Junctions](/concepts/Junctions.md)).
 
-On top of the road network you can add **[detail splines](/concepts/DetailSplines.md)** *(Pro)* — supplementary
+On top of the road network you can add **[detail splines](/concepts/DetailSplines.md)** {{pro}} — supplementary
 splines that draw surface details (a [Mark spline](/create-tools/MarkSplineTool.md) for markings, a
 [Sidewalk spline](/create-tools/SidewalkSplineTool.md) for pedestrian surfaces). They live on the same `AMetaRoad`,
 have no lanes or connections of their own, and can magnetically follow the road geometry — they are a separate layer
@@ -45,7 +45,7 @@ Three tools create road splines:
   Complex or non-standard interchanges are built here.
 - **[Junction Tool](/create-tools/JunctionTool.md)** — a shortcut that generates and connects junction
   splines from road ends.
-- **[Roundabout Tool](/create-tools/RoundaboutTool.md)** *(Pro)* — a shortcut for a circular road.
+- **[Roundabout Tool](/create-tools/RoundaboutTool.md)** {{pro}} — a shortcut for a circular road.
 
 Both are just faster ways to produce ordinary splines — there is no special "intersection" or "roundabout"
 object underneath.

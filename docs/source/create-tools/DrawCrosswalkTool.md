@@ -1,8 +1,8 @@
-# Draw Crosswalk Tool (Pro)
+# Draw Crosswalk Tool {{pro}}
 
 ```{note}
 This is the **Crosswalk** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). *(Pro feature.)*
+(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
 ```
 
 ![Crosswalk tool active in the Create palette](/img/crosswalk-mode.png)

@@ -1,6 +1,6 @@
 # PCG
 
-*(Pro)*
+{{pro}}
 
 MetaRoad exposes its road network to Unreal's **Procedural Content Generation** framework through ten nodes.
 Point them at your road actors and PCG can scatter, mask and dress from the road layout instead of by hand.

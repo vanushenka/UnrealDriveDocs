@@ -22,11 +22,11 @@ Interactive tools that place new roads. (All except **Spline** and **Junction** 
 | Tile | Creates |
 |------|---------|
 | **Spline** | A new road spline (`URoadSplineComponent`) drawn on a surface — see [Draw Spline Tool](/create-tools/DrawSplineTool.md) |
-| **Roundabout** (Pro) | A circular roundabout road — see [Roundabout Tool](/create-tools/RoundaboutTool.md) |
+| **Roundabout** {{pro}} | A circular roundabout road — see [Roundabout Tool](/create-tools/RoundaboutTool.md) |
 | **Junction** | A junction linking several roads — see [Junction Tool](/create-tools/JunctionTool.md) |
-| **Crosswalk** (Pro) | A pedestrian crossing on the selected road — see [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
-| **Mark** (Pro) | A mark spline — chevron islands, stripes, marking fills — see [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
-| **Sidewalk** (Pro) | A sidewalk spline — raised surface + curb — see [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+| **Crosswalk** {{pro}} | A pedestrian crossing on the selected road — see [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
+| **Mark** {{pro}} | A mark spline — chevron islands, stripes, marking fills — see [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
+| **Sidewalk** {{pro}} | A sidewalk spline — raised surface + curb — see [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
 
 ### Edit — shape the selected road
 
@@ -98,12 +98,12 @@ on other actors are ignored. The Create tools always produce `AMetaRoad` actors 
 - [The MetaRoad Workflow](/concepts/Workflow.md) — the end-to-end authoring pipeline.
 - [The Road Snapshot](/concepts/RoadSnapshot.md) — what every build stores besides the preview mesh.
 - Create tools: [Draw Spline Tool](/create-tools/DrawSplineTool.md),
-  [Roundabout Tool](/create-tools/RoundaboutTool.md) (Pro),
+  [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}},
   [Junction Tool](/create-tools/JunctionTool.md),
-  [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) (Pro),
-  [Mark Spline Tool](/create-tools/MarkSplineTool.md) (Pro),
-  [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) (Pro).
-- [Detail Splines](/concepts/DetailSplines.md) (Pro) — the Mark/Sidewalk splines and their magnetism.
+  [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) {{pro}},
+  [Mark Spline Tool](/create-tools/MarkSplineTool.md) {{pro}},
+  [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) {{pro}}.
+- [Detail Splines](/concepts/DetailSplines.md) {{pro}} — the Mark/Sidewalk splines and their magnetism.
 - Edit sub-modes: [Spline Mode](/editing/SplineMode.md), [Section Mode](/editing/SectionMode.md),
   [Offset Mode](/editing/OffsetMode.md), [Width Mode](/editing/WidthMode.md), [Junction Mode](/editing/JunctionMode.md),
   [Attribute Mode](/editing/AttributeMode.md), [Preset Mode](/editing/PresetMode.md).

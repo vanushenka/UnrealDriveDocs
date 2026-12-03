@@ -1,4 +1,4 @@
-# OpenStreetMap Import (Pro)
+# OpenStreetMap Import {{pro}}
 
 ```{note}
 **Experimental.** The import works on most areas, but it can leave junctions unbuilt or imperfect. Check the result and

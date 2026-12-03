@@ -1,4 +1,4 @@
-# Landscape (Pro)
+# Landscape {{pro}}
 The `URoadSplineComponent` has similar properties to Unreal Engine [Landscape Splines](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-splines-in-unreal-engine): they deform and paint the Landscape underneath it. 
 
 Closed [detail splines](/concepts/DetailSplines.md) — Mark and Sidewalk splines — carry the same **Landscape** group, but

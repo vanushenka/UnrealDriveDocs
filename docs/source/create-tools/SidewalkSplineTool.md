@@ -1,8 +1,8 @@
-# Sidewalk Spline Tool (Pro)
+# Sidewalk Spline Tool {{pro}}
 
 ```{note}
 This is the **Sidewalk** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). *(Pro feature.)*
+(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
 ```
 
 ![The Sidewalk tool active in the Create palette](/img/sidewalk-mode.png)

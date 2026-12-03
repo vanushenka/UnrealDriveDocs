@@ -1,8 +1,8 @@
-# Mark Spline Tool (Pro)
+# Mark Spline Tool {{pro}}
 
 ```{note}
 This is the **Mark** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). *(Pro feature.)*
+(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
 ```
 
 ![Mark tool active in the Create palette](/img/chevron-mode.png)

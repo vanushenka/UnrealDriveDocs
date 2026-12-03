@@ -1,4 +1,4 @@
-# Curb Cut Attribute (Pro)
+# Curb Cut Attribute {{pro}}
 
 Creates **curb cuts** (dropped curbs) on sidewalks — the lowered ramp where a sidewalk meets a crossing or a
 driveway. The key marks the **center** of the cut and the attribute reshapes the sidewalk around it procedurally.
@@ -76,7 +76,7 @@ dense** — raise its `Mesh Density` if a ramp that looked smooth now looks face
 
 ## The same cut on a sidewalk spline
 
-A node of a [Sidewalk Spline](/create-tools/SidewalkSplineTool.md) *(Pro)* can carry a curb cut directly: tick
+A node of a [Sidewalk Spline](/create-tools/SidewalkSplineTool.md) {{pro}} can carry a curb cut directly: tick
 **Curb Cut** in its **Selected Points** panel and edit the very same payload (`Is Cross`, `Width A` … `Depth`,
 `Mesh Density`, `Smooth`), plus a `Curb Cut Offset` that slides the ramp along the boundary away from the node.
 
@@ -99,5 +99,5 @@ are sampled at, so a height query between two samples reports an unbroken curb.
 - [Attributes](/concepts/Attributes.md) — how attributes evaluate and are stored.
 - [Sidewalk Height Attribute](/attributes/SidewalkHeightAttribute.md) — related sidewalk shaping; it also works on a
   closed-loop sidewalk island.
-- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) *(Pro)* — per-node curb cuts on a free-standing
+- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) {{pro}} — per-node curb cuts on a free-standing
   sidewalk.

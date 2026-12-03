@@ -1,8 +1,8 @@
-# Roundabout Tool (Pro)
+# Roundabout Tool {{pro}}
 
 ```{note}
 This is the **Roundabout** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). *(Pro feature.)*
+(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
 ```
 
 ![Roundabout tool active in the Create palette](/img/roundabout-mode.png)

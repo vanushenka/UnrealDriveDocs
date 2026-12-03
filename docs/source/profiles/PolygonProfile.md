@@ -1,7 +1,7 @@
-# Polygon Profile (Pro)
+# Polygon Profile {{pro}}
 
 A **Polygon Profile** (`URoadPolygonProfile`) is a reusable asset that stores one or more **2D closed polygon
-shapes**. The [Polygon Attribute](/attributes/PolygonAttribute.md) (Pro) uses them to place custom overlays —
+shapes**. The [Polygon Attribute](/attributes/PolygonAttribute.md) {{pro}} uses them to place custom overlays —
 stop lines, arrows, hatching, and the like — on road lanes.
 
 A polygon can also carry **holes**: inner contours cut out of it, so one shape can be a ring, a stencilled
@@ -98,4 +98,4 @@ cannot have them. A stamp on a road lane shows the road through its holes.
 
 - [Profiles](/profiles/Profiles.md) — all Meta Road profile assets.
 - [Polygon Attribute](/attributes/PolygonAttribute.md) — places a Polygon Profile shape on a lane.
-- [Mark Spline Tool](/create-tools/MarkSplineTool.md) *(Pro)* — stamps a Polygon Profile shape along a spline.
+- [Mark Spline Tool](/create-tools/MarkSplineTool.md) {{pro}} — stamps a Polygon Profile shape along a spline.

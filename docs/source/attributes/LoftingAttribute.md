@@ -1,4 +1,4 @@
-# Lofting Attribute (Pro)
+# Lofting Attribute {{pro}}
 
 ```{note}
 Inherited from **[Generate Attributes](/attributes/GenerateAttributes.md)** — shares its anchor, alignment, and per-key
