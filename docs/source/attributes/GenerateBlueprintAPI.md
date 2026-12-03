@@ -132,6 +132,13 @@ If a single descriptor uses **both** patterns — a shared component plus per-se
 an explicit `Tag`, otherwise they share the default tag and a lookup may return the wrong one.
 ```
 
+```{note}
+**In a game**, `Build Road` (the runtime build host) can build a road into an actor again, and several roads into one
+actor. There every node works **per road**: what it creates or spawns belongs to the road being built, and
+`Get Or Add Generated Component` / `Get Default Component` find that road's shared component only. Rebuilding a road
+replaces all of it — the shared component too, so `Was Created` is true again — and leaves the other roads' alone.
+```
+
 ## Build your own generate type
 
 1. **Create the asset** — an [Attribute Profile](/profiles/AttributeProfile.md) with **RoadLaneAttributeGenerateDescriptor**

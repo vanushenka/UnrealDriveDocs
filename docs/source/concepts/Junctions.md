@@ -1,29 +1,53 @@
 # Intersections and Junctions
 
-MetaRoad does not have special types or classes that could be responsible for creating intersections or junctions. Instead, MetaRoad offers the ability to link multiple `URoadSplineComponent` together. In turn, a group of linked `URoadSplineComponent` can naturally represent an intersection or junctions.
+Every place where roads meet is a **junction**, kept on a MetaRoad actor: two road ends joined, a slip road, a T, a
+crossing, a whole interchange. It is one kind of object for all of them — what it is follows from its shape, and the
+roads themselves stay plain roads.
 
-```{note}
-**Connections vs. grouping.** *Connections* (this page) wire the **lane graph** — which lane flows into which — and drive
-traffic and ZoneGraph. That is a different thing from **spline grouping**, which decides *which splines bake into one
-seamless mesh* (see [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping)). A real junction needs **both**:
-connect the lanes here, and keep the junction's splines in one actor + `SubGroup` so they bake as a single surface.
+<!-- ![Junction Mode over three junctions: two road ends joined, a T on a road's body, a crossing](/img/junction-kinds.png) -->
+
+## What a junction holds
+
+| | |
+|---|---|
+| **Seams** | the lines where it meets its roads: a road end, or a section boundary on a road's body |
+| **Inside** | the roads that are the junction: the turns and stubs the solver built, or ramps you drew. Two road ends joined have none |
+| **Movements** | which lane may drive into which — set with the lane arrows |
+| **Control** | `None`, `Uncontrolled`, `Stop`, `Yield`, `Signal` |
+| **Build options** | how the inside is built: `Forward Splines`, `Turn Splines`, `Arm Stubs`, `Forward Indent` |
+
+You see and edit all of it in [Junction Mode](/editing/JunctionMode.md); the actor's Details list its junctions
+under **Network → Junctions**.
+
+Without arrows a junction drives what it builds by itself: straight on, the turn to the kerb from the outermost lane,
+the far turn from the innermost. Traffic, ZoneGraph and the exporters read the lanes' connections from the junctions.
+
+## Making a junction
+
+| You do | You get |
+|--------|---------|
+| Drag a road end onto another road's end ([Spline Mode](/editing/SplineMode.md)) | two ends joined: the road goes on as the other road |
+| Let a road end go on another road's body with **Space** held | a slip road or a T — or, dragged across the road, a crossing — built for you |
+| Drag or draw a road across a road of another actor | both cut where they cross, into a junction in an actor of its own |
+| Click road ends with the [Junction Tool](/create-tools/JunctionTool.md) | a junction of those ends, with a preview first |
+| Hold the seams round roads you drew, in [Junction Mode](/editing/JunctionMode.md) → **Assemble** → **Make Junction** (or **Find Junctions** → **Create Junction**) | one junction of them: ramps, an interchange |
+| Call the **MetaRoad → Network** nodes in Blueprint or C++ | the same in a running game — see [Building Roads at Runtime](/baking/RuntimeBuild.md) |
+
+<!-- ![Dragging a road end onto a road's body with Space held, landing as a T](/img/junction-drag-t.gif) -->
+
+**Where it lives.** A built junction of road ends gets an actor of its own; a junction on a road's body (a slip road,
+a T) lives in that road's actor; two road ends joined stay with their roads. Roads, junctions and interchanges each in their own actor keeps them easy to copy, stream
+and bake (see [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping)).
+
+```{important}
+**A 3.x level** is converted when you first open it in 4.0: every connection becomes a junction, and the level is
+marked modified — save it. There is no way back, so back the project up first. Open and save every 3.x level in the
+4.0 editor before you cook it: a level cooked without that has no junctions in the game.
 ```
-
-As mentioned earlier, each Road Lane has a direction. Along this direction, there is a **Lane Predecessor Connection** at the beginning and a **Lane Successor Connection** at the end. Similarly, each `URoadSplineComponent` spline also has a direction, a beginning, and an end. These beginnings and ends are a **Road Predecessor Connection** and **Road Successor Connection**.  
-![Road and lane predecessor and successor connections on a spline](/img/connections.png "Road and Lane Connections")  
-
-There are only two rules for linking:
-  * **Road Successor Connection** -> **Lane Predecessor Connection** (one-to-many connection)  
-    ![A Road Successor Connection linking to Lane Predecessor Connections](/img/predecessor-to-successor.png) 
-  * **Road Predecessor Connection** -> **Lane Successor Connection** (one-to-many connection)  
-    ![A Road Predecessor Connection linking to Lane Successor Connections](/img/successor-to-predecessor.png)
-
-These two rules are sufficient to model any intersections or interchanges, even the most complex ones.  
-![A complex junction modeled from several linked road splines](/img/junction.png)  
 
 ## The interior of a junction
 
-The area a junction's linked splines enclose is **paved as a surface of its own**, not left as a gap the lanes
+The area a junction's roads enclose is **paved as a surface of its own**, not left as a gap the lanes
 cover. It takes the Zone Type named by `Island Zone Type` in the Drive Surface build settings — **`Undirected`** by
 default — so it gets its own material slot and its own texture frame rather than inheriting whichever lane happened
 to be nearest.
@@ -36,6 +60,6 @@ direction at all.
 
 ## See also
 
-- [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping) — keep a junction's splines in one actor + `SubGroup` so they bake seamlessly.
-- [Intersection Tool](/create-tools/IntersectionTool.md) — generate and wire a junction from road ends automatically.
-- [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) — a hands-on walkthrough.
+- [Junction Mode](/editing/JunctionMode.md) — select a junction, set its arrows, control and shape, or Dissolve it.
+- [Junction Tool](/create-tools/JunctionTool.md) — build a junction from road ends.
+- [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping) — how a junction's roads bake into one surface.

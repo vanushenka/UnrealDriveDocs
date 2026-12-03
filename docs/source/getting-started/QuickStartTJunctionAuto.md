@@ -1,16 +1,16 @@
-# Quick Start: Build a T-Junction with the Intersection Tool
+# Quick Start: Build a T-Junction with the Junction Tool
 
 This is **part 3 of the Quick Start**. Here you build the same kind of T-junction as
-[part 2](/getting-started/QuickStartTJunctionManual.md), but let the **[Intersection Tool](/create-tools/IntersectionTool.md)**
+[part 2](/getting-started/QuickStartTJunctionManual.md), but let the **[Junction Tool](/create-tools/JunctionTool.md)**
 wire it for you — it creates the junction splines and connects all the lanes automatically.
 
 ```{container} qs-nav
-**Quick Start series:** 1. [Create a Road](/getting-started/QuickStart.md) → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → **3. Build a T-Junction with the Intersection Tool** *(you are here)*
+**Quick Start series:** 1. [Create a Road](/getting-started/QuickStart.md) → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → **3. Build a T-Junction with the Junction Tool** *(you are here)*
 ```
 
 ## How the tool thinks
 
-The Intersection Tool joins **road ends** — it connects the endpoints of the roads you pick into one junction. So for a
+The Junction Tool joins **road ends** — it connects the endpoints of the roads you pick into one junction. So for a
 T-junction you provide **three road arms** whose ends meet at the junction point (the two halves of the main road plus
 the branch), and let the tool stitch them.
 
@@ -26,12 +26,12 @@ The arms may be in **any actors** — the tool doesn't require them to share one
 
 <!-- ![Drawing the three road arms so they meet at a point](/img/qs-tj-auto-arms.gif) -->
 
-## 2. Run the Intersection Tool
+## 2. Run the Junction Tool
 
-Activate the **Intersection** tile in the **Create** palette, then **click the end** of each arm that should join the
+Activate the **Junction** tile in the **Create** palette, then **click the end** of each arm that should join the
 junction. Selected endpoints are highlighted.
 
-<!-- ![Selecting the three arm ends with the Intersection Tool](/img/qs-tj-auto-select.gif) -->
+<!-- ![Selecting the three arm ends with the Junction Tool](/img/qs-tj-auto-select.gif) -->
 
 ## 3. Let it build the junction
 
@@ -39,7 +39,7 @@ Once all three ends are selected, the tool creates a **new actor** containing th
 up all the `URoadConnection` / `ULaneConnection` links automatically — no manual connecting in Spline Mode needed.
 
 Optionally set **turn directions** (straight / left / right / U-turn) per entering lane; these drive lane connectivity
-and AI navigation. See [Intersection Tool → Turn Directions](/create-tools/IntersectionTool.md#turn-directions).
+and AI navigation. See [Junction Tool → Turn Directions](/create-tools/JunctionTool.md#turn-directions).
 
 ## 4. Bake
 

@@ -1,6 +1,6 @@
 # Tile Window
 
-**Tile Window** is an Actor that allows to render open raster geo-maps such as Google Maps, OSM, Bing, etc. It can be useful for creating digital twins of real-world territories.    
+**Tile Window** is an Actor that renders open raster geo-maps (OpenStreetMap tiles, or a tile server of your own) under the level. It can be useful for creating digital twins of real-world territories, and it is where the [OpenStreetMap import](/integrations/OpenStreetMap.md) lays its roads.    
 
 To get started, simply place the **Tile Windows** actor on the stage:   
 ![Placing a Tile Window actor into the level](/img/tile-create.gif)  
@@ -22,7 +22,7 @@ To change the size and resolution of the window, use the two parameters  ```Wind
   ![A large Window Size rendering many map tiles at once](/img/tile-size2.png)  
 
 ## Map data sources
-By default, **Tile Window** supports Google, OSM, and Yandex maps. Simply change the ```Source```:
+By default, **Tile Window** offers the OpenStreetMap tiles (`OSM`) and an empty `Custom (XYZ)` slot for a tile server of your own. Use a provider's tiles only as its terms allow: the commercial map providers forbid tracing roads from their imagery, so none of them is preset. OpenStreetMap's own tile server is for interactive viewing, with the credit "© OpenStreetMap contributors" shown. Change the ```Source```:
 ![Switching between Google, OSM, and Yandex map sources](/img/tile-source.gif)  
 
 You can also add your own sources. To do this, go to **Edit -> Project Settings -> Unreal Drive Editor** and add a new source to ```Tile Sources```:  

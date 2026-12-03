@@ -2,10 +2,10 @@
 
 This is **part 2 of the Quick Start**. Here you turn a straight road into a **T-shaped junction** by hand — drawing a
 branch road and joining it to a through road. Doing it manually shows how junctions actually work before you let the
-[Intersection Tool](/getting-started/QuickStartTJunctionAuto.md) automate it.
+[Junction Tool](/getting-started/QuickStartTJunctionAuto.md) automate it.
 
 ```{container} qs-nav
-**Quick Start series:** 1. [Create a Road](/getting-started/QuickStart.md) → **2. Build a T-Junction Manually** *(you are here)* → 3. [Build a T-Junction with the Intersection Tool](/getting-started/QuickStartTJunctionAuto.md)
+**Quick Start series:** 1. [Create a Road](/getting-started/QuickStart.md) → **2. Build a T-Junction Manually** *(you are here)* → 3. [Build a T-Junction with the Junction Tool](/getting-started/QuickStartTJunctionAuto.md)
 ```
 
 ```{note}
@@ -70,4 +70,4 @@ the T-junction bakes as a single seamless mesh (`<YourActor>_Gen`). See [Baking]
 
 ## Next steps
 
-- Let MetaRoad do steps 2–3 for you → **[3. Build a T-Junction with the Intersection Tool](/getting-started/QuickStartTJunctionAuto.md)**.
+- Let MetaRoad do steps 2–3 for you → **[3. Build a T-Junction with the Junction Tool](/getting-started/QuickStartTJunctionAuto.md)**.

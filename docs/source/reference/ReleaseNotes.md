@@ -211,4 +211,58 @@
   - Fixed *(Pro)*: **`Distance To Edge` read the joint between two roads as a road edge**, so a filter like `DistanceToEdge > 180` quietly removed a stripe of carriageway at every joint. `Scope Seams Are Edges` brings the old behaviour back
   - Fixed: the **Linux package** failed to build
 
+## v4.0.0
+
+```{important}
+Opening a 3.x level in 4.0 changes it at once, and there is no way back. **Back up your project first**, then follow
+*Upgrading from 3.3* below.
+```
+
+### Major
+  - **Junctions are free** — the [Junction Tool](/create-tools/JunctionTool.md), the new **Junction** sub-mode, drag-to-connect T-junctions and slip roads, and the solver that builds a junction's interior now ship in **MetaRoad Free**. Roundabout and Crosswalk stay *(Pro)*
+  - **A junction is a record you can see and edit** — every place where roads meet, from two road ends joined to a built crossing, is one junction on its actor: its approaches, which lane may drive into which, a control (`Stop`, `Yield`, `Signal` …) and the roads of its interior. **Edit → Junction** shows the actor's junctions; click one to change its lane arrows, control and shape -- rebuilt at once --, merge or split it, take a road into its interior, change its arms or **Dissolve** it; **Find Junctions** suggests the junctions a level does not record yet. Each change is one undo step
+  - **Connect roads by dragging** — drag a road end onto another end to join them, whichever way either road was drawn, or onto the road's own other end (where no traffic can cross, the target is yellow and says so); let it go on another road's body with **Space** held to make a T or a slip road, built for you. While you drag, every target shows — a lane end, a whole road end, a section boundary — and its colour is the verdict: green, yellow (allowed, with a note) or red, with the reason on the status line. A joined end drags the whole joint with it; **Disconnect** is in the Junction sub-mode
+  - **Crossing roads** — drag or draw a road across a road of another actor and both are cut where they cross, into a junction in an actor of its own. Draw Road across several roads opens the Junction Tool on each crossing in turn
+  - **Junctions in a running game** — create roads, link their ends, build, rebuild and dissolve junctions, set arrows and controls, from C++ or Blueprint (**MetaRoad → Network**), with no editor; a junction built in the game is the same as one built in the editor. See [Building Roads at Runtime](/baking/RuntimeBuild.md)
+  - **[OpenStreetMap import](/integrations/OpenStreetMap.md)** *(Pro, Experimental)* — a real area's streets and junctions into the level, from a file or an Overpass query, with lane widths, pavement sides and speed limits from OSM's `width`, `sidewalk` and `maxspeed` tags. Experimental in 4.0: some junctions can come out unbuilt or imperfect; the page lists the known limits
+  - **[OpenDRIVE import and export](/integrations/OpenDrive.md)** *(Pro)* — `.xodr` road networks into the level, and the level's roads back out
+  - **[AI agents over MCP](/integrations/AiAgents.md)** *(Pro)* — Claude Code, Cursor, VS Code or Codex build and check the network in the open editor, through the same operations you use, each edit one undo step; with **the eyes**, top-view pictures of the network an agent can read
+
+### Minor
+  - **The mode's palettes are Create, Edit, I/O and Misc.** **Bake** is the last tile of Create; **I/O** holds every format in two groups, **Import** above **Export**; FBX export is **I/O → Export → FBX**, a window with the same settings; OSM and OpenDRIVE moved to I/O, and the File menu has no MetaRoad entries
+  - **MR Network (`.mrn`)** — **I/O → Import → MRN** and **I/O → Export → MRN** read and write a whole road network as one file, in Free too
+  - **The width where two roads meet follows your edit** — change a lane's width at a joint and the neighbour's lane follows in the same step, by width keys of its own. **Fit Lanes Width** makes a road follow its neighbours; **Level width here** in a seam's menu fixes one joint
+  - **A lane's arrow menu is three boxes** — Forward, Left, Right (none ticked closes the lane, `No Entry`) — plus `Default`, in the Junction sub-mode and the Junction Tool alike. Every arrow has its own icon, and it stands on the lane before the junction
+  - **A traffic controller drives lights in any actor** — a junction's controller drives the lights of its approach roads in their own actors; a road cut in two keeps its lights' links
+  - **Draw a turn inside a built junction** — with a road selected hold **Space**, start on a lane arrow inside the junction and end on one where traffic leaves it: a U-turn, a turn into another lane, or your own shape for a turn MetaRoad laid. A new turn makes the junction yours (violet); a reshaped one changes nothing else. From code and Blueprint: **Put Road Drawn Inside**
+  - **Copy and paste carry junctions** — pasted road components bring the junctions they took part in
+  - **Deleting a road keeps the rest** — removing a junction's host or one of its arms leaves the other roads and joints in place
+  - **Draw Road**: every click is one undo step; the `Up Vector Mode` setting is gone
+  - A section boundary dragged toward its neighbour or the road's end now **stops just short of it**
+  - The lane field `Traffic Priority` is shown as **`Decal Priority`** — it only decides whose decals stay where too many overlap
+  - **`meta.road.ValidateNetwork`** (console) counts what is wrong with the network: links that did not upgrade, joints apart, width steps at joints
+
+### Upgrading from 3.3
+  1. **Back up.** Opening a 3.x level upgrades it at once and marks it modified: road links become junctions, and the old link objects are emptied. There is no command to undo it
+  2. **Open and save every 3.x level in the 4.0 editor before you cook it.** A 3.x level cooked without that has no junctions in the game
+  3. **World Partition:** load every cell that holds roads before the first save. A link whose far road sits in an unloaded cell waits for it, and is lost if the level is saved first; the Output Log warns (`MRMIGRATE`)
+  4. **Roads must be on MetaRoad actors.** A road on a plain actor is ignored — not connected, not built. The mode's panel counts such roads; press **Convert** (or right-click the actors → **Convert to MetaRoad Actor**). One undo step brings everything back. A Blueprint actor is not converted: set its parent class to `MetaRoad`
+  5. **Confirm the old junctions.** A junction built in 3.x shows dashed until you confirm it: **Edit → Junction**, **Find Junctions**, **Create All**. Until then it works as in 3.x
+  6. **Intersection Edit and Join Selected Ends Into Junction are gone** — select a junction in the Junction sub-mode instead; **Change Arms…** is a button in its panel
+  7. **Breaking:** on a one-way road whose lanes all lie on one side of its line, the pavement, shoulder, border or parking lane on the far kerb now runs the way that kerb flows. A spline mesh, component or actor along it stays put, but a **Polygon stamp on it turns 180°** *(Pro)* — check them
+  8. Run **`meta.road.ValidateNetwork`** after the upgrade; `linksWithoutRecord` above 0 almost always means a cell was not loaded (step 3)
+
+### Blueprint and C++
+Old Blueprint graphs keep working through 4.x; a deprecated node warns and names what replaces it. **5.0 removes them.**
+
+  - **`Update Magic Transform`** is deprecated — use **`Sync Joints Of`** (**MetaRoad → Network → Road**)
+  - **`Set Road Spline Point Type`** with the `Update Spline` pin is deprecated; the new node of the same name has no pin and checks the new type against the road's ends
+  - **`Road Connection` / `Lane Connection`** are deprecated and no longer Blueprint types: read links from the actor's **Junctions** and the **MetaRoad → Network** nodes. In C++ they are `UDEPRECATED_RoadConnection` / `UDEPRECATED_LaneConnection`; connect through `MetaRoad::Linking`, read through `MetaRoad::Network` (`PartnersOfLaneEnd`, `JointsOfRoad`, `LaneEndTransform`)
+  - The road layout's **`Dont Create Lane Connections`** had no effect any more and left Blueprint and the Details panel
+  - The 3.3 tools **Intersection Draw** and **Intersection Solver** are removed; the Intersection button, now **Junction**, opens the new `UJunctionTool`
+  - **C++: a road edit no longer updates the network by itself.** After editing a road from code, call the matching operation in `Network/Operations/RoadOperations.h` (the Blueprint nodes do it for you); the network's types are in `MetaRoad/Public/Model/Network/` and `MetaRoad/Public/Network/`, namespace `MetaRoad::Network`
+  - **C++: a traffic controller's link names its road by id** — `Spline` / `SplineName` are `_DEPRECATED`, `HealLinksAfterPaste(OldToNew)` replaces `HealLinksAfterPaste()`
+  - **C++:** `GatherSeamDependentsDelegate` → `GatherSeamDependentsOfEditedDelegate`; `SetFbxExportEditorMode()` opens the FBX window; `ERoadSurfaceResidency::StrippedOnCook` → `StrippedOnCook_DEPRECATED`
+  - **Lane-arrow assets:** the eight `T_*` textures under `EditorAssets/Textures/Dir` and the editor settings `LaneTransition*Tex` / `LaneTransition*Mat` are deleted; C++ asks `UMetaRoadEditorSettings::LaneTransitionMatOf(Flags)`
+
 

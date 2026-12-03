@@ -17,13 +17,13 @@ The categories, in order (**Create** is the default when the mode opens):
 
 ![The Create category tiles in the Meta Road mode panel](/img/create-panel.png)
 
-Interactive tools that place new roads. (All except **Spline** and **Intersection** are Pro.)
+Interactive tools that place new roads. (All except **Spline** and **Junction** are Pro.)
 
 | Tile | Creates |
 |------|---------|
 | **Spline** | A new road spline (`URoadSplineComponent`) drawn on a surface — see [Draw Spline Tool](/create-tools/DrawSplineTool.md) |
 | **Roundabout** (Pro) | A circular roundabout road — see [Roundabout Tool](/create-tools/RoundaboutTool.md) |
-| **Intersection** | A junction linking several roads — see [Intersection Tool](/create-tools/IntersectionTool.md) |
+| **Junction** | A junction linking several roads — see [Junction Tool](/create-tools/JunctionTool.md) |
 | **Crosswalk** (Pro) | A pedestrian crossing on the selected road — see [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
 | **Mark** (Pro) | A mark spline — chevron islands, stripes, marking fills — see [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
 | **Sidewalk** (Pro) | A sidewalk spline — raised surface + curb — see [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
@@ -40,6 +40,7 @@ Sub-modes for editing a selected road. Each swaps in a viewport editor and a Det
 | **Section** | Lanes and lane sections — see [Section Mode](/editing/SectionMode.md) |
 | **Offset** | The center-line offset curve — see [Offset Mode](/editing/OffsetMode.md) |
 | **Width** | Per-lane width curves — see [Width Mode](/editing/WidthMode.md) |
+| **Junction** | The actor's junctions: lane arrows, control, shape, finding junctions — see [Junction Mode](/editing/JunctionMode.md) |
 | **Attribute** | Lane attributes (markings, guardrails, …) — see [Attribute Mode](/editing/AttributeMode.md) |
 | **Preset** | Stage mesh-build settings/presets against the live preview — see [Preset Mode](/editing/PresetMode.md) |
 
@@ -84,7 +85,7 @@ of the viewport offers a **Rebuild** button.
 
 The default **Spline** editor is always active, even when you are **not** in the Meta Road mode: select an `AMetaRoad`
 in the level and you can edit its road spline's points/tangents directly. The other Edit sub-modes
-(Section / Offset / Width / Attribute) require the Meta Road mode to be active.
+(Section / Offset / Width / Junction / Attribute) require the Meta Road mode to be active.
 
 ## AMetaRoad-only
 
@@ -98,11 +99,11 @@ on other actors are ignored. The Create tools always produce `AMetaRoad` actors 
 - [The Road Snapshot](/concepts/RoadSnapshot.md) — what every build stores besides the preview mesh.
 - Create tools: [Draw Spline Tool](/create-tools/DrawSplineTool.md),
   [Roundabout Tool](/create-tools/RoundaboutTool.md) (Pro),
-  [Intersection Tool](/create-tools/IntersectionTool.md),
+  [Junction Tool](/create-tools/JunctionTool.md),
   [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) (Pro),
   [Mark Spline Tool](/create-tools/MarkSplineTool.md) (Pro),
   [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) (Pro).
 - [Detail Splines](/concepts/DetailSplines.md) (Pro) — the Mark/Sidewalk splines and their magnetism.
 - Edit sub-modes: [Spline Mode](/editing/SplineMode.md), [Section Mode](/editing/SectionMode.md),
-  [Offset Mode](/editing/OffsetMode.md), [Width Mode](/editing/WidthMode.md),
+  [Offset Mode](/editing/OffsetMode.md), [Width Mode](/editing/WidthMode.md), [Junction Mode](/editing/JunctionMode.md),
   [Attribute Mode](/editing/AttributeMode.md), [Preset Mode](/editing/PresetMode.md).

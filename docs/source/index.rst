@@ -43,7 +43,7 @@ Welcome to MetaRoad documentation!
 
    create-tools/DrawSplineTool
    create-tools/RoundaboutTool
-   create-tools/IntersectionTool
+   create-tools/JunctionTool
    create-tools/DrawCrosswalkTool
    create-tools/MarkSplineTool
    create-tools/SidewalkSplineTool
@@ -56,6 +56,7 @@ Welcome to MetaRoad documentation!
    editing/SectionMode
    editing/OffsetMode
    editing/WidthMode
+   editing/JunctionMode
    editing/AttributeMode
    editing/PresetMode
 
@@ -124,6 +125,9 @@ Welcome to MetaRoad documentation!
    integrations/ZoneGraph
    integrations/PCG
    integrations/TileWindow
+   integrations/OpenStreetMap
+   integrations/OpenDrive
+   integrations/AiAgents
    integrations/CitySamplePack
 
 .. toctree::

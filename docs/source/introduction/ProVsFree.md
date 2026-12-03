@@ -12,7 +12,6 @@ The two editions are separate plugins and cannot be installed in the same engine
 
 ### Create tools
 
-- [Intersection Tool](/create-tools/IntersectionTool.md) — quickly generate typical intersections
 - [Roundabout Tool](/create-tools/RoundaboutTool.md) — draw circular roundabouts and ring roads
 - [Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) — pedestrian crossings
 
@@ -53,10 +52,17 @@ network — are Pro in full: the draw tools, the components, the viewport editin
   annotates your own points with the road under them, a node that cuts patches out of the road itself, a
   spawner that lays generated meshes back onto the road as decals, and a node that varies each of those
   patches at random from a weighted list of looks. A gallery of 29 sample graphs ships with them
+- [OpenStreetMap import](/integrations/OpenStreetMap.md) — a real area's streets and junctions into the level
+  (Experimental in 4.0)
+- [OpenDRIVE import and export](/integrations/OpenDrive.md) — `.xodr` road networks into the level and back
+- [AI agents over MCP](/integrations/AiAgents.md) — Claude Code, Cursor, VS Code or Codex edit, check and look at the
+  network in the open editor
+- **The eyes** — top-view pictures of the road network that you and an AI agent can read
 
 ```{note}
 The Free edition also ships without the ready-made **Arrows** and **Lofting** sample profiles, since the attributes
-that use them are Pro, and without the **PCG sample gallery** and its level.
+that use them are Pro, without the **PCG sample gallery** and its level, and without the **BigRoundabout** sample
+level, whose markings, sidewalks and arrows are Pro detail splines and attributes.
 ```
 
 ## Included in Free
@@ -69,6 +75,12 @@ Everything else, including the complete create → edit → bake loop: the
 
 In particular, these are **not** Pro features:
 
+- **Junctions** (Free since 4.0) — the [Junction Tool](/create-tools/JunctionTool.md), the **Junction** edit
+  sub-mode (lane arrows, Rebuild, Dissolve, Make Junction, Confirm) and the linking gestures — an end onto an end, an
+  end onto a road's body with Space for a T or a slip road — with the interior built by the same solver as in Pro
+- **Junctions in a running game** — create, link, build and edit roads and junctions from C++ or Blueprint, with no
+  editor
+- **MR Network** — import and export a whole road network as one `.mrn` file
 - **[The Road Snapshot](/concepts/RoadSnapshot.md)** — every build stores the built road as data on the actor, and
   Blueprint can query which road, lane and zone is under a point, in the editor and in a packaged game
 - **[Building roads at runtime](/baking/RuntimeBuild.md)** — spawn a road, fill its lanes and build its meshes in a

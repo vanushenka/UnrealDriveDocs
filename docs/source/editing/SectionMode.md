@@ -129,6 +129,10 @@ Add and delete **Road Lanes** from the right-click context menu:
 
 ![Adding and removing road lanes via the context menu](/img/lane-add.gif)
 
+A lane added or deleted in one section of a split road makes a **staircase** of lane counts — the way to author a
+deceleration lane before an exit or an acceleration lane after an entry; drop the ramp's end on that section boundary
+(see [Ending a road on a section boundary](/editing/SplineMode.md#ending-a-road-on-a-section-boundary)).
+
 ```{note}
 **Add Lane**, **Delete Lane** and **Reverse Direction** re-anchor the [detail splines](/concepts/DetailSplines.md)
 *(Pro)* attached to this road as soon as you use them — adding or removing a lane renumbers the lanes outside it, and

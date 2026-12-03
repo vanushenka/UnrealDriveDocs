@@ -5,7 +5,7 @@ and bake it into a mesh — touching all three pillars of the workflow: **Create
 (see [The MetaRoad Workflow](/concepts/Workflow.md)).
 
 ```{container} qs-nav
-**Quick Start series:** **1. Create a Road** *(you are here)* → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → 3. [Build a T-Junction with the Intersection Tool](/getting-started/QuickStartTJunctionAuto.md)
+**Quick Start series:** **1. Create a Road** *(you are here)* → 2. [Build a T-Junction Manually](/getting-started/QuickStartTJunctionManual.md) → 3. [Build a T-Junction with the Junction Tool](/getting-started/QuickStartTJunctionAuto.md)
 ```
 
 ```{note}

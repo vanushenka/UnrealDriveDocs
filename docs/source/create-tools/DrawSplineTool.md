@@ -30,6 +30,21 @@ right of the source road by clicking the on-screen lane discs:
 
 ![Drawing a road starting from a lane connection](/img/draw-spline-conn.gif)
 
+## Drawing inside a junction
+
+To give a built [junction](/concepts/Junctions.md) a turn of your own, with the road selected hold **Space**: white lane arrows
+appear inside the junction too, wherever traffic goes on into it. Click one and draw as usual; **end the road on a lane arrow of
+the same junction where traffic leaves it** (the arm it came from, for a U-turn). The line below the viewport says what **Accept**
+will do before you press it, and either button puts the road into the junction's actor.
+
+<!-- ![Space held: arrows inside a junction, a U-turn drawn from one arrow to another](/img/draw-spline-inside-junction.gif) -->
+
+- If MetaRoad already lays a turn between those lanes, that turn takes your shape and the junction stays as it was.
+- If it lays none (a U-turn, a turn into another lane), your road becomes a turn of the junction, and the junction becomes
+  **Assembled**, kept as it stands — see [Junction Mode](/editing/JunctionMode.md#kept-as-it-stands).
+- Any other end is refused, with the reason, before Accept. The **Draw Road** button does not do this: a road started in a
+  junction with it still gives the junction a new arm.
+
 ## Stop Drawing from Lane Predecessor Connection
 
 You can finish a spline at a [Lane Predecessor Connection](/concepts/Junctions.md) — the drawing completes and you
@@ -64,5 +79,5 @@ Once the spline is drawn, there are two ways to create it:
 - Configure lanes in [Section Mode](/editing/SectionMode.md) and shape the reference line in
   [Spline Mode](/editing/SplineMode.md).
 - Wire roads into junctions — see [Intersections and Junctions](/concepts/Junctions.md) or the
-  [Intersection Tool](/create-tools/IntersectionTool.md).
+  [Junction Tool](/create-tools/JunctionTool.md).
 - [Bake](/baking/BakeStaticMesh.md) to generate the mesh.

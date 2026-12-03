@@ -4,118 +4,142 @@ orphan: true
 
 <!-- Fab.com store description for MetaRoad. This is a copy-paste marketing page, not part of the docs site.
      The `orphan: true` front matter above only keeps the Sphinx build warning-free — skip those 3 lines when
-     pasting into Fab. -->
+     pasting into Fab. "Technical Details" at the end is a separate Fab field, not part of the description. -->
 
 # MetaRoad — Procedural Road Network & HD-Map Editor
 
-**Draw, edit, preview, bake.** Author complete road networks inside Unreal Engine and get real, game-ready meshes plus a
+**Draw, edit, preview, bake.** Author complete road networks inside Unreal Engine and get game-ready meshes plus a
 logical road graph.
 
-MetaRoad turns Unreal Engine into a procedural **road-network and HD-map editor**. You design roads interactively with
-splines in a dedicated editor mode, preview the result live, and bake actual `StaticMesh` geometry — drive surface,
-sidewalks, curbs, markings, guardrails, bridges and more — together with a logical lane graph for traffic and AI.
-The finished network then drives **PCG** *(Pro)*: scatter props, foliage and crowds along the road or keep them off it, with
-every point knowing which lane and surface it landed on.
+MetaRoad turns Unreal Engine into a procedural road-network and HD-map editor. You draw roads as splines in a
+dedicated editor mode, preview the result live, and bake real StaticMesh geometry — drive surface, sidewalks, curbs,
+markings, guardrails, bridges — together with a lane graph for traffic and AI. The finished network can drive PCG
+*(Pro)*: scatter props and foliage along the road, or keep them off it.
 
 **Built for:** city digital twins · ADAS / autonomous-driving validation · games & cinematics · archviz.
 
 ## Key Features
 
 **Interactive authoring**
-- Draw roads as splines and connect them into networks — one **Meta Road** editor mode with Create / Edit / Bake tile palettes.
-- **Live, non-destructive preview** — the road stays editable data until you bake; nothing is written to disk until you choose to.
-- Reshape the network as you go: **Split Spline** cuts a road spline in two at the clicked point, sections split full-width or per side, and lanes are added, deleted or reversed straight from the viewport context menu.
-- One-click **Intersections** (T / X / multi-lane).
-- One-click tools for the common cases: **Roundabouts**, **Crosswalks**, **Mark** splines (chevron islands, stripes, box-junction and guide-island fill patterns, stamped polygons) and **Sidewalk** splines — with **magnetic snapping** that makes a detail spline follow the road's own geometry exactly, through curb cuts, crossings and junction seams. *(Pro)*
+- Draw roads as splines and connect them into networks, in one Meta Road editor mode.
+- Live, non-destructive preview: the road stays editable data until you bake.
+- Split roads and sections anywhere; add, delete or reverse lanes from the viewport.
+- **Junctions, free since 4.0:** the Junction tool, a Junction editing mode, drag-to-connect T-junctions and slip roads, and crossing roads cut into a junction. The interiors are built for you.
+- One-click Roundabouts and Crosswalks, plus Mark and Sidewalk splines that snap to the road's own geometry. *(Pro)*
 
 **Rich road model**
-- Any number of lanes with **asymmetric sections** and per-lane types: driving, sidewalk, bicycle, bus, parking, tram, shoulder, and custom.
-- Per-lane **offset** and **width** curves, lane directions, and full **junction connections** (predecessor / successor, lane-to-lane).
-- **Closed-loop splines** to fill areas — plazas, parking lots, intersection interiors.
+- Any number of lanes with asymmetric sections and per-lane types: driving, sidewalk, bicycle, bus, parking, tram, shoulder, custom.
+- Per-lane offset and width curves, lane directions, and junctions that say which lane drives into which, with stop, yield and signal controls.
+- Closed-loop splines to fill areas: plazas, parking lots, junction interiors.
 
 **Attributes — the extension engine**
-- Sample **data and geometry along any lane**: speed limits & metadata, road markings, guardrails / barriers / fences, lamp posts & props, **road zones** (switch a lane's surface type — and its material and texture density — part-way along its length), **cross-section profiles** (sink the driving surface toward its edges into a gutter that varies along the road).
-- **Sidewalk ramps / curb cuts** and **surface polygons** (stop lines, hatching, any stamped shape). *(Pro)*
-- **Traffic lights** — place signal heads with the **Signal** attribute (vehicle or pedestrian, with OpenDRIVE type codes), then wire them into a **Traffic Controller** component: named phases, a per-signal Red / Red-Yellow / Green / Yellow state grid, and a looping runtime clock that plays in PIE and packaged builds.
-- Generate **meshes, components, or actors** along lanes.
-- **Loft** 2D cross-sections into bridges, tunnels, and retaining walls. *(Pro)*
-- Add **your own attribute types** in Blueprint (no C++) or C++ — they appear automatically, with no changes to the core plugin.
+- Sample data and geometry along any lane: speed limits and metadata, road markings, guardrails and fences, lamp posts and props, road zones (a lane's surface changes part-way along), cross-section profiles (gutters).
+- Sidewalk ramps / curb cuts and surface polygons: stop lines, hatching, any stamped shape. *(Pro)*
+- Traffic lights: a Signal attribute and a Traffic Controller component with named phases and a runtime clock that plays in PIE and packaged builds.
+- Generate meshes, components or actors along lanes; loft 2D cross-sections into bridges, tunnels and retaining walls *(Pro)*.
+- Add your own attribute types in Blueprint or C++; they appear automatically, with no changes to the plugin.
 
 **Baking & export**
-- Bake to `StaticMesh` + `SplineMesh` + decals with per-lane-type materials, **multi-channel UVs** (UV0 / UV1, plus a UV2 channel at a uniform real-world texture density) and **vertex colors** for seamless blending at intersections.
-- **Control the mesh resolution** — fill the road surface at a target edge length, either with well-shaped triangles that handle any junction, or with rows running along the road; then drape the result onto the landscape and smooth it.
-- Configurable asset output location, per-user folders, and **automatic cleanup** of previous bakes.
-- **FBX export** for any pipeline.
-
-**Populate the world with PCG** *(Pro)*
-- **Scatter that knows the road.** MetaRoad hands Unreal's Procedural Content Generation the whole network — every lane, the outline of the paved area, the built surface itself, your crosswalks and islands, and the markers you placed along the road.
-- **Props land where they belong.** Every scattered point comes back knowing which lane it is on, which surface it landed on, how far it sits from the kerb, which way traffic runs and how steep the ground is. "Street lights every 25 m, half a metre inside the pavement, facing traffic" becomes a graph instead of an afternoon of hand placement.
-- **Nothing floats and nothing sinks.** Points sit on the real baked surface — kerb height, camber and drainage gutter included — so a bench on the pavement and a manhole on the carriageway are both exactly on the ground.
-- **Keep the world off the asphalt.** Use the road outline as a mask and grass, trees and debris stop precisely at the kerb, however complex the junction. The island inside a roundabout comes back as a hole in that outline, so you can still plant in it.
-- **Scales to a city.** Point the graph at your roads once and every node follows the same selection; edit a road and the scatter regenerates with it.
-
-**Integrations**
-- **ZoneGraph** AI-navigation data generation. *(Pro)*
-- **Landscape deformation** — carve and paint the Unreal landscape to follow your roads, or flatten the area enclosed by a closed detail spline. *(Pro)*
-- **OpenStreetMap import** — bring a real area's roads and junctions into the level, from an `.osm` / `.osm.pbf` file or an Overpass query. *(Pro)*
-- **OpenDRIVE import and export** — read an `.xodr` road network (CARLA, esmini, SUMO and others) into the level, and write the level's roads back as OpenDRIVE. *(Pro)*
-- **Eyes** — top-view pictures of the road network that you and an AI agent can read: every pixel names its road and lane, and dedicated views point at defects; in the editor, headless, or as an MCP server for agents. *(Pro)*
-- **Real-world map tiles** (OpenStreetMap, or a tile server of your own) for georeferenced building.
-- Compatible with the **City Sample** pack.
+- Bake to StaticMesh + SplineMesh + decals with per-lane-type materials, multi-channel UVs (UV0 / UV1 / UV2) and vertex colors for seamless blending at junctions.
+- Control the mesh resolution with a target edge length; drape the result onto the landscape.
+- Configurable output location, per-user folders, automatic cleanup of previous bakes.
+- FBX export.
 
 **Reusable content & API**
-- Content-Browser assets: **Road / Curb / Mark / Attribute Profiles**, **Polygon Profiles** *(Pro, with inner contours / holes)* and **Build Presets** — plus ready-made samples (the arrow and lofting profile libraries ship with Pro only).
-- **C++ and Blueprint APIs** to add lane types, custom attributes, generators, and importers / exporters.
+- Road, Curb, Mark and Attribute Profiles, Polygon Profiles *(Pro)*, Build Presets, and ready-made samples.
+- C++ and Blueprint APIs: add lane types, attributes, generators and importers / exporters; build and edit roads and junctions in a running game.
+
+**Populate the world with PCG** *(Pro)*
+- MetaRoad hands PCG the whole network: every lane, the paved outline, the built surface, crosswalks, islands and the markers you placed along the road.
+- Every scattered point knows its lane, its surface type, its distance to the curb, the traffic direction and the slope, and sits on the real baked surface. "Street lights every 25 m, half a meter inside the sidewalk, facing traffic" is a graph, not an afternoon of hand placement.
+- Use the road outline as a mask and grass, trees and debris stop at the curb, however complex the junction. Edit a road and the scatter regenerates with it.
+
+**Integrations**
+- ZoneGraph AI-navigation data generation. *(Pro)*
+- Landscape deformation: carve and paint the landscape to follow your roads. *(Pro)*
+- OpenStreetMap import *(Experimental)*: a real area's roads and junctions, from an .osm / .osm.pbf file or an Overpass query. *(Pro)*
+- **MR Network (.mrn)**: the whole network — roads, lanes, junctions, attributes — as one open, readable JSON file, out of the level and back in, in Free too. The specification and schema ship with the plugin, so your own tools and pipelines can read and write it.
+- OpenDRIVE import and export: .xodr road networks (CARLA, esmini, SUMO and others) into the level and back. *(Pro)*
+- AI agents over MCP: Claude Code, Cursor, VS Code or Codex build and check the network in the open editor through MetaRoad's own operations, each edit one undo step, and read top-view pictures in which every pixel names its road and lane. The server runs inside the editor, on your machine only. *(Pro)*
+- Real-world map tiles (OpenStreetMap, or a tile server of your own) for georeferenced building.
+- Compatible with the City Sample pack.
 
 ## Free vs Pro
 
-Core road authoring, junctions (the Intersection tool too) and baking are **FREE**. **Pro** adds the Roundabout, Crosswalk and detail-spline tools, the advanced attributes and the integrations.
-
-Full breakdown: https://unrealdrive.readthedocs.io/en/latest/introduction/ProVsFree.html
+Core road authoring, junctions and baking are **FREE**. **Pro** adds the Roundabout, Crosswalk and detail-spline
+tools, the advanced attributes, PCG and the integrations. [Full comparison](https://unrealdrive.readthedocs.io/en/latest/introduction/ProVsFree.html).
 
 ## Good to know
 
-Baked content is plain `StaticMesh` assets and works **without the plugin**. MetaRoad is only required at runtime if you
-use the road **graph** in-game (for example, to drive traffic).
+Baked content is plain StaticMesh assets and works **without the plugin**. MetaRoad is only required at runtime if you
+use the road graph in-game (for example, to drive traffic).
 
-## Documentation & Support
+The default materials that ship with the plugin are a lightweight pack. The videos and screenshots use the
+[CitySample Pack](https://www.fab.com/listings/fac286e8-31ff-4edc-bfc0-ae5a21ad5cd7), a separate free download.
 
-- 📖 Documentation: https://unrealdrive.readthedocs.io/en/latest/
-- ✉️ Support: ivzhuk7@gmail.com
+## Links
+
+- 📖 [Documentation](https://unrealdrive.readthedocs.io/en/latest/)
+- [Comparison of Free and Pro versions](https://unrealdrive.readthedocs.io/en/latest/introduction/ProVsFree.html)
+- [Trailer](https://www.youtube.com/watch?v=qJNjFzKAm98)
+- [YouTube channel](https://www.youtube.com/@UnrealDrivePlugin)
+- [Discord](https://discord.gg/eMt8rMZTes)
+- [MetaRoad Pro](https://www.fab.com/listings/5233a377-842b-4493-aca7-79d3c1d94133)
+- [CitySample Pack](https://www.fab.com/listings/fac286e8-31ff-4edc-bfc0-ae5a21ad5cd7)
+- [Tutorials by Caio França](https://www.youtube.com/playlist?list=PL-4FTX0F9viQEvwYlbDWE0VJB1n20W4Gc)
+- ✉️ Support: [ivzhuk7@gmail.com](mailto:ivzhuk7@gmail.com)
+
+## Quick start
+
+- [Plugin setup](https://unrealdrive.readthedocs.io/en/latest/introduction/Installation.html)
+- [Drawing a new road or junction](https://unrealdrive.readthedocs.io/en/latest/create-tools/DrawSplineTool.html)
+- [Building the mesh](https://unrealdrive.readthedocs.io/en/latest/baking/BakeStaticMesh.html)
+
+## Dependencies
+
+Default Unreal Engine plugins, enabled with MetaRoad:
+- GeometryProcessing
+- MeshModelingToolset
+- ModelingToolsEditorMode
+- ZoneGraph
+- EngineAssetDefinitions
+- PCG *(Pro)*
+- PCGGeometryScriptInterop *(Pro)*
+- PythonScriptPlugin *(Pro, editor only)*
 
 ---
 
 ## Technical Details (Fab fields)
 
-**Features:**
-- Spline-based road-network editor with a live mesh preview; split a spline or a section anywhere in the network
-- Multi-lane model: asymmetric sections, per-lane zone types, offset/width curves, junctions, closed-loop fills
-- Automated Intersection tool
-- Roundabout / Crosswalk tools + Mark & Sidewalk detail splines with magnetic snapping, fill patterns and polygon stamping — stamped shapes can carry holes *(Pro)*
-- Lane attributes: speed & metadata, markings, road zones, cross-section (gutter) profiles, traffic signals, guardrails/props (spline-mesh/component/actor generators) — extensible in Blueprint or C++
-- Lofted bridges & tunnels, landscape deformation, sidewalk ramps / curb cuts and surface polygons *(Pro)*
-- Traffic Controller component: phases, per-signal states and a looping runtime clock
-- Adjustable surface mesh density with a target edge length, in two modes (well-shaped triangles, or rows aligned to the road)
-- Bake to StaticMesh/SplineMesh + decals with materials, multi-channel UVs (UV0/UV1/UV2) and vertex colors; configurable output + auto-cleanup
-- PCG integration *(Pro)*: scatter along lanes or over the baked road surface, mask the world off the asphalt, and read back the lane, surface type, distance to the kerb and slope under every point
-- FBX export; ZoneGraph AI-navigation generation *(Pro)*; real-world map tiles; City Sample compatible
-- Reusable profile & build-preset assets; C++ and Blueprint APIs
+<!-- Fab's limit is 1900 characters COUNTED WITH THE HTML of its editor: every bullet, bold, italic or code span adds
+     9-17. Keep this block plain: no bold, italic or backticks, bullets only in Features. -->
 
-**Code Modules:**
-- `MetaRoad` — Runtime
-- `MetaRoadMeshBuild` — Runtime (the mesh build, so a game can build a road)
-- `MetaRoadFormat` — Runtime (the MR Network document, `.mrn`)
-- `MetaRoadEditor` — Editor
-- `MetaRoadPCG` — Runtime (PCG integration) *(Pro)*
-- `MetaRoadEyes` — Editor (the eyes) *(Pro)*
-- `MetaRoadOSM` — Editor (OpenStreetMap import) *(Pro)*
-- `MetaRoadOpenDrive` — Editor (OpenDRIVE import and export) *(Pro)*
+Features:
+- Spline road-network editor, live preview; junctions built for you: Junction tool, drag-to-connect, crossing roads (free since 4.0)
+- Multi-lane model: asymmetric sections, lane types, offset/width curves, lane-to-lane junctions, closed-loop fills
+- Lane attributes: speed, markings, zones, cross-section profiles, traffic signals, guardrails/props; extensible in Blueprint/C++
+- Roundabouts, crosswalks, Mark/Sidewalk splines, surface polygons, curb cuts, lofted bridges, landscape deformation (Pro)
+- Bake to StaticMesh/SplineMesh + decals, multi-channel UVs, vertex colors; FBX export
+- PCG: scatter along lanes or the baked surface, mask off the asphalt, road data per point (Pro)
+- MR Network (.mrn) JSON import/export; OpenStreetMap import (Experimental), OpenDRIVE, ZoneGraph, MCP server for AI agents (Pro)
+- C++/Blueprint API to build roads and junctions in-game
 
-**Number of C++ Classes:** 140 *(Pro; 88 in Free)*
-**Number of Blueprints:** 20 *(Pro; 17 in Free, which ships without the lofting samples)*
-**Supported Engine Versions:** 5.6, 5.7, 5.8
-**Network Replicated:** No
-**Supported Development Platforms:** Win64, Linux, macOS
-**Supported Target Build Platforms:** All *(baked content is standard `StaticMesh`; the runtime graph module is optional)*
-**Documentation:** https://unrealdrive.readthedocs.io/en/latest/
-**Example Project / Important:** Baked meshes are plain StaticMesh assets and require no plugin at runtime.
+Code Modules:
+- Runtime: MetaRoad, MetaRoadMeshBuild, MetaRoadFormat, MetaRoadPCG (Pro)
+- Editor: MetaRoadEditor, MetaRoadEyes (Pro), MetaRoadOSM (Pro), MetaRoadOpenDrive (Pro), MetaRoadMCP (Pro)
+
+Number of C++ Classes: 1654 (Pro; 1196 in Free)
+
+Number of Blueprints: 20 (Pro; 17 in Free)
+
+Supported Engine Versions: 5.6, 5.7, 5.8
+
+Network Replicated: No
+
+Supported Development Platforms: Win64, Linux, macOS
+
+Supported Target Build Platforms: All
+
+Documentation: https://unrealdrive.readthedocs.io/en/latest/
+
+Example Project / Important: Baked meshes are plain StaticMesh, no plugin needed at runtime

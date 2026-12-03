@@ -27,7 +27,7 @@ After placing it you can keep tuning the shape from the **Details** panel (the v
 | Property | Default | Description |
 |----------|---------|-------------|
 | `Radius` | 1000 (min 200) | Circle radius, cm; also set live while dragging |
-| `Num Points` | 4 (2–16) | Number of control points; more points = smoother circle |
+| `Num Points` | 4 (3–16) | Number of control points; more points = smoother circle |
 | `Rotation` | 0° (−180…180) | Rotates node 0 around the center — useful to align entry points with approach roads |
 | `Clockwise` | off | Spline traversal direction — off = counter-clockwise, on = clockwise |
 | `Draw Profile` | `2_Lanes+Borders_Coodirect` | [Road Profile](/profiles/RoadProfile.md) applied to the spline after each rebuild |
@@ -43,6 +43,6 @@ The control-point tangents are computed automatically so the spline forms a smoo
 ## Next steps
 
 - Add lanes with [Section Mode](/editing/SectionMode.md) and markings with [Attributes](/concepts/Attributes.md).
-- Connect approach roads with the [Intersection Tool](/create-tools/IntersectionTool.md) or manually in
+- Connect approach roads with the [Junction Tool](/create-tools/JunctionTool.md) or manually in
   [Spline Mode](/editing/SplineMode.md).
 - [Bake](/baking/BakeStaticMesh.md) to generate the mesh.

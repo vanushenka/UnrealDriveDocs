@@ -43,7 +43,7 @@ Three tools create road splines:
 
 - **[Draw Spline Tool](/create-tools/DrawSplineTool.md)** — the universal way; draw any spline and connect them by hand.
   Complex or non-standard interchanges are built here.
-- **[Intersection Tool](/create-tools/IntersectionTool.md)** — a shortcut that generates and connects junction
+- **[Junction Tool](/create-tools/JunctionTool.md)** — a shortcut that generates and connects junction
   splines from road ends.
 - **[Roundabout Tool](/create-tools/RoundaboutTool.md)** *(Pro)* — a shortcut for a circular road.
 
@@ -94,6 +94,9 @@ wired by [connections](/concepts/Junctions.md).
 :alt: Each (AMetaRoad actor, SubGroup) is one generation unit that bakes into one mesh
 ```
 
+- **Roads, junctions and interchanges each in their own actor.** MetaRoad keeps them apart for you: a junction it builds
+  goes into an actor of its own, and a crossing of roads of two actors (dragged across, or drawn across another actor's road)
+  also puts each crossed road's far half into a new actor — five actors for one crossing.
 - **Keep a junction in one actor and sub-group** so its surfaces stitch into one mesh. A deliberate split elsewhere
   is cheap: two connected units now put the **same vertices** on the edge they share and agree about the normal
   there, so the joint does not show — provided both carry the same
