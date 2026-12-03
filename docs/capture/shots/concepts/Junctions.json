@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/concepts/junctions-shapes.svg",
+    "kind": "model",
+    "scene": "five small networks side by side, each two roads of two lanes and sidewalks: a joint (two road ends end to end), a slip road (a one-way road joining a road's side at a shallow angle), a one-sided T (a road joining one side, only that side cut), a T-junction (a road ending on a road's side, full-width cut, inside built), a crossing (two roads crossing, both cut, inside built)",
+    "shows": "Five junctions from above, side by side: a joint, a slip road, a one-sided T, a T-junction and a crossing, each with its seams in orange and its name below it.",
+    "ru": "Пять узлов сверху в ряд, на одной ширине и в одном масштабе: стык (два конца дорог встык), съезд (односторонняя дорога вливается в бок дороги под острым углом), односторонний T (дорога примыкает к одной стороне, разрезана только эта сторона), T-образный перекрёсток (дорога кончается на боку другой, разрез на всю ширину, середина построена) и перекрёсток двух дорог (обе разрезаны, середина построена). Швы оранжевые, под каждым узлом подпись: Joint, Slip road, One-sided T, T-junction, Crossing. Эту же картинку берёт глоссарий."
+  },
+  {
+    "file": "img/concepts/junctions-parts.svg",
+    "kind": "model",
+    "scene": "crossing (two two-way roads with sidewalks, built by MetaRoad)",
+    "shows": "One crossing from above, labelled: Seam (one seam, orange), Inside (the turn and stub roads), Movement (one lane-to-lane line through the junction), Junction's lane arrow (the white glyph on one entering lane), Corner (one curb arc), Traffic control (the junction's middle, text 'Signal').",
+    "ru": "Один построенный перекрёсток двух двусторонних дорог с тротуарами, вид сверху. Шесть подписей с выносками: Seam (один шов, оранжевый), Inside (дороги середины: повороты и короткие вставки), Movement (одна линия проезда из полосы в полосу через перекрёсток), Junction's lane arrow (белая стрелка на одной въезжающей полосе), Corner (одна дуга бордюра на углу), Traffic control (середина узла, текст «Signal»)."
+  },
+  {
+    "file": "img/concepts/junctions-states.svg",
+    "kind": "model",
+    "scene": "crossing, three copies: built by MetaRoad; assembled (the same inside, marked Assembled); not built (four roads cut, no inside)",
+    "shows": "The same crossing three times from above, outlined in the editor's state colours: Built (green outline, inside laid), Assembled (violet outline, same inside), Not built (grey outline, no inside), each name below its copy.",
+    "ru": "Один и тот же перекрёсток три раза сверху в ряд. Контур узла цветом состояния, как в редакторе (палитра IMAGES.md; в редакторе контур зелёный 110,215,140, фиолетовый 175,135,255, серый 150,150,150): Built — зелёный контур, середина построена; Assembled — фиолетовый контур, та же середина; Not built — серый контур, середины нет, только разрезы. Под каждым подпись: Built, Assembled, Not built."
+  }
+]
