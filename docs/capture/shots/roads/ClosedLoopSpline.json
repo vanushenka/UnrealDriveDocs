@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/roads/closed-loop-uses.png",
+    "kind": "still",
+    "scene": "straight-road with three closed loops on it: a raised refuge island (Sidewalk zone, Surface) between the two directions, a crossing fill (Driving zone with a striped material, Inlay) and an arrow outline (Driving zone with a white material, Inlay)",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Three closed loops on a road: a raised refuge island, a painted crossing fill and a painted arrow.",
+    "ru": "Три замкнутых контура на дороге: приподнятый островок безопасности, закрашенное поле перехода и нарисованная стрелка. Вид три четверти, режим Preview, только вьюпорт."
+  },
+  {
+    "file": "img/roads/closed-loop-draw.mp4",
+    "kind": "video",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "With Loop ticked and Looped Road Zone set to Sidewalk, an island is clicked out on the road in four points and accepted with Add to Selected Actor; the island fills.",
+    "steps": ["Select the road's actor", "Click Create > Spline", "Tick Loop", "Set Looped Road Zone to Sidewalk", "Click four points on the road", "Click Add to Selected Actor"],
+    "ru": "С галкой Loop и зоной Sidewalk в Looped Road Zone на дороге четырьмя щелчками обводится островок и принимается кнопкой Add to Selected Actor; островок заливается. Вид сверху, схема, панель слева."
+  }
+]

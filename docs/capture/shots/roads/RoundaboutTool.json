@@ -1,0 +1,13 @@
+[
+  {
+    "file": "img/roads/roundabout-drag.mp4",
+    "kind": "video",
+    "scene": "flat ground, no roads",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A press at the centre, a drag out with the radius shown beside the centre, a release, then Create New Actor places the ring.",
+    "steps": ["Click Create > Roundabout", "Press at the centre", "Drag outward to about 15 m", "Release", "Click Create New Actor"],
+    "ru": "Нажатие в центре, протяжка наружу (у центра виден радиус в метрах), отпускание, затем Create New Actor ставит кольцо. Пустая плоская земля, вид сверху, схема, панель слева."
+  }
+]

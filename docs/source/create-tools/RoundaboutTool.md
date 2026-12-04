@@ -1,48 +1,63 @@
 # Roundabout Tool {{pro}}
 
 ```{note}
-This is the **Roundabout** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
+**Meta Road** mode → **Create** → **Roundabout**. Pro only. The bar at the bottom of the viewport names the tool
+**Draw Roundabout**.
 ```
 
-![Roundabout tool active in the Create palette](/img/roundabout-mode.png)
+Draw a ring road by its centre and radius, in one drag. The ring is an ordinary closed road: you edit it, add lanes and
+join roads to it like any other road.
 
-The **Roundabout Tool** draws a closed, circular road spline (`URoadSplineComponent`) for roundabouts and ring roads
-in a single drag gesture. The result is an ordinary closed road — you can edit it afterwards like any other road (add
-lanes, attributes, connect approaches).
-
-## Drawing a roundabout
-
-1. Activate the **Roundabout** tile.
-2. **Press and hold LMB** at the intended center of the roundabout.
-3. **Drag** outward to set the radius — the circular preview updates live, and node 0 follows your cursor direction.
-4. **Release LMB** to place the roundabout. A new `AMetaRoad` actor with the closed circular spline is created.
-
-![Dragging out a roundabout — the circular preview updates live](/img/roundabout-live.gif)
-
-After placing it you can keep tuning the shape from the **Details** panel (the values below update the spline live).
-
-## Properties
-
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Radius` | 1000 (min 200) | Circle radius, cm; also set live while dragging |
-| `Num Points` | 4 (3–16) | Number of control points; more points = smoother circle |
-| `Rotation` | 0° (−180…180) | Rotates node 0 around the center — useful to align entry points with approach roads |
-| `Clockwise` | off | Spline traversal direction — off = counter-clockwise, on = clockwise |
-| `Draw Profile` | `2_Lanes+Borders_Coodirect` | [Road Profile](/profiles/RoadProfile.md) applied to the spline after each rebuild |
-| `Looped Road Zone` | — | Surface zone that fills the interior island |
-| `Hit World` / `Hit Ground Plane` | on / on | Raycast targets: world geometry and/or the Z=0 plane |
-| `Click Offset` | 20 (0–100) | Offset above the hit surface, cm |
-| `Create Blueprint` / `Blueprint To Create` | off | Optionally output a Blueprint instead of a level actor |
-
-```{note}
-The control-point tangents are computed automatically so the spline forms a smooth circle for any `Num Points` value.
+```{video} /img/roads/roundabout-drag.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
 
-## Next steps
+## Steps
 
-- Add lanes with [Section Mode](/editing/SectionMode.md) and markings with [Attributes](/concepts/Attributes.md).
-- Connect approach roads with the [Junction Tool](/create-tools/JunctionTool.md) or manually in
-  [Spline Mode](/editing/SplineMode.md).
-- [Bake](/baking/BakeStaticMesh.md) to generate the mesh.
+1. Press at the centre of the ring.
+2. Drag outward. The ring follows the mouse, its radius shown beside the centre; the ring's first point stands toward
+   the mouse.
+3. Release. Set **Radius**, **Num Points**, **Rotation** and the rest in the tool's options: the ring updates at once.
+   To start again, press at a new centre.
+4. Accept: click **Create New Actor** or **Add to Selected Actor** in the bar at the bottom of the viewport.
+   **Cancel** drops the ring.
+
+A greyed button says why in its tooltip, after "Not now:". After Accept the ring's actor is selected; one {kbd}`Ctrl+Z`
+takes the ring away.
+
+## Joining roads to the ring
+
+Drag a road's end onto the side of the ring with {kbd}`Space` held, or draw a road with the
+[Draw Spline Tool](/create-tools/DrawSplineTool.md#ending-on-another-road) and end it there. It lands as a slip road, a
+one-sided T or a T-junction, as on any road: [Connect Roads by Dragging](/junctions/ConnectByDragging.md).
+
+## Options
+
+| Option | Default | What it does |
+|---|---|---|
+| **Draw Profile** | `2_Lanes+Borders_Coodirect` | The [road profile](/profiles/RoadProfile.md) the ring takes its lanes from |
+| **Looped Road Zone** | none | The zone that fills the island in the middle ([Closed-Loop Splines](/concepts/ClosedLoopSpline.md)) |
+| **Radius** | 1000 | The ring's radius, cm. Set by the drag; typed, at least 200 |
+| **Num Points** | 4 | Points of the ring, 3 to 16. The ring is round for any number |
+| **Rotation** | 0 | Turns the first point about the centre, -180° to 180°. Set by the drag |
+| **Clockwise** | off | Which way the ring runs: off is counter-clockwise |
+| **World Objects** | on | The press and drag land on objects in the level |
+| **Ground Plane** | on | Where nothing else is hit, they land on the plane through the origin |
+| **Click Offset** | 20 | Distance of the ring above the surface, cm |
+| **Create Blueprint** | off | **Create New Actor** places an actor of **Blueprint To Create** |
+| **Blueprint To Create** | none | A Blueprint whose parent class is MetaRoad |
+
+## Traps
+
+- A crossing of the ring and a road of another actor is refused until both are in one actor. The refusal names the road
+  to move.
+
+## See also
+
+- [Draw Spline Tool](/create-tools/DrawSplineTool.md)
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
+- [Closed-Loop Splines](/concepts/ClosedLoopSpline.md)
+- [Road Profile](/profiles/RoadProfile.md)

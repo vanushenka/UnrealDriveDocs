@@ -1,0 +1,47 @@
+[
+  {
+    "file": "img/roads/draw-spline-four-clicks.mp4",
+    "kind": "video",
+    "scene": "flat ground, no roads",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road drawn with four clicks, the third a press-and-drag that curves it, then accepted with Create New Actor.",
+    "steps": ["Click Create > Spline", "Click a first point", "Click a second point", "Press and drag for a third point", "Click a fourth point", "Click Create New Actor"],
+    "ru": "Дорога рисуется четырьмя щелчками (третий с протяжкой, дорога изгибается) и принимается кнопкой Create New Actor. Пустая плоская земля, вид сверху, схема, панель режима слева."
+  },
+  {
+    "file": "img/roads/draw-spline-end-targets.png",
+    "kind": "still",
+    "scene": "a crossing scene (a built junction) with a free road end beside it and a straight road; a road being drawn passes across the straight road toward the free end",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road being drawn: lane arrows at another road's end, a cross button where the drawn road crosses a road, and a built junction's outline.",
+    "steps": ["Click Create > Spline", "Click two points so the drawn road crosses the straight road", "Move the pointer near the free road end"],
+    "callouts": ["Lane arrows at a road end", "Cross button (plus)", "Built junction's outline"],
+    "ru": "Рисуемая дорога: стрелки полос на свободном конце другой дороги, круглая кнопка с плюсом там, где рисуемая дорога пересекает прямую дорогу, и контур построенного перекрёстка. Вид сверху, схема, панель слева; три номерные выноски."
+  },
+  {
+    "file": "img/roads/draw-spline-from-lane.mp4",
+    "kind": "video",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "With a road selected in Spline mode, Space held shows white start arrows; one is clicked, a disc widens the new road by a lane, two clicks draw it away and Create New Actor accepts it.",
+    "steps": ["Select the road in Spline mode", "Hold Space", "Click a white arrow at the road's end", "Release Space", "Click the disc on the lane beside it", "Click two points", "Click Create New Actor"],
+    "ru": "Дорога выбрана в режиме Spline; с зажатым Space видны белые стрелки начала; щелчок по стрелке, щелчок по диску соседней полосы расширяет новую дорогу, два щелчка уводят её в сторону, Create New Actor. Клавиша Space показана в углу. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/roads/draw-spline-inside-junction.mp4",
+    "kind": "video",
+    "scene": "crossing",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Space held over a built crossing shows its entering lane arrows; a U-turn is drawn from one to a leaving arrow of the same arm, and on Accept the junction's outline turns violet (assembled).",
+    "steps": ["Select a road of the crossing in Spline mode", "Hold Space", "Click an entering lane arrow inside the junction", "Release Space", "Click a point inside the junction", "Click a leaving lane arrow of the same arm", "Click Add to Selected Actor"],
+    "ru": "Над построенным перекрёстком с зажатым Space видны белые стрелки въезда; от одной рисуется разворот до стрелки выезда того же плеча; после принятия контур перекрёстка становится фиолетовым (собран вручную). Вид сверху, схема, панель слева."
+  }
+]

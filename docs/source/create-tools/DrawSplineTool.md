@@ -1,83 +1,121 @@
 # Draw Spline Tool
 
 ```{note}
-This is the **Spline** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)).
+**Meta Road** mode → **Create** → **Spline**. The bar at the bottom of the viewport names the tool **Draw Spline**.
 ```
 
-![The Spline tool active in the Create palette](/img/spline-mode.png)
+Draw a road point by point, with the lanes of a road profile, into a new or the selected MetaRoad actor. Its ends can
+join other roads as you draw.
 
-The **Draw Spline Tool** lets you "draw" a `URoadSplineComponent` the way you would in a 2D vector editor. There are two
-drawing modes, chosen automatically by where you start:
+```{video} /img/roads/draw-spline-four-clicks.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-- **Drawing from Profile** — start anywhere except on a lane connection.
-- **Drawing from Lane Successor Connection** — start on an existing lane connection.
+## Steps
 
-## Drawing from Profile
+1. Pick the lanes in **Draw Profile** (the tool's options in the mode panel).
+2. Click in the viewport to place a point. Press and drag to place a point and pull its tangent.
+3. Go on clicking. Each click is one undo step: {kbd}`Ctrl+Z` takes back the last click.
+4. To join another road, put the first or last point on it (below).
+5. Accept: click **Create New Actor** or **Add to Selected Actor** in the bar at the bottom of the viewport.
+   **Cancel** drops the drawing.
 
-If you start drawing from any point other than a **Lane Successor Connection**, the **Drawing from Profile** mode is
-selected. Pick the starting lane layout from the **Draw Profile** dropdown:
+A greyed button says why in its tooltip.
 
-![Drawing a road from a Road Profile](/img/draw-spline-profile.gif)
+After Accept the new road is selected and **Spline** mode edits it. One {kbd}`Ctrl+Z` takes away the road and every
+junction it built.
 
-A new road profile can be added in [Profiles](/profiles/RoadProfile.md).
+## Ending on another road
 
-## Start Drawing from Lane Successor Connection
+Put the first or last point on:
 
-If you start drawing from a [Lane Successor Connection](/concepts/Junctions.md), the **Drawing from Lane Successor
-Connection** mode is selected. Profiles are not available here; instead you set the number of lanes on the left and
-right of the source road by clicking the on-screen lane discs:
+| Click on | Hold | At Accept you get |
+|---|---|---|
+| A lane arrow at a road end (last point) | -- | Your road carries on from that lane |
+| The side of a road | {kbd}`Space` | A slip road, a one-sided T or a T-junction |
+| A built junction, inside its outline | -- | The junction built again, with your road as one more arm |
 
-![Drawing a road starting from a lane connection](/img/draw-spline-conn.gif)
+Where your road crosses another, a round button with a plus appears. Click it to pick it (a tick): Accept cuts both
+roads there and builds a crossing.
 
-## Drawing inside a junction
+![A road being drawn: lane arrows at another road's end, a cross button where the drawn road crosses a road, and a built junction's outline](/img/roads/draw-spline-end-targets.png)
 
-To give a built [junction](/concepts/Junctions.md) a turn of your own, with the road selected hold **Space**: white lane arrows
-appear inside the junction too, wherever traffic goes on into it. Click one and draw as usual; **end the road on a lane arrow of
-the same junction where traffic leaves it** (the arm it came from, for a U-turn). The line below the viewport says what **Accept**
-will do before you press it, and either button puts the road into the junction's actor.
+1. Lane arrows at a road end.
+2. A cross button: a plus, a tick once picked.
+3. A built junction's outline.
 
-<!-- ![Space held: arrows inside a junction, a U-turn drawn from one arrow to another](/img/draw-spline-inside-junction.gif) -->
+They are a dragged end's targets: [Connect Roads by Dragging](/junctions/ConnectByDragging.md). A link Accept would
+refuse is said first in the tool's message line: "Accept will not link the road: ...".
 
-- If MetaRoad already lays a turn between those lanes, that turn takes your shape and the junction stays as it was.
-- If it lays none (a U-turn, a turn into another lane), your road becomes a turn of the junction, and the junction becomes
-  **Assembled**, kept as it stands — see [Junction Mode](/editing/JunctionMode.md#kept-as-it-stands).
-- Any other end is refused, with the reason, before Accept. The **Draw Road** button does not do this: a road started in a
-  junction with it still gives the junction a new arm.
+## Starting from a lane
 
-## Stop Drawing from Lane Predecessor Connection
+**Draw From Lane** draws a road that leaves a lane of another road: an exit, or a lane that splits off.
 
-You can finish a spline at a [Lane Predecessor Connection](/concepts/Junctions.md) — the drawing completes and you
-choose how to create the `URoadSplineComponent` (or cancel):
+1. In **Spline** mode, select a road and hold {kbd}`Space`. White arrows mark the lanes in view that a road can start
+   from.
+2. Click an arrow. In **Junction** mode, right-click a lane end and choose **Start a road from this lane** instead.
+3. Click the disc on a lane beside it to widen the new road up to that lane. Click it again to give one lane back.
+4. Draw and finish as above.
 
-![Finishing a spline at a lane predecessor connection](/img/draw-spline-preds.gif)
+```{video} /img/roads/draw-spline-from-lane.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-## Finishing Spline Drawing
+The new road leaves along the lane. Its lanes copy the zone, direction, width and attribute values there, but no
+signal or other thing standing on a lane. A lane where traffic arrives is refused.
 
-Once the spline is drawn, there are two ways to create it:
+### Drawing inside a junction
 
-- **Create a new actor** and add a `URoadSplineComponent` to it.
-- **Add to the selected actor** — a `URoadSplineComponent` is added to a selected actor that already contains at least
-  one (this is how you build a junction inside a single actor).
+A built junction's lane arrows where traffic goes into it start a road too. End the road on a lane arrow of the same
+junction where traffic leaves it: the arm it came from, for a U-turn. Either button puts the road into the junction's
+actor.
 
-![Choosing to create a new actor or add to the selected actor](/img/draw-spline-finish.png)
+```{video} /img/roads/draw-spline-inside-junction.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-## Properties
+- A road of the junction already runs between those lanes: it takes your shape and becomes a kept road. The junction
+  stays as it was.
+- None does, for example a U-turn: your road becomes a movement of its own, and the junction becomes **Assembled**, kept
+  as it stands ([Edit a Junction](/editing/JunctionMode.md#kept-as-it-stands)).
+- Any other end is refused, with the reason, before Accept.
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Draw Profile` | `2_Lanes+Borders` | The [Road Profile](/profiles/RoadProfile.md) a new road starts with (Profile mode; disabled when drawing from a connection) |
-| `Loop` | off | Draw a **closed-loop** road — see [Closed-Loop Splines](/concepts/ClosedLoopSpline.md) |
-| `Looped Road Zone` | — | Surface zone that fills the loop interior (when `Loop` is on) |
-| `Click Offset` | 20 | Offset above the hit surface, cm |
-| `Up Vector Mode` | Use Hit Normal | How the road's up direction is derived at each point |
-| `World Objects` / `Custom Plane` / `Ground Planes` | on / off / on | Which surfaces a click raycasts against |
-| `Create Blueprint` / `Blueprint To Create` | off | Optionally output a Blueprint instead of a level actor |
+With **Spline**, a first and a last point clicked inside the outline of one built junction draw such a road too.
 
-## Next steps
+## Options
 
-- Configure lanes in [Section Mode](/editing/SectionMode.md) and shape the reference line in
-  [Spline Mode](/editing/SplineMode.md).
-- Wire roads into junctions — see [Intersections and Junctions](/concepts/Junctions.md) or the
-  [Junction Tool](/create-tools/JunctionTool.md).
-- [Bake](/baking/BakeStaticMesh.md) to generate the mesh.
+| Option | Default | What it does |
+|---|---|---|
+| **Draw Profile** | `2_Lanes+Borders` | The [road profile](/profiles/RoadProfile.md) the road takes its lanes from |
+| **Loop** | off | Closes the road into a ring. Accept waits until the points make one |
+| **Looped Road Zone** | none | The zone that fills the ring ([Closed-Loop Splines](/concepts/ClosedLoopSpline.md)) |
+| **Click Offset** | 20 | Distance of each point from the surface clicked, along its normal, cm |
+| **World Objects** | on | Points land on objects in the level |
+| **Custom Plane** | off | Points land on a plane you place, shown as a grid |
+| **Ground Planes** | on | Where nothing else is hit, points land on the plane through the origin |
+| **Create Blueprint** | off | **Create New Actor** places an actor of **Blueprint To Create** |
+| **Blueprint To Create** | none | A Blueprint whose parent class is MetaRoad |
+| **Rerun Construction Script On Drag** | on | Reruns the Blueprint's construction script during a drag |
+
+## Traps
+
+- While {kbd}`Space` is held, lane arrows are hidden: a point lands on the side of the road, never on an arrow beside it.
+- A crossing of a ring (a road drawn with **Loop**, a roundabout) and a road of another actor is refused until both are
+  in one actor. The refusal names the road to move.
+
+## See also
+
+- [Spline Mode](/editing/SplineMode.md)
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
+- [Edit a Junction](/editing/JunctionMode.md)
+- [Road Profile](/profiles/RoadProfile.md)
+- [Actors and Grouping](/concepts/ActorsAndGrouping.md)

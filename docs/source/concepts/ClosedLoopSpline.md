@@ -1,41 +1,46 @@
 # Closed-Loop Splines
 
-A closed-loop `URoadSplineComponent` lets you place various "islands" or extra road marks on roads, such as refuge islands, pedestrian crossings, or arrows:  
-![A closed-loop spline forming a refuge island on a road](/img/loop-sample1.png)  
+A road closed into a ring can fill its middle with a zone. Use it for refuge islands, pedestrian platforms, and markings
+painted on the road such as arrows or a crossing's fill.
 
-![A closed-loop spline forming a pedestrian crossing fill](/img/loop-sample2.png)  
+![Three closed loops on a road: a raised refuge island, a painted crossing fill and a painted arrow](/img/roads/closed-loop-uses.png)
 
-![A closed-loop spline forming a road arrow marking](/img/loop-sample3.png)  
+## Draw one
 
-To start using a closed-loop spline, set two parameters on the `URoadSplineComponent` in the **Details Panel**:
-  - Set **Spline -> Closed Loop** to `true`
-  - Set **Road -> RoadLayout -> LoopedRoadZone** to a `Driving` or `Sidewalk` [Road Zone](/concepts/RoadZones.md)
+In the [Draw Spline Tool](/create-tools/DrawSplineTool.md), tick **Loop** and pick a **Looped Road Zone**, `Driving` or
+`Sidewalk`. Click the outline point by point and accept. The [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}
+draws a ring the same way.
 
-![The Closed Loop and LoopedRoadZone properties set in the Details Panel](/img/loop-init.png)  
+```{video} /img/roads/closed-loop-draw.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-After this, the `URoadSplineComponent` turns into a familiar polygon-drawing tool:  
-![Editing a closed-loop spline as a polygon by moving its points](/img/loop-moving.gif)  
+To close a road you already have, select it and tick **Spline** → **Closed Loop** in the **Details** panel. A road whose
+points cannot make a ring, such as points all on one line, is refused with the reason.
 
-In the [Draw Spline Tool](/create-tools/DrawSplineTool.md) you can start drawing a closed-loop `URoadSplineComponent` immediately. To do this, set the following parameters in the tool:
-  - Set **Road Spline -> Loop** to `true`
-  - Set **Road Spline -> LoopedRoadZone** to `Driving` or `Sidewalk`
+## Set the fill
 
-![Drawing a closed-loop spline directly with the Draw Spline Tool](/img/loop-drawing.gif)  
+In **Section** mode, click inside the loop: the mode panel shows **Looped Fill**. The same values are in the road's
+**Details**, under **Road** → **Road Layout**.
 
-In the **Details Panel** of the `URoadSplineComponent` you can set the texture-coordinate parameters for the fill — the **Texture** group (`LoopedTexture`: angle, scale and shift):
-![Adjusting the fill texture angle and scale of a closed-loop spline](/img/loop-tex.gif)  
+| Setting | Default | What it does |
+|---|---|---|
+| **Road Zone** (**Looped Road Zone** in **Details**) | none | The zone that fills the loop, `Driving` or `Sidewalk`, and its settings below it |
+| **Texture**: **Angle**, **Scale**, **Shift** | 0, 1, 0 | The fill's texture: its turn in degrees; a multiplier on the road's [texture density](/baking/Texturing.md#uv-density), 1 matches the road; a slide in world cm |
+| **Surface Mode** (**Details** only) | `Surface` | `Surface`: real ground, such as an island. `Inlay`: set flush into the road, such as a painted arrow. `Overlay`: laid on top of the finished road; it may cross a curb or a lane line |
 
-`Scale` is a **multiplier** on the road-wide [texture density](/baking/Texturing.md#uv-density), so the default
-`1.0` gives the fill exactly the same texture density as the surrounding road surface — regardless of how large the
-island is. Raise it to tile the texture more finely on this fill only, and use `Shift` (world centimetres) to line the
-pattern up with the road. See [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group).
+More on the fill's texture: [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group).
 
 ```{important}
-Keep the drawn "islands" in the **same actor _and_ `SubGroup`** as the main road surface (the logically related `URoadSplineComponent`s). That way [baking](/concepts/Workflow.md#bake-spline-grouping) generates the whole road section as a single seamless unit.
+Keep a loop in the same actor and **Sub Group** as the road it lies on. They are then built and baked as one surface
+without seams ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)).
 ```
 
 ## See also
 
-- [Road Zones and Zone Types](/concepts/RoadZones.md) — the `Driving` / `Sidewalk` zone a `LoopedRoadZone` fills with.
-- [Draw Spline Tool](/create-tools/DrawSplineTool.md) — draw a closed-loop spline directly.
-- [Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping) — keep islands in one actor + `SubGroup` to bake seamlessly.
+- [Road Zones and Zone Types](/concepts/RoadZones.md)
+- [Draw Spline Tool](/create-tools/DrawSplineTool.md)
+- [Actors and Grouping](/concepts/ActorsAndGrouping.md)
