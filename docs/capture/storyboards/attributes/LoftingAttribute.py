@@ -54,13 +54,15 @@ COPIES = {"TunnelSample1": "DocsCaptureTunnel", "BridgeSample1": "DocsCaptureBri
 CONCRETE = "DocsCaptureConcrete"
 CONCRETE_COLOR = (0.14, 0.135, 0.13)
 ROAD_LENGTH_M = 30.0
-ROAD_SPACING_M = 15.0
+ROAD_SPACING_M = 10.0
 # The roads stand this high above the ground, so a bridge deck's underside is not buried in it.
 ROAD_HEIGHT_M = 6.0
 CM = 100.0
 # The camera looks along the roads at their west ends, where each profile's cross-section shows, a little from the side.
-FRAME_WIDTH_CM = 2800.0
-FOCUS_INTO_ROADS_CM = 500.0
+FRAME_WIDTH_CM = 1550.0
+# The camera aims this far above the road, so the tunnel's top and the deck's beams both stay inside the frame.
+FOCUS_ABOVE_ROAD_CM = 80.0
+FOCUS_INTO_ROADS_CM = 400.0
 ALONG_ROADS_YAW = -20.0
 
 
@@ -182,7 +184,8 @@ r.run([
     r.window(),
     r.call(build),
     *attribute_scenes.preview_still(S, "samples", attribute_scenes.low_view(
-        (-ROAD_LENGTH_M / 2.0 * CM + FOCUS_INTO_ROADS_CM, ROAD_SPACING_M / 2.0 * CM, ROAD_HEIGHT_M * CM), FRAME_WIDTH_CM,
+        (-ROAD_LENGTH_M / 2.0 * CM + FOCUS_INTO_ROADS_CM, ROAD_SPACING_M / 2.0 * CM, ROAD_HEIGHT_M * CM + FOCUS_ABOVE_ROAD_CM),
+        FRAME_WIDTH_CM,
         yaw=ALONG_ROADS_YAW),
                                     checks=[r.call(placed)]),
     *lofting_editor,
