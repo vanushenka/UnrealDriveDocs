@@ -147,5 +147,4 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 
 - [Runtime Build](/baking/RuntimeBuild.md) -- spawn and build road actors in a game.
 - [Junctions](/concepts/Junctions.md) -- seams, inside, movements, built and assembled.
-- [C++ API](/reference/CPP_API.md) -- the same nodes from C++.
 - [Console Commands](/runtime/ConsoleCommands.md) -- `meta.road.ValidateNetwork`.

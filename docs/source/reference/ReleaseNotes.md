@@ -257,7 +257,8 @@ the Polygon stamps {{pro}}: some turn 180°.
 
 ### Blueprint and C++
 A deprecated Blueprint node or C++ call keeps working through 4.x, warns and names what replaces it; 5.0 removes them.
-The full list: [C++ API](/reference/CPP_API.md#deprecated-names).
+The C++ names that no longer compile, with what replaces each:
+[Upgrading from 3.x](/introduction/Upgrading.md#blueprint-and-c).
 
   - **Update Magic Transform** → **Sync Joints Of** (**MetaRoad → Network → Road**)
   - **Set Road Spline Point Type** with the **Update Spline** pin → the node of the same name without the pin. It refuses a type that leaves a road end facing no way

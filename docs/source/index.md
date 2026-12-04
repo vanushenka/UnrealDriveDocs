@@ -217,7 +217,6 @@ integrations/CitySamplePack
 
 baking/RuntimeBuild
 runtime/NetworkBlueprint
-reference/CPP_API
 runtime/ConsoleCommands
 ```
 

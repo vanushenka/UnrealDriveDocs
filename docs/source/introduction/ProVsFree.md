@@ -13,7 +13,7 @@ Free and Pro are one plugin: install one, never both ([Installation](/introducti
 | **Build and bake** | Live preview, [Bake](/baking/BakeStaticMesh.md), [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), [Triangulation](/baking/Triangulation.md) | -- |
 | **Import and export** | [MR Network (.mrn)](/io/MRN.md) import and export; [FBX](/baking/FbxExport.md) export; [Tile Map Window](/integrations/TileWindow.md) | [OpenStreetMap](/integrations/OpenStreetMap.md) import {{experimental}}; [OpenDRIVE](/integrations/OpenDrive.md) import and export |
 | **Integrations** | -- | [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md) and its sample gallery, [Zone Graph](/integrations/ZoneGraph.md); [AI agents over MCP](/integrations/AiAgents.md) {{experimental}}, [Eyes](/integrations/Eyes.md) |
-| **Runtime and API** | [Road Snapshot](/concepts/RoadSnapshot.md) and its Blueprint queries; the [Network Blueprint library](/runtime/NetworkBlueprint.md): roads and junctions in a running game; [building roads at runtime](/baking/RuntimeBuild.md); the [C++ API](/reference/CPP_API.md) | -- |
+| **Runtime and API** | [Road Snapshot](/concepts/RoadSnapshot.md) and its Blueprint queries; the [Network Blueprint library](/runtime/NetworkBlueprint.md): roads and junctions in a running game; [building roads at runtime](/baking/RuntimeBuild.md) | -- |
 | **Sample levels** | `Komenda` | `BigRoundabout` (uses marks, sidewalks and arrows) |
 
 ## A Pro level opened in Free

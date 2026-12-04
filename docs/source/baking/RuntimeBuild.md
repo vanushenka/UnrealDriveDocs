@@ -55,7 +55,12 @@ materials in Project Settings exist in the editor only.
 
 ## The same in C++
 
-Module dependencies: [C++ API](/reference/CPP_API.md#modules).
+Add both runtime modules to your `.Build.cs`: `MetaRoad` holds the roads, the junctions and the Network library;
+`MetaRoadMeshBuild` builds the meshes.
+
+```csharp
+PublicDependencyModuleNames.AddRange(new string[] { "MetaRoad", "MetaRoadMeshBuild" });
+```
 
 ```cpp
 #include "MetaRoadNetworkLibrary.h"
@@ -115,4 +120,3 @@ roads keep their old snapshot, so a cut the game makes in one of them is missing
 - [The Network Blueprint Library](/runtime/NetworkBlueprint.md)
 - [The Road Snapshot](/concepts/RoadSnapshot.md)
 - [Console Commands](/runtime/ConsoleCommands.md): `meta.road.ValidateNetwork` checks the network in a game too.
-- [C++ API](/reference/CPP_API.md)

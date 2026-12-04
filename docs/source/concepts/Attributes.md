@@ -71,7 +71,7 @@ See [Generate Attributes](/attributes/GenerateAttributes.md) for how these place
 ## Extending attributes
 
 To add your own kind, make an [Attribute Profile](/profiles/AttributeProfile.md). For your own geometry, use a profile
-of **Generate** in Blueprint; for a new value type in C++, see the [C++ API](/reference/CPP_API.md).
+of **Generate** in Blueprint.
 
 ## The attribute tree
 

@@ -24,7 +24,6 @@ Common limits in m/s:
 
 - **PCG** {{pro}}: [Get Road Lane Data](/integrations/PCG.md#get-road-lane-data) gives every point a `MaxSpeed`;
   **Get Road Attribute Keys** gives the keys.
-- **C++**: read the lane's keys with the [C++ API](/reference/CPP_API.md).
 - [OpenStreetMap Import](/integrations/OpenStreetMap.md) {{pro}} sets Speed from each road's speed limit.
 
 ```{important}

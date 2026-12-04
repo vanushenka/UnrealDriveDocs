@@ -68,8 +68,7 @@ cook, with an `MRMIGRATE cooking` error for each road that still holds a 3.x lin
 ## Blueprint and C++
 
 Deprecated Blueprint nodes and C++ calls keep working in 4.x; each warns and names what replaces it. Two exceptions no
-longer work: the types **Road Connection** and **Lane Connection**, and C++ members renamed with the `_DEPRECATED`
-suffix ([Deprecated names](/reference/CPP_API.md#deprecated-names)).
+longer work: the types **Road Connection** and **Lane Connection**, and the C++ names listed below the table.
 
 | 3.x | 4.0 |
 |---|---|
@@ -78,8 +77,19 @@ suffix ([Deprecated names](/reference/CPP_API.md#deprecated-names)).
 | **Road Connection**, **Lane Connection** (types) | No longer Blueprint types: read the actor's **Junctions** and the **MetaRoad > Network** nodes |
 | C++: a road edit updated its joints by itself | Call the matching operation of `Network/Operations/RoadOperations.h` after the edit; the Blueprint nodes do it for you |
 
-Every C++ change: [Release Notes](/reference/ReleaseNotes.md#blueprint-and-c). Calls and nodes:
-[C++ API](/reference/CPP_API.md), [The Network Blueprint Library](/runtime/NetworkBlueprint.md).
+These C++ names were renamed with a `_DEPRECATED` suffix (a class: a `DEPRECATED_` prefix), so code that names them no
+longer compiles, and the compiler does not say what replaces them. Old levels still load them.
+
+| Old name | Use instead |
+|---|---|
+| `FRoadLaneSection::Left`, `Right` | `FRoadLaneSection::LeftSide`, `RightSide` (`FRoadLaneSide`); to replace a road's lanes, `ReplaceLayout` |
+| `FRoadLaneSection::Side`, `ERoadLaneSectionSide` | A section always spans the whole road; one side's stretch is a side section. The side: `ERoadSide` |
+| `PredecessorConnection`, `SuccessorConnection` (of a road and of a lane); `URoadConnection`, `ULaneConnection` | Junctions: `AMetaRoad::GetJunctions()`, `FRoadJunction`; edits through the network's functions |
+| `FRoadLayout::bDontCreateLaneConnections` | Nothing: the flag has no effect |
+| `FMetaTrafficSignalLink::Spline`, `SplineName` | `RoadId` |
+
+Every C++ change: [Release Notes](/reference/ReleaseNotes.md#blueprint-and-c). The nodes:
+[The Network Blueprint Library](/runtime/NetworkBlueprint.md).
 
 ## See also
 

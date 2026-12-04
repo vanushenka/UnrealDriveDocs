@@ -46,6 +46,7 @@ redirects = {
     'create-tools/IntersectionTool': 'JunctionTool.html',
     'getting-started/QuickStartTJunctionManual': 'QuickStartConnect.html',
     'getting-started/QuickStartTJunctionAuto': 'QuickStartJunction.html',
+    'reference/CPP_API': '../runtime/NetworkBlueprint.html',
 }
 
 # -- Options for HTML output
