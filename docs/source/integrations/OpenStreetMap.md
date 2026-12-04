@@ -34,9 +34,9 @@ Brings a real area's roads and junctions into the level from [OpenStreetMap](htt
 ## What the import makes
 
 ```{figure} /img/io/openstreetmap-result.png
-:alt: The editor after an import at the Brandenburg Gate: the imported roads drawn as red lines on the map, seen from above, and the Outliner with the import's folder and its road actors, three numbered callouts
+:alt: The editor after an import at the Brandenburg Gate, in the Preview from above with the map tiles hidden: the imported roads and junctions on plain ground, and the Outliner with the import's folder and its road actors selected, three numbered callouts
 
-1 a road, 2 a junction, 3 the import's folder in the **Outliner**. Map: © OpenStreetMap contributors
+1 a road, 2 a junction, 3 the import's folder in the **Outliner**.
 ```
 
 - Roads and [junctions](/concepts/Junctions.md) on [MetaRoad actors](/concepts/ActorsAndGrouping.md), in an Outliner

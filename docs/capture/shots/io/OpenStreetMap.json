@@ -41,19 +41,21 @@
     "kind": "screenshot",
     "scene": "an empty level with a Tile Map Window (source OSM, Zoom 18, Window Size 6 x 6) at the Brandenburg Gate, Berlin; the area of the window picture (about 500 x 500 m round 52.5163, 13.3777) imported with the window's default options; nothing imported is edited",
     "camera": "top",
-    "view": "schematic",
+    "view": "preview",
     "crop": "window",
-    "shows": "The editor after Import: the imported roads drawn as red lines on the map in the viewport, seen from above, and the Outliner with the import's folder and its road actors. The import's notice is not in the picture.",
+    "shows": "The editor after Import, the imported actors selected: the imported roads and junctions from above in the Preview, on the stage's plain ground (Tiles Visibility off: the import lays its roads on the Tile Map Window's plane, where the tiles cover them), without the selection outline (Game View), and the Outliner with the import's folder and its road actors. The import's notice is not in the picture.",
     "steps": [
       "Do the steps of the window picture and click Import",
-      "Look at the level from above; open the Outliner"
+      "Select the import's actors in the Outliner and click Preview in the mode panel",
+      "Turn Tiles Visibility off in Misc > Visibility; press G for Game View",
+      "Look at the area from above"
     ],
     "callouts": [
       "A road",
       "A junction",
       "The import's folder in the Outliner"
     ],
-    "ru": "Редактор сразу после Import: во вьюпорте сверху (вид Schematic) импортированные дороги -- красные линии на карте окна тайлов у Бранденбургских ворот; справа Outliner с папкой импорта и её акторами дорог. Три номера: дорога (Strasse des 17. Juni), перекрёсток (Platz des 18. Maerz), папка импорта в Outliner. Область та же, что на снимке окна (около 500 x 500 м вокруг 52.5163, 13.3777), настройки окна по умолчанию, импортированное не правится. Уведомления с числами на снимке нет: оно в отдельном окне, которое снимок окна не захватывает. Подпись источника карты -- под картинкой на странице."
+    "ru": "Редактор после Import, акторы импорта выделены: во вьюпорте сверху, в виде Preview, импортированные дороги и перекрёстки на ровной серой земле сцены (тайлы карты выключены, Tiles Visibility: импорт кладёт дороги в плоскость окна тайлов, и тайлы их перекрывают), без обводки выделения (Game View); справа Outliner с папкой импорта и её акторами. Три номера: дорога (Strasse des 17. Juni), перекрёсток (Platz des 18. Maerz), папка импорта в Outliner. Область та же, что на снимке окна (около 500 x 500 м вокруг 52.5163, 13.3777), настройки окна по умолчанию, импортированное не правится. Уведомления с числами на снимке нет: оно в отдельном окне, которое снимок окна не захватывает. Карты на снимке нет, подписи источника под ним не нужно."
   },
   {
     "file": "img/io/openstreetmap-result-junction.png",
@@ -64,9 +66,8 @@
     "crop": "viewport",
     "shows": "One built junction of the same import in the Preview: two divided roads meet; their lanes, lane lines and the junction's surface. The imported actors are selected (the Preview builds their meshes), without the selection outline; the map tiles hidden (Tiles Visibility off), since they cover the roads in the Preview.",
     "steps": [
-      "Select the imported actors in the Outliner",
-      "Click Preview in the mode panel",
-      "Turn Tiles Visibility off in Misc > Visibility",
+      "Select the import's actors in the Outliner and click Preview in the mode panel",
+      "Turn Tiles Visibility off in Misc > Visibility; press G for Game View",
       "Look at the junction at a slant"
     ],
     "ru": "Один построенный перекрёсток того же импорта в виде Preview, наискосок: Strasse des 17. Juni и Ebertstrasse (обе с разделёнными проезжими частями) сходятся на Platz des 18. Maerz; видны полосы, разметка и покрытие перекрёстка. Тротуаров здесь нет: OSM рисует их отдельными путями, а их импорт не берёт. Акторы импорта выделены (Preview строит их меши), обводка выделения скрыта; тайлы карты выключены (Tiles Visibility), потому что в Preview они перекрывают дороги."
