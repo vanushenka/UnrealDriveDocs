@@ -1,157 +1,108 @@
 # Texturing
 
-How materials and texture coordinates land on the generated road surface: which material a lane gets, what the
-three UV channels are for, and how to control texture density.
+Which material each surface of a built road gets, its three UV channels, texture density, and the vertex-color masks
+that hide texture seams.
 
 ## Lane materials
 
-Every road lane has a `Lane Type`, and each type carries a `Default Material` set in **Project Settings**.
+A surface takes the **Mesh Material** of its road zone's type, from **Project Settings → Plugins → MetaRoad → Road Zone
+Types**. Two overrides win over it, the narrower first:
 
-![The Lane Type property shown on a selected road lane](/img/lane-type.png)
+1. **Override Material** on the surface's road zone, for one lane: the lane's **Road Zone** in
+   [Section Mode](/editing/SectionMode.md).
+2. **Override Materials** in the actor's build settings, **Triangulation** section, for every surface of a zone type in
+   this actor: see [Triangulation](/baking/Triangulation.md#output-and-materials).
 
-![The Default Material assigned to a Lane Type in Project Settings](/img/lane-type-material.png)
+Where surfaces overlap, the zone type with the higher **Material Priority** takes the triangle:
+[Road Zones](/concepts/RoadZones.md#how-the-material-is-chosen).
 
-The material is resolved in this order, first one set wins:
-
-1. `Override Material` on the selected lane's [Road Zone](/concepts/RoadZones.md#road-zones-per-surface), edited
-   in [Section Mode](/editing/SectionMode.md#selecting-a-lane):  
-   ![Overriding the default lane material on a selected road lane](/img/lane-type-material-override.png)
-2. Override in the road's [build settings](/baking/Triangulation.md#where-to-find-these-settings), per mesh layer:  
-   ![The Lane Type material override in the road's Build Settings](/img/lane-material-build-settings.png)
-3. `Default Material` of the [Lane Type](/concepts/RoadZones.md#zone-types-project-wide)
-   ![The Default Material assigned to a Lane Type in Project Settings](/img/lane-type-material.png)
+```{note}
+Editing a zone type in Project Settings rebuilds nothing. Rebuild the preview, or bake again.
+```
 
 ## The three UV channels
 
-| Channel | Runs across | Good for |
-|---------|-------------|----------|
-| **UV0** | a single **lane**, normalized | ruts, tram tracks, wheel-path wear |
-| **UV1** | the **whole road**, normalized | patches, repairs, puddles |
-| **UV2** | the surface at a **uniform real-world density** | asphalt, dirt, detail textures that must keep their size everywhere |
+| Channel | Runs across | For |
+|---|---|---|
+| **UV0** | one lane, 0 to 1 | ruts, tram tracks, wheel-path wear |
+| **UV1** | the whole road, 0 to 1 | patches, repairs, puddles |
+| **UV2** | the surface at one real-world density | asphalt, dirt, detail that must keep its size |
 
-![The UV0 per-lane and UV1 left/right texture-coordinate channels on the road surface](/img/TexCoords.png)
+![Three copies of a junction under the UV0_Debug, UV1_Debug and UV2_Debug build presets](/img/bake/texturing-uv-channels.png)
 
-UV0 and UV1 are normalized, so their density follows the road's width — that is the point of those channels. UV2
-is the one that keeps a constant texel size.
-
-To visualize them, apply the **`UV0_Debug`**, **`UV1_Debug`** or **`UV2_Debug`** [Build Preset](/profiles/BuildPreset.md)
-from the **Apply Preset** section in [Preset Mode](/editing/PresetMode.md). Each forces a debug material over every
-Zone Type's own, so the channel it names is the only thing you see.
-
-![The UV debug presets visualizing the texture-coordinate channels](/img/debug-tex-coords.png)
+UV0 and UV1 stretch with the road's width; UV2 does not. To see a channel, apply the **UV0_Debug**, **UV1_Debug** or
+**UV2_Debug** [Build Preset](/profiles/BuildPreset.md) from the **Apply Preset** menu in
+[Preset Mode](/editing/PresetMode.md).
 
 ## UV density
 
-**Default UV Density** (in the [Triangulation](/baking/Triangulation.md) settings) sets the density of the whole
-generated surface in **UV units per centimetre**. The default `0.003` means one tile per about 333 cm; halving it
-doubles every tile everywhere.
+| Property (**Triangulation**, **UV**) | Default | What it does |
+|---|---|---|
+| `Default UV Density` | 0.003 | UV units per cm for the whole surface: one tile per about 333 cm. Halve it to double every tile |
+| `UV0 Scale` | 0.0025 | UV0's density along the road |
+| `UV1 Scale` | 0.001 | UV1's density along the road |
+| `UV Wrap Period` | 13 | Tiles the along-the-road coordinate runs before it wraps, so long roads keep precise UVs. A seam shows at the wrap: raise it |
 
-It drives UV2 of the road lanes, **all** UV channels of the filled shapes — [closed-loop
-fills](/concepts/ClosedLoopSpline.md), [crosswalks](/create-tools/DrawCrosswalkTool.md), [chevrons and island
-fills](/create-tools/MarkSplineTool.md), sidewalk-spline surfaces, [polygon-profile](/profiles/PolygonProfile.md)
-shapes — and the along-the-stripe coordinate of markings. Curbs and lofted cross-sections have their own scales
-and are unaffected.
+`Default UV Density` drives UV2 of the lanes and every UV channel of filled shapes: closed-road fills, crosswalks,
+chevrons, sidewalk fills and polygon stamps. Curbs and lofted shapes have their own scales.
 
-### Per-zone overrides
-
-Two levels can replace the road-wide default, first one set wins:
-
-1. **One surface** — `Override UV Density` on its [Road Zone](/concepts/RoadZones.md#road-zones-per-surface).
-2. **A whole zone type** — `Override UV Density` on the
-   [Zone Type](/concepts/RoadZones.md#zone-types-project-wide), to give every sidewalk a finer paving texture
-   than the asphalt, for example.
-
-Both are **absolute** densities that replace the default rather than scaling it; a shape's own `Texture > Scale`
-still multiplies on top of whichever wins.
-
-```{note}
-Editing a Zone Type in Project Settings does **not** rebuild the road — press **Update** in the Meta Road panel,
-or re-bake. The same is true of its material and priority.
-```
-
-Giving two zones different densities deliberately cuts the tiling at their shared edge: `Driving` and `Marking`
-both bake into `RoadSurface` and share one UV space. That is usually what you want, and it is why the density is
-one number by default.
+Two overrides replace it, the narrower first: **Override UV Density** on a surface's road zone, and **UV Density** on a
+zone type ([Road Zones](/concepts/RoadZones.md#zone-types-project-wide)). Two zones of different density do not tile
+across their shared edge.
 
 ## Per-shape Texture group
 
-Every shape that produces a filled surface — crosswalk, chevron, closed-loop fill, sidewalk-spline surface,
-polygon-profile shape — carries the same **Texture** group:
+Crosswalks, chevrons, closed-road fills, sidewalk fills and polygon stamps carry one **Texture** group:
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Angle` | 0° | Rotation of the texture about the shape's center |
-| `Scale` | 1.0 | **Multiplier** on the UV density: `1.0` = the same density as the road surface |
-| `Shift` | (0, 0) | Offset in **world centimetres**, along world X/Y |
-
-`Shift` slides the texture across the ground by exactly that many centimetres and stays put when the density or
-`Scale` changes, so use it to line a pattern up with a physical feature. Each shape keeps its own texture origin,
-so neighbouring shapes tile independently.
-
-```{warning}
-**Changed in 3.1.** Filled shapes used to normalize the texture to their own bounding box, so `Scale = 1.0` meant
-"one tile across this shape" whatever its size. They now use the global density instead, so **existing crosswalks,
-chevrons, islands, sidewalk fills and polygon shapes change appearance** and may need `Scale` re-tuned — roughly by
-`bbox_cm × Default UV Density`. The former `Texture Angle` / `Texture Scale` properties were also merged into this
-group without redirects, so their saved values reset to the defaults on the first load.
-```
+| Property | Default | What it does |
+|---|---|---|
+| `Angle` | 0° | Turns the texture about the shape's center |
+| `Scale` | 1.0 | Multiplies the density: `1.0` is the road surface's, `2.0` twice as many tiles |
+| `Shift` | (0, 0) | Slides the texture along world X and Y, in cm. It stays put when the density changes |
 
 ## Vertex color
 
-UV0 and UV1 both **break** somewhere — UV0 where two lanes disagree, UV1 where a spline ends — and a rut or a patch
-texture read across a break tears. The drive surface writes two **masks** into its vertex color so the material can
-fade the texture out exactly there:
+UV0 breaks where two lanes disagree, UV1 where a road ends, and a texture tears there. The drive surface writes two
+masks into its vertex color, so the material can fade the texture out at the breaks.
 
-![Vertex color removing texture artifacts at seams where road spline components meet](/img/VertexColor2.gif)
+![A junction with the rut mask shown: red along the lanes, fading to black where the two roads cross](/img/bake/texturing-rut-mask.png)
 
-| Mask | Fades | For | Default component |
-|------|-------|-----|-------------------|
-| **Rut mask** (UV0) | Where two surfaces disagree about UV0 — roads crossing, a lane-count change, lanes of different width — and over every world-mapped fill cut into the road | ruts, tram tracks, wheel-path wear | **Red** |
-| **Patch mask** (UV1) | At the start and end of every spline, and over those same fills. Not at the curb, not at a section joint | patches, repairs, puddles | **Blue** (off by default) |
+They are in the **Drive Surface** section, **Vertex Color** group: **Rut** and **Patch**, each with the same five rows.
 
-```{warning}
-**Upgrading from 3.2: these masks come back at their defaults.** The settings moved into the two groups below,
-and a property redirect cannot follow a property into a group — so a road or a [Build Preset](/profiles/BuildPreset.md)
-saved before 3.3 loads every value here as if it had never been touched, silently. `Base Vertex Color` (was
-`Default Vertex Color`) resets too, and `Edge Vertex Color` is gone. Note down what you tuned before you upgrade.
-```
+| Property | **Rut** (UV0) | **Patch** (UV1) | What it does |
+|---|---|---|---|
+| `Compute` | on | off | Write this mask |
+| `Component` | **Red** | **Blue** | The vertex-color channel it writes |
+| `Value` / `At Seam` | 1 / 0 | 1 / 0 | The value away from a break, and at one. Swap them to invert the mask |
+| `Smooth Radius` | 200 cm | 1000 cm | The width of the fade on the ground |
 
-Both are in the **Drive Surface → Vertex Color** build settings, each as one expandable group — **Rut** and
-**Patch** — with the same five rows: `Compute`, the `Component` it writes, the `Value` away from a break and the
-one `At Seam`, and a `Smooth Radius` — the width of the fade **on the ground**, 200 cm for ruts and 1000 cm for
-patches. Swap the two values to invert a mask. **Rut** adds the sources that seed it:
+The rut mask fades where roads cross or merge, on lanes too narrow or wide, and over filled shapes. The patch mask fades
+at every road's start and end and over filled shapes.
 
-| Property (under **Rut**) | Default | Meaning |
-|----------|---------|---------|
-| `Seam Extent` | `Overlap Area` | Mask the whole region two roads share, or only the **lines** where one road's edge crosses the other (`Seam Lines`) — leaving the rut running through the junction |
-| `Seam Ignore Below` / `Full Above` | 0.1 / 0.5 | How much two surfaces must disagree before the seam is masked at all, and where it is masked in full. A 90° crossing measures 1.0, a shallow merge much less |
-| `Lane Width Min` / `Max` / `Falloff` | 300 / 450 / 150 cm | The lane widths the rut texture was authored for. Narrower or wider lanes are faded, since UV0 stretches with the lane; the narrow end also covers the tip of every taper |
-| `Road Edge Strength` | 0 | Darken the outer edge of the road too, so wear fades toward the curb. Off, because the edge is not a break — turn it up for the look |
-| `Mask Junction Interior` + `Strength` / `Fade Radius` | off, 1 / 500 cm | Fade the rut out over the **middle of a junction** — the filled area that belongs to no lane, where there is no rut direction at all. The radius is the halo around it, and is its own so softening a junction does not smear every lane seam |
+| Property (**Rut** only) | Default | What it does |
+|---|---|---|
+| `Seam Extent` | **Overlap Area** | Mask the whole area two roads share, or only the lines where one road's edge crosses the other (**Seam Lines**) |
+| `Seam Ignore Below` / `Seam Full Above` | 0.1 / 0.5 | How much two surfaces must disagree before the mask starts, and where it is full. A right-angle crossing is 1 |
+| `Lane Width Min` / `Max` / `Falloff` | 300 / 450 / 150 cm | Lanes outside this band fade, since UV0 stretches with the lane |
+| `Road Edge Strength` | 0 | Darken the road's outer edge too, so wear fades toward the curb |
+| `Mask Junction Interior` | off | Fade the rut over a junction's middle. With it: `Junction Interior Strength` 1, `Junction Interior Fade Radius` 500 cm |
 
-Two settings sit outside both groups because they serve both: `Planar Fill Mask Strength` (1 — how fully a
-world-mapped fill is masked; lower it to let a faint rut carry across one) and `Base Vertex Color` (white — what
-the components no mask writes to are filled with).
+Two rows serve both masks: `Planar Fill Mask Strength` (1: how fully filled shapes are masked; lower it to let a faint
+rut cross one) and `Base Vertex Color` (white: what fills the channels no mask writes).
 
-```{note}
-A fill only seeds these masks when it is cut **into** the road — `Surface Mode` = `Surface` or `Inlay`. Crosswalks,
-chevrons and Polygon stamps default to [`Overlay`](/baking/Overlays.md), which is stamped on top and never enters
-the surface, so `Planar Fill Mask Strength` does nothing to them.
-
-The two masks also cannot share a component: point one at the other's and it moves itself to the first free one.
-```
-
-<!-- ![The rut mask visualized on a junction: red fading to black along the seams where the two roads cross](/img/vertex-color-rut-mask.png) -->
+A filled shape masks only when it is cut into the road: **Surface Mode** **Surface** or **Inlay**. **Overlay** shapes
+lie on top ([Overlays](/baking/Overlays.md)). If both masks are set to one channel, the patch mask moves to the next
+free one.
 
 ```{tip}
-Read the masks as plain multipliers in your material — `VertexColor.R` for the rut texture, `.B` for the patch.
-The [decal layer](/baking/Decals.md#vertex-color) writes its overlap share into **R** as well, so on every MetaRoad
-mesh, R is the strength of the wear layer.
+Use the masks as plain multipliers: `VertexColor.R` for the rut texture, `VertexColor.B` for the patch. The
+[decal layer](/baking/Decals.md#vertex-color) writes its share into **R** too, so on every MetaRoad mesh R is the
+strength of the wear layer.
 ```
 
 ## See also
 
-- [Baking](/baking/BakeStaticMesh.md) — running a bake and where the generated assets go.
-- [Triangulation](/baking/Triangulation.md) — where `Default UV Density` and the per-channel scales live.
-- [Decals](/baking/Decals.md) — the decal layer and its overlap share.
-- [Road Zones](/concepts/RoadZones.md) — the zones that can override the density.
+- [Road Zones and Zone Types](/concepts/RoadZones.md)
+- [Triangulation](/baking/Triangulation.md)
+- [Decals](/baking/Decals.md)
+- [Baking (Mesh Generation)](/baking/BakeStaticMesh.md)

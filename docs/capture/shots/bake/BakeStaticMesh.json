@@ -1,0 +1,26 @@
+[
+  {
+    "file": "img/bake/bake-static-mesh-panel.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel",
+    "shows": "The Bake panel: the Generated Assets settings above the Bake Selected, Bake All, Clear Selected and Clear All buttons.",
+    "steps": ["Select the road actor", "Open the Create palette", "Click the Bake tile"],
+    "callouts": ["Generated Assets settings", "Bake Selected", "Bake All", "Clear Selected", "Clear All"],
+    "ru": "Панель Bake целиком: сверху настройки Generated Assets (значения по умолчанию), под ними кнопки Bake Selected, Bake All, Clear Selected, Clear All. Палитра Create, плитка Bake, выбран дорожный актор; кадр только панели режима."
+  },
+  {
+    "file": "img/bake/bake-static-mesh-outliner.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "window",
+    "shows": "The Outliner with a MetaRoad actor and its generated actor, the Details panel listing the generated actor's mesh components.",
+    "steps": ["Select the road actor", "Click Bake Selected and wait for Bake complete", "Select the actor named <label>_Gen in the Outliner"],
+    "callouts": ["The MetaRoad actor", "Its <label>_Gen actor", "The mesh components"],
+    "ru": "После запекания: в Outliner видны дорожный актор и рядом актор <имя>_Gen; он выбран, в Details список его компонентов-мешей (по одному на слой). Режим Meta Road закрыт (он закрывается сам после запекания), в вьюпорте видны запечённые меши."
+  }
+]

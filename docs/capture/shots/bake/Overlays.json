@@ -1,0 +1,13 @@
+[
+  {
+    "file": "img/bake/overlays-surface-modes.png",
+    "kind": "still",
+    "scene": "two copies of straight-road, each with a crosswalk across it, one crosswalk Surface Mode Surface, the other Overlay",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same crosswalk in wireframe as Surface and as Overlay: as Surface the stripes split the lane edges, as Overlay the lane edges stay whole under them.",
+    "steps": ["Set Surface Mode on each crosswalk", "Turn on the wireframe in Visibility"],
+    "ru": "Две копии дороги с пешеходным переходом, в каркасе, сверху: слева у перехода Surface Mode = Surface (полосы зебры режут края полос дороги, много лишних вершин), справа Overlay (края полос дороги целые, зебра лежит отдельной сеткой сверху)."
+  }
+]

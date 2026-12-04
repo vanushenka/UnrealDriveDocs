@@ -1,0 +1,52 @@
+[
+  {
+    "file": "img/bake/triangulation-build-settings.png",
+    "kind": "screenshot",
+    "scene": "straight-road",
+    "crop": "dialog",
+    "shows": "The Road Build Settings window with the Triangulation section open.",
+    "steps": ["Select the road actor", "In Details, Meta Road, click Build Settings Edit...", "Expand Triangulation"],
+    "ru": "Окно Road Build Settings, открытое кнопкой Edit... у Build Settings в Details актора; раскрыта секция Triangulation с группами Sampling, Density, Cross Section и т. д., остальные секции свёрнуты. Кадр только окна."
+  },
+  {
+    "file": "img/bake/triangulation-density-modes.png",
+    "kind": "still",
+    "scene": "three copies of straight-road side by side, each its own MetaRoad actor, Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R)",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Three copies of a road in wireframe: Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R).",
+    "steps": ["Set Surface Density Mode on each actor", "Turn on the wireframe in Visibility", "Select all three actors"],
+    "ru": "Три одинаковые прямые дороги рядом, каждая своим актором, в каркасе (Preview + wireframe): Surface Density Mode = None (полосы из треугольников от края до края), Refined (Delaunay) (ровные треугольники), Aligned rows (S-R) (ряды вдоль дороги). Вид сверху."
+  },
+  {
+    "file": "img/bake/triangulation-edge-profile.png",
+    "kind": "still",
+    "scene": "straight-road with sidewalks, Edge Profile on, a Cross Section attribute with a visible depth, Surface Density Mode Refined (Delaunay)",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road cross-section sinking into a gutter at both curbs.",
+    "ru": "Дорога с тротуарами, Edge Profile включён, атрибут Cross Section задаёт заметную глубину: проезжая часть опускается к бордюрам по обе стороны (водосток). Камера низко, почти вдоль сечения, чтобы был виден профиль."
+  },
+  {
+    "file": "img/bake/triangulation-overlap-strategy.png",
+    "kind": "still",
+    "scene": "two copies of a road crossing over another at a height difference above Overlap Blend Height, one actor set to Use Max Z, the other to Use Min Z",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road crossing over another, built with Use Max Z and with Use Min Z.",
+    "ru": "Две копии пересечения дороги поверх другой с перепадом высоты: слева Overlap Strategy = Use Max Z (нижняя дорога поднята к верхней с плавным пандусом), справа Use Min Z (верхняя опущена к нижней)."
+  },
+  {
+    "file": "img/bake/triangulation-smooth.png",
+    "kind": "still",
+    "scene": "crossing with roads of slightly different cross-slopes, two copies, Smooth off and on",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A junction with Smooth off and on, the creases at the joints gone.",
+    "ru": "Две копии перекрёстка под скользящим светом: слева Smooth выключен (видны складки на стыках дорог), справа включён (складок нет)."
+  }
+]

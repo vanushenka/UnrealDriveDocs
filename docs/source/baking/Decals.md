@@ -1,82 +1,86 @@
 # Decals
 
-The **Decals** layer is a thin copy of the road surface lifted a few centimetres above it, carrying the **Decal
-Material** of each [Zone Type](/concepts/RoadZones.md#zone-types-project-wide) — ruts, tire tracks, wear. It bakes
-into its own mesh (`RoadDecals`), so the surface itself is untouched. A zone type with no Decal Material builds no
-decal.
+The **Decals** layer is a thin copy of the road surface lifted above it, painted with the **Decal Material** of each
+surface's zone type: ruts, tire tracks, wear. It is its own mesh; the surface stays as it is.
 
-The settings are the **Decals** section of the road's
+![A junction with the decal layer on: tire tracks follow each lane and cross where the roads cross](/img/bake/decals-junction.png)
+
+The settings are the **Decals** section of the actor's
 [build settings](/baking/Triangulation.md#where-to-find-these-settings).
 
 ```{note}
-**Not the [Overlays](/baking/Overlays.md) layer**, despite the name. Decals lift a *copy of the road surface*
-and are driven by a Zone Type's **Decal Material** — you author no shape. Overlays build a *shape you drew*
-(a crosswalk, an arrow) that was kept out of the road mesh. The two are independent and can both be on.
+Decals are not [Overlays](/baking/Overlays.md). Decals copy the road surface; overlays build shapes you drew, such as
+crosswalks. Both can be on.
 ```
 
-<!-- ![A junction with the decal layer on: tire tracks following each lane, two tracks where two roads cross](/img/decals-junction.png) -->
+## Materials
+
+A zone type builds decals only where a decal material is named for it:
+
+- **Decal Material** of the zone type, in **Project Settings → Plugins → MetaRoad → Road Zone Types**; or
+- **Override Materials** → **Decal Material** in this actor's **Triangulation** section. It also turns decals on for a
+  type that has none.
+
+```{important}
+**Override Decal** on a lane's road zone is not used by the build. Override a decal per actor, as above.
+```
 
 ## Decal
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Build` | on | Off = no decal mesh at all |
-| `Override Materials` | *(empty)* | Replace a zone type's decal material for this road only |
-| `Include Junction Interior` | off | Also lay a decal over the filled interior of a junction. It takes the decal material of the interior's zone type (`Island Zone Type` on the Drive Surface, `Undirected` by default) — give that type a Decal Material or nothing is built |
-| `Decal Offset` | 3 cm | How far above the road the decal sits. Just enough to avoid z-fighting; too much and it floats at a grazing angle |
-| `Collision` | — | Baked into the decal mesh. Decals usually want it off |
+| Property | Default | What it does |
+|---|---|---|
+| `Build` | on | Off builds no decal mesh |
+| `Include Junction Interior` | off | Also covers a junction's middle, with the decal of the zone type set by **Island Zone Type** (**Drive Surface** section; **Undirected** by default) |
+| `Decal Offset` | 3 cm | Height above the road. Too much and it floats |
+| `Collision` | **NoCollision** | The decal mesh's collision profile |
 
-## Overlap budget
+## Overlap Budget
 
-Where lanes merge, fork and cross, several decals land on the same ground, and each is drawn in full — a junction
-stacking eight deep costs eight rut materials per pixel. The budget caps that.
+Where lanes merge, fork and cross, several decals cover the same ground, each drawn in full. The budget caps that.
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Limit Overlapping Decals` | on | Stop emitting a decal where too many already cover the same ground, dropping the least important lanes first |
-| `Max Overlapping Decals` | 2 | How many decals may cover one triangle. `2` or `3` in practice |
-| `Decal Cut Fade Radius` | 300 cm | How far a decal that lost ground to the cap fades out before it stops |
-| `Restore Short Cuts` / `Min Cut Length` | on / 1500 cm | Give back any cut shorter than this and exceed the cap there — a hole of a few metres in a rut reads as a defect, the extra triangles do not |
-| `Keep Tails At Joints` / `Tail Length` | on / 2000 cm | **Cap of 1 only.** Let one rut leave every joint in every direction, for this far, so a rut does not begin from nothing a few metres past the fork |
-| `Whole Width Only` | on | **Cap of 1 only.** Draw a lane only where it has nearly its whole width, so a fan of near-parallel lanes does not leave needle-thin strips |
+| Property | Default | What it does |
+|---|---|---|
+| `Limit Overlapping Decals` | on | Drop decals where too many cover the ground, lowest **Decal Priority** first |
+| `Max Overlapping Decals` | 2 | Decals one triangle may carry, 1 to 10 |
+| `Decal Cut Fade Radius` | 300 cm | How far a cut decal fades out |
+| `Restore Short Cuts` / `Min Cut Length` | on / 1500 cm | Give back cuts shorter than this: a short hole in a rut looks like a defect |
+| `Keep Tails At Joints` / `Tail Length` | on / 2000 cm | At a cap of 1: one rut leaves every joint in every direction, this far |
+| `Whole Width Only` | on | At a cap of 1: draw a lane only where it has nearly its whole width |
+
+**Decal Priority** is a lane's value, 0 to 1, default 0.5, in the **Selection** panel of
+[Section Mode](/editing/SectionMode.md).
 
 ```{tip}
-The build logs a **`decal overlap`** line for every road — how many decals cover each triangle, and what a cap
-of 2 and of 3 would save. Read it before changing the cap either way: a plain road stacks nothing and pays
-nothing.
+The build logs a `decal overlap` line per actor: how many decals cover each triangle, and what a cap of 2 or 3 would
+save. Read it before changing the cap.
 ```
 
-## Vertex color
+## Rut Identity
 
-Two decals over one spot composite darker than one. The layer writes each decal's **share** into a vertex-color
-component — `1` where it is alone, `1/N` where N ruts coincide, `0` where the budget cut it away — so the material
-can multiply its opacity by it and N stacked copies come back to a single decal's strength.
+| Property | Default | What it does |
+|---|---|---|
+| `Rut Coincidence By Track Width` / `Rut Track Width` | on / 50 cm | Ruts closer than one wheel track are one rut |
+| `Rut Coincidence By Angle` / `Rut Crossing Angle` | on / 20° | Lanes crossing at more than this are two ruts |
 
-| Property | Default | Meaning |
-|----------|---------|---------|
+## Vertex Color
+
+Two decals over one spot look darker than one. The layer writes each decal's share into a vertex-color channel: 1 alone,
+1/N where N ruts coincide, 0 where the budget cut it. Use `Opacity × VertexColor.R` in the material, and stacked copies
+come back to one decal's strength.
+
+| Property | Default | What it does |
+|---|---|---|
 | `Compute Overlap Vertex Color` | on | Write the share |
-| `Overlap Vertex Color Component` | Red | Where it goes. Red matches the drive surface's rut mask, so on every MetaRoad mesh **R is the strength of the wear layer** |
-| `Overlap Vertex Color Default` / `At Seam` | 1 / 0 | The share where a decal is alone, and where it is fully shared. Leave them unless you want overlaps deliberately lighter or heavier than a single decal |
-| `Kinship At Ends` / `End Kinship Radius` | on / 300 cm | Near a decal's own end, share only with the decals meeting it at that joint |
-| `Dim On Lane Width` + `Overlap Lane Width Min` / `Max` / `Falloff` | on / 300 / 450 / 150 cm | Fade the decal on lanes narrower or wider than the band its texture was authored for — the same rule as the surface's [rut mask](/baking/Texturing.md#vertex-color) |
+| `Overlap Vertex Color Component` | **Red** | The channel; red matches the surface's [rut mask](/baking/Texturing.md#vertex-color) |
+| `Overlap Vertex Color Default` / `At Seam` | 1 / 0 | The share alone and fully shared |
+| `Kinship At Ends` / `End Kinship Radius` | on / 300 cm | Near a decal's end, share only with decals meeting it there |
+| `Dim On Lane Width` + `Overlap Lane Width Min` / `Max` / `Falloff` | on, 300 / 450 / 150 cm | Fade the decal on lanes outside the width its texture was made for |
 
-The **Diagnostics** switches (`Dim On Overlap`, `Dim On Kin Overlap`, `Dim On Stranger Overlap`, `Dim At Cuts`,
-`Average Across Triangles`) stay on; switch one off only to find out which rule a dark patch belongs to.
-
-In the material, use the share as a plain multiply: `Opacity × VertexColor.R`. The shipped decal master material does.
-
-## Rut identity
-
-When are two ruts *one* rut? Both the budget and the share ask the same two rules:
-
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Rut Coincidence By Track Width` / `Rut Track Width` | on / 50 cm | Two ruts closer than one wheel track are one rut and divide the strength; further apart they are two |
-| `Rut Coincidence By Angle` / `Rut Crossing Angle` | on / 20° | Lanes crossing at more than this never divide each other — two tire tracks that cross *are* darker where they meet |
+The **Diagnostics** switches stay on; switch one off only to find which rule darkens a patch.
 
 ## See also
 
-- [Road Zones and Zone Types](/concepts/RoadZones.md) — where the Decal Material of a zone type lives.
-- [Overlays and Surface Mode](/baking/Overlays.md) — the other lifted layer, and how the two differ.
-- [Texturing](/baking/Texturing.md#vertex-color) — the drive surface's own vertex-color masks.
-- [Triangulation](/baking/Triangulation.md) — the settings every layer shares.
+- [Road Zones and Zone Types](/concepts/RoadZones.md)
+- [Overlays and Surface Mode](/baking/Overlays.md)
+- [Texturing](/baking/Texturing.md#vertex-color)
+- [Triangulation](/baking/Triangulation.md)

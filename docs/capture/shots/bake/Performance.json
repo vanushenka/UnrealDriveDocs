@@ -1,0 +1,20 @@
+[
+  {
+    "file": "img/bake/performance-levels.png",
+    "kind": "still",
+    "scene": "a large grid of roads and junctions, two copies of the same camera: Enable View LOD off, then on",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The same network from far away: at full detail with every lane line, and simplified to fills only.",
+    "ru": "Большая сеть дорог издалека, вид сверху, схема: слева Enable View LOD выключен (видны все линии полос), справа включён и масштаб выше Visualization Simplify World Per Pixel (остались только заливки)."
+  },
+  {
+    "file": "img/bake/performance-settings.png",
+    "kind": "screenshot",
+    "crop": "dialog",
+    "shows": "The Performance category of the MetaRoad Editor project settings.",
+    "steps": ["Edit, Project Settings", "Plugins, MetaRoad Editor", "Scroll to Performance"],
+    "ru": "Окно Project Settings, раздел Plugins > MetaRoad Editor, видна категория Performance с пятью настройками по умолчанию."
+  }
+]

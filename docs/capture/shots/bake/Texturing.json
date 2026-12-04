@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/bake/texturing-uv-channels.png",
+    "kind": "still",
+    "scene": "three copies of t-junction, each its own MetaRoad actor, with the build presets UV0_Debug, UV1_Debug and UV2_Debug applied",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Three copies of a junction under the UV0_Debug, UV1_Debug and UV2_Debug build presets.",
+    "steps": ["Select one actor", "Edit palette, Preset", "Apply Preset UV0_Debug, then Apply", "Repeat with UV1_Debug and UV2_Debug on the other two"],
+    "ru": "Три копии Т-перекрёстка сверху, к каждой применён свой пресет: UV0_Debug (текстура по одной полосе), UV1_Debug (по всей ширине дороги), UV2_Debug (одинаковая плотность в мире)."
+  },
+  {
+    "file": "img/bake/texturing-rut-mask.png",
+    "kind": "still",
+    "scene": "crossing with a material that shows VertexColor.R as its colour",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A junction with the rut mask shown: red along the lanes, fading to black where the two roads cross.",
+    "ru": "Перекрёсток, материал выводит канал R цвета вершин: вдоль полос красный, там где дороги пересекаются, плавно уходит в чёрный (маска колеи). Вид сверху."
+  }
+]
