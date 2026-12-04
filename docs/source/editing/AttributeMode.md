@@ -1,86 +1,80 @@
 # Attribute Mode
 
 ```{note}
-This is the **Attribute** tile in the **Edit** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)).
+**Edit → Attribute** in the Meta Road mode, then select a road.
 ```
 
-![Attribute sub-mode active in the Meta Road palette](/img/attribute-mode.png)
+Attribute mode puts attributes on lanes and places their keys. What an attribute is, and every kind:
+[Attributes](/concepts/Attributes.md).
 
-**Attribute Mode** adds and edits **lane attributes** — typed curves sampled along a lane that drive markings,
-guardrails, speed limits, landscape deformation, and more. This page covers **how to edit** attributes in the viewport;
-for the catalog of attribute types and how to create your own, see [Attributes](/concepts/Attributes.md).
+```{figure} /img/attributes/attribute-mode-panel.png
+:alt: Attribute mode on a straight road: the attribute tree in the mode panel, Speed keys on the right lane, a selected key with its overlay and its fields in the Selection panel
 
-## The attribute tree
+1 the attribute tree, 2 the pin column, 3 a key on the lane, 4 the key overlay, 5 the **Selection** panel.
+```
 
-Below the palette is the **attribute tree** — a searchable list of every attribute **type** available in the project.
-Pick a type here to work with it; the viewport then shows that attribute's keys on the selected road.
+## What you see
 
-![The searchable attribute tree with Pin, Attribute and Type columns](/img/attribute-tree.png)
+- **The attribute tree** in the mode panel lists every kind of the project; hover one for its description. The kind
+  you click is the one you edit. For a Blueprint kind, **Type** names the built-in kind it extends.
+- **The viewport** shows the keys of that kind on every lane that carries it. The selected lane is drawn bright.
+- **The key overlay**, beside a selected key, is titled after the kind, such as **Speed Key**. **S** is the key's
+  distance in cm from the start of its lane. The
+  [kinds made from a parent](/concepts/Attributes.md#kinds-you-make-from-a-parent) add **Alpha**: where across the
+  lane, 0 to 1.
+- **The Selection panel** shows the selected key's fields. With a lane selected, it lists the lane's **Attributes**.
 
-The tree lists **all** registered attribute types — both the built-in **native (C++)** ones and any defined in
-**Blueprint**. Types are grouped by category (uncategorized types sit at the top level; categories expand). It has
-three columns:
+```{video} /img/attributes/attribute-mode-add-keys.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-| Column | Meaning |
-|--------|---------|
-| **Pin** | A push-pin toggle that adds/removes this attribute on the selected lane(s) — see [Pin](#pinning-an-attribute-to-a-lane) below |
-| **Attribute** | The attribute's display name and icon |
-| **Type** | For a **Blueprint** attribute, the native C++ type it derives from (dimmed); blank for native types |
+## You want / you do
 
-Use the **search box** at the top to filter the list by name (it also matches category names).
+| You want | You do |
+|---|---|
+| Pick the kind to edit | Click it in the tree. Type in **Search attributes...** to filter |
+| Put the kind on a lane | Select the lane, click the kind's pin. Or right-click the lane → **Create Attribute** |
+| Put it on the center lane | Click the center line, then pin the kind |
+| Put it on several lanes at once | {kbd}`Ctrl`+click the lanes, then click the pin |
+| Add a key | Right-click the lane where you want it → **Add Key**. It starts with the value of the key before it |
+| Move a key | Drag it along the lane, or type **S** in the overlay or **SOffset** in the **Selection** panel |
+| Move a mesh or an actor across the lane | Drag the key sideways, or type **Alpha** |
+| Edit a key's value | Select the key; edit its fields in the **Selection** panel |
+| Delete a key | Select it, right-click → **Delete Key** |
+| Take the kind off a lane | Click its pin again, or right-click → **Delete Attribute** |
+| Open an attribute the lane already has | Double-click it in the lane's **Attributes** list in the **Selection** panel |
+| Find a Blueprint kind's asset | Double-click it in the tree |
 
-**Click** a type to make it the active one — the viewport switches to editing that attribute's keys. One type is always
-active; you cannot leave the tree with nothing selected.
+**Create Attribute** is offered only where the kind may go: a **Signal** never on the center lane, a **Cross
+Section** only there. Each kind's page says where it goes.
 
-**Double-click** a **Blueprint** attribute to reveal its asset in the **Content Browser** (native types have no asset,
-so double-clicking them does nothing).
+```{important}
+**Delete Key** does nothing on an attribute's last key. To remove the attribute, use **Delete Attribute**.
+```
 
-![Double-clicking a Blueprint attribute reveals its asset in the Content Browser](/img/attribute-double-click.png)
+## The pin
 
-### Pinning an attribute to a lane
+The pin acts on all the selected lanes. A selected section counts as its center lane.
 
-The **Pin** column is a shortcut for putting an attribute on a lane without using the viewport context menu. It acts on
-the current lane selection — including a [multi-lane selection](/editing/SectionMode.md#selecting-multiple-lanes) — and
-its icon is **tri-state**:
+| The pin shows | The kind is on | Clicking it |
+|---|---|---|
+| A pin, the name in yellow | Every selected lane | Removes it from all of them |
+| A dot | Some of them | Adds it where it is missing |
+| Nothing until you hover | None of them | Adds it to every selected lane that may take it |
 
-| Pin state | Attribute is present on… | Clicking it |
-|-----------|--------------------------|-------------|
-| ![pin icon](/img/pin.png) **Pinned** (row highlighted) | **all** selected lanes | removes it from all of them |
-| **Empty** | **none** of them | adds it to every selected lane |
-| **Partially filled** | **some** (mixed selection) | adds it to the lanes that lack it |
+A new attribute starts with one key at the lane's start. Lanes that already carry the kind keep their keys.
 
-Lanes that already carry the attribute keep their existing keys. You need a lane or section selected for the Pin column
-to be active (selecting just a section targets its center lane).
+## Drop an asset on a lane
 
-## Adding an attribute and its keys
-
-An attribute is added to a lane in one of **two ways**:
-
-- ![pin icon](/img/pin.png) **Pin** — click the attribute's **[Pin](#pinning-an-attribute-to-a-lane)** in the tree. The quickest way, and it works
-  across a [multi-lane selection](/editing/SectionMode.md#selecting-multiple-lanes).
-- **Context menu** — right-click the lane in the viewport and choose **Create *AttributeName***.
-
-The full flow, from picking a type to placing keys:
-
-1. Select the **Attribute** tile and choose the attribute type in the [tree](#the-attribute-tree).
-2. Select the target **Road Lane**.
-3. Add the attribute to that lane using **Pin** or the **Create *AttributeName*** context-menu entry (see the two ways
-   above).
-4. Add **Attribute Keys** along the lane from the right-click context menu — each key carries the attribute's data at
-   that arc-length position.
-
-![Adding an attribute to a lane and placing keys along it](/img/attribute-add.gif)
-
-## Selection
-
-In the **Details** panel, the **Selection** group edits the selected **Attribute Key**:
-
-![The Details Selection group for a selected Attribute Key](/img/attribute-selection.png)
+Drag a [Mark Profile](/profiles/MarkProfile.md) or an [Attribute Profile](/profiles/AttributeProfile.md) from the
+Content Browser onto a selected lane. It works in Section and Attribute modes. The kind is set on every selected lane
+with one key at the start, replacing any keys it had there. The mode then switches to Attribute with that kind.
 
 ## See also
 
-- [Attributes](/concepts/Attributes.md) — how attributes work (keys, interpolation, storage) and the full catalog of
-  types (speed, road marks, curb cuts, landscape, sidewalk height, polygon, …).
-- [Generate Attributes](/attributes/GenerateAttributes.md) — generate spline meshes, components, or actors along a lane.
-- [Profiles](/profiles/AttributeProfile.md) — register a new attribute type as an asset.
+- [Attributes](/concepts/Attributes.md): what an attribute is, and every kind.
+- [Section Mode](/editing/SectionMode.md): select lanes and sections.
+- [Attribute Profile](/profiles/AttributeProfile.md): make a kind of your own.

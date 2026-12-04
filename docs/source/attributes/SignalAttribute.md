@@ -1,61 +1,55 @@
 # Signal Attribute
 
-A stepped per-lane attribute that places a **traffic signal** (traffic light or pedestrian light) on a lane —
-the MetaRoad analog of an OpenDRIVE `<signal>`. A signal key marks *where* the signal stands and *which lane it
-controls*; the actual light sequencing (red/green phases) lives on a
-[Traffic Controller](/traffic/TrafficController.md) component that the signal is linked to.
+A traffic light on a lane. The key says where the light stands; the lane says which traffic it controls and in which
+direction. A [Traffic Controller](/traffic/TrafficController.md) switches it through its phases.
 
-```{note}
-The lane itself gives the signal its meaning: placing a key on a lane defines the controlled lane **and** the
-traffic direction — no extra "orientation" or "validity" fields are needed. The center line cannot carry
-signals; add them to real lanes only.
+![A crossing in Attribute mode with Signal keys on the approach lanes: a pole and a coloured head at each key, a line with an arrowhead along each lane](/img/attributes/signal-attribute-approaches.png)
+
+## Place a signal
+
+1. In [Attribute mode](/editing/AttributeMode.md), click **Signal** in the tree.
+2. Select an approach lane and click the pin, or right-click the lane → **Create Attribute**.
+3. Drag the key to where the stop line is.
+
+Each key controls the lane from its place to the next key in the direction of traffic, or to the lane's end. The
+viewport draws that stretch as a line with an arrowhead. On a lane running against the road's direction the line runs
+the other way.
+
+A signal goes on a lane, never on the center lane. Put one key on each lane the light controls.
+
+```{video} /img/attributes/signal-attribute-place.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
-
-![A junction with signal keys on several lanes, drawn as poles with colored heads and guide lines along the lanes](/img/signal-attribute.png)  
 
 ## Properties
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Kind` | Traffic Light | `Traffic Light` (vehicle, 3-section) or `Pedestrian Light` (2-section). |
-| `ZOffset` | 500 cm | Height of the signal head above the road surface. |
-| `Country` | *(empty)* | OpenDRIVE country code override. Empty = `OpenDRIVE` (the de-facto catalog for dynamic signals). |
-| `Type` | *(empty)* | OpenDRIVE type override. Empty = derived from `Kind`: `1000001` (3-section light) or `1000002` (pedestrian light). |
-| `SubType` | *(empty)* | OpenDRIVE subtype override. Empty = `-1`. |
-| `SignalId` | *(auto)* | Read-only stable identity of this signal. Controller links and future exports address the signal by this id — it survives copy/paste and duplication. |
+| Property | Default | What it does |
+|---|---|---|
+| **Kind** | **Traffic Light** | **Traffic Light**: three lamps, for vehicles. **Pedestrian Light**: two lamps |
+| **ZOffset** | 500 cm | Height of the light's head above the road |
+| **Country**, **Type**, **Sub Type** | empty | OpenDRIVE codes of the signal. Empty: worked out from **Kind**. Fill them only to match a given code |
+| **Signal Id** | set by itself | Read-only. What a controller knows the signal by; a copied signal gets its own |
 
-The `Country` / `Type` / `SubType` overrides exist for round-tripping with external formats — leave them empty
-unless you need a specific OpenDRIVE signal code.
+## Link it to a controller
 
-## Placement and the validity segment
+Select the key, right-click it, and pick **Link to** *controller* in the **Traffic Signal** section. The menu lists the
+controllers of the road's actor and of its junctions' actors. Every entry of that menu:
+[Link signals](/traffic/TrafficController.md#link-signals).
 
-Add the attribute in [Attribute Mode](/editing/AttributeMode.md) like any other: pick **Signal** in the attribute
-tree, pin it to a lane and place keys. Each key controls the stretch of lane **from its position to the next key
-downstream** (or to the lane's end) — shown in the viewport as a guide line with an arrowhead pointing along the
-traffic direction. On reverse-direction lanes the segment correctly runs against the spline direction.
+An unlinked signal is drawn in a neutral color. A linked one takes the color of its state in the phase the controller
+previews: red, red and yellow, green, yellow, or grey for off. The label beside a selected signal names its controller,
+or says **unlinked**.
 
-Typical placement is on the **approach lane right before the junction** — like a real stop line — one key per
-controlled lane.
-
-![Adding a Signal key on the approach lane before a junction, with its guide line appearing along the lane](/img/signal-add.gif)  
-
-## Linking to a controller
-
-An unlinked signal draws in a neutral color. Right-click a **selected** signal key to get the **Traffic Signal**
-menu section:
-
-- **Link to \<controller\>** — attach the signal to one of the actor's
-  [Traffic Controllers](/traffic/TrafficController.md).
-- **Unlink from \<controller\>** — detach it.
-- **Set State in Phase '…'** — set this signal's state in the controller's currently previewed phase.
-
-Once linked, the head and the guide line take the **color of the signal's state in the previewed phase**
-(red / red-yellow / green / yellow / gray for Off).
-
-![Linking a signal to a controller, after which the head takes the color of its state in the previewed phase](/img/signal-link.gif)  
+```{important}
+A signal makes no mesh. Place the light's model yourself, or put it along the road with a
+[Spline Actor](/attributes/ActorTemplateAttribute.md) attribute, and drive it from the controller's
+**On Phase Changed** event.
+```
 
 ## See also
 
-- [Traffic Controller](/traffic/TrafficController.md) — phases, states and the runtime clock.
-- [Attribute Mode](/editing/AttributeMode.md) — add and edit this attribute along a lane.
-- [Attributes](/concepts/Attributes.md) — how attributes evaluate and are stored.
+- [Traffic Controller](/traffic/TrafficController.md): phases, states and the clock in a game.
+- [Attributes](/concepts/Attributes.md): how keys work.

@@ -1,0 +1,18 @@
+[
+  {
+    "file": "img/attributes/curb-cut-attribute-ramp.png",
+    "kind": "still",
+    "scene": "straight-road with sidewalks (one straight two-way road of 40 m, one driving lane and one sidewalk lane each side; the right sidewalk carries Curb Cut with one key at 20 m, default values)",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A sidewalk in Preview with a curb cut: the curb drops to road level over a flat bottom, with a ramp on each side.",
+    "ru": "Прямая дорога 40 м, с каждой стороны полоса движения и тротуар. На правом тротуаре атрибут Curb Cut, один ключ на 20 м, значения по умолчанию. Вид Preview, камера три четверти, крупно: бордюр опускается до уровня дороги, плоское дно 2 м, по бокам пандусы. Только вьюпорт."
+  },
+  {
+    "file": "img/attributes/curb-cut-attribute-shape.svg",
+    "kind": "diagram",
+    "shows": "A curb cut seen from above, with Width A and Falloff A at the curb, Width B and Falloff B at the far side, and Alpha across the lane.",
+    "ru": "Схема на белой карточке, вид сверху: полоса тротуара (зелёная #8cc79a) горизонтально, внизу её край у дороги -- бордюр. Вырез -- трапеция: у бордюра плоское дно шириной Width A и наклонные участки Falloff A по бокам; у дальней стороны выреза дно Width B, участки Falloff B. Поперёк полосы размерная стрелка Alpha от бордюра до дальней стороны выреза. Подписи (шесть): Curb, Width A, Falloff A, Width B, Falloff B, Alpha."
+  }
+]

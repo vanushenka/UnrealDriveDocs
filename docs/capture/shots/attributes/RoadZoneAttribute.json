@@ -1,0 +1,12 @@
+[
+  {
+    "file": "img/attributes/road-zone-attribute-stretch.png",
+    "kind": "still",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side; the right outer lane carries Road Zone with a key at 15 m (Override Material ticked, a red-brown paving material) and a key at 25 m (Zone Type None, every override off))",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A driving lane in Preview whose surface turns to another material after a Road Zone key part-way along it.",
+    "ru": "Сцена straight-road: на правой крайней полосе атрибут Road Zone, ключ на 15 м с включённым Override Material (красно-коричневая плитка) и ключ на 25 м (Zone Type None, все переопределения выключены). Вид Preview, камера три четверти: отрезок полосы с 15 по 25 м другого материала. Только вьюпорт."
+  }
+]

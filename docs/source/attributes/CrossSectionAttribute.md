@@ -1,54 +1,42 @@
 # Cross Section Attribute
 
-Shapes the road **across** its width: sinks the driving surface toward the edge of the driveable area — a gutter,
-so water runs off the lane instead of standing on it. Keys blend **smoothly** along the road.
+Lowers the driving surface toward its edges, a gutter, so water runs off the road. Keys blend smoothly, so the gutter
+deepens and fades along the road.
 
-![Alt](/img/edge-profile.png)
+![A road cut across in Preview, its driving surface curving down into a gutter at both curbs](/img/attributes/cross-section-attribute-gutter.png)
 
 ```{important}
-Two prerequisites, both in the road's [Triangulation](/baking/Triangulation.md#edge-profile) settings:
-`Edge Profile` must be **on**, and `Surface Density Mode` must not be `None`. Without interior vertices to bend,
-the gutter comes out as one straight wedge whatever you set here.
+Nothing changes until the road's build settings allow it: tick
+[Edge Profile](/baking/Triangulation.md#cross-section) and set
+[Surface Density Mode](/baking/Triangulation.md#density) to anything but **None**. Both are off by default.
 ```
 
-## Where it can be added
+## Where it goes
 
-The **section center line only** — select the section, then add the attribute. It is not offered on an individual
-lane: the profile describes the whole cross-section, and two lanes must not disagree about a shared vertex.
+On the center lane only: click the center line, then add the attribute. It shapes the whole width of the road.
 
 ## Properties
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Depth` | 30 cm | How far the surface is lowered at the edge. `0` = flat, no gutter |
-| `Falloff Width` | 150 cm | How far the drop reaches inward. Beyond it the surface is flat |
-| `Exponent` | 2.0 | Shape of the falloff |
+| Property | Default | Slider | What it does |
+|---|---|---|---|
+| **Depth** | 30 cm | 0 to 50 | How far the surface drops at the edge. 0 is flat |
+| **Falloff Width** | 150 cm | 1 to 1000 | How far in from the edge the drop reaches; beyond it the surface is flat |
+| **Exponent** | 2 | 0.05 to 5 | The shape: 1 a straight slope, 2 gentle inside and steep at the edge, 0.5 the reverse |
 
-```{note}
-The sliders stop at 50 / 1000 / 5, but you can **type** past them. `Depth` and `Falloff Width` together are a
-slope: 200 cm over 150 cm is close to a vertical wall, 150 over 150 is 45°.
-```
+You can type values past the slider's end.
 
-```{image} /img/cross-section-exponent.svg
-:align: center
-:width: 470px
-:alt: Three edge profiles sharing one Depth and Falloff Width, drawn at Exponent 2, 1 and 0.5
-```
+![Three edge profiles with one Depth and Falloff Width, drawn at Exponent 2, 1 and 0.5](/img/attributes/cross-section-attribute-exponent.svg)
 
-Everything outside the driving surface — a shoulder, a sidewalk — rides down as a flat plateau at the full
-`Depth`, so a curb standing on it keeps its own height. It follows **the curb it stands behind**: a sidewalk
-beside a road with no Cross Section stays level however deep the road on the other side of it is. Where two roads
-face each other, the ground between them ramps from one depth to the other.
+The edges are those of the whole driving surface of the road: a lane line inside it is no edge and stays flat. Where
+roads meet, each road's gutter blends into the next.
 
 ```{tip}
-Keep `Triangle Size` — or better, `Edge Triangle Size` with `Edge Density` on — comfortably below `Falloff Width`,
-say 50 against 150. The falloff needs several
-vertices across it, or every `Exponent` looks the same.
+Keep **Triangle Size**, or **Edge Triangle Size** with **Edge Density** on, well below **Falloff Width**: 50 against
+150. With too few vertices across the drop, every **Exponent** looks the same.
 ```
 
 ## See also
 
-- [Attribute Mode](/editing/AttributeMode.md) — add and edit this attribute along a road.
-- [Triangulation](/baking/Triangulation.md#edge-profile) — the `Edge Profile` switch and surface density.
-- [Curb Cut Attribute](/attributes/CurbCutAttribute.md) {{pro}} — lowers a sidewalk at a crossing; also needs surface density.
-- [Sidewalk Height Attribute](/attributes/SidewalkHeightAttribute.md) — varies a sidewalk's height along its length, rather than across the road.
+- [Triangulation](/baking/Triangulation.md#cross-section): **Edge Profile** and surface density.
+- [Attribute Mode](/editing/AttributeMode.md): add the attribute and its keys.
+- [Sidewalk Height Attribute](/attributes/SidewalkHeightAttribute.md): a sidewalk's height along the road.

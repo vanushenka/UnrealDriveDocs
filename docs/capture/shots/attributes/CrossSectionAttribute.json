@@ -1,0 +1,18 @@
+[
+  {
+    "file": "img/attributes/cross-section-attribute-gutter.png",
+    "kind": "still",
+    "scene": "straight-road with sidewalks (one straight two-way road of 40 m, two driving lanes and one sidewalk lane each side; Cross Section on the center lane, one key, Depth 30, Falloff Width 150, Exponent 2; build settings: Edge Profile on, Surface Density Mode Refined (Delaunay), Triangle Size 50)",
+    "camera": "three-quarter, low, looking along the road so the cross section reads",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road cut across in Preview, its driving surface curving down into a gutter at both curbs.",
+    "ru": "Прямая дорога 40 м: по две полосы движения и тротуар с каждой стороны. На центральной линии атрибут Cross Section, один ключ: Depth 30, Falloff Width 150, Exponent 2. В настройках сборки включены Edge Profile и Surface Density Mode = Refined (Delaunay), Triangle Size 50. Вид Preview, камера низко вдоль дороги, чтобы был виден поперечный профиль: проезжая часть плавно опускается к бордюрам. Только вьюпорт."
+  },
+  {
+    "file": "img/attributes/cross-section-attribute-exponent.svg",
+    "kind": "diagram",
+    "shows": "Three edge profiles with one Depth and Falloff Width, drawn at Exponent 2, 1 and 0.5.",
+    "ru": "Схема на белой карточке (готовая основа -- старый файл img/cross-section-exponent.svg): поперечный профиль края проезжей части, слева середина дороги, справа бордюр. Три кривые с одинаковыми Depth и Falloff Width: Exponent 2 (полого внутри, круто у края), 1 (прямая), 0.5 (наоборот). Подписи: Depth, Falloff Width, Exponent 2, Exponent 1, Exponent 0.5, Curb."
+  }
+]

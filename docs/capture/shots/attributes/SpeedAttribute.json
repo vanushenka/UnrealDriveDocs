@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/attributes/speed-attribute-keys.png",
+    "kind": "screenshot",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side; the right outer lane carries Speed with keys at 0 m (Max Speed 13.89) and 20 m (Max Speed 8.33))",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A two-lane road in Attribute mode with Speed keys on the right lane, the selected key's Max Speed shown in the Selection panel.",
+    "steps": [
+      "Select the road, open Edit > Attribute, click Speed in the tree",
+      "Click the Speed key at 20 m on the right outer lane"
+    ],
+    "ru": "Сцена straight-road: на правой крайней полосе атрибут Speed, ключи на 0 м (Max Speed 13.89) и 20 м (Max Speed 8.33). Edit > Attribute, в дереве выбран Speed, выделен ключ на 20 м: в панели Selection видны SOffset и Max Speed = 8.33. Вид сверху, схема, панель слева и вьюпорт."
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "file": "img/attributes/road-mark-attribute-solid-to-broken.png",
+    "kind": "still",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side; the center lane's Mark has keys at 0 m (Profile solid_150) and 20 m (Profile broked_150_3000_4500))",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road in Preview with a solid center line that turns broken at a second Mark key.",
+    "ru": "Сцена straight-road: у центральной линии атрибут Mark с ключами на 0 м (Profile solid_150) и на 20 м (Profile broked_150_3000_4500). Вид Preview, камера три четверти: осевая линия сплошная до середины дороги, дальше прерывистая. Только вьюпорт."
+  },
+  {
+    "file": "img/attributes/road-mark-attribute-drop-profile.mp4",
+    "kind": "video",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side; no Mark on the right lanes)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Two lanes are selected, a Mark Profile is dragged from the Content Browser onto one of them, and both get a Mark key at their start; the mode switches to Attribute.",
+    "steps": [
+      "Select the road, open Edit > Section",
+      "Click the right inner lane, Ctrl+click the right outer lane",
+      "Drag broked_150_3000_4500 from the Content Browser onto the right outer lane and release",
+      "Hold the last second: Attribute mode, Mark chosen in the tree, a key at the start of each lane"
+    ],
+    "ru": "Сцена straight-road. Edit > Section, клик по правой внутренней полосе, Ctrl+клик по правой крайней. Из Content Browser перетаскивают Mark Profile broked_150_3000_4500 на правую крайнюю полосу и отпускают: режим переключается на Attribute, в дереве выбран Mark, в начале обеих полос по ключу. Вид сверху, схема, панель слева и вьюпорт; Content Browser нужен в кадре только на время перетаскивания."
+  }
+]

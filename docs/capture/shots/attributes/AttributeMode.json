@@ -1,0 +1,41 @@
+[
+  {
+    "file": "img/attributes/attribute-mode-panel.png",
+    "kind": "screenshot",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; the right outer lane carries Speed with keys at 0 m and 20 m)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Attribute mode on a straight road: the attribute tree in the mode panel, Speed keys on the right lane, a selected key with its overlay and its fields in the Selection panel.",
+    "steps": [
+      "Select the road, open Edit > Attribute",
+      "Click Speed in the attribute tree",
+      "Click the Speed key at 20 m on the right outer lane"
+    ],
+    "callouts": [
+      "The attribute tree with its Search attributes... box",
+      "The pin column, the pin set on the Speed row",
+      "The selected Speed key on the lane",
+      "The Speed Key overlay with S",
+      "The Selection panel with SOffset and Max Speed"
+    ],
+    "ru": "Сцена straight-road: прямая двусторонняя дорога 40 м, по две полосы в каждую сторону; на правой крайней полосе атрибут Speed с ключами на 0 и 20 м. Edit > Attribute, в дереве атрибутов выбран Speed, во вьюпорте выделен ключ на 20 м. Вид сверху, схема, панель слева и вьюпорт. Пять номерных выносок: 1 дерево атрибутов с полем Search attributes..., 2 столбец булавок (у Speed булавка стоит), 3 выбранный ключ на полосе, 4 плашка Speed Key с полем S, 5 панель Selection с SOffset и Max Speed."
+  },
+  {
+    "file": "img/attributes/attribute-mode-add-keys.mp4",
+    "kind": "video",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; no attributes)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Speed is pinned onto a selected lane, a second key is added by right-click, and the key is dragged along the lane while the overlay's S follows.",
+    "steps": [
+      "Select the road, open Edit > Attribute, click Speed in the tree",
+      "Click the right outer lane, then click the Speed row's pin: a key appears at the lane's start",
+      "Right-click the lane at about 20 m > Add Key",
+      "Drag the new key along the lane to about 30 m; the overlay's S follows",
+      "Release; hold the last second on the two keys"
+    ],
+    "ru": "Сцена straight-road без атрибутов. Edit > Attribute, в дереве выбран Speed. Клик по правой крайней полосе, клик по булавке строки Speed -- в начале полосы появляется ключ. Правый клик по полосе около 20 м > Add Key, новый ключ тянут вдоль полосы до 30 м, поле S на плашке меняется. Последняя секунда -- стоп-кадр с двумя ключами. Вид сверху, схема, панель слева и вьюпорт."
+  }
+]
