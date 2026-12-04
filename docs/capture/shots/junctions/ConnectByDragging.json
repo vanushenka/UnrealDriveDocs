@@ -1,0 +1,97 @@
+[
+  {
+    "file": "img/junctions/connect-drag-ends.mp4",
+    "kind": "video",
+    "scene": "two-roads (two straight two-way roads of 40 m on one MetaRoad actor, in line along X, a 10 m gap between road A's right end and road B's left end, not joined)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road's end dragged onto another road's end: the bar across that end turns green, and on release the two roads are joined end to end.",
+    "steps": [
+      "Select road A, open Edit > Spline",
+      "Click the spline point at road A's right end so it alone is selected",
+      "Drag it with the move gizmo's XY handle towards road B's left end; the white bar across road B's end and its lane arrows appear, the drag hint reads \"Hold to join into another road: slip road, T-junction or crossing\"",
+      "Hold the end over the bar until it snaps and turns green",
+      "Release the mouse button; hold the last second on the joined roads, the spline point at road A's end drawn green"
+    ],
+    "ru": "Конец дороги A тянут гизмо к концу дороги B: поперёк конца B белая полоса и стрелки полос, внизу подсказка; полоса становится зелёной, при отпускании дороги соединяются встык. Сцена two-roads: две прямые двусторонние дороги по 40 м на одном актёре MetaRoad, на одной линии вдоль X, зазор 10 м. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/junctions/connect-drag-targets.png",
+    "kind": "still",
+    "scene": "t-junction, built, plus a one-way road of one lane (road C) whose right end is free 15 m to the left of the main road's free left end; the main road has a section boundary 20 m in from that end",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The targets offered while a road end is dragged: a bar across another road's end, its lane arrows, a dimmed arrow, a section boundary's bar, a built junction's outline and the drag hint.",
+    "steps": [
+      "Select road C, open Edit > Spline",
+      "Click the spline point at road C's right end",
+      "Drag it with the move gizmo 5 m towards the main road's left end and hold it there, off every target (Space not held)",
+      "Take the frame while the mouse button is still down"
+    ],
+    "callouts": [
+      "The bar across the main road's free left end, with its aim disc",
+      "A white lane arrow at that end",
+      "A dimmed (grey) lane arrow at that end: the lane running against road C",
+      "The bar across the main road's section boundary",
+      "The white outline of the built T-junction",
+      "The drag hint at the bottom of the viewport, with its Space key cap"
+    ],
+    "ru": "Что предлагается, пока тянут конец дороги: полоса поперёк свободного конца главной дороги с диском прицела, белая стрелка полосы, серая (приглушённая) стрелка встречной полосы, полоса поперёк границы секции, белый контур построенного Т-перекрёстка, подсказка внизу с клавишей Space. Сцена: построенный t-junction, у главной дороги граница секции в 20 м от свободного левого конца; односторонняя однополосная дорога C, её правый конец в 15 м левее; конец C утащен на 5 м и удерживается мимо целей, Space не нажат. Вид сверху, схема, панель слева, шесть номерных выносок."
+  },
+  {
+    "file": "img/junctions/connect-drag-t.mp4",
+    "kind": "video",
+    "scene": "t-junction, not joined yet (a straight two-way main road along X; a two-way side road along Y whose end stops 10 m short of the main road's near edge)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A side road's end dragged onto the middle of the main road with Space held: the T-junction is outlined green, the hint reads \"T-junction\", and on release it is built and the Junction tool opens.",
+    "steps": [
+      "Select the side road, open Edit > Spline",
+      "Click the spline point at the side road's end near the main road",
+      "Start dragging it with the move gizmo towards the main road",
+      "Press and hold Space; the key cap in the drag hint lights",
+      "Drag the end onto the main road's reference line; the T-junction's outline and lanes turn green, the hint reads \"T-junction\"",
+      "Release the mouse button, then Space; the junction is built and the Junction tool opens with Accept and Cancel"
+    ],
+    "ru": "Конец боковой дороги тянут к главной, удерживая Space: контур Т-перекрёстка и его полосы зелёные, подсказка \"T-junction\"; при отпускании перекрёсток строится и открывается инструмент Junction с Accept / Cancel. Сцена: прямая двусторонняя главная дорога вдоль X, двусторонняя боковая вдоль Y, её конец в 10 м от ближнего края главной, не соединены. Вид сверху, схема, панель слева, клавиша Space в левом нижнем углу кадра."
+  },
+  {
+    "file": "img/junctions/connect-drag-slip.mp4",
+    "kind": "video",
+    "scene": "a straight two-way main road along X with no sidewalks; a one-way road of one lane running beside it at about 15 degrees, in the main road's direction of traffic on the near side, its end 10 m off the main road's near edge, not joined",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A one-way road's end dragged with Space held onto the near half of the main road: the hint reads \"Slip road\", the outline turns green, and on release the slip road is joined.",
+    "steps": [
+      "Select the one-way road, open Edit > Spline",
+      "Click the spline point at its end near the main road",
+      "Start dragging it with the move gizmo towards the main road",
+      "Press and hold Space",
+      "Drag the end onto the main road's outer driving lane on the near side, short of the middle of the near side's driving lanes; the hint reads \"Slip road\", the outline is green",
+      "Release the mouse button, then Space; the Junction tool opens with Accept and Cancel"
+    ],
+    "ru": "Конец односторонней дороги, идущей под углом ~15° вдоль главной, тянут с Space на ближнюю половину полос главной дороги: подсказка \"Slip road\", контур зелёный; при отпускании съезд присоединяется и открывается инструмент Junction. Сцена: прямая двусторонняя главная вдоль X без тротуаров, однополосная односторонняя дорога рядом, по ходу движения ближней стороны, её конец в 10 м от края главной. Вид сверху, схема, панель слева, клавиша Space в левом нижнем углу."
+  },
+  {
+    "file": "img/junctions/connect-drag-crossing.mp4",
+    "kind": "video",
+    "scene": "crossing, not joined yet (a straight two-way road along X; a two-way road along Y on the same MetaRoad actor whose end stops 10 m short of the first road's near edge)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road's end dragged with Space held across another road and past its far edge: the hint reads \"Crossing\", the outline turns green, and on release the crossing is built.",
+    "steps": [
+      "Select the road along Y, open Edit > Spline",
+      "Click the spline point at its end near the other road",
+      "Start dragging it with the move gizmo across the other road",
+      "Press and hold Space",
+      "Drag the end past the other road's far edge by more than its own width; the hint changes from \"T-junction\" to \"Crossing\", the outline is green",
+      "Release the mouse button, then Space; the crossing is built and the Junction tool opens with Accept and Cancel"
+    ],
+    "ru": "Конец дороги тянут с Space поперёк другой дороги и дальше её дальнего края больше чем на свою ширину: подсказка меняется с \"T-junction\" на \"Crossing\", контур зелёный; при отпускании строится перекрёсток-пересечение и открывается инструмент Junction. Сцена crossing до соединения: двусторонняя дорога вдоль X, двусторонняя вдоль Y на том же актёре, её конец в 10 м от ближнего края первой. Вид сверху, схема, панель слева, клавиша Space в левом нижнем углу."
+  }
+]

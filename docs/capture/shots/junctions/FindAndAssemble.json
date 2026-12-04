@@ -1,0 +1,36 @@
+[
+  {
+    "file": "img/junctions/find-assemble-find.mp4",
+    "kind": "video",
+    "scene": "interchange, its ramps joined to the two through roads but not yet one junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Find Junctions is clicked, a suggestion is drawn dashed orange, a click turns it yellow and Create Junction makes it a violet junction.",
+    "steps": ["Select the MetaRoad actor", "Click Junction in the Edit palette", "Click Find Junctions", "Click the dashed suggestion", "Click Create Junction"],
+    "ru": "Режим Junction, кнопка Find Junctions: предложенный перекрёсток рисуется оранжевым пунктиром, щелчок делает его жёлтым, Create Junction превращает его в фиолетовый перекрёсток. Сцена interchange, где съезды соединены с дорогами, но это ещё не один перекрёсток. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/junctions/find-assemble-make.mp4",
+    "kind": "video",
+    "scene": "interchange, its ramps joined to the two through roads but not yet one junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "In Assemble, the seams where the ramps meet the through roads are Ctrl+clicked one by one, Seams Held counts them, and Make Junction makes one violet junction.",
+    "steps": ["Click Assemble", "Click the first seam where a ramp meets a through road", "Ctrl+click the other such seams", "Click Make Junction (N seams)"],
+    "ru": "Вид Assemble: швы, где съезды встречают сквозные дороги, по одному выделяются Ctrl+щелчком, строка Seams Held их считает, Make Junction делает один фиолетовый перекрёсток. Сцена interchange, ещё не собранная в один перекрёсток. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/junctions/find-assemble-interchange-card.png",
+    "kind": "screenshot",
+    "scene": "interchange, assembled into one junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel",
+    "shows": "The card of an assembled interchange: the Assembled badge, Kept as It Stands with its roads, Through Roads",
+    "steps": ["Select the MetaRoad actor", "Click Junction in the Edit palette", "Click the interchange's outline in Select"],
+    "callouts": ["Assembled", "Kept as It Stands", "Through Roads"],
+    "ru": "Карточка собранной развязки в панели режима Junction: бейдж Assembled, строка Kept as It Stands со счётом дорог внутри, строка Through Roads. Только панель."
+  }
+]

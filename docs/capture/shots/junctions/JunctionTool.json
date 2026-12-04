@@ -1,0 +1,20 @@
+[
+  {
+    "file": "img/junctions/junction-tool-accept.mp4",
+    "kind": "video",
+    "scene": "four roads whose ends stop round an empty square (not in the demo set yet)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The Junction tool: four road ends are clicked, the preview of a crossing appears, and Accept builds it.",
+    "steps": ["Click Junction in the Create palette", "Click the four road ends one by one", "Click Accept"],
+    "ru": "Инструмент Junction: по очереди щёлкают четыре конца дорог вокруг пустой площадки, появляется превью перекрёстка, Accept его строит. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/junctions/junction-tool-corners.svg",
+    "kind": "model",
+    "scene": "one corner of a T-junction, each side with a parking lane, a driving lane and a wide sidewalk",
+    "shows": "One corner of a junction three times from above: At the Kerb, the curb turning with the lanes up to the driving lane and the sidewalk keeping its width outside; Round the Pavement, the sidewalk turning at its full width with a rounder curb; Own, the curb turning with one radius set by hand.",
+    "ru": "Один угол перекрёстка трижды, вид сверху, подписи At the Kerb, Round the Pavement, Own. At the Kerb: бордюр поворачивает по полосам до ездовой, широкий тротуар сохраняет ширину снаружи. Round the Pavement: тротуар поворачивает во всю ширину, бордюр круглее. Own: бордюр поворачивает с радиусом, заданным вручную (Own Corner Kerb)."
+  }
+]
