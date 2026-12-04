@@ -102,6 +102,8 @@ GLIDE_FRAMES = 12
 DRAG_FRAMES = 36
 HOLD_FRAMES = 10
 END_FRAMES = 30
+# Empty ground north-east of the bent main road, clicked to select nothing where Escape leaves the road selected.
+EMPTY_GROUND = r.ViewportFrac(0.9, 0.08)
 F = {"scene": None}
 
 
@@ -162,6 +164,7 @@ follow = [
     r.wait(HOLD_FRAMES),
     r.release(),
     r.gizmo(False),
+    *roads_scenes.calm_end(EMPTY_GROUND),
     r.jump(REST),
     r.wait(END_FRAMES),
     r.stop(),
