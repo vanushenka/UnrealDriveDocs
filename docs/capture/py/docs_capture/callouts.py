@@ -213,19 +213,22 @@ def frame(still, place, pad=FRAME_PAD, min_size=None):
     return step
 
 
-def mark(still, *items):
-    """A step right after r.still(still): numbers the controls in the order given (a disc each; box-only callouts take
-    no number) and records where they are. An item is a Callout or a bare control (a disc on its left)."""
+def mark(still, *items, first=1):
+    """A step right after r.still(still): numbers the controls in the order given from `first` (a disc each; box-only
+    callouts take no number) and records where they are. An item is a Callout or a bare control (a disc on its left).
+    `first` above 1 goes on with a page's step numbers from an earlier picture."""
     callouts = [item if isinstance(item, Callout) else Callout(item) for item in items]
     if not callouts:
         raise CaptureError(f"mark({still!r}) names no control")
+    if first < 1:
+        raise CaptureError(f"mark({still!r}, first={first}): discs are numbered from 1 up")
 
     def step(rn):
         png, _, _ = _still_files(rn, still, "mark")
         key = (rn.out_dir, still)
         if key in _marked:
             raise CaptureError(f"mark({still!r}) twice: give all of a still's callouts in one mark()")
-        records, number = [], 0
+        records, number = [], first - 1
         for index, callout in enumerate(callouts, start=1):
             if callout.disc:
                 number += 1

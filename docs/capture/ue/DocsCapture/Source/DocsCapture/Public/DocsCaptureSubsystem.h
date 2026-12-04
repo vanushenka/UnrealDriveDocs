@@ -7,11 +7,14 @@
 
 #include "DocsCaptureSubsystem.generated.h"
 
+
 class FDocsCaptureInputBlocker;
 class IAssetViewport;
 class SDockTab;
 class SWidget;
 class SWindow;
+class UEdGraph;
+class UEdGraphNode;
 
 /** A mouse button a storyboard presses. */
 UENUM(BlueprintType)
@@ -177,6 +180,22 @@ public:
 	 *  stack or behind another; bOutWasOpen says whether there was one. Fails when the tab refuses to close. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool CloseTabById(const FName TabId, bool& bOutWasOpen);
+
+	/** Brings a Blueprint graph (an event graph, a function or an override) to the front of its Blueprint's editor,
+	 *  opening the editor when it is closed: what a double-click on the graph in My Blueprint does. Given a node, its
+	 *  graph comes to the front with the view centred on the node at the zoom it has, the node selected. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool FocusInBlueprintEditor(UObject* GraphOrNode);
+
+	/** Adds a reroute node to a Blueprint graph with its top-left corner at Position (graph units), as a double-click on
+	 *  a wire does; its pins are InputPin and OutputPin and take the type of the first wire. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	UEdGraphNode* AddRerouteNode(UEdGraph* Graph, FIntPoint Position);
+
+	/** Gives the visible window titled Title (an asset editor's window of its own) an outer size in physical pixels,
+	 *  its top-left corner at the main window's, so it stays on the main window's screen. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool ReshapeTitledWindow(const FString& Title, FIntPoint Size);
 
 	/** The labels of every visible docked tab, one per line. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")

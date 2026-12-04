@@ -461,6 +461,7 @@ def still(name, target="window", gizmo=False):
     still unless `gizmo`."""
     def step(rn):
         yield from _wait_compiled(rn)
+        yield from _decorations_off(rn)
         hide = not gizmo and rn.ed.gizmo_visible()
         if hide:
             rn.ed.set_gizmo_visible(False)
@@ -510,8 +511,18 @@ def record(name, target="window", fps=DEFAULT_FPS):
     compiles nothing."""
     def step(rn):
         yield from _wait_compiled(rn)
+        yield from _decorations_off(rn)
         rn.start_recording(name, target, fps)
     return step
+
+
+def _decorations_off(rn):
+    """The ground grid and the axis triad off again right before a still or a recording: the warmup's switch alone left
+    the grid in some runs' pictures. The switch keeps the values it puts back at the end from its first call, so it
+    can be repeated."""
+    rn.ed.set_viewport_decorations(False)
+    for _ in range(GIZMO_FRAMES):
+        yield
 
 
 def stop():

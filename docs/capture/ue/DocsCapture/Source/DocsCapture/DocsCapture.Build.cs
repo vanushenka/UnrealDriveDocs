@@ -18,6 +18,7 @@ public class DocsCapture : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"ApplicationCore",
+			"BlueprintGraph",
 			"DeveloperSettings",
 			"ImageCore",
 			"LevelEditor",

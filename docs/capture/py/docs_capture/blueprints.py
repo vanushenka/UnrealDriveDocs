@@ -14,6 +14,8 @@ offers); a node's pins are named as the engine names them (PinName, not the labe
 closed as any asset editor (storyboards/profiles/profile_windows.py: AssetEditor, editor_still).
 """
 
+import re
+
 import unreal
 
 from .ue import CaptureError
@@ -21,6 +23,8 @@ from .ue import CaptureError
 # A package path no save reaches: the Blueprint lives in memory for the session only.
 TEMP_DIR = "/Temp/DocsCapture"
 STANDARD_MACROS = "/Engine/EditorBlueprintResources/StandardMacros.StandardMacros"
+# A reroute node's size in graph units (SGraphNodeKnot's spacer): its position is its top-left corner.
+REROUTE_SIZE = (42, 24)
 
 
 def new_blueprint(name, parent_class):
@@ -41,6 +45,85 @@ def asset_path(blueprint):
     return blueprint.get_path_name()
 
 
+COMPILER_RESULTS_TAB = "Compiler Results"
+
+
+def close_compiler_results(rn):
+    """A step: the Blueprint editor's Compiler Results tab closed, so the graph panel takes its height. The editor opens
+    it after a compile and the host's layout keeps it, so it may be open or not."""
+    if COMPILER_RESULTS_TAB in rn.ed.visible_tabs():
+        rn.ed.close_tab(COMPILER_RESULTS_TAB)
+    return
+    yield
+
+
+_WINDOW_LINE = re.compile(r"^'(.*)' at \([-\d]+, [-\d]+\), (\d+) x (\d+)$")
+FIT_FRAMES = 30
+FIT_SLACK_PX = 6
+
+
+def _window_size(rn, title):
+    sizes = [(int(m.group(2)), int(m.group(3))) for m in (_WINDOW_LINE.match(line) for line in rn.ed.other_windows())
+             if m and m.group(1) == title]
+    if len(sizes) != 1:
+        raise CaptureError(f"no single window {title!r}: {rn.ed.other_windows()}")
+    return sizes[0]
+
+
+def fit_panel(window, tab, width, height=None):
+    """A step: the editor's window (a runner.Window whose title is known by now) resized so the graph panel, the tab
+    `tab` (a runner.Tab), is `width` x `height` physical pixels (height None: the window's height kept). A graph laid
+    out to fit that panel at 1:1 keeps its pin text readable in a picture of the panel at the page width. The panel's
+    size follows the window's along a line (the columns beside it are fixed or proportional): a trial size measures
+    the line, the second size lands on the target."""
+    def step(rn):
+        title = window.title
+        size = list(_window_size(rn, title))
+        panel = list(rn.ed.tab_rect(tab.label)[2:])
+        target = [width, panel[1] if height is None else height]
+        trial = [size[i] + target[i] - panel[i] for i in (0, 1)]
+        rn.ed.reshape_titled_window(title, *trial)
+        for _ in range(FIT_FRAMES):
+            yield
+        trial_panel = list(rn.ed.tab_rect(tab.label)[2:])
+        final = list(size)
+        for i in (0, 1):
+            if target[i] == panel[i]:
+                continue
+            if trial_panel[i] == panel[i]:
+                raise CaptureError(f"the graph panel kept its size {panel} when the window went from {size} to {trial}")
+            final[i] = round(size[i] + (target[i] - panel[i]) * (trial[i] - size[i]) / (trial_panel[i] - panel[i]))
+        rn.ed.reshape_titled_window(title, *final)
+        for _ in range(FIT_FRAMES):
+            yield
+        landed = list(rn.ed.tab_rect(tab.label)[2:])
+        unreal.log(f"[docs_capture] graph panel {panel} -> {trial_panel} -> {landed} (window {size} -> {trial} -> {final})")
+        if any(abs(landed[i] - target[i]) > FIT_SLACK_PX for i in (0, 1)):
+            raise CaptureError(f"the graph panel is {landed}, not {target}")
+    return step
+
+
+CENTRE_FRAMES = 40
+CENTRE_SETTLE_FRAMES = 20
+
+
+def centre_on(graph, at):
+    """A step: the graph panel's view centred on the graph position `at` at the zoom it has (a new graph opens at 1:1).
+    `graph` is a function returning the Graph, made by an earlier step. A reroute node put at `at` is brought into focus
+    (the view scrolls to it and selects it), then taken out again; click an empty spot afterwards to leave nothing
+    selected."""
+    def step(rn):
+        g = graph()
+        anchor = g.reroute(at)
+        rn.ed.focus_in_blueprint_editor(anchor)
+        for _ in range(CENTRE_FRAMES):
+            yield
+        g.editor.remove_nodes([anchor])
+        for _ in range(CENTRE_SETTLE_FRAMES):
+            yield
+    return step
+
+
 def _point(at):
     return unreal.IntPoint(int(at[0]), int(at[1]))
 
@@ -56,9 +139,34 @@ class Graph:
                 raise CaptureError(f"{blueprint.get_name()} has no event graph")
             self.editor = unreal.BlueprintGraphEditor.get_graph_editor(graph)
         else:
+            graph = unreal.BlueprintEditorLibrary.find_graph(blueprint, graph_name)
             self.editor = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint, graph_name)
-        if self.editor is None:
+        self.graph = graph
+        if self.editor is None or graph is None:
             raise CaptureError(f"no graph editor for {blueprint.get_name()}'s graph {graph_name or 'EventGraph'}")
+
+    @classmethod
+    def override(cls, blueprint, function_name):
+        """The graph of a parent function the Blueprint overrides as a function, not as an event: one that is const or
+        has outputs (a Generate profile's "ReceiveGenerateAsset"). Its entry node is entry()."""
+        graph = unreal.BlueprintEditorLibrary.add_function_override(blueprint, unreal.Name(function_name))
+        if graph is None:
+            raise CaptureError(f"{blueprint.get_name()}: its parent has no overridable function {function_name}")
+        return cls(blueprint, graph.get_name())
+
+    def entry(self):
+        """The function graph's entry node: its pins are the function's parameters and "then"."""
+        return self._only(unreal.K2Node_FunctionEntry, "function entry")
+
+    def result(self):
+        """The function graph's Return Node ("execute" and the function's outputs)."""
+        return self._only(unreal.K2Node_FunctionResult, "return")
+
+    def _only(self, node_class, what):
+        found = list(self.editor.list_nodes_of_class(node_class))
+        if len(found) != 1:
+            raise CaptureError(f"{self.blueprint.get_name()}: {len(found)} {what} nodes in the graph")
+        return found[0]
 
     def _placed(self, node, what, at):
         if node is None:
@@ -93,6 +201,17 @@ class Graph:
 
     def branch(self, at):
         return self._placed(self.editor.add_branch_node(), "Branch", at)
+
+    def reroute(self, at):
+        """A reroute node centred on `at`: a wire that must go back left, or round a node, goes through one or two
+        (pins "InputPin" and "OutputPin"; the first wire gives them its type). The action menu does not list it, so the
+        capture helper adds it as a double-click on a wire does."""
+        top_left = (at[0] - REROUTE_SIZE[0] / 2, at[1] - REROUTE_SIZE[1] / 2)
+        sub = unreal.get_editor_subsystem(unreal.DocsCaptureSubsystem)
+        node = sub.add_reroute_node(self.graph, _point(top_left))
+        if node is None:
+            raise CaptureError(f"{self.blueprint.get_name()}: no reroute node (the Output Log under LogDocsCapture says why)")
+        return node
 
     def node(self, type_id, at, declaring_class=None):
         """Any node by the action menu's category and title, e.g. "Utilities|Array|MakeArray" (available_nodes lists
@@ -148,6 +267,15 @@ class Graph:
         if not out.try_create_connection(into):
             raise CaptureError(f"{from_node.get_node_title()}.{from_pin} does not connect to "
                                f"{to_node.get_node_title()}.{to_pin} (the pin types differ)")
+
+    def connect_through(self, from_node, from_pin, reroutes, to_node, to_pin):
+        """A wire from an output pin to an input pin through reroute nodes centred on the positions `reroutes`, in
+        order: the way a wire goes back left, or round a node."""
+        knots = [self.reroute(at) for at in reroutes]
+        self.connect(from_node, from_pin, knots[0], "InputPin")
+        for before, after in zip(knots, knots[1:]):
+            self.connect(before, "OutputPin", after, "InputPin")
+        self.connect(knots[-1], "OutputPin", to_node, to_pin)
 
     def value(self, node, pin, text):
         """An input pin's default value as the editor types it ("350", "true", an object path)."""

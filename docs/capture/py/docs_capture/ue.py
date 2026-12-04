@@ -179,6 +179,16 @@ class Editor:
         _check(was_open is not None, f"close_tab_by_id({tab_id})")
         return was_open
 
+    def focus_in_blueprint_editor(self, graph_or_node):
+        """Brings a Blueprint graph (unreal.EdGraph) to the front of its Blueprint's editor, as a double-click on it in
+        My Blueprint does; given a node, centres the graph's view on it (the zoom kept) and selects it."""
+        _check(self.sub.focus_in_blueprint_editor(graph_or_node), f"focus_in_blueprint_editor({graph_or_node.get_name()})")
+
+    def reshape_titled_window(self, title, width, height):
+        """An asset editor's window of its own given an outer size in physical pixels, at the main window's corner."""
+        _check(self.sub.reshape_titled_window(title, unreal.IntPoint(int(width), int(height))),
+               f"reshape_titled_window({title!r}, {width}, {height})")
+
     def set_viewport_decorations(self, shown):
         """The level viewport's ground grid and axis triad; the session puts back what they were when it ends."""
         _check(self.sub.set_viewport_decorations(shown), f"set_viewport_decorations({shown})")

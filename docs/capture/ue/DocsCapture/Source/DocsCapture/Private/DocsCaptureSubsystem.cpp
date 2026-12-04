@@ -14,6 +14,12 @@
 #include "HAL/IConsoleManager.h"
 #include "HitProxies.h"
 #include "IAssetViewport.h"
+#include "EdGraph/EdGraph.h"
+#include "EdGraph/EdGraphNode.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "EdGraphSchema_K2.h"
+#include "EdGraphSchema_K2_Actions.h"
+#include "K2Node_Knot.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "Input/Events.h"
@@ -723,6 +729,27 @@ bool UDocsCaptureSubsystem::CaptureTitledWindow(const FString& Title, const FStr
 	return false;
 }
 
+bool UDocsCaptureSubsystem::ReshapeTitledWindow(const FString& Title, FIntPoint Size)
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return false;
+	}
+	TArray<TSharedRef<SWindow>> Windows;
+	FSlateApplication::Get().GetAllVisibleWindowsOrdered(Windows);
+	for (const TSharedRef<SWindow>& Window : Windows)
+	{
+		if (Window->GetTitle().ToString() == Title && Window != Root)
+		{
+			Window->ReshapeWindow(Root->GetPositionInScreen(), FVector2D(Size));
+			return true;
+		}
+	}
+	UE_LOG(LogDocsCapture, Error, TEXT("ReshapeTitledWindow: no visible window titled '%s' beside the main one"), *Title);
+	return false;
+}
+
 bool UDocsCaptureSubsystem::CaptureViewport(const FString& FilePath)
 {
 	const TSharedPtr<IAssetViewport> Viewport = GetLevelViewport();
@@ -950,6 +977,32 @@ bool UDocsCaptureSubsystem::CloseTabById(const FName TabId, bool& bOutWasOpen)
 		return false;
 	}
 	return true;
+}
+
+bool UDocsCaptureSubsystem::FocusInBlueprintEditor(UObject* GraphOrNode)
+{
+	if (!Cast<UEdGraph>(GraphOrNode) && !Cast<UEdGraphNode>(GraphOrNode))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("FocusInBlueprintEditor: %s is neither a graph nor a graph node"),
+			*GetNameSafe(GraphOrNode));
+		return false;
+	}
+	// The Kismet editor's own path for a graph or a node: finds the owning Blueprint, opens or reuses its editor and
+	// brings the graph's document tab to the front, centred on the node when it is one.
+	FKismetEditorUtilities::BringKismetToFocusAttentionOnObject(GraphOrNode);
+	return true;
+}
+
+UEdGraphNode* UDocsCaptureSubsystem::AddRerouteNode(UEdGraph* Graph, FIntPoint Position)
+{
+	if (!Graph || !Cast<UEdGraphSchema_K2>(Graph->GetSchema()))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("AddRerouteNode: %s is not a Blueprint graph"), *GetNameSafe(Graph));
+		return nullptr;
+	}
+	// The Blueprint schema's own path for a new reroute node (UEdGraphSchema_K2::OnPinConnectionDoubleCicked): placed,
+	// its pins made, the Blueprint marked modified.
+	return FEdGraphSchemaAction_K2NewNode::SpawnNode<UK2Node_Knot>(Graph, FVector2D(Position), EK2NewNodeFlags::None);
 }
 
 bool UDocsCaptureSubsystem::OpenTab(const FName TabId, FString& OutLabel)

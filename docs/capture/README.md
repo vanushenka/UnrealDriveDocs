@@ -15,6 +15,7 @@ Whoever captures a page writes its **storyboard** and nothing else. The rest is 
 | `py/docs_capture/scenes.py` | The stage and the demo scenes | the tooling's owner; a new scene goes in a file of its own (below) |
 | `py/docs_capture/cameras.py` | The cameras `top` and `three-quarter` | the tooling's owner only |
 | `py/docs_capture/metaroad.py` | Steps of the Meta Road mode: enter it, palettes, tiles, the view, selections | the tooling's owner only |
+| `py/docs_capture/blueprints.py` | Blueprint graphs laid by script for a picture of the Blueprint editor (examples: `storyboards/runtime/`) | the tooling's owner only |
 | `py/capture.py` | The launcher: `run` plays boards in the host's editor, `encode` makes the pictures | the tooling's owner only |
 | `py/run_boards.py` | Plays the boards one after another inside the editor, then quits it | the tooling's owner only |
 | `py/encode.py` | Crops, scales, draws the pointer, encodes mp4 / PNG (called by `capture.py encode`) | the tooling's owner only |
@@ -200,7 +201,9 @@ top-left corner, the pixels of a window still):
 ## 5. Scenes (`scenes.py`)
 
 `new_stage()` makes a new blank level: a flat grey ground, a fixed sun, manual exposure, no vignette, no output
-dithering, the sun and the exposure volume far off the scene so they take no click. A scene function returns a `Scene`:
+dithering, the sun and the exposure volume far off the scene so they take no click. `scenes.dress_stage(world,
+ground_centre)` lays the same ground (centred at `ground_centre`, cm), sun and exposure in the level now open, such as
+a loaded level whose own ground, lights and sky are hidden; `new_stage()` calls it. A scene function returns a `Scene`:
 `actors` (the MetaRoad actors), `roads` (name -> road spline), `road(name)`, `bounds(names)`,
 `end_location(name, high_s)`.
 
@@ -273,6 +276,7 @@ Use them as `r.camera(cameras.top_of(S), settle=10)`: the camera is computed whe
 |---|---|
 | `*mr.enter()` | the mode on as a user first meets it (Draw Boundaries off, its default), other tabs and windows closed (section 4) |
 | `mr.draw_boundaries(shown)` | the Visibility panel's Draw Boundaries: the thin blue contours over the Preview's meshes; the host's own setting comes back when the storyboard ends |
+| `mr.tiles_visibility(shown)` | the Visibility panel's Tiles Visibility: the map tiles a level's tile window draws under its roads; restored as `draw_boundaries` |
 | `*mr.open_tile(palette, tile)` | a palette (`Create`, `Edit`, `I/O`, `Misc`), then a tile by its label (`Spline`, `Section`, `Offset`, `Width`, `Junction`, `Attribute`, `Preset` under Edit; `Spline`, `Junction`, `Sidewalk`, `Bake` ... under Create): its sub-panel opens |
 | `*mr.open_spline_mode()` | Edit > Spline |
 | `*mr.view(mr.VIEW_SCHEMATIC)` · `*mr.view(mr.VIEW_PREVIEW)` | the View row |
@@ -339,8 +343,28 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
   some other window still stands.
 - **The host's layout persists**: tabs closed by one board stay closed in the next run. Do not rely on a tab being
   open; open it by its menu in the board.
+- **A Project Settings tab an earlier board left open is closed** when the next board starts, so it cannot stand in
+  front of the level.
+- **A Blueprint graph is laid by script** (`blueprints.py`): a Blueprint made in `/Temp`, never saved, its nodes added
+  and wired by pin names (the engine's PinName: "then", "execute", "ReturnValue", a parameter's name). A by-reference
+  input (`const FTransform&`) takes no typed value: wire it. A const parent function is overridden as a function graph
+  (`Graph.override`), not as an event. **Readable at the page width:** the picture is the graph panel alone
+  (`co.frame(still, r.Tab("EventGraph"))`, crop `frame`) at zoom 1:1, the panel 812 px wide
+  (`bp.fit_panel(editor.window, tab, 812, height)` resizes the editor's window to it), so the pin text keeps 10 px or
+  more at 750 px. Lay the nodes out by their real sizes (a call node is 150-360 px wide at 1:1) in the page's order, left
+  to right in rows, so no wire passes behind a node: a wire that must go back left runs through reroute nodes
+  (`Graph.connect_through(from, pin, [(x, y), ...], to, pin)`; a wire leaving a right-hand pin bulges ~40 px to the
+  right first, so leave room). A graph too long for one panel goes into two pictures of one Blueprint, its parts side by
+  side and the wires between them crossing the gap (`co.mark(..., first=5)` numbers the second picture on;
+  `storyboards/runtime/RuntimeBuild.py`). `bp.centre_on(graph, (x, y))` centres the view on a graph position at 1:1;
+  Zoom to Fit (`Home`) is no use for this, as it never tries the level next to 1:1 (a graph that fits at -1 is shown at
+  1:1 with its edges cut). `ed.focus_in_blueprint_editor(graph or node)` brings a function or override graph to the
+  front, as a double-click in My Blueprint does. Close Compiler Results first (`bp.close_compiler_results`). A Make
+  Array's pins take values only once wired; a node with exec pins (Make Instanced Struct) must be in the exec chain, or
+  the compiler prunes it.
 - **One look for every viewport capture.** Every storyboard starts with the viewport's ground grid and its axis triad
-  (lower left) hidden, in Schematic, Preview and Game View alike, and puts them back when it ends; do not show them.
+  (lower left) hidden, in Schematic, Preview and Game View alike, switches them off again right before every still and
+  every recording, and puts them back when it ends; do not show them.
 - **A click selects what is under it**: keep the scene clear of other actors at the point you click (the stage keeps its
   own props far away).
 - **Timing.** One step a frame or less; a still taken in the same frame as the click that changed the panel may show the
@@ -404,7 +428,7 @@ co.mark("panel",
 ```
 
 - **Numbers** follow the order given: 1, 2, 3 ... as the shot list's `callouts` lists them. A bare control is a disc on
-  its left.
+  its left. `co.mark(still, ..., first=5)` starts at 5: a second picture of one list of steps goes on from the first.
 - **A control** is any position of section 4: `r.Text`, `r.Viewport`, `r.ViewportFrac`, `r.World`, `(x, y)`, a function.
   `r.Text`, `r.Tab(label)` (a docked tab's content), `co.Rect(x, y, w, h)` (window pixels) and `co.Around(a, b, ...)` (the
   rectangle round several, such as a row of buttons) give a rectangle, which a box can be drawn round; the others give a

@@ -10,7 +10,6 @@ Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTUR
 
 import importlib
 import os
-import re
 import sys
 
 CAPTURE_ROOT = os.environ.get("DOCS_CAPTURE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
@@ -57,8 +56,7 @@ SLICE_X, PLACE_X, BELOW = 175, 476, 230
 RETURN_RIGHT_OF_PLACE, RETURN_BELOW_ADD = 130, 30
 # The graph panel's width in physical pixels: the graph (746 wide) and Zoom to Fit's margins (25 a side) fit at 1:1,
 # and the picture, the panel framed, is narrow enough that the page shows the pin text at 10 px or more.
-PANEL_WIDTH, PANEL_WIDTH_SLACK = 812, 6
-_WINDOW_SIZE = re.compile(r"^'(.*)' at \([-\d]+, [-\d]+\), (\d+) x (\d+)$")
+PANEL_WIDTH = 812
 CALLOUTS = ("Calc Slice Transform at Spline Offset", "Add Generated Component")
 editor = pw.AssetEditor(None)
 state = {}
@@ -102,38 +100,6 @@ def open_graph(rn):
         raise CaptureError(f"no single graph tab of {GRAPH_TAB_LABELS} in front; visible tabs: {rn.ed.visible_tabs()}")
     graph_tab.label = shown[0]
 
-def window_size(rn, title):
-    sizes = [(int(m.group(2)), int(m.group(3))) for m in (_WINDOW_SIZE.match(line) for line in rn.ed.other_windows())
-             if m and m.group(1) == title]
-    if len(sizes) != 1:
-        raise CaptureError(f"no single window {title!r}: {rn.ed.other_windows()}")
-    return sizes[0]
-
-
-def fit_panel(rn):
-    """The editor's window resized so its graph panel is PANEL_WIDTH wide. The panel's width follows the window's along
-    a line (the columns beside it are fixed or proportional): one trial size measures the line, the second size lands on
-    the width."""
-    title = editor.window.title
-    width, height = window_size(rn, title)
-    panel = rn.ed.tab_rect(graph_tab.label)[2]
-    trial = width + PANEL_WIDTH - panel
-    rn.ed.reshape_titled_window(title, trial, height)
-    for _ in range(GRAPH_FRAMES):
-        yield
-    trial_panel = rn.ed.tab_rect(graph_tab.label)[2]
-    if trial_panel == panel:
-        raise CaptureError(f"the graph panel stayed {panel} wide when the window went from {width} to {trial}")
-    final = round(width + (PANEL_WIDTH - panel) * (trial - width) / (trial_panel - panel))
-    rn.ed.reshape_titled_window(title, final, height)
-    for _ in range(GRAPH_FRAMES):
-        yield
-    landed = rn.ed.tab_rect(graph_tab.label)[2]
-    unreal.log(f"[docs_capture] graph panel {panel} -> {trial_panel} -> {landed} wide (window {width} -> {trial} -> {final})")
-    if abs(landed - PANEL_WIDTH) > PANEL_WIDTH_SLACK:
-        raise CaptureError(f"the graph panel is {landed} wide, not {PANEL_WIDTH}")
-
-
 def graph_corner(rn):
     """An empty spot of the graph panel, near its lower left corner."""
     x, y, width, height = rn.ed.tab_rect(graph_tab.label)
@@ -151,7 +117,7 @@ r.run([
     r.call(make_graph),
     editor.open(),
     open_graph,
-    fit_panel,
+    bp.fit_panel(editor.window, graph_tab, PANEL_WIDTH),
     r.click(graph_corner), r.wait(GRAPH_FRAMES),       # A click on the empty graph: Home goes to the graph.
     bp.close_compiler_results, r.wait(GRAPH_FRAMES),
     r.tap("Home"), r.wait(GRAPH_FRAMES),      # The graph's Zoom to Fit: every node in view.
