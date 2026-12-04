@@ -34,11 +34,13 @@ WINDOW_SIZE = (1600, 900)
 SPACE = "SpaceBar"
 CM = 100.0
 
-# A crossing's end is dragged this far past the crossed road's reference line: past its far edge (one lane) by more
-# than the dragged road's own width (two lanes).
-CROSSING_PAST_M = 3 * scenes.LANE_WIDTH_M + 2.5
-# A slip road lands between the main road's near edge and the middle of its near lanes.
-SLIP_LANDING_NORTH_M = -0.75 * scenes.LANE_WIDTH_M
+# Half a street of the scenes: one lane and its sidewalk.
+HALF_STREET_M = scenes.LANE_M + scenes.SIDEWALK_M
+# A crossing's end is dragged this far past the crossed street's reference line: past its far edge (half a street) by
+# more than the dragged street's own width (two halves).
+CROSSING_PAST_M = 3 * HALF_STREET_M + 2.5
+# A slip road lands between the main road's near edge and the middle of its near lane (the slip scene has no sidewalk).
+SLIP_LANDING_NORTH_M = -0.75 * scenes.LANE_M
 # The feeder's end is dragged this far towards the main road for the targets still.
 TARGETS_DRAG_M = 5.0
 
@@ -128,7 +130,7 @@ def past_the_main_road(scene):
 
 crossing_drag = mr.GizmoDrag(S, "side", True, "y", past_the_main_road)
 # The share of the drag at which the end reaches the main road's reference line, where the hint reads "T-junction".
-CROSSING_AT_LINE = (scenes.GAP_M + scenes.LANE_WIDTH_M) / (scenes.GAP_M + scenes.LANE_WIDTH_M + CROSSING_PAST_M)
+CROSSING_AT_LINE = (scenes.GAP_M + HALF_STREET_M) / (scenes.GAP_M + HALF_STREET_M + CROSSING_PAST_M)
 crossing = [
     build(scenes.crossing_open),
     *mr.enter(),

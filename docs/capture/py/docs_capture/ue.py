@@ -72,6 +72,10 @@ class Editor:
         _check(self.sub.pointer_button(unreal.Vector2D(x, y), BUTTONS[button], down),
                f"pointer_button({button}, {'down' if down else 'up'})")
 
+    def queue_button(self, x, y, button, down):
+        _check(self.sub.queue_button(unreal.Vector2D(x, y), BUTTONS[button], down),
+               f"queue_button({button}, {'down' if down else 'up'})")
+
     def wheel(self, x, y, delta):
         _check(self.sub.pointer_wheel(unreal.Vector2D(x, y), float(delta)), "pointer_wheel")
 
@@ -112,6 +116,13 @@ class Editor:
         top_left, size = result
         return (top_left.x, top_left.y, size.x, size.y)
 
+    def modal_window(self):
+        """The title of the dialog (modal window) open now, or None."""
+        return self.sub.get_modal_window_title()
+
+    def close_modal_window(self):
+        _check(self.sub.close_modal_window(), "close_modal_window()")
+
     def describe_widgets_at(self, x, y):
         return self.sub.describe_widgets_at(unreal.Vector2D(x, y))
 
@@ -146,10 +157,33 @@ class Editor:
     def close_tab(self, label):
         _check(self.sub.close_tab(label), f"close_tab({label!r})")
 
+    def open_tab(self, tab_id):
+        """Opens a tab by its id; returns its label."""
+        label = self.sub.open_tab(tab_id)
+        if label is None:
+            raise CaptureError(f"open_tab({tab_id!r}) failed; the cause is in the log under LogDocsCapture")
+        return label
+
     # -- editor --
 
     def activate_mode(self, mode_id):
         _check(self.sub.activate_editor_mode(mode_id), f"activate_editor_mode({mode_id})")
+
+    def set_game_view(self, on):
+        _check(self.sub.set_game_view(on), f"set_game_view({on})")
+
+    def set_engine_selection_outline(self, on):
+        """The engine's outline round selected meshes: on is the editor's own setting (the console override 2 lets it
+        through), off forces the show flag off in every viewport."""
+        world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+        unreal.SystemLibrary.execute_console_command(world, f"ShowFlag.SelectionOutline {2 if on else 0}")
+
+    def deactivate_mode(self, mode_id):
+        _check(self.sub.deactivate_editor_mode(mode_id), f"deactivate_editor_mode({mode_id})")
+
+    def compiling_assets(self):
+        """Assets the editor still compiles (shaders, textures, meshes)."""
+        return self.sub.get_compiling_asset_count()
 
     def set_gizmo_visible(self, visible):
         _check(self.sub.set_transform_gizmo_visible(visible), "set_transform_gizmo_visible")

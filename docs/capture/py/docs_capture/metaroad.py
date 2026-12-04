@@ -34,6 +34,8 @@ GIZMO_GRAB_UNITS = 60.0
 # A world step along an axis that gives the axis' direction on screen (cm).
 AXIS_PROBE_CM = 100.0
 SELECT_FRAMES = 6
+VISIBILITY_SETTINGS = "/Script/MetaRoadEditor.MetaRoadVisibilitySettings"
+DRAW_BOUNDARIES = "bDrawBoundaries"
 
 
 def selection():
@@ -44,10 +46,25 @@ def junction_count(scene_ref):
     return sum(len(actor.get_editor_property("junctions")) for actor in scene_ref["scene"].actors)
 
 
+def draw_boundaries(shown):
+    """The Visibility panel's Draw Boundaries: the thin blue contours the Preview draws over each previewed road's
+    meshes. Off is its shipped default and enter() sets it so; a host's own setting is put back when the storyboard
+    ends."""
+    def step(rn):
+        settings = unreal.get_default_object(unreal.load_class(None, VISIBILITY_SETTINGS))
+        before = settings.get_editor_property(DRAW_BOUNDARIES)
+        rn.restore_at_end(DRAW_BOUNDARIES, lambda: settings.set_editor_property(DRAW_BOUNDARIES, before))
+        settings.set_editor_property(DRAW_BOUNDARIES, shown)
+        for _ in range(SELECT_FRAMES):
+            yield
+    return step
+
+
 def enter():
-    """The mode on, the other panels and windows closed."""
+    """The mode on as a user first meets it (Draw Boundaries off), the other panels and windows closed."""
     return [
         r.mode(MODE_ID, settle=20),
+        draw_boundaries(False),
         r.close_tabs(*CLOSED_TABS),
         r.only_main_window(),
     ]
@@ -113,6 +130,12 @@ def select_actors(scene_ref):
     return [r.call(select), r.wait(SELECT_FRAMES)]
 
 
+def result_view(scene_ref):
+    """A picture of a result: the scene's actors selected so the Preview builds their meshes, the Preview view, and
+    no selection outline (r.selection_outline: Game View); r.selection_outline(True) after the still."""
+    return select_actors(scene_ref) + view(VIEW_PREVIEW) + [r.selection_outline(False)]
+
+
 def click_end(scene_ref, road, high_s=True):
     """Clicks a road's end point so it alone is selected (the Spline sub-mode on, the road selected)."""
     return [r.click(_road_end(scene_ref, road, high_s)), r.wait(SELECT_FRAMES), _check_selected(scene_ref, road, True)]
@@ -136,7 +159,9 @@ class GizmoDrag:
         self.offset = None
 
     def _measure(self, rn):
-        start = self.scene_ref["scene"].end_location(self.road, self.high_s)
+        if not rn.ed.gizmo_visible():
+            raise CaptureError("the transform gizmo is hidden: there is no arrow to grab")
+        start =self.scene_ref["scene"].end_location(self.road, self.high_s)
         target = self.target(self.scene_ref["scene"]) if callable(self.target) else self.target
         step = unreal.Vector(*[AXIS_PROBE_CM if a == self.axis else 0.0 for a in "xyz"])
         pivot = rn.ed.world_to_window(start)

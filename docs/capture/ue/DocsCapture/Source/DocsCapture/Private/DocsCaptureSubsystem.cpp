@@ -1,5 +1,6 @@
 #include "DocsCaptureSubsystem.h"
 
+#include "AssetCompilingManager.h"
 #include "Editor.h"
 #include "Editor/EditorPerformanceSettings.h"
 #include "EditorModeManager.h"
@@ -82,8 +83,10 @@ namespace DocsCaptureImpl
 
 /**
  * Swallows the real mouse while a session runs, so a pointer passing over the editor window cannot disturb a
- * storyboard; the session's own events pass while bInjecting is set. Keyboard events pass: the OS sends them only to
- * the foreground window, and the console must stay usable (DocsCapture.EndSession).
+ * storyboard. An injection scope lets exactly one event of the session pass: the first the blocker sees takes the pass.
+ * An event whose handler opens a modal window (a dialog) runs the window's whole loop inside it; the real mouse stays
+ * blocked there, and the session's own events inside the loop open scopes of their own. Keyboard events pass: the OS
+ * sends them only to the foreground window, and the console must stay usable (DocsCapture.EndSession).
  */
 class FDocsCaptureInputBlocker : public IInputProcessor
 {
@@ -95,33 +98,42 @@ public:
 		if (UDocsCaptureSubsystem* Subsystem = Owner.Get())
 		{
 			Subsystem->ReassertSessionState();
+			Subsystem->DispatchQueuedButtons();
 		}
 	}
 
-	virtual bool HandleMouseMoveEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
-	virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
-	virtual bool HandleMouseButtonUpEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
-	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
-	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication&, const FPointerEvent&, const FPointerEvent*) override { return !bInjecting; }
+	virtual bool HandleMouseMoveEvent(FSlateApplication&, const FPointerEvent&) override { return !TakePass(); }
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent&) override { return !TakePass(); }
+	virtual bool HandleMouseButtonUpEvent(FSlateApplication&, const FPointerEvent&) override { return !TakePass(); }
+	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication&, const FPointerEvent&) override { return !TakePass(); }
+	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication&, const FPointerEvent&, const FPointerEvent*) override { return !TakePass(); }
 	virtual const TCHAR* GetDebugName() const override { return TEXT("DocsCaptureInputBlocker"); }
 
-	bool bInjecting = false;
+	/** Set by an injection scope: the next mouse event the blocker sees is the session's own. */
+	bool bPassNext = false;
 
 private:
+	bool TakePass()
+	{
+		const bool bPass = bPassNext;
+		bPassNext = false;
+		return bPass;
+	}
+
 	TWeakObjectPtr<UDocsCaptureSubsystem> Owner;
 };
 
 namespace DocsCaptureImpl
 {
-	/** Marks the events sent inside its scope as the session's own. */
+	/** Lets the one event sent inside its scope pass the blocker as the session's own. */
 	struct FInjectionScope
 	{
 		explicit FInjectionScope(FDocsCaptureInputBlocker& InBlocker) : Blocker(InBlocker)
 		{
-			checkf(!Blocker.bInjecting, TEXT("DocsCapture: nested injection"));
-			Blocker.bInjecting = true;
+			checkf(!Blocker.bPassNext, TEXT("DocsCapture: an injected event never reached the input blocker"));
+			Blocker.bPassNext = true;
 		}
-		~FInjectionScope() { Blocker.bInjecting = false; }
+		~FInjectionScope() { Blocker.bPassNext = false; }
 		FDocsCaptureInputBlocker& Blocker;
 	};
 }
@@ -202,12 +214,21 @@ void UDocsCaptureSubsystem::EndSession()
 		KeyEvent(Key.GetFName(), false);
 	}
 
+	QueuedButtons.Reset();
 	ReleaseViewportRealtime();
 	if (const TSharedPtr<IAssetViewport> Hidden = GizmoHiddenViewport.Pin())
 	{
 		Hidden->GetAssetViewportClient().ShowWidget(true);
 	}
 	GizmoHiddenViewport = nullptr;
+	if (const TSharedPtr<IAssetViewport> InGameView = GameViewViewport.Pin())
+	{
+		if (InGameView->IsInGameView())
+		{
+			InGameView->ToggleGameView();
+		}
+	}
+	GameViewViewport = nullptr;
 	FSlateApplication& App = FSlateApplication::Get();
 	App.UnregisterInputPreProcessor(InputBlocker);
 	InputBlocker.Reset();
@@ -392,6 +413,14 @@ bool UDocsCaptureSubsystem::PointerMove(const FVector2D& WindowPixel)
 		DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
 		App.ProcessMouseMoveEvent(Event);
 	}
+	// Windows follows a move the mouse is not captured for with WM_SETCURSOR, which asks Slate for a cursor query
+	// (FWindowsApplication::ProcessDeferredMessage). The query is what lets a level viewport see the pixel under the
+	// pointer (FEditorViewportClient::GetCursor) and pick the gizmo axis there; without it a press drags whatever axis
+	// was under the last click.
+	if (!App.HasAnyMouseCaptor())
+	{
+		App.OnCursorSet();
+	}
 	LastScreenPosition = Screen;
 	LastWindowPixel = WindowPixel;
 	bHasPointer = true;
@@ -429,13 +458,42 @@ bool UDocsCaptureSubsystem::PointerButton(const FVector2D& WindowPixel, EDocsCap
 	FSlateApplication& App = FSlateApplication::Get();
 	const FPointerEvent Event(DocsCaptureImpl::MouseUser(), FSlateApplication::CursorPointerIndex, LastScreenPosition,
 		LastScreenPosition, After, Key, 0.f, DocsCaptureImpl::MakeModifiers(HeldKeys));
+	// Held as the event leaves them before it is sent, as Slate's own state is: a modal window the event opens runs its
+	// loop inside the call, and the session's events in that loop must see the button released.
+	PressedButtons = MoveTemp(After);
 	{
 		DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
 		// No native window: the session never asks the OS to capture the real mouse for a button press.
 		bDown ? App.ProcessMouseButtonDownEvent(nullptr, Event) : App.ProcessMouseButtonUpEvent(Event);
 	}
-	PressedButtons = MoveTemp(After);
 	return true;
+}
+
+bool UDocsCaptureSubsystem::QueueButton(const FVector2D& WindowPixel, EDocsCaptureButton Button, bool bDown)
+{
+	if (!bSessionActive)
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("QueueButton needs an active session: call BeginSession first"));
+		return false;
+	}
+	QueuedButtons.Add({WindowPixel, Button, bDown});
+	return true;
+}
+
+void UDocsCaptureSubsystem::DispatchQueuedButtons()
+{
+	// Taken out first: a modal loop that one of them opens ticks the blocker again, inside this call.
+	const TArray<FQueuedButton> Queued = MoveTemp(QueuedButtons);
+	QueuedButtons.Reset();
+	for (const FQueuedButton& Item : Queued)
+	{
+		if (!PointerButton(Item.WindowPixel, Item.Button, Item.bDown))
+		{
+			UE_LOG(LogDocsCapture, Error, TEXT("DispatchQueuedButtons: a queued %s %s at (%.0f, %.0f) failed"),
+				*DocsCaptureImpl::ToKey(Item.Button).ToString(), Item.bDown ? TEXT("press") : TEXT("release"),
+				Item.WindowPixel.X, Item.WindowPixel.Y);
+		}
+	}
 }
 
 bool UDocsCaptureSubsystem::PointerWheel(const FVector2D& WindowPixel, float Delta)
@@ -486,7 +544,7 @@ bool UDocsCaptureSubsystem::KeyEvent(FName KeyName, bool bDown)
 	FSlateApplication& App = FSlateApplication::Get();
 	const FKeyEvent Event(Key, DocsCaptureImpl::MakeModifiers(HeldKeys), DocsCaptureImpl::KeyboardUser(), /*bIsRepeat*/ false,
 		/*CharacterCode*/ 0, /*KeyCode*/ 0);
-	DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+	// The blocker lets keys pass: no injection scope.
 	bDown ? App.ProcessKeyDownEvent(Event) : App.ProcessKeyUpEvent(Event);
 	return true;
 }
@@ -499,7 +557,6 @@ bool UDocsCaptureSubsystem::TypeText(const FString& Text)
 		return false;
 	}
 	FSlateApplication& App = FSlateApplication::Get();
-	DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
 	for (const TCHAR Character : Text)
 	{
 		const FCharacterEvent Event(Character, DocsCaptureImpl::MakeModifiers(HeldKeys), DocsCaptureImpl::KeyboardUser(), /*bIsRepeat*/ false);
@@ -538,6 +595,16 @@ bool UDocsCaptureSubsystem::ScreenshotWidget(const TSharedRef<SWidget>& Widget, 
 	if (!App.GeneratePathToWidgetUnchecked(Widget, Path))
 	{
 		UE_LOG(LogDocsCapture, Error, TEXT("Capture: %s is not visible"), *Widget->GetTypeAsString());
+		return false;
+	}
+	// While a modal window is open Slate draws only it and its children (FSlateApplication::PrivateDrawWindows), so a
+	// screenshot of any other window gets no pixels.
+	const TSharedPtr<SWindow> Modal = App.GetActiveModalWindow();
+	const TSharedPtr<SWindow> Owner = App.FindWidgetWindow(Widget);
+	if (Modal.IsValid() && Owner != Modal && !(Owner.IsValid() && Owner->IsDescendantOf(Modal)))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("Capture: the dialog '%s' is open, and Slate draws nothing else while it is: "
+			"capture the dialog itself (Window(title)) or close it first"), *Modal->GetTitle().ToString());
 		return false;
 	}
 	if (!App.TakeScreenshot(Widget, OutColors, OutSize))
@@ -769,10 +836,27 @@ bool UDocsCaptureSubsystem::GetTabRect(const FString& TabLabel, FIntPoint& OutMi
 
 bool UDocsCaptureSubsystem::FindText(const FString& Text, const FString& TabLabel, int32 Index, FIntPoint& OutMin, FIntPoint& OutSize) const
 {
-	TSharedPtr<SWidget> Scope;
+	TArray<TSharedRef<SWidget>> Queue;
 	if (TabLabel.IsEmpty())
 	{
-		Scope = GetRootWindow();
+		// The menus and windows over the main window first, the topmost first (a menu's entry before a same-named
+		// control under it), then the main window.
+		const TSharedPtr<SWindow> Root = GetRootWindow();
+		if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+		{
+			return false;
+		}
+		TArray<TSharedRef<SWindow>> Windows;
+		FSlateApplication::Get().GetAllVisibleWindowsOrdered(Windows);
+		const int32 RootIndex = Windows.IndexOfByKey(Root.ToSharedRef());
+		for (int32 WindowIndex = Windows.Num() - 1; WindowIndex > RootIndex; --WindowIndex)
+		{
+			if (DocsCaptureImpl::IsPastedOverMainWindow(*Windows[WindowIndex]))
+			{
+				Queue.Add(Windows[WindowIndex]);
+			}
+		}
+		Queue.Add(Root.ToSharedRef());
 	}
 	else
 	{
@@ -784,16 +868,10 @@ bool UDocsCaptureSubsystem::FindText(const FString& Text, const FString& TabLabe
 				*FString::Join(VisibleLabels, TEXT(" | ")));
 			return false;
 		}
-		Scope = Tab->GetContent();
-	}
-	if (!ensureMsgf(Scope.IsValid(), TEXT("DocsCapture: no main window")))
-	{
-		return false;
+		Queue.Add(Tab->GetContent());
 	}
 
 	// Breadth-first, into visible children only; a match must also be arranged on screen (not a switcher's hidden page).
-	TArray<TSharedRef<SWidget>> Queue;
-	Queue.Add(Scope.ToSharedRef());
 	int32 Matches = 0;
 	for (int32 QueueIndex = 0; QueueIndex < Queue.Num(); ++QueueIndex)
 	{
@@ -818,7 +896,7 @@ bool UDocsCaptureSubsystem::FindText(const FString& Text, const FString& TabLabe
 		}
 	}
 	UE_LOG(LogDocsCapture, Error, TEXT("FindText: '%s' #%d not on screen in %s (%d found)"), *Text, Index,
-		TabLabel.IsEmpty() ? TEXT("the main window") : *FString::Printf(TEXT("tab '%s'"), *TabLabel), Matches);
+		TabLabel.IsEmpty() ? TEXT("the main window and the windows over it") : *FString::Printf(TEXT("tab '%s'"), *TabLabel), Matches);
 	return false;
 }
 
@@ -840,11 +918,59 @@ bool UDocsCaptureSubsystem::CloseTab(const FString& TabLabel)
 	return true;
 }
 
+bool UDocsCaptureSubsystem::OpenTab(const FName TabId, FString& OutLabel)
+{
+	const FLevelEditorModule& LevelEditor = FModuleManager::LoadModuleChecked<FLevelEditorModule>(TEXT("LevelEditor"));
+	const TSharedPtr<FTabManager> Tabs = LevelEditor.GetLevelEditorTabManager();
+	if (!Tabs.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("OpenTab: the level editor has no tab manager yet"));
+		return false;
+	}
+	if (!Tabs->HasTabSpawner(TabId))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("OpenTab: no tab spawner is registered for '%s'"), *TabId.ToString());
+		return false;
+	}
+	const TSharedPtr<SDockTab> Tab = Tabs->TryInvokeTab(FTabId(TabId));
+	if (!Tab.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("OpenTab: the spawner of '%s' made no tab"), *TabId.ToString());
+		return false;
+	}
+	OutLabel = Tab->GetTabLabel().ToString();
+	return true;
+}
+
 FString UDocsCaptureSubsystem::ListVisibleTabs() const
 {
 	TArray<FString> VisibleLabels;
 	FindVisibleTab(FString(), VisibleLabels);
 	return FString::Join(VisibleLabels, TEXT("\n"));
+}
+
+bool UDocsCaptureSubsystem::GetModalWindowTitle(FString& OutTitle) const
+{
+	const TSharedPtr<SWindow> Modal = FSlateApplication::Get().GetActiveModalWindow();
+	if (!Modal.IsValid())
+	{
+		return false;
+	}
+	OutTitle = Modal->GetTitle().ToString();
+	return true;
+}
+
+bool UDocsCaptureSubsystem::CloseModalWindow()
+{
+	const TSharedPtr<SWindow> Modal = FSlateApplication::Get().GetActiveModalWindow();
+	if (!Modal.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CloseModalWindow: no dialog is open"));
+		return false;
+	}
+	UE_LOG(LogDocsCapture, Display, TEXT("CloseModalWindow: closing '%s'"), *Modal->GetTitle().ToString());
+	Modal->RequestDestroyWindow();
+	return true;
 }
 
 FString UDocsCaptureSubsystem::ListOtherWindows() const
@@ -904,6 +1030,26 @@ bool UDocsCaptureSubsystem::ActivateEditorMode(FName ModeId)
 	return true;
 }
 
+bool UDocsCaptureSubsystem::DeactivateEditorMode(FName ModeId)
+{
+	FEditorModeTools& Modes = GLevelEditorModeTools();
+	if (Modes.IsModeActive(ModeId))
+	{
+		Modes.DeactivateMode(ModeId);
+	}
+	if (Modes.IsModeActive(ModeId))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("DeactivateEditorMode: mode '%s' is still active"), *ModeId.ToString());
+		return false;
+	}
+	return true;
+}
+
+int32 UDocsCaptureSubsystem::GetCompilingAssetCount() const
+{
+	return FAssetCompilingManager::Get().GetNumRemainingAssets();
+}
+
 bool UDocsCaptureSubsystem::SetTransformGizmoVisible(bool bVisible)
 {
 	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
@@ -916,6 +1062,26 @@ bool UDocsCaptureSubsystem::SetTransformGizmoVisible(bool bVisible)
 	Client.ShowWidget(bVisible);
 	Client.Invalidate();
 	GizmoHiddenViewport = bVisible ? nullptr : AssetViewport;
+	return true;
+}
+
+bool UDocsCaptureSubsystem::SetGameView(bool bGameView)
+{
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	if (!AssetViewport.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("SetGameView: no active level viewport"));
+		return false;
+	}
+	// The viewport's own toggle, as the G key: the client's SetGameView alone hides the transform gizmo on the way in and
+	// does not show it again on the way out, and called while not in Game View it resets the show flags to the editor's
+	// defaults. The toggle shows the gizmo again when Game View ends.
+	if (AssetViewport->IsInGameView() != bGameView)
+	{
+		AssetViewport->ToggleGameView();
+	}
+	AssetViewport->GetAssetViewportClient().Invalidate();
+	GameViewViewport = bGameView ? AssetViewport : nullptr;
 	return true;
 }
 
@@ -949,6 +1115,13 @@ FString UDocsCaptureSubsystem::DescribeHitProxyAt(const FVector2D& WindowPixel) 
 	}
 	Result += FString::Printf(TEXT("; gizmo axis now %d, mode %d"), static_cast<int32>(Client.GetCurrentWidgetAxis()),
 		static_cast<int32>(Client.GetWidgetMode()));
+	// The viewport picks the axis a press drags from its hover check, made at the pixel its last cursor query gave
+	// (FEditorViewportClient::GetCursor caches it) and only while no editor mode overrides the cursor.
+	EMouseCursor::Type ModeCursor = EMouseCursor::Default;
+	const bool bModeOverridesCursor = Client.GetModeTools() && Client.GetModeTools()->GetCursor(ModeCursor);
+	Result += FString::Printf(TEXT("; cursor query at (%u, %u), cursor visible %d, mode overrides cursor %d"),
+		Client.GetCachedMouseX(), Client.GetCachedMouseY(), Client.Viewport->IsCursorVisible() ? 1 : 0,
+		bModeOverridesCursor ? 1 : 0);
 	return Result;
 }
 

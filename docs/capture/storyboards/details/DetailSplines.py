@@ -1,0 +1,158 @@
+"""The pictures of concepts/DetailSplines.md (shot list: docs/capture/shots/details/DetailSplines.json).
+
+The overview: a T with sidewalks, drawn on with the three tools as a person draws -- a chevron taper in the side road
+(the Mark tool, Draw ticked), a sidewalk island in its mouth, a crossing over the main road -- and turn arrows stamped on
+a lane of the main road (a mark spline laid by the plugin's library); Preview, three-quarter. The magnetic segment: a
+sidewalk island drawn along a straight road's lane edge, its two points on the edge linked to the lane's corners and the
+segment between them made magnetic (members without a script setter: the level goes through an MR Network document),
+then the island clicked so its points and dashes show; Schematic, top.
+
+Not taken: the link video (detail-splines-link.mp4) drags a point with the move gizmo under the top camera, which the
+capture tooling cannot do yet.
+
+Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
+"""
+
+import importlib
+import os
+import sys
+
+import unreal
+
+CAPTURE_ROOT = os.environ.get("DOCS_CAPTURE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import docs_capture.ue
+import docs_capture.runner
+import docs_capture.scenes
+import docs_capture.cameras
+import docs_capture.metaroad
+import details_scenes
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
+               details_scenes):
+    importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+from docs_capture import cameras, scenes
+from docs_capture import metaroad as mr
+from docs_capture import runner as r
+import details_scenes as ds
+
+NAME = "DetailSplines"
+OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
+S = {"scene": None}
+
+CREATE_PALETTE = "Create"
+MARK_TILE = "Mark"
+SIDEWALK_TILE = "Sidewalk"
+CROSSWALK_TILE = "Crosswalk"
+MARK_SETTINGS = "DrawMarkSplineToolProperties"
+SIDEWALK_TYPE = "SidewalkSplineComponent"
+
+# -- the overview (scene metres: the T's main road along x, its side road from the south) --
+TOP_CENTRE = (0.0, -12.0)
+TOP_WIDTH_M = 34.0
+CHEVRON_V = [(-1.2, -23.0), (0.0, -31.0), (1.2, -23.0)]       # a taper ending at the island, its tip to the south
+ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
+CROSS_X_M = 14.0                                              # the crossing over the main road's east arm
+CROSS_HALF_M = ds.LANE_M + ds.WALK_M - 0.5
+ARROWS = [(-24.0, -ds.LANE_M / 2.0), (-12.0, -ds.LANE_M / 2.0)]   # the eastbound lane of the west arm, towards the T
+ARROW = "TurnRight"
+ARROW_INTERVAL_CM = 500.0
+OVERVIEW_CENTRE = (-2.0, -11.0)
+OVERVIEW_WIDTH_M = 28.0
+
+# -- the magnetic segment: a road of 20 m; the island in its south lane, along the lane's outer edge, end to end --
+MAGNETIC_HALF_M = 10.0
+EDGE_Y_M = -ds.LANE_M
+INNER_Y_M = -ds.LANE_M + 2.0
+MAGNETIC_ISLAND = [(-MAGNETIC_HALF_M, EDGE_Y_M), (MAGNETIC_HALF_M, EDGE_Y_M),
+                   (MAGNETIC_HALF_M - 3.0, INNER_Y_M), (-MAGNETIC_HALF_M + 3.0, INNER_Y_M)]
+LINKED = ((0, "lowS"), (1, "highS"))         # point index -> the road end whose lane corner it is linked to
+MAGNETIC_FROM = 0                            # the segment leaving this point follows the edge
+ISLAND_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
+MAGNETIC_VIEW_WIDTH_M = 24.0
+
+
+def build(scene_function, *args):
+    def make():
+        scenes.new_stage()
+        S["scene"] = scene_function(*args)
+    return r.call(make)
+
+
+def count(cls):
+    return len(ds.home(S, "main").get_components_by_class(cls))
+
+
+def tool(tile):
+    return [*ds.select_actor(S), *mr.open_tile(CREATE_PALETTE, tile), r.wait(6)]
+
+
+def link_the_edge():
+    """The island's two edge points linked to the south lane's outer corners, the segment between them magnetic."""
+    document = ds.write_level(OUT_DIR, "magnetic")
+    found = ds.components_of(document, SIDEWALK_TYPE)
+    if len(found) != 1:
+        raise ds.CaptureError(f"the document holds {len(found)} sidewalk splines, not one")
+    road = scenes._road_id(S["scene"].road("main"))
+    lane = ds.lane_id(document, road, "right", 0)
+    members = ds.point_members(found[0])
+    for index, kind in LINKED:
+        magnetic = members[index].setdefault("magnetic", {})
+        magnetic["anchor"] = {"type": "MagneticSplineAnchor_LaneCorner",
+                              "end": {"end": {"road": road, "kind": kind}, "lane": lane}, "corner": "outer"}
+    members[MAGNETIC_FROM]["magnetic"]["isMagneticSegment"] = True
+    ds.read_back(S, document, OUT_DIR, "magnetic")
+
+
+r.run([
+    r.window(),
+    # -- the overview --
+    build(scenes.t_junction),
+    *mr.enter(),
+    r.gizmo(False),
+    r.camera(lambda: cameras.top(ds.at(*TOP_CENTRE), TOP_WIDTH_M * ds.CM), settle=10),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    *tool(MARK_TILE),
+    ds.tool_settings(MARK_SETTINGS, bDrawChevrons=True),
+    *ds.clicks(CHEVRON_V),
+    *ds.accept(),
+    *tool(SIDEWALK_TILE),
+    *ds.clicks(ISLAND),
+    *ds.accept(),
+    *tool(CROSSWALK_TILE),
+    r.drag(ds.world(CROSS_X_M, -CROSS_HALF_M), ds.world(CROSS_X_M, CROSS_HALF_M), frames=30),
+    r.wait(10),
+    r.check(lambda: (count(unreal.MarkSplineComponent), count(unreal.SidewalkSplineComponent),
+                     count(unreal.CrosswalkComponent)) == (1, 1, 1), "the tools did not draw one of each"),
+    *ds.select_none(),
+    ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True),
+    ds.rebuild_scene(S),
+    *mr.result_view(S),
+    r.camera(lambda: cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM), settle=10),
+    r.move(r.ViewportFrac(0.5, 0.97), frames=4),
+    r.still("overview"),
+    r.selection_outline(True),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    # -- the magnetic segment --
+    build(ds.straight_road, MAGNETIC_HALF_M),
+    *mr.enter(),
+    r.camera(lambda: cameras.top(ds.at(0.0, 0.0), MAGNETIC_VIEW_WIDTH_M * ds.CM), settle=10),
+    *tool(SIDEWALK_TILE),
+    *ds.clicks(MAGNETIC_ISLAND),
+    *ds.accept(),
+    *ds.select_none(),
+    r.call(link_the_edge),
+    *mr.enter(),
+    r.camera(lambda: cameras.top(ds.at(0.0, 0.0), MAGNETIC_VIEW_WIDTH_M * ds.CM), settle=10),
+    r.click(ds.world(*ISLAND_FILL)),
+    r.wait(10),
+    r.call(lambda: unreal.log(f"[docs_capture] selection {mr.selection()}")),
+    r.move(r.ViewportFrac(0.5, 0.95), frames=4),
+    r.wait(6),
+    r.still("magnetic"),
+], out_dir=OUT_DIR, name=NAME, deliver=[
+    r.picture("overview", "img/details/detail-splines-overview.png", crop="viewport"),
+    r.picture("magnetic", "img/details/detail-splines-magnetic.png", crop="viewport"),
+])

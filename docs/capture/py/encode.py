@@ -13,8 +13,10 @@ into every picture made from it (--no-callouts leaves them out).
 """
 
 import argparse
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -70,6 +72,14 @@ GIF_MAX_COLORS = 256
 NAMED_CROPS = ("panel+viewport", "viewport", "panel", "window")
 # The mode panel of the docs' captures: the docked tab whose content a "panel" crop takes.
 DEFAULT_PANEL_TAB = "Meta Road"
+# The largest file of a picture (IMAGES.md, "Files"). A PNG that shows the viewport keeps the lit scene's gradients and
+# the textured surfaces in true colour; a PNG of a panel, a dialog or a tab is flat UI. A gif has no limit.
+MAX_PNG_BYTES = 400_000
+MAX_VIEWPORT_PNG_BYTES = 1_200_000
+MAX_VIDEO_BYTES = 1_500_000
+VIEWPORT_CROPS = ("viewport", "panel+viewport", "window")
+# The exit code of a picture over its limit: none of its files was written.
+OVERSIZE_EXIT = 3
 
 
 def parse_crop(text):
@@ -80,6 +90,28 @@ def parse_crop(text):
     if len(values) != 4:
         raise argparse.ArgumentTypeError(f"expected x,y,width,height or one of {', '.join(NAMED_CROPS)}")
     return values
+
+
+def png_limit(shot_crop):
+    """The PNG limit of a picture by the crop its shot list names (a dialog is cut as a window, but holds no viewport;
+    a crop by pixels takes the smaller limit)."""
+    return MAX_VIEWPORT_PNG_BYTES if shot_crop in VIEWPORT_CROPS else MAX_PNG_BYTES
+
+
+def png_bytes(image):
+    """The image as a true-colour PNG, as small as Pillow's lossless settings make it."""
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def refuse_oversize(outputs):
+    """Fails with OVERSIZE_EXIT, before anything is written, when a file of [(path, size, limit)] is over its limit."""
+    over = [f"{path} is {size // 1000} KB, over {limit // 1000} KB" for path, size, limit in outputs
+            if limit is not None and size > limit]
+    if over:
+        print("OVERSIZE, not written: " + "; ".join(over), file=sys.stderr)
+        sys.exit(OVERSIZE_EXIT)
 
 
 def crop_box(crop, meta, panel_tab):
@@ -352,10 +384,20 @@ def encode_recording(args):
     args.ffmpeg = args.ffmpeg or bundled_ffmpeg()
     with tempfile.TemporaryDirectory(dir=folder, prefix="_encode_") as scratch:
         write_all(scratch)
-        run_ffmpeg(args, os.path.join(scratch, "%05d.png"), fps, os.path.abspath(args.out))
+        # The video and its poster are made in the scratch folder and written only when both are within their limits.
+        video = os.path.join(scratch, "video" + os.path.splitext(args.out)[1])
+        run_ffmpeg(args, os.path.join(scratch, "%05d.png"), fps, video)
+        outputs = [(args.out, os.path.getsize(video), None if args.gif else MAX_VIDEO_BYTES)]
+        poster = None
         if args.poster:
-            # The poster is the last finished frame, saved as an optimised PNG.
-            Image.open(os.path.join(scratch, f"{len(states) - 1:05d}.png")).save(args.poster, optimize=True)
+            # The poster is the last finished frame.
+            poster = png_bytes(Image.open(os.path.join(scratch, f"{len(states) - 1:05d}.png")))
+            outputs.append((args.poster, len(poster), png_limit(args.limit_crop)))
+        refuse_oversize(outputs)
+        shutil.copyfile(video, args.out)
+        if poster is not None:
+            with open(args.poster, "wb") as handle:
+                handle.write(poster)
             print(f"poster -> {args.poster}")
     print(f"{len(states)} frames at {fps} fps -> {args.out}")
 
@@ -371,7 +413,10 @@ def encode_still(args):
     args.crop = crop_box(args.crop, state, args.panel_tab)
     callouts = [] if args.no_callouts else load_callouts(args.still, state.get("origin_in_window", (0, 0)))
     image = finish_frame(args.still, state, [], args, load_font(BADGE_FONT_SIZE), callouts)
-    image.save(args.out, optimize=True)
+    data = png_bytes(image)
+    refuse_oversize([(args.out, len(data), png_limit(args.limit_crop))])
+    with open(args.out, "wb") as handle:
+        handle.write(data)
     print(f"{args.still} -> {args.out}")
 
 
@@ -397,7 +442,12 @@ def main():
     parser.add_argument("--no-pointer", action="store_true", help="(--still) draw no pointer")
     parser.add_argument("--no-callouts", action="store_true",
                         help="(--still) draw none of the callouts marked beside the still (<still>.callouts.json)")
+    parser.add_argument("--limit-for",
+                        help="the crop the shot list names, for the PNG size limit (default: --crop): a dialog is "
+                             "cut as a window but keeps the panel's limit")
     args = parser.parse_args()
+    # The crop's name, before crop_box turns it into a box.
+    args.limit_crop = args.limit_for or (args.crop if isinstance(args.crop, str) else None)
     if args.still:
         if not args.out:
             sys.exit("--still needs --out")

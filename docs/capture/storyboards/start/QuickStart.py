@@ -1,0 +1,154 @@
+"""The pictures of getting-started/QuickStart.md (shot list: docs/capture/shots/start/QuickStart.json).
+
+The page's own sequence on one road: the level editor's mode list open, Create > Spline and four clicks (recorded), the
+road before Create New Actor, the road in the Preview view, a lane added by its right-click menu (recorded), the Bake
+panel, and the baked road with the mode off. Top camera while drawing and editing, three-quarter for the mesh.
+
+Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
+"""
+
+import importlib
+import os
+import sys
+
+import unreal
+
+CAPTURE_ROOT = os.environ.get("DOCS_CAPTURE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import docs_capture.ue
+import docs_capture.runner
+import docs_capture.scenes
+import docs_capture.cameras
+import docs_capture.metaroad
+import docs_capture.callouts
+import quick_start_scenes
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
+               docs_capture.callouts, quick_start_scenes):
+    importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+from docs_capture import callouts as co
+from docs_capture import metaroad as mr
+from docs_capture import runner as r
+import quick_start_scenes as qs
+
+NAME = "QuickStart"
+OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
+ROAD = "road 1"
+P = mr.PANEL_TAB
+# The three-quarter camera's margin round the one road: a long road needs more than the T to keep its near end.
+ROAD_MARGIN = 1.05
+# The result with the mode off: the viewport is wider and lower, the road's near end needs more room.
+RESULT_MARGIN = 1.3
+# The Bake panel's Generation Mode that saves nothing: the baked meshes stay unsaved assets.
+NO_AUTOSAVE = "Auto Generate But Do Not Autosave"
+# The level editor's mode list: the toolbar's drop-down (its label names the active mode), the mode's entry in it, and
+# an entry that only the open list shows.
+MODE_LIST = "Meta Road Mode"
+MODE_ITEM = "Meta Road"
+MODE_ITEM_HINT = "Landscape"
+MENU_FRAMES = 8
+# A point on the driving lane right of the road's line (the road runs along x; its first driving lane is 3.75 m wide).
+LANE_AT = r.World(unreal.Vector(0.0, 187.5, 0.0))
+ADD_LANE_TO_RIGHT = "Add Lane to Right"
+
+B = qs.Board()
+
+
+def baked():
+    return any(a.get_actor_label().endswith("_Gen") for a in
+               unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors())
+
+
+r.run([
+    r.window(),
+    B.stage(),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    B.top(qs.TOP_ROAD_1),
+    r.click(r.Text(qs.CREATE_PALETTE, tab=P)),
+    r.wait(mr.SELECT_FRAMES),
+    # Step 1: the level editor's mode list open over the mode's panel, the pointer on Meta Road.
+    r.click(r.Text(MODE_LIST)),
+    r.wait(MENU_FRAMES),
+    r.check(r.text_visible(MODE_ITEM_HINT), "the mode list did not open"),
+    r.move(r.Text(MODE_ITEM), frames=10),
+    r.wait(MENU_FRAMES),
+    r.still("mode-list"),
+    co.mark("mode-list",
+            co.Callout(r.Text(MODE_LIST), side="right", box=True),
+            co.Callout(r.Text(MODE_ITEM), side="right", box=True),
+            # The open list covers the palette's name and most of its tiles: its first tile stands for it.
+            co.Callout(r.Text(qs.SPLINE_TILE, tab=P), side="below", box=True)),
+    r.tap("Escape"),
+    r.wait(MENU_FRAMES),
+    r.click(qs.parking_spot),
+    r.wait(MENU_FRAMES),
+    r.check(lambda: not r.text_visible(MODE_ITEM_HINT)(), "the mode list stayed open"),
+    qs.park(),
+    # Steps 2-3: Create > Spline and four clicks.
+    r.record("draw", "window"),
+    r.wait(10),
+    *B.begin_road(),
+    *B.points(qs.ROAD_1),
+    r.wait(20),
+    r.stop(),
+    # Step 4: the road drawn, the bar with Create New Actor at the bottom of the viewport.
+    r.still("accept"),
+    co.mark("accept", co.Callout(r.Text(qs.CREATE_NEW_ACTOR), side="above", box=True)),
+    *B.create_actor(ROAD),
+    # Step 5: the Preview view of the road, still selected (its outline off: the picture shows the mesh).
+    *B.fresh(),
+    B.three_quarter(margin=ROAD_MARGIN),
+    *B.result_view(),
+    qs.park(),
+    qs.wait_seconds(qs.TOAST_SECONDS),
+    r.still("preview"),
+    co.mark("preview", co.Callout(co.Around(r.Text(mr.VIEW_SCHEMATIC, tab=P), r.Text(mr.VIEW_PREVIEW, tab=P)),
+                                  side="left", box=True)),
+    r.selection_outline(True),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    # Steps 6-7: Edit > Section; a driving lane clicked, then right-click > Add Lane to Right (recorded).
+    *mr.open_tile(qs.EDIT_PALETTE, qs.SECTION_TILE),
+    B.top(qs.TOP_ROAD_1),
+    qs.park(),
+    B.count_lanes(ROAD),
+    r.record("add-lane", "window"),
+    r.wait(10),
+    r.click(LANE_AT),
+    r.wait(qs.CLICK_FRAMES * 3),
+    r.click(LANE_AT, button="right", frames=4),
+    r.wait(MENU_FRAMES),
+    r.check(r.text_visible(ADD_LANE_TO_RIGHT), "the lane's right-click menu has no " + ADD_LANE_TO_RIGHT),
+    r.click(r.Text(ADD_LANE_TO_RIGHT), frames=16),
+    r.wait(30),
+    r.stop(),
+    r.check(B.lane_added(ROAD), "Add Lane to Right added no lane"),
+    *B.fresh(),
+    # Step 8: Create > Bake with the road selected, then Bake Selected.
+    *mr.open_tile(qs.CREATE_PALETTE, qs.BAKE_TILE),
+    qs.park(),
+    qs.wait_seconds(qs.TOAST_SECONDS),
+    r.still("bake"),
+    co.mark("bake", co.Callout(r.Text(qs.BAKE_SELECTED, tab=P), side="above", box=True)),
+    r.check(r.text_visible(NO_AUTOSAVE, P), "Bake would save its assets: Generation Mode is not " + NO_AUTOSAVE),
+    r.click(r.Text(qs.BAKE_SELECTED, tab=P)),
+    r.wait(qs.SETTLE_FRAMES),
+    r.check(baked, "Bake Selected made no _Gen actor"),
+    # The result: the mode off, the baked road.
+    *B.deselect(),
+    *B.leave_mode(),
+    *B.deselect(),
+    B.three_quarter(margin=RESULT_MARGIN),
+    qs.wait_seconds(qs.TOAST_SECONDS),
+    r.still("result"),
+], out_dir=OUT_DIR, name=NAME, deliver=[
+    r.picture("mode-list", "img/start/quick-start-mode-list.png", crop="window"),
+    r.video("draw", "img/start/quick-start-draw.mp4"),
+    r.picture("accept", "img/start/quick-start-accept.png"),
+    r.picture("preview", "img/start/quick-start-preview.png"),
+    r.video("add-lane", "img/start/quick-start-add-lane.mp4"),
+    r.picture("bake", "img/start/quick-start-bake.png", crop="panel"),
+    r.picture("result", "img/start/quick-start-result.png", crop="viewport"),
+])

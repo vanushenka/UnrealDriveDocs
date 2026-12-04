@@ -1,0 +1,59 @@
+"""The pictures of attributes/SidewalkHeightAttribute.md (shot list: docs/capture/shots/attributes/SidewalkHeightAttribute.json).
+
+A straight road of one driving lane and one sidewalk each side; the right sidewalk carries Sidewalk Height keys at
+15 m (15 cm) and 25 m (0 cm): it steps down to road level. Preview, three-quarter camera on the step.
+
+Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
+"""
+
+import importlib
+import os
+import sys
+
+CAPTURE_ROOT = os.environ.get("DOCS_CAPTURE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import docs_capture.ue
+import docs_capture.runner
+import docs_capture.scenes
+import docs_capture.cameras
+import docs_capture.metaroad
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
+    importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+import attribute_scenes
+importlib.reload(attribute_scenes)
+from attribute_scenes import attribute, driving, key, section, sidewalk
+from docs_capture import cameras, scenes
+from docs_capture import runner as r
+
+NAME = "SidewalkHeightAttribute"
+OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
+S = {"scene": None}
+
+CM = 100.0
+# The camera looks at the right sidewalk between the two keys (15 m and 25 m along: 5 m either side of the middle).
+FOCUS_CM = (0.0, (attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM, 0.0)
+SUBJECT_WIDTH_CM = 1200.0
+# Sidewalk Height only moves the vertices the mesh has, and a straight sidewalk has them only where its edge bends:
+# at its ends and at width keys. Width keys of the same width at the two height keys give it vertices there, so the
+# ramp runs between the keys.
+HEIGHT_KEYS_M = (15, 25)
+
+
+def build():
+    scenes.new_stage()
+    height = attribute(key(HEIGHT_KEYS_M[0], height=15), key(HEIGHT_KEYS_M[1], height=0))
+    width = {"keys": [{"s": s, "value": attribute_scenes.SIDEWALK_WIDTH_M} for s in (0,) + HEIGHT_KEYS_M]}
+    S["scene"] = attribute_scenes.straight_road(OUT_DIR, "sidewalk-height.mrn", [
+        section([driving(), sidewalk()], [driving(), sidewalk(width, SidewalkHeight=height)])])
+
+
+r.run([
+    r.window(),
+    r.call(build),
+    *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM)),
+], out_dir=OUT_DIR, name=NAME, deliver=[
+    r.picture("ramp", "img/attributes/sidewalk-height-attribute-ramp.png", crop="viewport"),
+])

@@ -105,6 +105,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	void GetPointerState(FVector2D& OutWindowPixel, int32& OutButtonMask) const;
 
+	/**
+	 * A button event sent at the start of the next frame's input, outside the caller: for a click that opens a modal
+	 * window (a dialog runs its own loop inside the event that opens it, and the storyboard must go on ticking inside
+	 * that loop, not inside its own call).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool QueueButton(const FVector2D& WindowPixel, EDocsCaptureButton Button, bool bDown);
+
+	/** Called by the input blocker each frame: sends the queued button events. */
+	void DispatchQueuedButtons();
+
 	// -- Capture to PNG, as the screen shows it (UI and viewport composited) --
 
 	/**
@@ -144,7 +155,8 @@ public:
 
 	/**
 	 * The rectangle of the Nth (from 0, in tree order) on-screen text block that shows exactly this text, inside the content
-	 * of the visible docked tab with this label, or anywhere in the main window when the label is empty.
+	 * of the visible docked tab with this label; when the label is empty, in the menus and windows over the main window
+	 * (the topmost first), then in the main window.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool FindText(const FString& Text, const FString& TabLabel, int32 Index, FIntPoint& OutMin, FIntPoint& OutSize) const;
@@ -152,6 +164,14 @@ public:
 	/** Closes the visible docked tab with this label, as its close button does; fails when no such tab is visible. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool CloseTab(const FString& TabLabel);
+
+	/**
+	 * Opens (or brings to front) a tab by its id through the level editor's tab manager, as its Window menu entry does:
+	 * the level editor's tabs (LevelEditorSceneOutliner, LevelEditorSelectionDetails ...) and the nomad tabs
+	 * (ProjectSettings, OutputLog ...). OutLabel is the opened tab's label; fails when no spawner knows the id.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool OpenTab(const FName TabId, FString& OutLabel);
 
 	/** The labels of every visible docked tab, one per line. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
@@ -165,14 +185,36 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	FString ListOtherWindows() const;
 
+	/** The title of the modal window (a dialog) open now; false when none is. Inside its loop the editor's own tick (asset
+	 *  compilation, the level viewport) does not run, and Slate draws only the dialog. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool GetModalWindowTitle(FString& OutTitle) const;
+
+	/** Closes the modal window open now, as its close button does; fails when none is open. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool CloseModalWindow();
+
 	// -- Editor --
 
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool ActivateEditorMode(FName ModeId);
 
+	/** Leaves the editor mode when it is active (the level editor falls back to its default mode). */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool DeactivateEditorMode(FName ModeId);
+
+	/** Assets the editor still compiles (shaders, textures, meshes): until 0, a material may draw as the default one. */
+	UFUNCTION(BlueprintPure, Category = "DocsCapture")
+	int32 GetCompilingAssetCount() const;
+
 	/** Shows or hides the level viewport's transform gizmo (drawing and hit-testing); shown again when the session ends. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool SetTransformGizmoVisible(bool bVisible);
+
+	/** Game View of the level viewport (the editor's G key): only what a game draws -- no gizmo, no component visualizers,
+	 *  no editor-only primitives. Left again when the session ends. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool SetGameView(bool bGameView);
 
 	UFUNCTION(BlueprintPure, Category = "DocsCapture")
 	bool IsTransformGizmoVisible() const;
@@ -210,6 +252,15 @@ private:
 	TSet<FKey> HeldKeys;
 	TSharedPtr<FDocsCaptureInputBlocker> InputBlocker;
 	TWeakPtr<IAssetViewport> RealtimeViewport;
+	struct FQueuedButton
+	{
+		FVector2D WindowPixel;
+		EDocsCaptureButton Button;
+		bool bDown;
+	};
+	TArray<FQueuedButton> QueuedButtons;
 	/** The viewport whose gizmo the session hid, to show it again at the session's end. */
 	TWeakPtr<IAssetViewport> GizmoHiddenViewport;
+	/** The viewport the session put in Game View, to take it out at the session's end. */
+	TWeakPtr<IAssetViewport> GameViewViewport;
 };

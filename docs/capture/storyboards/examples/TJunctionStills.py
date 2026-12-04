@@ -36,9 +36,7 @@ S = {"scene": None}
 
 def build():
     scenes.new_stage()
-    S["scene"] = scene = scenes.t_junction()
-    # The model names its roads by document ids; the longest is an arm of the main road, which the side road joins.
-    scene.roads["main"] = max(scene.roads.values(), key=lambda spline: spline.get_spline_length())
+    S["scene"] = scenes.t_junction()
 
 
 r.run([
@@ -46,11 +44,11 @@ r.run([
     r.call(build),
     *mr.enter(),
     r.camera(cameras.top_of(S, margin=1.2), settle=10),
-    *mr.select_actors(S),
     *mr.view(mr.VIEW_SCHEMATIC),
     r.still("schematic"),
-    *mr.view(mr.VIEW_PREVIEW),
+    *mr.result_view(S),
     r.still("preview"),
+    r.selection_outline(True),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "main"),
     *mr.open_tile(mr.EDIT_PALETTE, mr.JUNCTION_TILE),

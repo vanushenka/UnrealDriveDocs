@@ -240,8 +240,9 @@ def one_way_street(lanes=1, sidewalk=False):
 
 
 def world_point(point):
-    """A scene point (east, north) in metres as a world location: Unreal's y runs south."""
-    return unreal.Vector(point[0] * CM, -point[1] * CM, 0.0)
+    """A scene point (east, north[, height]) in metres as a world location: Unreal's y runs south."""
+    height = point[2] if len(point) > 2 else 0.0
+    return unreal.Vector(point[0] * CM, -point[1] * CM, height * CM)
 
 
 def lay_road(owner, points, sides=None, sections=None):
@@ -259,6 +260,11 @@ def lay_road(owner, points, sides=None, sections=None):
     layout = [convert.section({"s_cm": start * CM, "left": list(lt), "right": list(rt)}, made, index)
               for index, (start, lt, rt) in enumerate(specs)]
     _done(_library().replace_layout(made, layout), f"the lanes of a road on {owner.get_actor_label()}")
+    # The library's ReplaceLayout writes the lanes without making the road's render state again, so its Schematic keeps
+    # drawing the scene proxy made when the road was added, with no lanes: nothing shows until some other edit of the
+    # road. Hiding and showing the road makes the proxy again from the lanes it holds now.
+    made.set_visibility(False)
+    made.set_visibility(True)
     return made
 
 

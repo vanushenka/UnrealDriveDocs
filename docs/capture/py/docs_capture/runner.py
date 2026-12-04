@@ -42,8 +42,17 @@ CLICK_HOLD_FRAMES = 3
 DRAG_REST_FRAMES = 3
 # Frames a window resize gets to settle before its size is checked.
 WINDOW_SETTLE_FRAMES = 5
+# Frames a dialog gets to open and draw after the click that opens it.
+DIALOG_OPEN_FRAMES = 10
+# The button mask bits of Editor.pointer_state().
+BUTTON_BITS = {"left": 1, "right": 2, "middle": 4}
 # Frames the viewport draws after its gizmo is shown or hidden, so a capture sees the change.
 GIZMO_FRAMES = 2
+# Frames a capture waits for the editor's shader and asset compilation (a first run on a host compiles the schematic's
+# materials for minutes).
+COMPILE_WAIT_FRAMES = 18000
+# Frames the viewport draws after compilation ends, so the compiled materials are on screen.
+COMPILED_DRAW_FRAMES = 2
 
 _active = None  # The running storyboard; the callback handle lives as long as it does.
 
@@ -208,6 +217,51 @@ def mode(mode_id, settle=10):
     return step
 
 
+def leave_mode(mode_id, settle=5):
+    """Leaves an editor mode if it is active."""
+    def step(rn):
+        rn.ed.deactivate_mode(mode_id)
+        for _ in range(settle):
+            yield
+    return step
+
+
+def compiled():
+    """Waits until the editor compiles no asset (shaders above all: until then a material draws as the grey default
+    one); fails after COMPILE_WAIT_FRAMES. still() and record() wait for it themselves."""
+    def step(rn):
+        yield from _wait_compiled(rn)
+    return step
+
+
+def _wait_compiled(rn):
+    dialog = rn.ed.modal_window()
+    if dialog is not None:
+        # The dialog's loop runs only Slate: the editor compiles nothing until it closes, and the level viewport under it
+        # stays as it was drawn when it opened.
+        unreal.log(f"[docs_capture] dialog '{dialog}' open: no wait for the editor's compilation")
+        return
+    for waited in range(COMPILE_WAIT_FRAMES):
+        if rn.ed.compiling_assets() == 0:
+            if waited:
+                unreal.log(f"[docs_capture] waited {waited} frames for the editor's compilation")
+                for _ in range(COMPILED_DRAW_FRAMES):
+                    yield
+            return
+        yield
+    raise CaptureError(f"the editor still compiles {rn.ed.compiling_assets()} assets after {COMPILE_WAIT_FRAMES} frames")
+
+
+def open_tab(tab_id):
+    """Opens a docked tab by its id, as the Window menu does (or brings it to front): "LevelEditorSceneOutliner",
+    "LevelEditorSelectionDetails", "ProjectSettings", "OutputLog" ... Logs the tab's label."""
+    def step(rn):
+        unreal.log(f"[docs_capture] open_tab {tab_id}: '{rn.ed.open_tab(tab_id)}'")
+        for _ in range(WINDOW_SETTLE_FRAMES):
+            yield
+    return step
+
+
 def close_tabs(*labels):
     """Closes each docked tab with one of these labels that is open (Content Browser, Output Log...), so the viewport
     takes the room; a tab already closed is left as it is."""
@@ -287,8 +341,10 @@ def release(button="left", at=None):
     return step
 
 
-def click(at=None, button="left", hold=CLICK_HOLD_FRAMES, frames=12, ease="in_out"):
-    """Glides to the position (when given), presses, holds for `hold` frames, releases."""
+def click(at=None, button="left", hold=CLICK_HOLD_FRAMES, frames=12, ease="in_out", opens_window=False):
+    """Glides to the position (when given), presses, holds for `hold` frames, releases. `opens_window` for a click that
+    opens a dialog (a modal window): the release is sent at the start of the next frame, so the dialog's own loop runs
+    outside this step and the next steps play inside it (capture it, click its buttons; close it before the board ends)."""
     def step(rn):
         if at is not None:
             yield from rn.glide(resolve(at, rn), frames, ease, 0.0)
@@ -296,7 +352,14 @@ def click(at=None, button="left", hold=CLICK_HOLD_FRAMES, frames=12, ease="in_ou
         rn.button(position, button, True)
         for _ in range(hold):
             yield
-        rn.button(position, button, False)
+        if opens_window:
+            rn.queue_release(position, button)
+            for _ in range(DIALOG_OPEN_FRAMES):
+                yield
+            if rn.ed.pointer_state()[2] & BUTTON_BITS[button]:
+                raise CaptureError(f"the queued {button} release was not sent: see LogDocsCapture")
+        else:
+            rn.button(position, button, False)
         yield
     return step
 
@@ -395,6 +458,7 @@ def still(name, target="window", gizmo=False):
     over it), "viewport", Window(title), Tab(label) or WidgetAt(...). The viewport's transform gizmo is hidden for the
     still unless `gizmo`."""
     def step(rn):
+        yield from _wait_compiled(rn)
         hide = not gizmo and rn.ed.gizmo_visible()
         if hide:
             rn.ed.set_gizmo_visible(False)
@@ -403,6 +467,20 @@ def still(name, target="window", gizmo=False):
         rn.save_still(name, target)
         if hide:
             rn.ed.set_gizmo_visible(True)
+    return step
+
+
+def selection_outline(on):
+    """Off: the orange lane borders MetaRoad draws round a selected road go, for a picture of a result (the Preview
+    builds meshes of the selected actors only). They are the plugin's drawing of the selection, which only the
+    viewport's Game View (the editor's G key) leaves out: off turns Game View on -- only what a game draws, so no
+    gizmo and no schematic either -- and the engine's outline round the selected meshes off; on gives both back. On
+    again when the storyboard ends."""
+    def step(rn):
+        rn.ed.set_game_view(not on)
+        rn.ed.set_engine_selection_outline(on)
+        for _ in range(GIZMO_FRAMES):
+            yield
     return step
 
 
@@ -426,11 +504,11 @@ def describe_hit(at):
 
 
 def record(name, target="window", fps=DEFAULT_FPS):
-    """Starts capturing a frame on every tick into <out_dir>/<name>/ (target "window" or "viewport")."""
+    """Starts capturing a frame on every tick into <out_dir>/<name>/ (target "window" or "viewport"), once the editor
+    compiles nothing."""
     def step(rn):
+        yield from _wait_compiled(rn)
         rn.start_recording(name, target, fps)
-        return
-        yield
     return step
 
 
@@ -452,9 +530,13 @@ def video(recording, file, crop="panel+viewport"):
     return {"kind": "video", "source": recording, "file": file, "crop": crop}
 
 
-def picture(still_name, file, crop="panel+viewport", pointer=False):
-    """A still: no pointer is drawn unless `pointer` (a picture of a gesture under way, its button held)."""
-    return {"kind": "still", "source": still_name, "file": file, "crop": crop, "pointer": pointer}
+def picture(still_name, file, crop="panel+viewport", pointer=False, callouts=True):
+    """A still: no pointer is drawn unless `pointer` (a picture of a gesture under way, its button held); its shot's
+    callouts are drawn unless `callouts` is False."""
+    item = {"kind": "still", "source": still_name, "file": file, "crop": crop, "pointer": pointer}
+    if callouts is False:
+        item["callouts"] = False
+    return item
 
 
 # -- the runner -------------------------------------------------------------------------------------------------------
@@ -479,6 +561,9 @@ class Runner:
         self._step_index = -1
         self._current = None
         self._handle = None
+        self._in_tick = False
+        self._reentry_reported = False
+        self._restores = set()
 
     # -- life cycle --
 
@@ -504,6 +589,21 @@ class Runner:
     def _tick(self, delta_seconds):
         if self.finished:
             return
+        if self._in_tick:
+            # A modal window opened inside a step's own call runs its loop there, and the loop ticks us again.
+            if not self._reentry_reported:
+                self._reentry_reported = True
+                unreal.log_error(f"[docs_capture] storyboard '{self.name}': a window opened inside step "
+                                 f"{self._step_index} holds the editor in its loop; open a dialog with "
+                                 f"click(..., opens_window=True)")
+            return
+        self._in_tick = True
+        try:
+            self._tick_once()
+        finally:
+            self._in_tick = False
+
+    def _tick_once(self):
         try:
             self.tick_index += 1
             if self.recording is not None:
@@ -514,8 +614,9 @@ class Runner:
             unreal.log_error(f"[docs_capture] storyboard '{self.name}' failed at step {self._step_index}:\n"
                              f"{traceback.format_exc()}")
             if not self.finished:  # A failure inside _finish has already ended the session.
-                try:  # What the window showed when the storyboard failed.
-                    self.save_still("_failure", "window")
+                try:  # What the window showed when the storyboard failed (an open dialog is all Slate draws).
+                    dialog = self.ed.modal_window()
+                    self.save_still("_failure", "window" if dialog is None else Window(dialog))
                 except Exception:
                     unreal.log_error(f"[docs_capture] no failure still:\n{traceback.format_exc()}")
                 self._finish()
@@ -538,6 +639,13 @@ class Runner:
         self.finished = True
         global _active
         try:
+            dialog = self.ed.modal_window()
+            if dialog is not None:
+                # The next storyboard plays in the same editor and would start inside this dialog's loop.
+                self.ed.close_modal_window()
+                if self.error is None:
+                    self.error = CaptureError(f"the storyboard ended with the dialog '{dialog}' open; close it in a step")
+                    unreal.log_error(f"[docs_capture] storyboard '{self.name}': {self.error}")
             if self.recording is not None:
                 self.stop_recording()
             if self.error is None and self.deliver:
@@ -553,6 +661,7 @@ class Runner:
                 unreal.unregister_slate_post_tick_callback(self._handle)
                 self._handle = None
             _active = None
+            self.ed.set_engine_selection_outline(True)
             verdict = "FAILED" if self.error else "done"
             unreal.log(f"[docs_capture] storyboard '{self.name}' {verdict} after {self.tick_index} ticks")
 
@@ -577,6 +686,20 @@ class Runner:
         for i in range(1, frames + 1):
             self.pointer_to(_path_point(start, end, i / frames, ease, arc))
             yield
+
+    def restore_at_end(self, key, restore):
+        """Registers `restore` to run when the storyboard ends, once per key: the first change of a setting keeps the
+        value the host had."""
+        if key not in self._restores:
+            self._restores.add(key)
+            self.on_finish.append(restore)
+
+    def queue_release(self, position, button):
+        """A release sent at the start of the next frame (see click(opens_window=True))."""
+        self.ed.queue_button(position[0], position[1], button, False)
+        self.pointer = position
+        self.buttons.discard(button)
+        self._released_since.add(button)
 
     def button(self, position, button, down):
         self.ed.button(position[0], position[1], button, down)

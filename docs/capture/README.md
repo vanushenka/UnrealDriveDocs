@@ -19,7 +19,7 @@ Whoever captures a page writes its **storyboard** and nothing else. The rest is 
 | `py/run_boards.py` | Plays the boards one after another inside the editor, then quits it | the tooling's owner only |
 | `py/encode.py` | Crops, scales, draws the pointer, encodes mp4 / PNG (called by `capture.py encode`) | the tooling's owner only |
 | `ue/DocsCapture/` | The editor plugin: Slate-level input, captures, tab and text lookup | the tooling's owner only |
-| `model/*.mrn` | MR Network documents of the model figures; some are scenes (`t-junction`, `crossing`) | their figure's author |
+| `model/*.mrn` | MR Network documents of the model figures; any can be read as a scene (`scenes.import_model`) | their figure's author |
 
 The functions this manual names stay backward compatible. When one is missing or wrong for a picture, ask the
 tooling's owner instead of copying or patching it in a storyboard.
@@ -68,7 +68,9 @@ the machine's own notes, not here. Never start the editor any other way there.
 
 `<python>` here is any Python with `pip install -r docs/capture/requirements.txt` (Pillow, imageio-ffmpeg).
 `encode` needs no editor and no lock. It reads every `_deliver.json` of the run and writes each picture under
-`<out>/_publish/<file>`, prints each file's size, and fails a PNG over 400 KB or a video over 1.5 MB.
+`<out>/_publish/<file>`, prints each file's size, and fails a PNG of a panel or a dialog over 400 KB, a PNG that shows
+the viewport (`viewport`, `panel+viewport`, `window`) over 1.2 MB, or a video over 1.5 MB. A picture over its limit is
+not written (the message gives its size and limit); the others are, and the command exits non-zero.
 
 **Look at every picture** in `_publish` (open each PNG; for a video look at its poster and a few frames of
 the recording). Then publish into the docs at the final paths:
@@ -108,8 +110,7 @@ S = {"scene": None}            # Filled by the build step; later steps read it w
 
 def build():
     scenes.new_stage()
-    S["scene"] = scene = scenes.t_junction()
-    scene.roads["main"] = max(scene.roads.values(), key=lambda spline: spline.get_spline_length())
+    S["scene"] = scenes.t_junction()
 
 
 r.run([
@@ -117,11 +118,11 @@ r.run([
     r.call(build),
     *mr.enter(),                                        # the Meta Road mode, other panels and windows closed
     r.camera(cameras.top_of(S, margin=1.2), settle=10),
-    *mr.select_actors(S),
-    *mr.view(mr.VIEW_SCHEMATIC),
+    *mr.view(mr.VIEW_SCHEMATIC),                        # nothing selected: every lane in its zone's colour
     r.still("schematic"),                               # a window still; the crop is chosen on delivery
-    *mr.view(mr.VIEW_PREVIEW),
+    *mr.result_view(S),                                 # selected (the Preview builds their meshes), no outline
     r.still("preview"),
+    r.selection_outline(True),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "main"),                         # a click on the road's middle, checked
     *mr.open_tile(mr.EDIT_PALETTE, mr.JUNCTION_TILE),   # Edit > Junction
@@ -141,8 +142,17 @@ Rules that make a board work:
   Browser, Outliner, Details, Output Log, World Partition) and the floating Message Log, and fails if another window is
   still open. The viewport then takes the window beside the mode panel.
 - **Take every still as `r.still(name)`** (the whole window) and choose the crop in `r.picture()`: the window still
-  records the rectangles of the viewport and of every visible tab, and the crop is cut from them. Other targets
-  (`"viewport"`, `r.Tab(label)`, `r.WidgetAt(at, "SType")`) exist but a named crop of them is not supported.
+  records the rectangles of the viewport and of every visible tab, and the crop is cut from them. A still waits until
+  the editor compiles nothing (a material still compiling draws grey) and hides the viewport's transform gizmo unless
+  `r.still(name, gizmo=True)`. Other targets (`"viewport"`, `r.Tab(label)`, `r.WidgetAt(at, "SType")`) exist but a
+  named crop of them is not supported; `r.Window(title)` takes the `dialog` crop.
+- **A click that opens a dialog** (a modal window: New Level, an import window, Pick Parent Class) is
+  `r.click(at, opens_window=True)`: the dialog's own loop then runs between the steps, and the next steps capture it and
+  click its buttons (`r.click(r.Text("Cancel"))` finds the text in the dialog first). While it is open Slate draws
+  nothing but the dialog, so only `r.still(name, r.Window(title))` works (a window still fails naming the dialog), and
+  the editor's own tick stands still (no compilation, no viewport redraw): the still does not wait for compilation.
+  Close it before the board ends: a board that ends with a dialog open goes RED and the dialog is closed, so the next
+  board starts clean. A plain `click` that opens one holds the editor in the dialog's loop and logs the step.
 - **Deliver every picture** in `deliver=[...]`: `r.picture(still, file, crop)` for a still or a screenshot,
   `r.video(recording, file, crop)` for a video. `file` is the shot list's `file`, relative to `docs/source/`. A still
   shows no pointer unless `pointer=True` (a gesture caught under way). The run writes `_deliver.json` only when the
@@ -161,8 +171,11 @@ Rules that make a board work:
 | `viewport` | the level viewport | what the viewport shows |
 | `panel` | the Meta Road tab | the mode panel alone |
 | `window` | the whole window | the editor's layout |
+| `dialog` | all of a still taken as `r.still(name, r.Window(title))` | a dialog, an asset editor, an import window |
 
-`dialog` (one window of its own) is not ready (section 9).
+A window still is the main window with whatever stands over it: an open menu (drop-down, right-click) and a floating
+window are pasted in at their place, as a person sees them. A window of its own (a dialog, an asset editor, the Pick
+Parent Class window) is taken alone by its exact title with `r.Window(title)` and delivered with the `dialog` crop.
 
 ### Positions
 
@@ -180,26 +193,54 @@ top-left corner, the pixels of a window still):
 ## 5. Scenes (`scenes.py`)
 
 `new_stage()` makes a new blank level: a flat grey ground, a fixed sun, manual exposure, no vignette, no output
-dithering, the sun and the
-exposure volume far off the scene so they take no click. A scene function returns a `Scene`: `actors` (the MetaRoad
-actors), `roads` (name -> road spline), `road(name)`, `bounds(names)`, `end_location(name, high_s)`.
+dithering, the sun and the exposure volume far off the scene so they take no click. A scene function returns a `Scene`:
+`actors` (the MetaRoad actors), `roads` (name -> road spline), `road(name)`, `bounds(names)`,
+`end_location(name, high_s)`.
+
+The scenes lay their roads through the plugin's network library (`MetaRoadNetworkLibrary`), as the editor's tools lay
+them: lanes with their road zones, a 2 m sidewalk at each edge of a street, junctions MetaRoad builds. Coordinates are
+metres, x east, y north; the main road runs along x and a side road comes from the south (the bottom of the `top` view).
 
 | Scene | Is |
 |---|---|
-| `t_junction()` · `crossing()` | a built T-junction / crossing: `model/t-junction.mrn`, `model/crossing.mrn`; roads named by their document ids |
-| `import_model(name)` | any `model/<name>.mrn` read as it stands |
-| `two_roads(out_dir)` | roads A and B in line along x, 10 m apart (A's high end faces B's low end) |
-| `t_junction_open(out_dir)` · `crossing_open(out_dir)` | a main road along x and a side road from the south, its end 10 m short: a T or a crossing before it is joined |
-| `t_junction_and_feeder(out_dir)` | the open T, the main road cut into two sections, and a one-way road C west of it |
-| `slip_road_open(out_dir)` | a main road and a one-way road at 15 degrees, its end 10 m off the main road |
+| `t_junction(sidewalk=True)` | a built T: a main street of 80 m and a side street landed on it. Roads `main`, `side` |
+| `crossing(sidewalk=True)` | a built crossing: four streets of 40 m, one junction over their ends. Roads `west`, `east`, `south`, `north` |
+| `two_roads(sidewalk=True)` | streets A and B in line along x, 10 m apart (A's high end faces B's low end) |
+| `t_junction_open(sidewalk=True)` · `crossing_open(...)` | a main street and a side street from the south, its high end 10 m short of the main street's edge. Roads `main`, `side` |
+| `t_junction_and_feeder(sidewalk=True)` | the open T, the main street in two sections, and a one-way road `C` west of it |
+| `slip_road_open(sidewalk=False)` | a main street and a one-way road `slip` at 15 degrees, its end 10 m off the main street |
+| `import_model(name)` | a model document `model/<name>.mrn` read as it stands (roads named by their document ids) |
 
-A scripted scene writes an MR Network document into `out_dir` and imports it as Import > MRN does, then rebuilds the
-actors it made. Coordinates are metres, x east, y north; each scene lays its main road along x.
+Every scene function still takes an `out_dir` first argument, unused, for the boards that pass one.
 
-**A new scene** goes in a file of its own next to your storyboard (`storyboards/<section>/<page>_scenes.py`), built
-from `scenes.import_roads([(name, actor, points, sections)], document_path)` with `scenes.straight(start, end)`,
-`scenes.two_way(lanes_each_way)`, `scenes.one_way(lanes)`; or as an `.mrn` under `model/` read by
-`scenes.import_model(name)`. A scene several pages need is moved into `scenes.py` by the tooling's owner.
+**A road laid by `replace_layout` draws nothing in the Schematic until its render state is made again.** The network
+library writes the lanes without it, so the road's schematic stays the one made when the road was added, with no lanes:
+a scene without a junction showed an empty viewport, while a junction's build (an edit of the roads) made it again.
+`scenes.lay_road` hides and shows each road after its lanes, which makes it again; a board that calls
+`replace_layout` itself does the same (`road.set_visibility(False)`, `road.set_visibility(True)`).
+
+**A new scene** goes in a file of its own next to your storyboard (`storyboards/<section>/<page>_scenes.py`):
+
+```python
+from docs_capture import scenes
+
+def roundabout_approach(sidewalk=True):
+    return scenes.lay_roads([
+        ("main", [(-40.0, 0.0), (40.0, 0.0)], scenes.street(lanes_each_way=2, sidewalk=sidewalk)),
+        ("ramp", [(-30.0, -20.0), (-5.0, -6.0)], scenes.one_way_street()),
+    ], join=lambda roads, world: scenes.land_end(roads, world, "ramp", True, "main"))
+```
+
+`lay_roads([(name, points, (left, right))], join=None)` lays straight roads (a point is `(east, north)` or
+`(east, north, height)` in metres) on one new actor `Roads`, runs `join`, builds,
+selects nothing. A side is a list of lanes from the reference line outwards in the plugin's lane grammar
+(`scenes.DRIVING_LANE` = `"Driving:350"`, `scenes.SIDEWALK` = `"Sidewalk:200"`); `street(lanes_each_way, sidewalk)` and
+`one_way_street(lanes, sidewalk)` make the usual ones; `lay_road(owner, points, sides, sections=[(start m, left, right)])`
+gives a road sections. `land_end(roads, world, road, high_s, on)` lands an end on a road (the end drag's slip road / T /
+crossing); `make_junction(roads, world, [(road, high_s), ...])` builds one junction over ends. A library call that
+refuses fails the board with its verdict. A scene several pages need is moved into `scenes.py` by the tooling's owner.
+The document-based helpers of the first scenes (`import_roads`, `two_way`, `one_way`) still work; their lanes carry no
+sidewalk.
 
 ## 6. Cameras (`cameras.py`)
 
@@ -215,7 +256,8 @@ Use them as `r.camera(cameras.top_of(S), settle=10)`: the camera is computed whe
 
 | Steps | Do |
 |---|---|
-| `*mr.enter()` | the mode on, other tabs and windows closed (section 4) |
+| `*mr.enter()` | the mode on as a user first meets it (Draw Boundaries off, its default), other tabs and windows closed (section 4) |
+| `mr.draw_boundaries(shown)` | the Visibility panel's Draw Boundaries: the thin blue contours over the Preview's meshes; the host's own setting comes back when the storyboard ends |
 | `*mr.open_tile(palette, tile)` | a palette (`Create`, `Edit`, `I/O`, `Misc`), then a tile by its label (`Spline`, `Section`, `Offset`, `Width`, `Junction`, `Attribute`, `Preset` under Edit; `Spline`, `Junction`, `Sidewalk`, `Bake` ... under Create): its sub-panel opens |
 | `*mr.open_spline_mode()` | Edit > Spline |
 | `*mr.view(mr.VIEW_SCHEMATIC)` · `*mr.view(mr.VIEW_PREVIEW)` | the View row |
@@ -223,6 +265,7 @@ Use them as `r.camera(cameras.top_of(S), settle=10)`: the camera is computed whe
 | `*mr.click_end(S, name, high_s)` | a click on a road's end point (Spline sub-mode on, the road selected), checked |
 | `*mr.select_end(S, name, high_s)` | the two above with Edit > Spline between |
 | `*mr.select_actors(S)` | every actor of the scene selected, as the Outliner selects them |
+| `*mr.result_view(S)` | a picture of a RESULT: the scene's actors selected (the Preview builds their meshes), the Preview view, the selection outline off; `r.selection_outline(True)` after the still |
 | `mr.selection()` · `mr.junction_count(S)` | for checks: the selection's addresses (`r:<road>`, `r:<road>/P#<point>`), the junction records of the scene |
 
 Any other control of the panel is reached by its label: `r.click(r.Text("Find Junctions", tab=mr.PANEL_TAB))`.
@@ -249,17 +292,20 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
 |---|---|
 | `window(w=1600, h=900)` | the main window's outer size; fails when the screen cannot hold it |
 | `camera(location, rotation, settle)` | the level viewport camera; or `camera(fn)` with `fn()` returning `(location, rotation)` |
-| `mode(mode_id)` · `close_tabs(*labels)` · `only_main_window()` | an editor mode; close docked tabs; fail if another normal window is open |
+| `mode(mode_id)` · `leave_mode(mode_id)` · `close_tabs(*labels)` · `only_main_window()` | an editor mode on / off; close docked tabs; fail if another normal window is open |
+| `open_tab(tab_id)` | open a tab by its id as the Window menu does: `LevelEditorSceneOutliner`, `LevelEditorSelectionDetails`, `ProjectSettings`, `OutputLog` |
+| `compiled()` · `gizmo(visible)` | wait until no asset compiles (`still` and `record` do); show or hide the transform gizmo from here on |
+| `selection_outline(on)` | off: the orange lane borders MetaRoad draws round a selected road go. Only the viewport's Game View (the editor's G key) leaves them out, so off is Game View: only what a game draws, no gizmo and no schematic either; on leaves it. On again when the storyboard ends |
 | `call(fn, *args)` · `wait(frames)` · `log(text)` | |
 | `check(predicate, message)` · `when(predicate, step)` · `text_visible(text, tab)` | |
 | `jump(at)` · `move(to, frames, ease, arc)` | put the pointer / glide it (`ease` `in_out`, `linear`, `in`, `out`; `arc` in pixels) |
-| `press(button, at)` · `release(button, at)` · `click(at, button, hold)` · `drag(frm, to, frames)` | buttons `left`, `right`, `middle` |
+| `press(button, at)` · `release(button, at)` · `click(at, button, hold, opens_window=False)` · `drag(frm, to, frames)` | buttons `left`, `right`, `middle`; `opens_window` for a click that opens a dialog (section 4) |
 | `wheel(delta, at)` | wheel notches, positive up |
 | `key_down(name)` · `key_up(name)` · `tap(name)` | Unreal key names: `SpaceBar`, `LeftShift`, `LeftControl`, `LeftAlt`, `Escape`, `Enter`, `W` ... Keys go to the focused widget |
 | `focus_viewport()` · `type_text(text)` | keyboard focus to the viewport; characters into the focused text box |
-| `still(name, target="window")` · `record(name, target)` · `stop()` | captures |
-| `describe(at)` | logs the widgets under a position with their Slate types |
-| `picture(still, file, crop, pointer=False)` · `video(recording, file, crop)` | deliverables |
+| `still(name, target="window", gizmo=False)` · `record(name, target)` · `stop()` | captures; `target` also `r.Window(title)` |
+| `describe(at)` · `describe_hit(at)` | log the widgets under a position with their Slate types · the viewport's hit proxy there (a gizmo arrow names its axis) |
+| `picture(still, file, crop, pointer=False, callouts=True)` · `video(recording, file, crop)` | deliverables |
 
 `run(steps, out_dir, name, on_finish=None, deliver=None)` starts a storyboard; the editor's tick plays it.
 
@@ -282,28 +328,43 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
   own props far away).
 - **Timing.** One step a frame or less; a still taken in the same frame as the click that changed the panel may show the
   old panel: wait 5-10 frames (the `mr.` helpers do). The Preview view gets 30 frames to build its meshes.
+- **Schematic draws every road, coloured unless selected.** The Schematic view draws all roads in their zones' colours
+  (driving lanes blue, sidewalks green, the reference line pink). The roads of a SELECTED actor draw grey with an
+  orange outline: the selection's look, not a fault. For "lanes drawn, nothing selected" take the still right after the
+  scene (the scenes select nothing) or after a click on empty ground. The Preview view builds meshes for the selected
+  actors only, and over them come the orange selection drawings: the thick lane borders of a selected road (the plugin's
+  component visualizer; the engine's `ShowFlag.SelectionOutline` does not remove them, only Game View does) and the
+  selection outline. The thin blue contours are Draw Boundaries (a Visibility setting, off by default; `mr.enter()`
+  turns it off). For a picture of
+  a result, `*mr.result_view(S)` selects the actors, shows the Preview and turns the outline off
+  (`r.selection_outline`).
 - **Tooltips** appear when the pointer rests on a control, as for a person: move the pointer away before a still if a
   tooltip would cover what the picture shows.
+- **Dragging with the move gizmo** works under any camera, `top` included: `mr.GizmoDrag` grabs an arrow and carries
+  the end. The viewport picks the dragged axis from what lies under the pointer when the button goes down, and it
+  learns that from the cursor query Windows sends on every real mouse move; the helper makes the same query after each
+  pointer move, so the axis under the faux pointer is the one dragged. A drag needs the gizmo shown: after
+  `r.selection_outline(False)` it is hidden until `r.selection_outline(True)` (Game View), and `GizmoDrag` fails loudly
+  when it is hidden.
 - **Not ready -- do not try yet:**
-  - dragging a road end (or any actor) with the move gizmo under the `top` camera: the drag moves nothing when the camera
-    looks straight down (it works at a camera pitch of -80 degrees or less steep); the gesture videos of
-    `junctions/ConnectByDragging` wait for this fix;
-  - right-click menus and drop-down menus: they open in a menu window of their own, which a window still does not
-    capture;
-  - dialogs and other windows of their own (the `dialog` crop); native OS dialogs (file pickers) are never capturable;
+  - native OS dialogs (file pickers, the Windows save box): not Slate windows, never capturable; script the path
+    instead;
   - callouts on a video, or on a still of a tab or a widget: not drawn; callouts on a window or viewport still are
     ready (section 11);
   - typing into a text field: `type_text` exists, no picture has used it yet;
-- **PNG size.** A `viewport` still of the demo stage comes out at about 330 KB of the 400 allowed (the lit ground is a
-  soft gradient; the stage turns off the vignette and the output dithering that made it 470 KB). A `window` crop of a
-  busy viewport may pass 400 KB: `encode` fails it; report it rather than shrinking the picture by hand.
+- **PNG size.** A PNG that shows the viewport may be up to 1.2 MB, a PNG of a panel or a dialog up to 400 KB; the
+  colour stays true (no palette, no dithering, no JPEG). A `viewport` still of the demo stage comes out at about 330 KB
+  (the lit ground is a soft gradient; the stage turns off the vignette and the output dithering that made it 470 KB);
+  the Preview of textured surfaces at 420-1000 KB. A picture over its limit is not published: report it rather than
+  shrinking the picture by hand.
 
 ## 10. The plugin and the host
 
 The host's `.uproject` points at `ue/` (`"AdditionalPluginDirectories"`) and enables `DocsCapture`; its build is the
 tooling owner's. The plugin's session (`BeginSession`, run by the runner) gives Slate's cursor user a faux cursor, so
 the hardware pointer never moves; tells Slate the application is active, because a viewport takes mouse capture only
-then; swallows real mouse events that reach the editor window; switches off "Use Less CPU when in Background"; and holds
+then; swallows real mouse events that reach the editor window (an injected event is let through one at a time, so a
+dialog's loop opened by a click still takes the next injected steps); switches off "Use Less CPU when in Background"; and holds
 the viewport realtime. Pointer events carry the position and its delta from the last injected one, so a viewport that
 holds mouse capture turns them into the same mouse axis input a hand gives. `DocsCapture.EndSession` in the editor's
 console gives the real mouse back if a run is stopped by hand.

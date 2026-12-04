@@ -1,0 +1,159 @@
+"""Steps the Profiles storyboards share: a shipped profile opened in its asset editor, a window of its own, found by its
+title, taken alone (the `dialog` crop) and closed again unsaved; the Content Browser opened and its right-click menu.
+
+An asset editor's window takes the asset's own title, known once it is open: AssetEditor.window is the still's target,
+its title filled by the open step. Nothing is saved: an editor is closed through the asset editor subsystem, which asks
+nothing of an asset it did not change.
+"""
+
+import json
+import os
+import re
+
+import unreal
+
+from docs_capture import metaroad as mr
+from docs_capture import runner as r
+from docs_capture import scenes
+from docs_capture.ue import CaptureError
+
+PROFILES = "/MetaRoad/MetaRoad/Profiles"
+OPEN_FRAMES = 60          # an asset editor builds its tabs and its preview viewport
+CLOSE_FRAMES = 10
+MENU_FRAMES = 15
+CONTENT_BROWSER_TAB = "ContentBrowserTab1"
+CONTENT_BROWSER_LABEL = "Content Browser"
+# An empty spot of the Content Browser's asset view: right of its folder tree, below its toolbar, left enough that the
+# menu and its submenu open inside the window (fractions of the tab).
+EMPTY_SPOT = (0.45, 0.6)
+_TITLE = re.compile(r"^'(.*)' at \(")
+_WIDGET_LINE = re.compile(r"^\d+ (\S+) tag=\S* rect=\(([-\d.]+), ([-\d.]+), ([-\d.]+) x ([-\d.]+)\)")
+
+
+def window_titles(rn):
+    """The titles of the normal windows standing beside the main one."""
+    return [m.group(1) for m in (_TITLE.match(line) for line in rn.ed.other_windows()) if m]
+
+
+def _subsystem():
+    return unreal.get_editor_subsystem(unreal.AssetEditorSubsystem)
+
+
+class AssetEditor:
+    """A shipped profile's asset editor: open() and close() are steps, `window` the target of its still."""
+
+    def __init__(self, path):
+        self.path = path
+        self.window = r.Window(None)
+
+    def asset(self):
+        found = unreal.load_asset(self.path)
+        if found is None:
+            raise CaptureError(f"no asset {self.path}")
+        return found
+
+    def open(self):
+        """The editor opened as a double-click opens it; its window found as the one window that was not there."""
+        def step(rn):
+            before = set(window_titles(rn))
+            if not _subsystem().open_editor_for_assets([self.asset()]):
+                raise CaptureError(f"no editor opened for {self.path}")
+            for _ in range(OPEN_FRAMES):
+                yield
+            new = [title for title in window_titles(rn) if title not in before]
+            unreal.log(f"[docs_capture] windows after opening {self.path}: {rn.ed.other_windows()}")
+            if len(new) != 1:
+                raise CaptureError(f"opening {self.path} made {len(new)} new windows: {rn.ed.other_windows()}")
+            self.window.title = new[0]
+        return step
+
+    def close(self):
+        def step(rn):
+            _subsystem().close_all_editors_for_asset(self.asset())
+            for _ in range(CLOSE_FRAMES):
+                yield
+            if self.window.title in window_titles(rn):
+                raise CaptureError(f"the editor of {self.path} did not close")
+        return step
+
+    def rect(self, rn, still):
+        """(x, y, w, h) of the editor's window in window pixels, as its still recorded it."""
+        with open(os.path.join(rn.out_dir, still + ".json"), encoding="utf-8") as handle:
+            return json.load(handle)["window_rect"]
+
+
+def editor_still(editor, still):
+    """The editor's window alone, the pointer away from it."""
+    return [r.jump((0, 0)), r.wait(5), r.still(still, editor.window)]
+
+
+def widget_at(rn, x, y, widget_type):
+    """(x, y, w, h) of the first widget of a Slate type under a window pixel."""
+    for line in rn.ed.describe_widgets_at(x, y).splitlines():
+        found = _WIDGET_LINE.match(line.strip())
+        if found and found.group(1) == widget_type:
+            return tuple(float(v) for v in found.groups()[1:])
+    raise CaptureError(f"no {widget_type} at ({x:.0f}, {y:.0f})")
+
+
+# -- the Content Browser ---------------------------------------------------------------------------------------------------
+
+def _content_browser_rect(rn):
+    labels = [label for label in rn.ed.visible_tabs() if label.startswith(CONTENT_BROWSER_LABEL)]
+    if len(labels) != 1:
+        raise CaptureError(f"{len(labels)} Content Browser tabs visible: {rn.ed.visible_tabs()}")
+    return rn.ed.tab_rect(labels[0])
+
+
+def open_content_browser():
+    """An empty level (nothing of an earlier board behind the menu), the Content Browser docked again (the boards close
+    it), its path logged."""
+    def log_path():
+        unreal.log(f"[docs_capture] the Content Browser shows "
+                   f"{unreal.EditorUtilityLibrary.get_current_content_browser_path()}")
+    return [r.call(scenes.new_stage), *mr.enter(), *mr.open_spline_mode(), r.open_tab(CONTENT_BROWSER_TAB), r.wait(20),
+            r.call(log_path)]
+
+
+def empty_spot(rn):
+    x, y, w, h = _content_browser_rect(rn)
+    return (x + w * EMPTY_SPOT[0], y + h * EMPTY_SPOT[1])
+
+
+def into_submenu(category, entry):
+    """A position in the open submenu level with its category: the pointer goes across before it goes down, so it
+    never rests on a neighbouring category."""
+    def position(rn):
+        x, _ = r.resolve(r.Text(entry), rn)
+        _, y = r.resolve(r.Text(category), rn)
+        return (x, y)
+    return position
+
+
+def open_meta_road_menu(category):
+    """A right-click on an empty spot of the Content Browser, the pointer resting on the menu's category: its submenu
+    opens."""
+    return [
+        r.click(empty_spot, button="right"),
+        r.wait(MENU_FRAMES),
+        r.move(r.Text(category), frames=10),
+        r.wait(MENU_FRAMES),
+    ]
+
+
+# -- a board of one asset editor -----------------------------------------------------------------------------------------
+
+EDITOR_STILL = "editor"
+
+
+def editor_board(name, out_dir, path, file, in_editor=None, callouts=None):
+    """The board of one shipped profile's editor: open it, `in_editor(editor)` steps (expand, click), its window
+    alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop."""
+    from docs_capture import callouts as co
+    editor = AssetEditor(path)
+    steps = [r.window(), *mr.enter(), editor.open(), *(in_editor(editor) if in_editor else []),
+             *editor_still(editor, EDITOR_STILL)]
+    if callouts:
+        steps.append(co.mark(EDITOR_STILL, *callouts(editor)))
+    steps.append(editor.close())
+    r.run(steps, out_dir=out_dir, name=name, deliver=[r.picture(EDITOR_STILL, file, crop="dialog")])

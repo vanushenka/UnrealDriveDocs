@@ -30,9 +30,29 @@ VIDEO_WIDTH = 1280
 VIDEO_FPS = 30
 STILL_SECONDS = 1           # The first and the last second stand still.
 MAX_VIDEO_SECONDS = 8
-MAX_VIDEO_BYTES = 1_500_000
-MAX_PNG_BYTES = 400_000
+# encode.py's exit code for a picture over its size limit (the limits are encode.py's): nothing of it was written.
+OVERSIZE_EXIT = 3
 DIALOG_CROP = "dialog"
+# Seconds an editor's process may take to let go of the host's binaries after it exits.
+HELPER_RELEASE_SECONDS = 60
+
+
+def wait_helper_released(project):
+    """Waits until no process has the host's DocsCapture binary loaded (a loaded DLL cannot be opened for writing), so
+    a build that follows this run can link it. True when released, or when the host has no such binary."""
+    dll = os.path.join(os.path.dirname(os.path.abspath(project)), "Plugins", "DocsCapture", "Binaries", "Win64",
+                       "UnrealEditor-DocsCapture.dll")
+    if not os.path.isfile(dll):
+        return True
+    deadline = time.time() + HELPER_RELEASE_SECONDS
+    while True:
+        try:
+            with open(dll, "r+b"):
+                return True
+        except PermissionError:
+            if time.time() > deadline:
+                return False
+            time.sleep(1)
 
 
 def run(args):
@@ -66,9 +86,16 @@ def run(args):
         code = process.wait(timeout=args.timeout)
     except subprocess.TimeoutExpired:
         process.kill()
+        process.wait()
         print(f"capture: the editor was killed after {args.timeout:.0f} s")
+        wait_helper_released(project)
         return 2
     print(f"capture: editor exit {code}, {time.time() - started:.0f} s")
+    released = wait_helper_released(project)
+    if not released:
+        print(f"capture: the host's DocsCapture binary is still loaded {HELPER_RELEASE_SECONDS} s after the editor "
+              f"exited: an editor process of this host is still alive")
+        return 3
     if not os.path.exists(os.path.join(out, "_done")):
         print("capture: the boards did not finish (no _done marker); see editor.log")
         return 1
@@ -102,28 +129,29 @@ def encode(args):
                         failures.append(f"{item['file']}: crop 'dialog' needs a still of a window by its title")
                         continue
                 crop = "window"
-            common = ["--crop", crop, "--width", str(VIDEO_WIDTH)]
+            common = ["--crop", crop, "--width", str(VIDEO_WIDTH), "--limit-for", item["crop"]]
             if item["kind"] == "video":
                 poster = os.path.splitext(target)[0] + ".png"
                 command = [sys.executable, ENCODE, source, "--out", target, "--poster", poster, "--fps", str(VIDEO_FPS),
                            "--hold-start", str(STILL_SECONDS * VIDEO_FPS), "--hold-end", str(STILL_SECONDS * VIDEO_FPS),
                            "--max-seconds", str(MAX_VIDEO_SECONDS)] + common
-                checks = [(target, MAX_VIDEO_BYTES), (poster, MAX_PNG_BYTES)]
+                checks = [target, poster]
             else:
                 command = [sys.executable, ENCODE, "--still", source + ".png", "--out", target] + common
                 if not item.get("pointer"):
                     command.append("--no-pointer")
-                checks = [(target, MAX_PNG_BYTES)]
+                if item.get("callouts") is False:
+                    command.append("--no-callouts")
+                checks = [target]
             done = subprocess.run(command, stdout=subprocess.DEVNULL)
+            if done.returncode == OVERSIZE_EXIT:
+                failures.append(f"{item['file']}: over its size limit (its size and limit above), not written")
+                continue
             if done.returncode != 0:
                 failures.append(f"{item['file']}: encode.py exit {done.returncode}")
                 continue
-            for path, limit in checks:
-                size = os.path.getsize(path)
-                note = "" if size <= limit else f"  OVER {limit // 1000} KB"
-                print(f"  {os.path.relpath(path, publish)}  {size // 1000} KB{note}")
-                if size > limit:
-                    failures.append(f"{os.path.relpath(path, publish)} is {size // 1000} KB, over {limit // 1000} KB")
+            for path in checks:
+                print(f"  {os.path.relpath(path, publish)}  {os.path.getsize(path) // 1000} KB")
     for failure in failures:
         print("FAILED " + failure)
     return 1 if failures else 0
