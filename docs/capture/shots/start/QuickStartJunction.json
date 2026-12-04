@@ -1,0 +1,80 @@
+[
+  {
+    "file": "img/start/quick-start-junction-list.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "crop": "panel",
+    "shows": "The Junction mode panel: the View row with Select, and the Junction List with the T-junction's row.",
+    "steps": ["Click the road the side road joins", "Click Edit > Junction"],
+    "callouts": ["View: Select", "Junction List", "The T-junction's row"],
+    "ru": "Панель режима Junction: строка View с выбранным Select и список Junction List со строкой Т-образного перекрёстка. Только панель."
+  },
+  {
+    "file": "img/start/quick-start-junction-selected.png",
+    "kind": "still",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The selected T-junction: its orange outline and white lane arrows in the viewport, its card in the panel.",
+    "steps": ["Click the road the side road joins", "Click Edit > Junction", "Click the junction's outline"],
+    "callouts": ["The outline", "A lane arrow", "The card"],
+    "ru": "Выбранный Т-образный перекрёсток: оранжевый контур и белые стрелки полос во вьюпорте, карточка перекрёстка в панели. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-junction-arrow.mp4",
+    "kind": "video",
+    "scene": "t-junction, the junction selected in Junction mode",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The side road's lane arrow is clicked and Left unticked in the Traffic Direction menu; the left turn goes and the arrow turns yellow.",
+    "steps": ["Click the arrow on the side road's lane", "Untick Left in Traffic Direction", "Click outside the menu"],
+    "ru": "Щелчок по стрелке полосы боковой дороги, в меню Traffic Direction снимается Left: левый поворот исчезает, стрелка становится жёлтой. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-junction-control.png",
+    "kind": "screenshot",
+    "scene": "t-junction, the junction selected in Junction mode",
+    "crop": "panel",
+    "shows": "The junction's card with the Stop sign picked in the Traffic Control row.",
+    "steps": ["Click the Stop sign in the Traffic Control row"],
+    "callouts": ["Traffic Control: Stop"],
+    "ru": "Карточка перекрёстка: в строке Traffic Control выбран знак Stop, под названием строки написано Stop. Только панель."
+  },
+  {
+    "file": "img/start/quick-start-junction-stubs.png",
+    "kind": "still",
+    "scene": "t-junction, the junction selected in Junction mode",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The T-junction rebuilt with shorter stubs, the Shape Options group open on the card.",
+    "steps": ["Open Shape Options on the card", "Set Stub Length (cm) to 300"],
+    "callouts": ["Stub Length (cm)"],
+    "ru": "Перекрёсток перестроен с короткими заглушками (Stub Length 300); на карточке раскрыта группа Shape Options, поле Stub Length (cm) выделено. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-junction-corners.png",
+    "kind": "still",
+    "scene": "t-junction, the Junction tool opened by Change Arms...",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The Junction tool on the T-junction: Corners set to Own with Own Corner Kerb 1000 in the panel, wide round corners in the preview.",
+    "steps": ["Click Change Arms... on the card", "Set Corners to Own", "Set Own Corner Kerb (cm) to 1000"],
+    "callouts": ["Corners", "Own Corner Kerb (cm)"],
+    "ru": "Инструмент Junction на перекрёстке: в панели Corners = Own, Own Corner Kerb (cm) = 1000; в превью широкие скруглённые углы. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-junction-result.png",
+    "kind": "still",
+    "scene": "t-junction after the edits of this page: Left closed on the side road, Stop, stubs 300 cm, own corners 1000 cm",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The edited T-junction in the Preview view from three-quarter view: wide round corners and no left turn out of the third road.",
+    "steps": ["Click Accept", "Ctrl+click every MetaRoad actor in the Outliner", "Click Preview"],
+    "ru": "Отредактированный Т-образный перекрёсток в виде Preview: широкие скруглённые углы, нет левого поворота с боковой дороги. Камера три четверти, только вьюпорт."
+  }
+]

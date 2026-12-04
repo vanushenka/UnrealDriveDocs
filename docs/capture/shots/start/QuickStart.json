@@ -1,0 +1,81 @@
+[
+  {
+    "file": "img/start/quick-start-mode-list.png",
+    "kind": "screenshot",
+    "scene": "flat ground, no roads",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "window",
+    "shows": "The level editor's mode list open, Meta Road picked, and the mode panel on the left with the Create palette.",
+    "steps": ["Open the level editor's mode list", "Hover Meta Road"],
+    "callouts": ["The mode list", "Meta Road", "The Create palette"],
+    "ru": "Окно редактора целиком: открыт список режимов редактора, выделен Meta Road; слева уже видна панель режима с палитрой Create. Пустая плоская земля."
+  },
+  {
+    "file": "img/start/quick-start-draw.mp4",
+    "kind": "video",
+    "scene": "flat ground, no roads",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road drawn with four clicks after the Spline tile of the Create palette is clicked.",
+    "steps": ["Click Create > Spline", "Click a first point", "Click a second point", "Click a third point", "Click a fourth point"],
+    "ru": "Щелчок по плитке Spline в палитре Create, затем четыре щелчка в вьюпорте рисуют дорогу. Вид сверху, схема, панель режима слева."
+  },
+  {
+    "file": "img/start/quick-start-accept.png",
+    "kind": "still",
+    "scene": "flat ground, a road of four points being drawn",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A drawn road with its lanes in the Schematic view, selected, and the Create New Actor button in the bar at the bottom of the viewport.",
+    "steps": ["Click Create > Spline", "Click four points", "Hover Create New Actor"],
+    "callouts": ["Create New Actor"],
+    "ru": "Нарисованная дорога из четырёх точек со своими полосами на схеме; внизу вьюпорта панель с кнопкой Create New Actor (выделена рамкой). Вид сверху."
+  },
+  {
+    "file": "img/start/quick-start-preview.png",
+    "kind": "still",
+    "scene": "straight-road",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "panel+viewport",
+    "shows": "The same road in the Preview view, its road mesh built.",
+    "steps": ["Select the road", "Click Preview at the top of the mode panel"],
+    "callouts": ["Schematic / Preview"],
+    "ru": "Та же дорога в виде Preview: построенный меш дороги. Камера три четверти, переключатель Schematic / Preview вверху панели выделен."
+  },
+  {
+    "file": "img/start/quick-start-add-lane.mp4",
+    "kind": "video",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "In Section mode a driving lane is clicked, then right-click > Add Lane to Right adds a copy of it beside it.",
+    "steps": ["Click Edit > Section", "Click a driving lane", "Right-click it", "Choose Add Lane to Right"],
+    "ru": "Режим Section: щелчок по полосе движения, правый щелчок, пункт Add Lane to Right — рядом появляется копия полосы. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-bake.png",
+    "kind": "screenshot",
+    "scene": "straight-road",
+    "crop": "panel",
+    "shows": "The Bake panel in the Create palette with its Bake Selected, Bake All, Clear Selected and Clear All buttons.",
+    "steps": ["Select the road", "Click Create > Bake"],
+    "callouts": ["Bake Selected"],
+    "ru": "Панель режима: открыта плитка Bake палитры Create, видны кнопки Bake Selected, Bake All, Clear Selected, Clear All; Bake Selected выделена."
+  },
+  {
+    "file": "img/start/quick-start-result.png",
+    "kind": "still",
+    "scene": "straight-road, baked, the Meta Road mode off",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The baked road in the level from three-quarter view, the Meta Road mode off.",
+    "steps": ["Select the road", "Click Create > Bake > Bake Selected", "Leave the Meta Road mode"],
+    "ru": "Запечённая дорога (актор _Gen) в уровне, режим Meta Road выключен. Камера три четверти, только вьюпорт."
+  }
+]

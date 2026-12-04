@@ -1,0 +1,58 @@
+[
+  {
+    "file": "img/start/quick-start-connect-second-road.png",
+    "kind": "still",
+    "scene": "straight-road and a second road starting about 5 m past its end, in two actors",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Two roads in the Schematic view, the second starting a few metres from the first road's end.",
+    "steps": ["Click Create > Spline", "Click a first point about 5 m from the road's end", "Click two more points leading away", "Click Create New Actor"],
+    "ru": "Две дороги на схеме: вторая начинается в нескольких метрах от конца первой. Вид сверху, панель слева."
+  },
+  {
+    "file": "img/start/quick-start-connect-ends.mp4",
+    "kind": "video",
+    "scene": "the two roads of quick-start-connect-second-road.png",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The second road's end is dragged onto the first road's end; the bar across that end turns green and the roads join on release.",
+    "steps": ["Click Edit > Spline", "Click the second road's point nearest the first road", "Drag the gizmo onto the first road's end", "Release"],
+    "ru": "Конец второй дороги тянут гизмо на конец первой: полоска поперёк конца становится зелёной, при отпускании дороги соединяются. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-connect-t.mp4",
+    "kind": "video",
+    "scene": "the two joined roads and a third road, in its own actor, ending about 5 m short of one road's side, away from its ends and the joint",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "With Space held the third road's end is dragged onto the middle of a road; the hint reads T-junction, the outline is green, and the Junction tool opens on release.",
+    "steps": ["Click Edit > Spline", "Click the third road's last point", "Hold Space", "Drag the gizmo onto the middle of the road", "Release the mouse, then Space"],
+    "ru": "С зажатым Space конец третьей дороги тянут на середину дороги: подсказка внизу пишет T-junction, контур перекрёстка зелёный; при отпускании открывается инструмент Junction. Клавиша Space показана в левом нижнем углу. Вид сверху, схема."
+  },
+  {
+    "file": "img/start/quick-start-connect-accept.png",
+    "kind": "still",
+    "scene": "t-junction, right after the drag, the Junction tool open",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The Junction tool over the new T-junction: its turn roads previewed and the Accept and Cancel bar at the bottom of the viewport.",
+    "steps": ["Drag the third road's end onto the road with Space held", "Release"],
+    "callouts": ["Accept"],
+    "ru": "Инструмент Junction над новым Т-образным перекрёстком сразу после перетаскивания: в превью видны дороги поворотов, внизу вьюпорта панель Accept / Cancel, Accept выделена. Вид сверху."
+  },
+  {
+    "file": "img/start/quick-start-connect-result.png",
+    "kind": "still",
+    "scene": "two roads joined end to end and a third road meeting one of them at a built T-junction",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Three roads in the Preview view from three-quarter view: two joined end to end and a third meeting one of them at a built T-junction.",
+    "steps": ["Ctrl+click every MetaRoad actor in the Outliner", "Click Preview"],
+    "ru": "Три дороги в виде Preview: две соединены концами, третья примыкает к одной из них Т-образным перекрёстком. Камера три четверти, только вьюпорт."
+  }
+]

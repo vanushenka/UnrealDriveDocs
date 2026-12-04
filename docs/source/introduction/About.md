@@ -42,5 +42,5 @@ read road data or build roads while it runs.
 ## See also
 
 - [Installation](/introduction/Installation.md)
-- [Quick Start: Create a Road](/getting-started/QuickStart.md)
+- [Quick Start: Your First Road](/getting-started/QuickStart.md)
 - [The MetaRoad Workflow](/concepts/Workflow.md)

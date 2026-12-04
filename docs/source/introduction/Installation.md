@@ -52,6 +52,6 @@ The samples are in the plugin's content, folder `MetaRoad/Samples`. In the Conte
 
 ## Next steps
 
-- [Quick Start: Create a Road](/getting-started/QuickStart.md)
+- [Quick Start: Your First Road](/getting-started/QuickStart.md)
 - [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)
 - [Pro vs Free](/introduction/ProVsFree.md)
