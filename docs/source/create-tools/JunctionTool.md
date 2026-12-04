@@ -63,7 +63,7 @@ The last column names the same setting on the junction's card in [Edit a Junctio
 
 ## Corners
 
-![One corner of a junction three times from above: At the Kerb, Round the Pavement, Own](/img/junctions/junction-tool-corners.svg)
+![The same crossing three times from above: At the Kerb, Round the Pavement, Own](/img/junctions/junction-tool-corners.svg)
 
 | Corners | The curb turns with |
 |---|---|

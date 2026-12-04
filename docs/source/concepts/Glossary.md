@@ -50,8 +50,6 @@ Joint
 Junction
 : Any place where roads meet: a joint, a slip road, a T-junction, a crossing, an interchange. [Junctions](/concepts/Junctions.md)
 
-<!-- ![A joint, a slip road, a T-junction and a crossing side by side, seen from above](/img/glossary/junction-shapes.png) -->
-
 Junction mode
 : The **Junction** tile of the **Edit** palette: see and change the junctions of the selected actor. [Edit a Junction](/editing/JunctionMode.md)
 
@@ -75,8 +73,6 @@ Lane arrow
 
 Lane index
 : A lane's number, counted from the center lane out: 1, 2 on the right, -1, -2 on the left. [Roads](/concepts/RoadModel.md)
-
-<!-- ![A road's lanes numbered from the reference line out: 1 and 2 on the right, -1 and -2 on the left](/img/glossary/lane-index-numbering.png) -->
 
 Lane pair
 : A link you set by hand from one lane into another, for example a U-turn. **Set a pair...** [Edit a Junction](/editing/JunctionMode.md)
@@ -105,8 +101,6 @@ Offset
 One-sided T
 : A road joining one side of another; only that side's lanes are cut. [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
 
-<!-- ![A one-sided T and a T-junction from above: one side of the road cut, and both sides cut](/img/glossary/one-sided-t-and-t-junction.png) -->
-
 OpenDRIVE {{pro}}
 : The road-network file format of driving simulators. Its tiles are **XODR**. [OpenDRIVE Import and Export](/integrations/OpenDrive.md)
 
@@ -121,8 +115,6 @@ Palette
 
 Reference line
 : A road's own curve, drawn pink; lanes and distances are measured from it. [Roads](/concepts/RoadModel.md)
-
-<!-- ![A road's pink reference line with the S axis along it and the R axis across it](/img/glossary/reference-line-s-r.png) -->
 
 Road
 : A curve with lanes on it: what you draw and edit. Its tile is **Spline**. [Roads](/concepts/RoadModel.md)
@@ -144,8 +136,6 @@ Schematic and Preview
 
 Seam
 : The line across the lanes where a junction meets one of its roads. [Junctions](/concepts/Junctions.md)
-
-<!-- ![A T-junction from above with its three seams drawn as lines across the lanes](/img/glossary/seams-of-a-t-junction.png) -->
 
 Segment
 : One of the equal stretches a Generate attribute cuts a lane into; each gets one piece. [Generate Attributes](/attributes/GenerateAttributes.md)

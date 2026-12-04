@@ -37,6 +37,7 @@ Palette -- the editor's own colours, so a figure and a screenshot agree:
 | Thing | Colour |
 |---|---|
 | Driving lane | `#7fb2e8` |
+| Parking lane | `#b4c3d3` |
 | Sidewalk | `#8cc79a` |
 | Reference line | `#e8559a` |
 | Lane line | white, dashed |
@@ -55,6 +56,7 @@ roads blue `#e3eefc`, junctions green `#e4f6e8`, details violet `#f3edfb`, deriv
 
 - **One editor:** UE 5.8, the default dark theme, application scale 1.0, the window at a fixed size, the mode panel docked
   left at a fixed width, no other panels in a crop unless the picture is about them.
+- **Window:** 1600 x 900 pixels at application scale 1.0 (the editor started with `-nohighdpi`), whatever the display.
 - **One demo scene,** built by script each run (nothing is saved): flat neutral ground, a fixed sun, no fog, fixed exposure.
   Scenes are small and named: `straight-road`, `two-roads`, `t-junction`, `crossing`, `interchange`.
 - **Two cameras:** `top` (straight down, the main road horizontal) for the schematic and for anything about data;

@@ -13,8 +13,8 @@
   {
     "file": "img/junctions/junction-tool-corners.svg",
     "kind": "model",
-    "scene": "one corner of a T-junction, each side with a parking lane, a driving lane and a wide sidewalk",
-    "shows": "One corner of a junction three times from above: At the Kerb, the curb turning with the lanes up to the driving lane and the sidewalk keeping its width outside; Round the Pavement, the sidewalk turning at its full width with a rounder curb; Own, the curb turning with one radius set by hand.",
-    "ru": "Один угол перекрёстка трижды, вид сверху, подписи At the Kerb, Round the Pavement, Own. At the Kerb: бордюр поворачивает по полосам до ездовой, широкий тротуар сохраняет ширину снаружи. Round the Pavement: тротуар поворачивает во всю ширину, бордюр круглее. Own: бордюр поворачивает с радиусом, заданным вручную (Own Corner Kerb)."
+    "scene": "a crossing of four roads, each with a parking lane, a driving lane and a wide sidewalk",
+    "shows": "The same crossing three times from above: At the Kerb, the curb turning with the lanes up to the driving lane and the sidewalk keeping its width outside; Round the Pavement, the sidewalk turning at its full width with a rounder curb; Own, the curb turning with one radius set by hand.",
+    "ru": "Один и тот же перекрёсток трижды, вид сверху, подписи At the Kerb, Round the Pavement, Own. At the Kerb: бордюр поворачивает по полосам до ездовой, широкий тротуар сохраняет ширину снаружи. Round the Pavement: тротуар поворачивает во всю ширину, бордюр круглее. Own: бордюр поворачивает с радиусом, заданным вручную (Own Corner Kerb)."
   }
 ]
