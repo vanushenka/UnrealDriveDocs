@@ -47,6 +47,7 @@ SETTINGS_TITLE = "Project Settings"
 SECTION = "MetaRoad Editor"
 LANE_TO_ZONE_GRAPH = "Lane to Zone Graph"
 FIRST_ELEMENT = "Element 0"   # The map's one entry (Driving), expanded to show its tags.
+FIRST_ELEMENT_KEY = "Key (Road Zone Type)"   # The entry's first row: shows when the entry is open.
 CALL_BUILD_DONE = "Call Zone Graph Data Build Done"
 LINK_SOURCE = "Zone Graph Link Source"
 EXPANDER_LEFT_OF_NAME = 9     # The row's expander arrow, window pixels left of the start of the row's name.
@@ -191,8 +192,7 @@ r.run([
     r.click(r.Text(SECTION, tab=SETTINGS_TITLE)),
     r.wait(20),
     expand(LANE_TO_ZONE_GRAPH, FIRST_ELEMENT),
-    r.click(expander_of(FIRST_ELEMENT)),
-    r.wait(EXPAND_FRAMES),
+    expand(FIRST_ELEMENT, FIRST_ELEMENT_KEY),
     r.jump((0, 0)),
     r.wait(5),
     r.still("settings"),
