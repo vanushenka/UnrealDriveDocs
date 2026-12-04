@@ -1,0 +1,24 @@
+[
+  {
+    "file": "img/details/sidewalk-spline-draw.mp4",
+    "kind": "video",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Four clicks outline an island in the side road's mouth; it closes by itself, fills as raised sidewalk with a curb, and Accept keeps it.",
+    "steps": ["Select the actor and click Create > Sidewalk", "Click four points round the island", "Click Accept"],
+    "ru": "Четырьмя кликами обводят островок в устье боковой дороги; контур замыкается сам, заполняется приподнятым тротуаром с бордюром; Accept сохраняет его. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/details/sidewalk-spline-curb-cut.png",
+    "kind": "still",
+    "scene": "t-junction, with a sidewalk island in the side road's mouth and Curb Cut ticked on the point where a crosswalk meets it",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A sidewalk island with its curb lowered into a ramp at one point, where a crossing meets it.",
+    "steps": ["Select one point of the sidewalk spline", "Tick Curb Cut in Selected Points > Point Settings"],
+    "ru": "Островок тротуара: бордюр опущен в пандус в одной точке, там, где к нему подходит переход. Вид три четверти, Preview, только вьюпорт."
+  }
+]

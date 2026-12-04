@@ -1,0 +1,35 @@
+[
+  {
+    "file": "img/details/detail-splines-overview.png",
+    "kind": "still",
+    "scene": "t-junction, with a mark spline (a chevron island at the side road's mouth and turn arrows stamped on one lane), a sidewalk island in the side road's mouth and a crosswalk across the main road",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road actor with a chevron island, stamped arrows, a sidewalk island and a crosswalk drawn on its roads.",
+    "steps": ["Draw a mark spline with Draw on in Chevron Profile and a Polygon Profile set", "Draw a sidewalk spline in the side road's mouth", "Drag a crosswalk across the main road"],
+    "ru": "Т-образный перекрёсток: шевронный островок в устье боковой дороги, стрелки, отштампованные по одной полосе, островок тротуара и пешеходный переход через главную дорогу. Вид три четверти, Preview, только вьюпорт."
+  },
+  {
+    "file": "img/details/detail-splines-link.mp4",
+    "kind": "video",
+    "scene": "straight-road, with a sidewalk spline drawn beside it, its points not linked",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "One sidewalk point is dragged onto a lane corner, snaps there and links; then a road point is moved and the linked sidewalk point follows.",
+    "steps": ["Select the sidewalk spline, then one of its points", "Drag it with the move gizmo toward a lane corner; the targets light up and the nearest turns bold", "Release on the corner", "Select the road's point next to it and drag it sideways"],
+    "ru": "Точку островка тротуара тянут гизмо к углу полосы: цели подсвечиваются, ближайшая становится жирной, при отпускании точка привязывается. Затем двигают точку дороги, и привязанная точка тротуара идёт за ней. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/details/detail-splines-magnetic.png",
+    "kind": "still",
+    "scene": "straight-road, with a sidewalk spline whose two points are linked to the corners of the outer lane's edge and whose segment between them is a Magnetic Segment",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "A sidewalk island whose magnetic segments, drawn as green dashes, follow a lane edge between two linked points.",
+    "steps": ["Link two points of the sidewalk spline to two corners on one lane edge", "Right-click the segment between them and tick Magnetic Segment", "Select the sidewalk spline so its points and dashes show"],
+    "ru": "Островок тротуара: магнитные сегменты зелёным пунктиром идут по краю полосы между двумя привязанными точками (зелёные точки). Вид сверху, схема, только вьюпорт."
+  }
+]

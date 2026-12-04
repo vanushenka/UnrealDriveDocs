@@ -1,177 +1,101 @@
 # Detail Splines
 
-**Detail splines** add surface details *on top of* an existing road network. Unlike a road spline, a detail
-spline has **no lanes, sections or connections** — it only draws extra geometry, baked together with the road.
-The network itself is always built from road splines; see [The Road Model](/concepts/RoadModel.md).
+A detail spline adds a marking or a sidewalk island on top of the roads of a MetaRoad actor. It has no lanes and
+belongs to no junction: it only adds geometry, built into the same mesh as the roads.
 
-| Detail spline | Draws | Tool |
-|---------------|-------|------|
-| **Mark spline** | Stripe markings, chevron guide-islands, polygon stamps, closed-loop fill patterns | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
-| **Sidewalk spline** | A raised sidewalk surface filling its outline, plus a curb around its boundary | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+![A road actor with a chevron island, stamped arrows, a sidewalk island and a crosswalk drawn on its roads](/img/details/detail-splines-overview.png)
 
-Both are {{pro}}, live on the same **`AMetaRoad`** actor as the road splines, and bake into the same mesh.
+## The three kinds {{pro}}
 
-![Mark and Sidewalk detail splines laying markings and a raised sidewalk on top of a road network](/img/details-splines.png)
+| Kind | Draws | Shape | Tool |
+|---|---|---|---|
+| Mark spline | A painted line, chevron islands, stamped shapes such as arrows, a fill or a hatch inside a closed loop | An open or closed curve | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
+| Sidewalk spline | A raised island of sidewalk with a curb round its edge | Always a closed curve | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+| Crosswalk | Stripes across a road | A straight strip with a handle at each end; it does not follow the road | [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
 
-## Selecting
+Each is drawn on the one selected MetaRoad actor that holds a road, and becomes a component of that actor. The rest
+of this page is about mark and sidewalk splines.
 
-A detail spline shows its nodes only while the **component itself** is selected — otherwise every detail spline
-on the actor would spill its nodes at once. An unselected spline draws nothing but stays clickable.
+## Selecting and editing points
 
-| Click on | Selects |
-|----------|---------|
-| the filled body or outline | the **component** |
-| a green dashed segment | that **segment** |
-| a node | that **node** |
+A spline shows its points only while it is selected. Click its stripe, fill or outline, then a point or a segment.
 
-```{tip}
-A node linked to *another spline's node* sits exactly on top of it, and the road's node wins the click. A ring
-roughly 12 px across around that point stays clickable for the detail node — aim just off centre to grab it.
+Right-click a point or a segment:
+
+| Entry | On | What it does |
+|---|---|---|
+| **Spline Point Type** | a point | **Linear**, **Constant**, or a curve: **Auto** (smooth), **Aligned** (smooth, each tangent its own length), **Broken** (a corner) |
+| **Magnetic Segment** | a point, a segment | The segment follows the road. On a point: the segment leaving it |
+| **Unlink** | a point | The point stops following the road and moves freely |
+| **Add Spline Point Here** | a segment | Adds a point at the cursor |
+| **Delete Spline Point**, **Duplicate Spline Point** | a point | As on any spline |
+| **Closed Loop** | both | Closes or opens the spline |
+
+A linked point is always **Broken**: the road sets its tangents, so **Auto** and **Aligned** are grey.
+
+## Linking points to the road
+
+A linked point sticks to the road: edit the road, and the point moves with it.
+
+```{video} /img/details/detail-splines-link.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
 
-## The right-click menu
+1. Select one point.
+2. Drag it with the move gizmo. The actor's lane corners, road points and other detail splines' points light up.
+3. Drop it on one. It snaps to the nearest within **Link Snap Radius Pixels** (20 px, Project Settings), drawn bold.
+   Dropped elsewhere, the point stays unlinked.
 
-Detail splines replace the engine's spline menu with their own, so what you get differs from an ordinary
-`USplineComponent`. What is offered depends on what is selected:
+Where lane corners meet at one spot, move the cursor toward the lane you mean until its corner turns bold. A corner
+another point already holds is not offered.
 
-| Entry | On a node | On a segment | What it does |
-|-------|:---------:|:------------:|--------------|
-| **Spline Point Type** | ✔ | | One radio list — `Linear`, `Constant`, `Auto`, `Aligned`, `Broken`. Replaces the engine's separate point-type and tangent menus |
-| **Magnetic Segment** | ✔ | ✔ | Checkable. Flags the segment *leaving* the selected node, or the selected segment itself |
-| **Unlink** | ✔ | | Removes the anchor from the selected node(s) — they stop following and become freely draggable |
-| **Add Spline Point Here** | | ✔ | Inserts a node at the cursor on that segment |
-| **Delete / Duplicate Spline Point** | ✔ | | The usual node operations |
-| **Closed Loop** | ✔ | ✔ | Closes or opens the spline |
-| **Snap/Align**, **Visualize Roll and Scale**, **Spline Generation Panel**, **Reset to Default** | ✔ | ✔ | The standard engine entries, kept as they are |
+### Magnetic segments
 
-```{note}
-**Discontinuous Spline** is deliberately **not** offered — it has to stay on for magnetization to work.
-```
+A **Magnetic Segment** follows the road between two linked ends: along a lane edge, or across the road at a lane's
+start or end. Unlinked points between the ends slide along that line; a linked point in the middle splits the
+stretch in two. Where the ends lie on no common line, the segment stays an ordinary curve.
 
-![The right-click menu on a magnetic segment, showing Spline Point Type, Magnetic Segment and Unlink](/img/magnetic-context-menu.png)
+![A sidewalk island whose magnetic segments, drawn as green dashes, follow a lane edge between two linked points](/img/details/detail-splines-magnetic.png)
 
-## Magnetism
+| In the viewport | Means |
+|---|---|
+| Green dashed segment | **Magnetic Segment** is on |
+| Green dot on a point | The point is linked |
+| Red dot on a point | The point's link names a road or point that is gone |
 
-Nodes can **attach to road geometry**, so a detail spline stays glued to the road as you keep editing instead of
-drifting when the road changes.
+### The panel
 
-### What you see in the viewport
-
-The whole feature shares one color: **green means magnetic**.
-
-| Drawn as | Means |
-|----------|-------|
-| **Green dashed line** along a segment | The segment is flagged **Magnetic Segment** — whether or not it currently follows anything |
-| **Green point** at a node | The node is **linked** and its target resolves |
-| **Red point** at a node | The node is linked but its target is **gone** — the road it pointed at was deleted or renumbered |
-| Marker in the **selection color** | That linked node is selected |
-
-![A sidewalk spline with green dashed magnetic segments, green markers on its anchored nodes](/img/magnetic-visual-language.png)
-
-### Linking a node
-
-Select **exactly one** node and **drag it with the translate gizmo** — no modifier key.
-
-1. Every valid target on the actor lights up: **lane corners** and the **nodes of other splines**.
-2. The node snaps to the nearest target within **20 screen pixels**; the chosen one is drawn as a bold glyph
-   hugging its lane, the rejected alternatives as thin grey ghosts.
-3. **Drop on a target** to link. **Drop anywhere else** and the node stays where you left it, unlinked.
-
-![Dragging a sidewalk node onto a lane corner, then reshaping the road so the node follows it](/img/magnetic-link.gif)
-
-![Mid-drag: the available lane-corner targets lit up, the snapped one drawn as a bold glyph and the coincident alternatives as grey ghosts](/img/magnetic-snap-targets.png)
-
-```{note}
-`Alt`-drag is *not* the link gesture — it stays the engine's "duplicate this point". Linking needs **exactly one**
-selected node; dragging a group that includes a linked node does nothing, because a linked node moves only when
-its target does.
-```
-
-```{tip}
-Up to four lane corners can land on the same point where two sections and two lanes meet. The one picked follows
-the **cursor's quadrant** — nudge the cursor toward the lane you mean and watch which glyph goes bold.
-```
-
-A target another node already uses is **not offered**, and neither is one that would create a loop, so you cannot
-link two nodes to the same corner or make two splines chase each other.
-
-### The Selected Points panel
-
-Select one or more nodes and the spline's **Selected Points** section carries the magnetism controls:
+Select points and open **Selected Points** > **Point Settings** in the Details panel:
 
 | Row | What it does |
-|-----|--------------|
-| **Node Link** | Read-only status of the anchor. Shows the target's name, `None` when unlinked, `Stale — target missing` in red when it no longer resolves, or `Multiple` across a mixed selection |
-| **Break Link** | Removes the anchor. The node stays where it is and becomes freely draggable again |
-| **Magnetic Segment** | Flags the segment **leaving** the selected node(s) as magnetic |
-| **Tangent Mode** | `Auto` / `Aligned` / `Broken` for the selected node(s) — see [below](#point-types-and-tangent-modes) |
+|---|---|
+| **Node Link** | What the point is linked to: a name, `None`, `Multiple`, or `Stale — target missing` in red |
+| **Break Link** | Unlinks; the point stays where it is |
+| **Magnetic Segment** | As in the menu |
+| **Tangent Mode** | **Auto**, **Aligned** or **Broken** for every selected point |
 
-![The Selected Points section showing the Node Link status row, Break Link button, Magnetic Segment checkbox and Tangent Mode combo](/img/magnetic-selected-points.png)
+Each kind's own point settings follow in the same group (see its tool's page).
 
-### Magnetic segments and runs
+## Settings of every detail spline
 
-Following the road is an explicit **per-segment opt-in**: tick **Magnetic Segment** on a node — or right-click the
-segment itself — to mark the segment *leaving* that node. Off by default, so existing content is unaffected.
+| Setting | Default | What it does |
+|---|---|---|
+| **Sub Group** | empty | The actor's mesh it is built into: give it its roads' **Sub Group** ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)) |
+| **Chord Tolerance (cm²)** | 1.0 | How near the mesh keeps to the curve: 1.0 is within 1 cm. Lower is smoother, with more vertices |
 
-What actually follows the road is the **run** — a chain of consecutive magnetic segments whose interior nodes
-carry no anchor. That lets you author "follow this curb from A to D" by anchoring only the two ends:
+A closed spline flattens the [Landscape](/integrations/Landscape.md#detail-splines) under the area it encloses; an
+open one leaves the landscape alone.
 
-- Only the run's **two end nodes** need anchors, and they must sit on the **same** road curve.
-- Interior nodes are **projected onto that curve**, so your point distribution survives and dragging one slides
-  it *along* the target.
-- An **anchored node always ends a run**, so anchoring a node mid-chain splits it into two independent runs.
-
-
-![alt](/img/magnetic-segments.gif)
-
-![A sidewalk spline whose run follows a lane edge straight through a curb cut, with no gap at the seam](/img/magnetic-run.png)
-
-Two curves qualify as a target: a **lane edge** running along the road (identified road-wide, so a run can span
-adjacent lanes and the center line), or a **cross-section** across the road at a lane start or end.
-
-```{note}
-If a run cannot resolve a target — nothing anchored, both ends on different curves, or a lane-width change that
-splits the edge — its segments stay ordinary smooth segments and keep their green dashes, and the geometry
-**drapes** over the surface instead. Visually close, but without the welded edge.
+```{important}
+Dragging several points moves none if one of them is linked. Unlink it first, or drag it alone.
 ```
-
-## Point types and tangent modes
-
-The node's right-click menu carries a single **Spline Point Type** list, also available as a **Tangent Mode** row
-in **Selected Points** for editing several nodes at once.
-
-| Point type | Behavior |
-|------------|----------|
-| **Linear** | Straight segment, no tangents |
-| **Constant** | Stepped segment |
-| **Auto** *(default)* | Auto-smooth from the neighbouring points; dragging a handle gives a symmetric manual tangent |
-| **Aligned** | Smooth, with independent tangent **lengths** that stay collinear |
-| **Broken** | A corner — both tangents fully independent |
-
-```{note}
-A **magnetized** node is forced to **Broken**, since the fit against the target drives its tangents, so Auto and
-Aligned are greyed out there.
-```
-
-## Component properties
-
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Sub Group` | *(empty)* | Which [bake sub-group](/concepts/Workflow.md#bake-spline-grouping) this spline belongs to. Match it to the road splines it should fuse with |
-| `Chord Tolerance (cm²)` | 1.0 | How far a chord may sit from the true curve when sampled for the mesh; `1.0` means "within 1 cm". Drives both the spline's own sampling and the magnetized target curve, so a magnetized segment never comes out at a different density than its neighbours |
-
-A **closed** detail spline also carries the road spline's **Landscape** group, but flattens the area *enclosed by
-its loop* rather than a ribbon — an open one ignores it entirely. See [Landscape](/integrations/Landscape.md).
-
-## Baking
-
-Give a detail spline the same actor and the same `Sub Group` as the road it belongs to and the whole thing bakes
-into one seamless unit; a different sub-group bakes into that sub-group's mesh instead. See
-[Bake: spline grouping](/concepts/Workflow.md#bake-spline-grouping).
 
 ## See also
 
-- [Mark Spline Tool](/create-tools/MarkSplineTool.md) {{pro}} — draw a mark spline.
-- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) {{pro}} — draw a sidewalk spline.
-- [The Road Model](/concepts/RoadModel.md) — the road spline is the primary, network-building spline.
-- [Baking](/baking/BakeStaticMesh.md) — generate the meshes.
+- [Mark Spline Tool](/create-tools/MarkSplineTool.md)
+- [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md)
+- [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md)
+- [Overlays and Surface Mode](/baking/Overlays.md)

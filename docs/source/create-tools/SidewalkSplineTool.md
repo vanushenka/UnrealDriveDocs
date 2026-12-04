@@ -1,109 +1,79 @@
 # Sidewalk Spline Tool {{pro}}
 
 ```{note}
-This is the **Sidewalk** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
+**Meta Road** mode → **Create** → **Sidewalk**. Pro only. The tile is grey until one MetaRoad actor with a road is
+selected; its tooltip says why after "Not now:". The bar at the bottom of the viewport names the tool
+**Draw Sidewalk Spline**.
 ```
 
-![The Sidewalk tool active in the Create palette](/img/sidewalk-mode.png)
+Draw a sidewalk island on the roads of the selected actor: a raised surface inside a closed outline, with a curb round
+its edge. It is a [detail spline](/concepts/DetailSplines.md), built into the road's mesh.
 
-Draws a **sidewalk spline** — a closed [detail spline](/concepts/DetailSplines.md) that fills its outline with a
-raised **sidewalk surface** and sweeps a **curb** along its boundary. Added to the selected road actor and baked
-together with the road.
-
-## Drawing a sidewalk
-
-Select an actor containing a road spline, activate the **Sidewalk** tile, then:
-
-1. **Click** to append points around the island outline — at least 3. The loop closes automatically.
-2. **Click-drag** to reposition the last point.
-3. **Accept** to commit, or **Cancel** to discard.
-
-![Drawing a sidewalk island outline, which fills as a raised surface with a curb around it](/img/sidewalk-life.gif)
-
-```{tip}
-Link the boundary nodes onto the road's lane edge and toggle **Magnetic Segment** so the sidewalk hugs the curb
-line exactly as the road curves — see [Detail Splines → Magnetism](/concepts/DetailSplines.md#magnetism).
+```{video} /img/details/sidewalk-spline-draw.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
 
-## Properties
+## Steps
 
-**Component-wide**, in the component's Details panel:
+1. Select the MetaRoad actor and click **Sidewalk**.
+2. Click round the island's outline. Press and drag to place a point and slide it before you let go. The outline is
+   always closed.
+3. Click **Accept** in the bar at the bottom of the viewport; it needs three points. **Cancel** drops the island.
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Sidewalk Zone` | `Sidewalk` | The [sidewalk Road Zone](/concepts/RoadZones.md) filling the area. Its material, default height and curb configuration drive **both** the fill and the boundary curb |
-| `Texture` | — | UV placement of the fill: `Angle` / `Scale` / `Shift` — see [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group) |
-| `Chord Tolerance (cm²)` / `Sub Group` | 1.0 / *(empty)* | Shared with every detail spline — see [Detail Splines](/concepts/DetailSplines.md#component-properties) |
+The new spline is selected. To make its edge run along a lane edge, link its points to the road and mark the
+segments between them **Magnetic Segment**:
+[Linking points to the road](/concepts/DetailSplines.md#linking-points-to-the-road).
 
-![The sidewalk properties](/img/sidewalk-details.png)
+## Options
 
-**Per-point**, in the spline's **Selected Points** section:
+| Option | Default | What it does |
+|---|---|---|
+| **Sidewalk Zone** | Sidewalk | The [zone](/concepts/RoadZones.md) that fills the island: its material, its **Default Height** (15 cm) and its curb |
+| **Texture** | -- | [UV angle, scale and shift](/baking/Texturing.md#per-shape-texture-group) of the surface |
+| **Tangent Type** | **Broken** | How each placed point bends the outline: **Broken**, **Linear** or **Auto** |
+| **World Objects** | on | Clicks land on objects in the level |
+| **Ground Plane** | on | Where nothing is hit, clicks land on the plane through the origin |
+| **Click Offset** | 5 | Height of the points above the surface hit, cm |
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Override Height` / `Height` | off / 15 | Override the surface height at this node, cm. The height ramps between neighbouring nodes |
-| `Override Curb Profile` | off | Override the [Curb Profile](/profiles/CurbProfile.md) for this node's boundary segment |
-| `Curb Cut` / `Curb Cut Offset` | off / 0 | Drop the curb to road level around this node — see [Curb cuts on a node](#curb-cuts-on-a-node). The offset slides the ramp along the boundary, cm |
-| `Tangent Mode` | `Auto` | See [Point types and tangent modes](/concepts/DetailSplines.md#point-types-and-tangent-modes) |
+**Sidewalk Zone** and **Texture** stay on the spline after Accept, in its Details.
 
-![The sidewalk per-point properties in the Selected Points section](/img/sidewalk-details2.png)
+## Per point
 
-## Curb cuts on a node
+Select points and open **Selected Points** > **Point Settings** in the Details panel.
 
-Turning **Curb Cut** on lowers the curb and the surface behind it into a ramp — the dropped curb where a sidewalk
-meets a crossing or a driveway.
+| Setting | Default | What it does |
+|---|---|---|
+| **Override Height**, **Height** | off, 15 | The surface's height at this point, cm. It ramps between points |
+| **Override Curb Profile**, **Curb Profile** | off, none | Another [Curb Profile](/profiles/CurbProfile.md) at this point |
+| **Curb Cut** | off | Lowers the curb and the surface behind it to road level round this point (below) |
+| **Curb Cut Offset** | 0 | Slides the cut along the outline away from the point, cm |
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Is Cross` | off | Crossing-style cut: full strength throughout, using the *A* shape. `Width B` and `Falloff B` are then ignored |
-| `Width A` / `Falloff A` | 200 / 50 cm | The fully-lowered width at the curb, and the ramp added on each side of it |
-| `Width B` / `Falloff B` | 200 / 0 cm | The same at the far edge of the cut, so it can taper inward |
-| `Depth` | 200 cm | How far the cut reaches inward from the boundary |
-| `Mesh Density` | 4 | Topology density of the ramp [1–10] |
-| `Smooth` | off | Rounded rather than straight ramps |
+### Curb cut
 
-![alt](/img/sidewalk-curb-cut.png)  
+![A sidewalk island with its curb lowered into a ramp at one point, where a crossing meets it](/img/details/sidewalk-spline-curb-cut.png)
 
-```{note}
-This is the same payload as the [Curb Cut attribute](/attributes/CurbCutAttribute.md), so the ramp is identical
-however it is authored. `Depth` replaces the attribute's `Alpha` on any ring host, which has no lane width for the
-cut to be a fraction of. Like every curb cut it needs
-[`Surface Density Mode`](/baking/Triangulation.md#surface-density) to be something other than `None`.
-```
+| Setting | Default | What it does |
+|---|---|---|
+| **Is Cross** | off | A crossing cut: the **Width A** shape all the way in; **Width B** and **Falloff B** are ignored |
+| **Width A**, **Falloff A** | 200, 50 | The fully lowered width at the curb, and the ramp on each side of it, cm |
+| **Width B**, **Falloff B** | 200, 0 | The same at the cut's far edge, so the cut can narrow, cm |
+| **Depth** | 200 | How far the cut reaches in from the outline, cm |
+| **Mesh Density** | 4 | How dense the ramp's mesh is, 1 to 10 |
+| **Smooth** | off | Rounded ramps instead of straight ones |
 
-```{note}
-**Changed in 3.2.0.** The ramp now carries across the seam into whatever the spline abuts — a road's own sidewalk
-lane ramps down with it instead of standing at full height beside it. Nothing to author; it applies to existing
-curb cuts on the next rebuild.
-```
+The settings are those of the [Curb Cut attribute](/attributes/CurbCutAttribute.md) on a sidewalk lane, and the ramp
+is the same.
 
-## Tool settings
+## Traps
 
-While the tool is active, its panel carries `Sidewalk Zone` and `Texture` for the spline you are drawing, plus:
+- **Accept** stays grey with fewer than three points.
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `Tangent Type` | `Broken` | Tangent style given to every node you place: `Broken`, `Linear` or `Auto` |
-| `World Objects` / `Ground Plane` / `Click Offset` | on / on / 5 | Raycast clicks against world geometry, fall back to the Z = 0 plane, and lift the point above the hit surface |
+## See also
 
-## Landscape
-
-A sidewalk spline is always closed, so the **Landscape** group always applies: assign a Landscape and the terrain
-under the island levels to it. See [Landscape](/integrations/Landscape.md).
-
-## Baking
-
-The surface and its curb bake into the mesh of the component's `Sub Group` — keep it in the **same actor and
-sub-group** as the road it borders so everything fuses into one unit.
-
-```{note}
-A free-standing island (no magnetized segments) has its curb ring **welded** into the road surface, so the
-boundary no longer cracks against its own fill.
-```
-
-## Next steps
-
-- [Detail Splines](/concepts/DetailSplines.md) — anchor nodes to the road and use magnetic segments.
-- [Curb Cut Attribute](/attributes/CurbCutAttribute.md) — the same ramp authored along a sidewalk lane.
-- [Bake](/baking/BakeStaticMesh.md) to generate the sidewalk and curb together with the road.
+- [Detail Splines](/concepts/DetailSplines.md)
+- [Curb Cut Attribute](/attributes/CurbCutAttribute.md)
+- [Curb Profile](/profiles/CurbProfile.md)
+- [Road Zones](/concepts/RoadZones.md)

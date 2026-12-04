@@ -1,53 +1,59 @@
 # Draw Crosswalk Tool {{pro}}
 
 ```{note}
-This is the **Crosswalk** tile in the **Create** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). {{pro}}
+**Meta Road** mode → **Create** → **Crosswalk**. Pro only. The tile is grey until one MetaRoad actor with a road is
+selected; its tooltip says why after "Not now:".
 ```
 
-![Crosswalk tool active in the Create palette](/img/crosswalk-mode.png)
+Draw a striped crossing across a road in one drag. The crossing is a component of the selected MetaRoad actor and is
+built into the road's mesh.
 
-The **Draw Crosswalk Tool** lets you place pedestrian crosswalks on road actors with a single click-drag gesture. Each
-crosswalk is stored as a `UCrosswalkComponent` attached to the selected actor and participates in
-[baking](/baking/BakeStaticMesh.md) together with the road surface.
+```{video} /img/details/crosswalk-drag.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-## Requirements
+## Steps
 
-Exactly one actor containing at least one `URoadSplineComponent` must be selected before activating the tool.
+1. Select the MetaRoad actor and click **Crosswalk**.
+2. Press at one side of the road and drag across it. The stripes follow the mouse.
+3. Release. The crossing is placed and selected, and the tool ends; there is no **Accept** to click. One
+   {kbd}`Ctrl+Z` takes the crossing away.
+4. For the next crossing, click **Crosswalk** again.
 
-## Drawing a crosswalk
+To change a crossing later, select it, click the handle at either end and move it with the gizmo, or edit it in the
+Details panel.
 
-1. Select an actor that contains a `URoadSplineComponent`.
-2. Activate the **Crosswalk** tile in the **Create** palette.
-3. **Press and hold LMB** at the start of the crosswalk — the tool raycasts against world geometry (or falls back to
-   Z=0 if nothing is hit).
-4. **Drag** to set the length and direction — a live stripe preview updates in the viewport.
-5. **Release LMB** to place the crosswalk. The tool stays active, so you can place more without re-activating it.
+## Options
 
-![Click-dragging to place a pedestrian crosswalk](/img/crosswalk-life.gif)
+The tool's options are the defaults of each new crossing. In the crossing's Details they sit under **Crosswalk**, with
+three more.
 
-After placement, you can also drag the start/end handles directly in the viewport.
+| Option | Default | What it does |
+|---|---|---|
+| **Start Width** | 300 | Width of the crossing where you pressed, cm |
+| **End Width** | 300 | Width where you released, cm. Between the ends the width changes evenly |
+| **Stripe Length** | 40 | Length of one stripe along the crossing, cm |
+| **Stripe Interval** | 40 | Gap between stripes, cm |
+| **Rotation** | 0 | Turns each stripe about its centre, -45° to 45° |
+| **Rectangular Stripes** | off | On: each stripe is a rectangle. Off: it follows the change of width |
+| **Road Zone** | Marking | The [zone](/concepts/RoadZones.md) of the stripes, and so their material |
+| **World Objects** | on | The drag lands on objects in the level |
+| **Ground Plane** | off | Where nothing is hit, the drag lands on the plane through the origin |
+| **Click Offset** | 5 | Height of the crossing above the surface hit, cm |
+| **End Pos** | -- | Details only: the end of the crossing, from its start |
+| **Texture** | -- | Details only: [UV angle, scale and shift](/baking/Texturing.md#per-shape-texture-group) of the stripes |
+| **Surface Mode** | `Overlay` | Details only: the stripes lie on the road and cut no lane ([Surface Mode](/baking/Overlays.md#surface-mode)) |
 
-## Properties
+## Traps
 
-After placement, edit the `UCrosswalkComponent` in the **Details** panel (all lengths in cm):
+- A crossing does not follow the road: move or reshape the road, then move the crossing's handles to match.
+- With **Ground Plane** off, a drag that starts on nothing does not start.
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `End Pos` | (400, 0, 0) | End of the crosswalk center line, in local component space. Drag the end handle in the viewport or set it here |
-| `Start Width` | 300 | Crosswalk width at the start (origin) end |
-| `End Width` | 300 | Crosswalk width at the `End Pos` end — the width is interpolated along the center line |
-| `Stripe Length` | 40 | Length of each stripe along the center line |
-| `Stripe Interval` | 40 | Gap between consecutive stripes |
-| `Rotation` | 0° | Rotation of each stripe around its own center (clamped to ±45°) |
-| `Rectangular Stripes` | off | on — each stripe is a uniform-width rectangle; off — a trapezoid (width interpolated at the stripe edges) |
-| `Road Zone` | — | Road surface type (material/color) applied to the generated stripe polygons |
-| `Texture` | — | UV placement of the stripe polygons: `Angle` (deg), `Scale` (multiplier on the road-wide [UV density](/baking/Texturing.md#uv-density)) and `Shift` (world cm) — see [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group) |
-| `Surface Mode` | `Overlay` | How deeply the stripes take part in the road body — see [Surface Mode](/baking/Overlays.md#surface-mode). `Overlay` keeps them out of the road mesh, so they cross lane edges and kerbs without splitting them |
+## See also
 
-![The crosswalk component's Details panel with its stripe properties](/img/crosswalk-details.png)
-
-## Next steps
-
-- Add road markings and objects along the road with [Attributes](/concepts/Attributes.md).
-- [Bake](/baking/BakeStaticMesh.md) to generate the crosswalk mesh together with the road.
+- [Detail Splines](/concepts/DetailSplines.md)
+- [Overlays and Surface Mode](/baking/Overlays.md)
+- [Road Zones](/concepts/RoadZones.md)

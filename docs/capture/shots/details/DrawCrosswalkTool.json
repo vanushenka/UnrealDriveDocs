@@ -1,0 +1,13 @@
+[
+  {
+    "file": "img/details/crosswalk-drag.mp4",
+    "kind": "video",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A press at one side of the road and a drag across it draw a striped crossing that follows the mouse; on release it is placed and selected.",
+    "steps": ["Select the actor and click Create > Crosswalk", "Press at one side of the road", "Drag across the road", "Release"],
+    "ru": "Нажатие у одного края дороги и протяжка поперёк неё рисуют полосатый переход, который идёт за мышью; при отпускании переход ставится и выделяется. Вид сверху, схема, панель слева."
+  }
+]

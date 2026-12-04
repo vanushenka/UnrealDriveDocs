@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/details/mark-spline-draw.mp4",
+    "kind": "video",
+    "scene": "two-roads, a slip road leaving the main road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Three clicks draw a V between the main road and the slip road; with Draw on, a chevron island fills it at the middle point, and Accept keeps it.",
+    "steps": ["Select the actor and click Create > Mark", "Tick Draw in Chevron Profile", "Click three points: on the main road's edge, at the gore, on the slip road's edge", "Click Accept"],
+    "ru": "Тремя кликами рисуют V между главной дорогой и съездом; при включённом Draw в средней точке появляется шевронный островок; Accept сохраняет его. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/details/mark-spline-features.png",
+    "kind": "still",
+    "scene": "crossing, with mark splines: a stripe along a lane edge, a chevron island at a gore, turn arrows stamped on a lane, a closed spline filled with a zone, and a closed spline with Waffle (Box Junction) over the middle",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A mark spline's five features on a junction: a stripe, a chevron island, stamped arrows, a filled island and a box pattern.",
+    "ru": "Пять возможностей сплайна разметки на перекрёстке: линия, шевронный островок, отштампованные стрелки, залитый островок и сетка Waffle (Box Junction) в центре. Вид три четверти, Preview, только вьюпорт."
+  }
+]
