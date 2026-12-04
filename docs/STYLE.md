@@ -52,7 +52,10 @@ Over budget means cut, not split: move detail into a table or drop it.
 - **Where it is,** first thing on a tool or mode page, as a `{note}`: the palette, the tile, the edition.
 - **UI labels** bold, exactly as on screen. A path through the UI: **Edit → Junction**.
 - **Keys** with the `kbd` role: {kbd}`Space`, {kbd}`Ctrl+Z`. Mouse: "click", "right-click", "drag".
-- **Identifiers** a reader types or reads in code -- property names in a table, console commands, file names -- as `code`.
+- **Labels** of the screen -- a tile, a button, a menu entry, an option or property as its panel shows it -- in **bold**,
+  in running text and in tables alike.
+- **Identifiers** a reader types or reads in code -- console commands, file names, values to type, Blueprint and C++
+  names on the Runtime & API pages -- as `code`.
 - **Editions:** the Pro badge, typed `{{pro}}`, after the feature's name, once per page section; `{{experimental}}`
   beside it where the feature is experimental. No badge means Free and Pro.
 - **Options** as a table: `Option | Default | What it does`. One line a row.
