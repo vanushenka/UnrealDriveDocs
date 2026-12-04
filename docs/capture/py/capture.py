@@ -17,6 +17,7 @@ Pillow and imageio-ffmpeg (requirements.txt) and no editor: run it outside any m
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -70,6 +71,27 @@ def run(args):
     env["DOCS_CAPTURE_BOARDS"] = ";".join(os.path.abspath(b).replace(os.sep, "/") for b in args.boards)
     env["DOCS_CAPTURE_RUN_OUT"] = out.replace(os.sep, "/")
     env["DOCS_CAPTURE_WARMUP"] = str(args.warmup)
+    # The editor keeps its window layouts (the main window's and every asset editor's) and its editor settings per
+    # user, not per project: EditorLayout.ini and EditorSettings.ini under
+    # %LOCALAPPDATA%/UnrealEngine/<major.minor>/Saved/Config/WindowsEditor, and the layouts once more in
+    # %LOCALAPPDATA%/UnrealEngine/Editor/<the layout ini's name>.json, which it reads first. -<Name>INI= gives each ini
+    # a file of the host's own, named for the host, so the layouts' JSON is the host's own too; the record of opened
+    # projects goes to the host as well. A host without its files yet starts from the user's, as they are.
+    host = os.path.dirname(os.path.abspath(project))
+    state = os.path.join(host, "Saved", "DocsCaptureEditorState")
+    with open(os.path.join(os.path.dirname(editor), "..", "..", "Build", "Build.version"), encoding="utf-8") as handle:
+        version = json.load(handle)
+    user_state = os.path.join(os.environ["LOCALAPPDATA"], "UnrealEngine",
+                              f"{version['MajorVersion']}.{version['MinorVersion']}", "Saved", "Config", "WindowsEditor")
+    os.makedirs(state, exist_ok=True)
+    own_state = []
+    for ini in ("EditorLayout", "EditorSettings"):
+        own = os.path.join(state, f"{ini}_{os.path.basename(host)}.ini")
+        if not os.path.exists(own):
+            shutil.copyfile(os.path.join(user_state, ini + ".ini"), own)
+        own_state.append(f"-{ini}INI={own}".replace(os.sep, "/"))
+    own_state.append("-ini:Engine:[ConsoleVariables]:r.Editor.ProjectEditorRecordsFile="
+                     + os.path.join(state, "ProjectEditorRecords.json").replace(os.sep, "/"))
     command = [
         editor, project,
         "-ExecCmds=py " + RUN_BOARDS.replace(os.sep, "/"),
@@ -79,7 +101,7 @@ def run(args):
         "-nohighdpi",
         "-abslog=" + env["DOCS_CAPTURE_RUN_OUT"] + "/editor.log",
         "-ini:EditorPerProjectUserSettings:[/Script/LiveCoding.LiveCodingSettings]:bEnabled=False",
-    ]
+    ] + own_state
     started = time.time()
     process = subprocess.Popen(command, env=env)
     try:

@@ -46,6 +46,16 @@ the machine's own notes, not here. Never start the editor any other way there.
   Runs of up to three boards were tried; there is no limit but `--timeout`, and a red board does not stop the next.
 - The run waits its turn at the lock: other runs use the same host. A wait of a few minutes is normal.
 - `capture.py run` prints `green` or `RED` with the error for each board and exits 0 only when all are green.
+- **A host keeps its editor state to itself.** The editor keeps its window layouts (the main window's and each asset
+  editor's) and its editor settings (recent projects, Content Browser settings) per user, not per project:
+  `%LOCALAPPDATA%/UnrealEngine/<version>/Saved/Config/WindowsEditor/EditorLayout.ini` and `EditorSettings.ini`, the
+  layouts once more in `%LOCALAPPDATA%/UnrealEngine/Editor/EditorLayout.json`. `capture.py run` points the editor at
+  files of the host's own under `<host>/Saved/DocsCaptureEditorState/`, named for the host's folder
+  (`-EditorLayoutINI=`, `-EditorSettingsINI=`, and the record of opened projects by `r.Editor.ProjectEditorRecordsFile`);
+  the layouts' JSON follows the layout file's name, `%LOCALAPPDATA%/UnrealEngine/Editor/EditorLayout_<host folder>.json`.
+  A host without these files starts from a copy of the user's as they are; delete them to take the user's again. The
+  editor has no switch for the folder of its other per-user JSON settings (`ContentBrowser.json`, `FilterBar.json`,
+  `DetailsView.json`, tool presets in `%LOCALAPPDATA%/UnrealEngine/Editor/`): a run may still write those.
 
 ## 2. Read a run
 
