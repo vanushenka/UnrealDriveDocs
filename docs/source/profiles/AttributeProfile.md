@@ -1,30 +1,35 @@
 # Attribute Profile
 
-An Attribute Profile is a kind of [attribute](/concepts/Attributes.md) you make yourself: a Blueprint made from a parent
-attribute class. It appears in the [attribute tree](/editing/AttributeMode.md) under its own name, with no change to
-the plugin.
+An Attribute Profile is an [attribute](/concepts/Attributes.md) of your own: a Blueprint based on one of MetaRoad's
+attribute kinds, its parent.
 
-![The Pick Parent Class window of a new Attribute Profile, listing Spline Mesh, Spline Component, Spline Actor, Lofting and Generate](/img/profiles/attribute-profile-pick-parent.png)
+![The Pick Parent Class window of a new Attribute Profile, listing MetaRoad's attribute classes by class name](/img/profiles/attribute-profile-pick-parent.png)
 
 ## Make one
 
 1. In the Content Browser, right-click → **Meta Road** → **Attribute Profile**.
-2. In **Pick Parent Class**, pick the parent. The usual ones:
+2. In **Pick Parent Class**, pick the parent by its class name (table below), then click **Select**.
+3. The profile opens in the Blueprint editor. Click **Class Defaults**.
+4. Set what the profile places (table below).
 
-   | Parent | A profile of it |
-   |---|---|
-   | [Spline Mesh](/attributes/SplineMeshAttribute.md) | Bends a static mesh along the lane |
-   | [Spline Component](/attributes/ComponentTemplateAttribute.md) | Repeats a component along the lane |
-   | [Spline Actor](/attributes/ActorTemplateAttribute.md) | Repeats an actor along the lane |
-   | [Lofting](/attributes/LoftingAttribute.md) {{pro}} | Sweeps a cross-section into a surface |
-   | [Generate](/attributes/GenerateBlueprintAPI.md) | Builds any geometry in its **GenerateAsset** event |
+## The parents
 
-3. Open the profile and set what it places: the mesh, the component or the actor.
+| Class name | Attribute it gives | Set in **Class Defaults** |
+|---|---|---|
+| **RoadLaneAttributeSplineMeshDescriptor** | [Spline Mesh](/attributes/SplineMeshAttribute.md): bends a static mesh along the lane | **Static Mesh** |
+| **RoadLaneAttributeComponentTemplateDescriptor** | [Spline Component](/attributes/ComponentTemplateAttribute.md): repeats a component along the lane | **Component Template** |
+| **RoadLaneAttributeActorTemplateDescriptor** | [Spline Actor](/attributes/ActorTemplateAttribute.md): repeats an actor along the lane | **Actor** |
+| **RoadLaneAttributeLoftingDescriptor** {{pro}} | [Lofting](/attributes/LoftingAttribute.md): sweeps a cross-section into a surface | **Items**: the cross-section's curves and materials |
+| **RoadLaneAttributeGenerateDescriptor** | [Generate](/attributes/GenerateBlueprintAPI.md): builds any geometry you script in Blueprint | The **GenerateAsset** event, in the Event Graph |
 
-Drop the profile onto a selected lane to add it there: see
-[Attribute Mode](/editing/AttributeMode.md#drop-an-asset-on-a-lane).
+## Use it
+
+In [Attribute Mode](/editing/AttributeMode.md) it is a kind in the attribute tree, under its own name: put it on a lane as any
+other kind.
+Or drop the profile onto a selected lane: see [Attribute Mode](/editing/AttributeMode.md#drop-an-asset-on-a-lane).
 
 ## See also
 
-- [Attributes](/concepts/Attributes.md): every kind, and the parents.
-- [Generate Attributes](/attributes/GenerateAttributes.md): how these place geometry on the road.
+- [Attributes](/concepts/Attributes.md): every kind and its parent.
+- [Generate Attributes](/attributes/GenerateAttributes.md): build geometry along a lane.
+- [Profiles](/profiles/Profiles.md): the sample Attribute Profiles MetaRoad ships.

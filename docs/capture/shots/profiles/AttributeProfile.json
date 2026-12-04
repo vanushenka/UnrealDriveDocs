@@ -4,8 +4,8 @@
     "kind": "screenshot",
     "scene": "any level, Pro edition (so Lofting is listed)",
     "crop": "dialog",
-    "shows": "The Pick Parent Class window of a new Attribute Profile, listing Spline Mesh, Spline Component, Spline Actor, Lofting and Generate.",
+    "shows": "The Pick Parent Class window of a new Attribute Profile, listing MetaRoad's attribute classes by class name: RoadLaneAttributeSplineMeshDescriptor, RoadLaneAttributeComponentTemplateDescriptor, RoadLaneAttributeActorTemplateDescriptor, RoadLaneAttributeLoftingDescriptor and RoadLaneAttributeGenerateDescriptor.",
     "steps": ["Right-click in the Content Browser", "Click Meta Road > Attribute Profile"],
-    "ru": "Окно Pick Parent Class нового Attribute Profile (Content Browser → правый щелчок → Meta Road → Attribute Profile): в дереве классов видны Spline Mesh, Spline Component, Spline Actor, Lofting и Generate. Редакция Pro, чтобы был Lofting. Кадр: одно окно."
+    "ru": "Окно Pick Parent Class нового Attribute Profile (Content Browser → правый щелчок → Meta Road → Attribute Profile): в дереве классов видны имена классов RoadLaneAttributeSplineMeshDescriptor, RoadLaneAttributeComponentTemplateDescriptor, RoadLaneAttributeActorTemplateDescriptor, RoadLaneAttributeLoftingDescriptor и RoadLaneAttributeGenerateDescriptor. Редакция Pro, чтобы был Lofting. Кадр: одно окно."
   }
 ]
