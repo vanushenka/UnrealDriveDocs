@@ -1,7 +1,7 @@
 # Draw Spline Tool
 
 ```{note}
-**Meta Road** mode → **Create** → **Spline**. The bar at the bottom of the viewport names the tool **Draw Spline**.
+**Meta Road** mode → **Create** → **Spline**.
 ```
 
 Draw a road point by point, into a new or the selected [MetaRoad actor](/concepts/ActorsAndGrouping.md). Its lanes

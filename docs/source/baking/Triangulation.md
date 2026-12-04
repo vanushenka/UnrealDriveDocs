@@ -24,7 +24,7 @@ The **Triangulation** section of an actor's build settings sets how its roads be
 
 By default a lane is one flat strip of triangles: it cannot follow the ground, smooth out, or carry a gutter or noise.
 
-![Three copies of a road in wireframe: Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R)](/img/bake/triangulation-density-modes.png)
+![Three copies of a road in wireframe, top to bottom: Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R)](/img/bake/triangulation-density-modes.png)
 
 | Property | Default | What it does |
 |---|---|---|
@@ -42,7 +42,8 @@ names it. A neighbor at **None** cannot match: a gap opens at the joint.
 (cross-section)=
 ## Edge profile
 
-Sinks the driving surface toward its edges, like a gutter. Needs **Edge Profile** on, a
+Sinks the driving surface toward its edges, like a gutter. Sidewalks beyond the curb sink by the full depth, so the
+curb keeps its height. Needs **Edge Profile** on, a
 [Cross Section attribute](/attributes/CrossSectionAttribute.md) for the depth and width, and **Surface Density Mode**
 other than **None**.
 

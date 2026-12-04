@@ -42,7 +42,7 @@ under the camera keeps full detail. There is no fade.
 | **Visualization Cull World Per Pixel** | 120 | Top, Front and Side (orthographic) viewports: when one screen pixel covers more than this many cm, nothing is drawn |
 | **Visualization Simplify World Per Pixel** | 30 | Top, Front and Side viewports: above this, only fills are drawn |
 
-![The Performance category of the MetaRoad Editor project settings](/img/bake/performance-settings.png)
+![The Project Settings tab at MetaRoad Editor, its Performance category](/img/bake/performance-settings.png)
 
 Perspective viewports use the two distances. Top, Front and Side viewports use the two per-pixel values, because zooming
 does not move their camera.

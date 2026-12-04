@@ -2,11 +2,11 @@
   {
     "file": "img/attributes/sidewalk-height-attribute-ramp.png",
     "kind": "still",
-    "scene": "straight-road with sidewalks (one straight two-way road of 40 m, one driving lane and one sidewalk lane each side; the right sidewalk carries Sidewalk Height with keys at 15 m (Height 15) and 25 m (Height 0))",
+    "scene": "straight-road with sidewalks (one straight two-way road of 40 m, one driving lane and one sidewalk lane each side; the right sidewalk carries Sidewalk Height with keys at 15 m (Height 15) and 25 m (Height 0); the right driving lane carries width keys of its own width at 0, 15 and 25 m, so the sidewalk's mesh has points at the two keys)",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
     "shows": "A sidewalk in Preview stepping down from 15 cm to road level between two Sidewalk Height keys.",
-    "ru": "Прямая дорога 40 м, с каждой стороны полоса движения и тротуар. На правом тротуаре атрибут Sidewalk Height: ключ на 15 м (Height 15) и на 25 м (Height 0). Вид Preview, камера три четверти: тротуар плавно опускается с 15 см до уровня дороги между ключами. Только вьюпорт."
+    "ru": "Прямая дорога 40 м, с каждой стороны полоса движения и тротуар. На правом тротуаре атрибут Sidewalk Height: ключ на 15 м (Height 15) и на 25 м (Height 0); у правой полосы движения ключи ширины той же ширины на 0, 15 и 25 м. Вид Preview, камера три четверти: тротуар плавно опускается с 15 см до уровня дороги между ключами. Только вьюпорт."
   }
 ]

@@ -4,7 +4,7 @@ MetaRoad fills Unreal's [ZoneGraph](https://dev.epicgames.com/community/learning
 with the lanes of your roads and junctions. MassAI traffic and crowds then follow them; no hand-placed ZoneShapes are
 needed.
 
-![ZoneGraph lanes drawn over a built crossing: one lane per driving lane, with turning lanes through the junction](/img/integrations/zone-graph-lanes.png)
+![The ZoneGraph lanes of a built crossing, its roads hidden: one lane per driving lane, with turning lanes through the junction](/img/integrations/zone-graph-lanes.png)
 
 ## Build the graph
 
@@ -32,18 +32,18 @@ N road actor(s) are not loaded".
 ```
 
 After each build the Output Log has one `ZoneGraph export` line per `ZoneGraphData`: the zones and lanes that went out,
-the `unmapped gaps` (a road zone missing from **Lane To Zone Graph**, below) and the `closed lanes` of ring roads. Read
+the `unmapped gaps` (a road zone missing from **Lane to Zone Graph**, below) and the `closed lanes` of ring roads. Read
 it when traffic behaves oddly: nothing else reports a problem.
 
 ## Which lanes, with which tags
 
-![The Zone Graph section of the MetaRoad Editor project settings: Lane To Zone Graph, Call Zone Graph Data Build Done and Zone Graph Link Source](/img/integrations/zone-graph-settings.png)
+![The Project Settings tab at MetaRoad Editor, its Zone Graph section: Lane to Zone Graph, Call Zone Graph Data Build Done and Zone Graph Link Source](/img/integrations/zone-graph-settings.png)
 
 **Project Settings → Plugins → MetaRoad Editor → Zone Graph**:
 
 | Option | Default | What it does |
 |---|---|---|
-| **Lane To Zone Graph** | **Driving** only | Gives each [road zone](/concepts/RoadZones.md#zone-types-project-wide) its ZoneGraph tags. A road zone not in the map exports nothing |
+| **Lane to Zone Graph** | **Driving** only | Gives each [road zone](/concepts/RoadZones.md#zone-types-project-wide) its ZoneGraph tags. A road zone not in the map exports nothing |
 | **Call Zone Graph Data Build Done** | on | Tells the engine the graph is finished, so systems that cache it refresh |
 | **Zone Graph Link Source** | **Geometry** | How lane ends are joined (list below) |
 

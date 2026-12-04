@@ -22,8 +22,9 @@ You can type values past the slider's end.
 
 ![Three edge profiles with one Depth and Falloff Width, drawn at Exponent 2, 1 and 0.5](/img/attributes/cross-section-attribute-exponent.svg)
 
-Only the outer edges of the driving surface drop; edges between its lanes stay flat. Where roads meet, their gutters
-blend into each other.
+Only the outer edges of the driving surface drop; edges between its lanes stay flat. Sidewalks and everything else
+beyond the curb sink by the full **Depth**, so the curb keeps its height. Where roads meet, their gutters blend into
+each other.
 
 ```{important}
 Nothing changes until the road's build settings allow it: tick **Edge Profile** and set **Surface Density Mode** to

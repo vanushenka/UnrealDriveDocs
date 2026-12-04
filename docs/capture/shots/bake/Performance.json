@@ -12,9 +12,9 @@
   {
     "file": "img/bake/performance-settings.png",
     "kind": "screenshot",
-    "crop": "dialog",
-    "shows": "The Performance category of the MetaRoad Editor project settings.",
+    "crop": "window",
+    "shows": "The Project Settings tab at MetaRoad Editor, its Performance category.",
     "steps": ["Edit, Project Settings", "Plugins, MetaRoad Editor", "Scroll to Performance"],
-    "ru": "Окно Project Settings, раздел Plugins > MetaRoad Editor, видна категория Performance с пятью настройками по умолчанию."
+    "ru": "Вкладка Project Settings в главном окне редактора, раздел Plugins > MetaRoad Editor, видна категория Performance с пятью настройками по умолчанию."
   }
 ]

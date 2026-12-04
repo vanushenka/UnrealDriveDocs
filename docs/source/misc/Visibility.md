@@ -14,13 +14,12 @@ The **Visibility** panel sets what the editor draws. It changes the viewport onl
 | **Road Always Visible** | off | Draws every road and every [detail spline](/concepts/DetailSplines.md) while the mode is off. See below. |
 | **Draw Boundaries** | off | In **Preview**, draws the outline of each previewed road's surface over the mesh. |
 | **Show Wireframe** | off | In **Preview**, shows the preview mesh as wireframe. |
-| **Unhide All Splines** | button | Shows again every road hidden with **Hide**, on every actor of the level. |
 
 **Road Always Visible**, **Draw Boundaries** and **Show Wireframe** are kept between sessions, for you only: they are
 not shared with your team.
 
 To hide one road, select it and right-click it in the **Spline**, **Section** or **Offset** edit mode: **Hide**. The same
-menu has **Unhide All**, which does what **Unhide All Splines** does.
+menu has **Unhide All**: it shows again every hidden road, on every actor of the level.
 
 ## Road always visible
 

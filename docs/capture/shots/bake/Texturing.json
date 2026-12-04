@@ -6,9 +6,9 @@
     "camera": "top",
     "view": "preview",
     "crop": "viewport",
-    "shows": "Three copies of a junction under the UV0_Debug, UV1_Debug and UV2_Debug build presets.",
+    "shows": "Three copies of a junction, left to right under the UV0_Debug, UV1_Debug and UV2_Debug build presets.",
     "steps": ["Select one actor", "Edit palette, Preset", "Apply Preset UV0_Debug, then Apply", "Repeat with UV1_Debug and UV2_Debug on the other two"],
-    "ru": "Три копии Т-перекрёстка сверху, к каждой применён свой пресет: UV0_Debug (текстура по одной полосе), UV1_Debug (по всей ширине дороги), UV2_Debug (одинаковая плотность в мире)."
+    "ru": "Три копии Т-перекрёстка сверху, к каждой применён свой пресет, слева направо: UV0_Debug (текстура по одной полосе), UV1_Debug (по всей ширине дороги), UV2_Debug (одинаковая плотность в мире)."
   },
   {
     "file": "img/bake/texturing-rut-mask.png",

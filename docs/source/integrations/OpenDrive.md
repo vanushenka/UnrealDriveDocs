@@ -9,7 +9,7 @@ to 1.9) into the level, and writes the level's MetaRoad roads back as OpenDRIVE.
 them.
 
 ```{figure} /img/io/opendrive-import-result.png
-:alt: An imported OpenDRIVE town in the Preview view: lanes by type, markings, a roundabout and a crossroads with their insides
+:alt: CARLA's Town03 imported from OpenDRIVE, in the Schematic view: lanes colored by road zone, a roundabout and a crossroads with their insides
 ```
 
 ## Before the first import

@@ -10,10 +10,10 @@
   {
     "file": "img/integrations/eyes-graph.png",
     "kind": "still",
-    "scene": "crossing, with one road end left free beside it",
+    "scene": "crossing",
     "shows": "The graph view of the same crossing: every lane end that leads nowhere marked red.",
     "steps": ["Open the crossing scene", "Console: meta.road.Eyes.py view -Style=graph", "Take <frame>.graph.png from Saved/MetaRoad/Eyes/<Map>/door/"],
-    "ru": "Вид graph того же перекрёстка (рядом одна дорога со свободным концом): концы полос, ведущие в никуда, отмечены красным. Команда: meta.road.Eyes.py view -Style=graph."
+    "ru": "Вид graph того же перекрёстка: концы полос, ведущие в никуда (внешние концы четырёх дорог), отмечены красным. Команда: meta.road.Eyes.py view -Style=graph."
   },
   {
     "file": "img/integrations/eyes-movements.png",

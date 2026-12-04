@@ -2,7 +2,7 @@
 
 Stamps a flat shape onto the road at one spot: stop lines, arrows, give-way triangles, hatching, bus-stop boxes.
 
-![A turn arrow and a stop line stamped on a lane, each at its own key](/img/attributes/polygon-stamps.png)
+![A turn arrow and a give-way triangle stamped on a lane, each at its own key](/img/attributes/polygon-stamps.png)
 
 ## Where it goes
 

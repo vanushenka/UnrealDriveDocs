@@ -63,7 +63,8 @@ roads blue `#e3eefc`, junctions green `#e4f6e8`, details violet `#f3edfb`, deriv
   `three-quarter` (pitch -35°, the road running away to the right) for a built result. The subject fills 60 % of the frame.
 - **Views:** Schematic for editing and the model; Preview for a result.
 - **Crops:** `panel` (the mode panel alone), `panel+viewport` (the default for tools and gestures), `viewport`,
-  `window` (the whole editor, only where the page is about the editor's layout), `dialog` (one window).
+  `window` (the whole editor, only where the page is about the editor's layout), `dialog` (one window), `frame` (a
+  group of rows cut from a large window or panel, for settings whose labels would not read otherwise).
 - **Callouts:** a numbered disc in the accent colour, a 2 px accent rectangle round a control. No hand-drawn arrows, no
   text baked into a screenshot other than these.
 

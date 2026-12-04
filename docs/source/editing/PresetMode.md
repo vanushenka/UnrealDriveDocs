@@ -8,7 +8,11 @@ Preset mode tries build settings on the selected roads before they keep them. Pi
 [Road Build Preset](/profiles/BuildPreset.md) or change settings by hand, and watch the roads update. Then click
 **Apply**.
 
-![Preset mode with the preset button and the build settings in the panel](/img/profiles/preset-mode.png)
+```{figure} /img/profiles/preset-mode.png
+:alt: Preset mode with the preset button and the build settings in the panel
+
+1 the preset button, 2 the build settings' search box, 3 **Apply**.
+```
 
 ## What you see
 

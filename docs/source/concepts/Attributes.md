@@ -78,7 +78,11 @@ of **Generate** in Blueprint; for a new value type in C++, see the [C++ API](/re
 In [Attribute mode](/editing/AttributeMode.md) the tree lists every kind, with a search box. The pin column sets or
 removes a kind on the selected lanes.
 
-![The Attribute mode panel: the searchable attribute tree with its pin, Attribute and Type columns](/img/concepts/attributes-tree.png)
+```{figure} /img/concepts/attributes-tree.png
+:alt: The Attribute mode panel: the searchable attribute tree with its pin, Attribute and Type columns
+
+1 **Search attributes...**, 2 the pin column, 3 **Attribute**, 4 **Type**.
+```
 
 ## See also
 

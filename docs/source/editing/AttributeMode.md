@@ -19,7 +19,7 @@ Attribute mode puts attributes on lanes and places their keys. What an attribute
   description. Click a kind to edit it. For an [Attribute Profile](/profiles/AttributeProfile.md), **Type** names its
   parent.
 - **The viewport** shows the keys of that kind on every lane that carries it. The selected lane is drawn bright.
-- **The key overlay**, beside a selected key, is titled after the kind, such as **Speed Key**. **S** is the key's
+- **The key overlay**, in the viewport's lower right corner while a key is selected, is titled after the kind, such as **Speed Key**. **S** is the key's
   distance in cm from the start of its lane. **Polygon** and the
   [profiles made from a parent](/concepts/Attributes.md#kinds-you-make-from-a-parent) add **Alpha**: where across the
   lane, 0 the inner edge, 1 the outer edge.

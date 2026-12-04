@@ -2,11 +2,11 @@
   {
     "file": "img/profiles/polygon-profile-editor.png",
     "kind": "screenshot",
-    "scene": "none: the shipped Road Polygon Profile TurnRight from /MetaRoad/MetaRoad/Profiles/Arrows opened in its editor (Pro)",
+    "scene": "none: the shipped Road Polygon Profile TurnRight_Slow from /MetaRoad/MetaRoad/Profiles/Arrows opened in its editor (Pro)",
     "crop": "dialog",
-    "shows": "The Road Polygon Profile editor: a turn arrow drawn on the 2D canvas, one shape active and the others dimmed, Details on the right.",
-    "steps": ["Double-click the Road Polygon Profile TurnRight", "Click the arrow's fill to make it active"],
-    "ru": "Редактор Road Polygon Profile со штатной стрелкой TurnRight: на 2D-холсте стрелка с заливкой, активная фигура подсвечена, остальные приглушены; справа Details (Road Zone, Texture, Surface Mode, Chord Tolerance). Кадр: окно редактора целиком. Только Pro."
+    "shows": "The Road Polygon Profile editor: a turn arrow, its one shape active, drawn on the 2D canvas, Details on the right.",
+    "steps": ["Double-click the Road Polygon Profile TurnRight_Slow", "Click the arrow's fill to make it active"],
+    "ru": "Редактор Road Polygon Profile со штатной стрелкой TurnRight_Slow: на 2D-холсте стрелка с заливкой, её единственная фигура активна (видны вершины); справа Details (Road Zone, Texture, Surface Mode, Chord Tolerance). Кадр: окно редактора целиком. Только Pro."
   },
   {
     "file": "img/profiles/polygon-profile-add-hole.mp4",

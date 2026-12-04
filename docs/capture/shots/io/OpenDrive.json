@@ -2,17 +2,17 @@
   {
     "file": "img/io/opendrive-import-result.png",
     "kind": "still",
-    "scene": "a sample OpenDRIVE town with a roundabout and a crossroads (for example CARLA's Town03), imported with the defaults",
+    "scene": "CARLA's sample town Town03 (Town03.xodr), with a roundabout and a crossroads, imported with the defaults",
     "camera": "three-quarter",
-    "view": "preview",
+    "view": "schematic",
     "crop": "viewport",
-    "shows": "An imported OpenDRIVE town in the Preview view: lanes by type, markings, a roundabout and a crossroads with their insides.",
+    "shows": "CARLA's Town03 imported from OpenDRIVE, in the Schematic view: lanes colored by road zone, a roundabout and a crossroads with their insides.",
     "steps": [
-      "Click I/O > Import > XODR and pick the town's .xodr file",
+      "Click I/O > Import > XODR and pick Town03.xodr",
       "Click Import with the defaults",
       "Click Rebuild on the out-of-date notice",
-      "Switch the viewport to Preview and frame the roundabout and a crossroads"
+      "Keep the Schematic view and frame the roundabout and a crossroads"
     ],
-    "ru": "Импортированный из OpenDRIVE город (например, Town03 из CARLA) в виде Preview: полосы по типам, разметка, кольцо и перекрёсток с внутренностью. Импорт с настройками по умолчанию, затем Rebuild в уведомлении об устаревших дорогах. Камера три четверти, кроп только вьюпорт."
+    "ru": "Импортированный из OpenDRIVE город Town03 из CARLA (файл Town03.xodr) в виде Schematic: полосы, окрашенные по road zone, кольцо и перекрёсток с внутренностью. Импорт с настройками по умолчанию, затем Rebuild в уведомлении об устаревших дорогах. Камера три четверти, кроп только вьюпорт."
   }
 ]

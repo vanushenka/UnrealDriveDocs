@@ -11,13 +11,13 @@
   {
     "file": "img/bake/triangulation-density-modes.png",
     "kind": "still",
-    "scene": "three copies of straight-road side by side, each its own MetaRoad actor, Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R)",
+    "scene": "three copies of straight-road stacked north to south, each its own MetaRoad actor, Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R)",
     "camera": "top",
     "view": "preview",
     "crop": "viewport",
-    "shows": "Three copies of a road in wireframe: Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R).",
+    "shows": "Three copies of a road in wireframe, top to bottom: Surface Density Mode None, Refined (Delaunay) and Aligned rows (S-R).",
     "steps": ["Set Surface Density Mode on each actor", "Turn on the wireframe in Visibility", "Select all three actors"],
-    "ru": "Три одинаковые прямые дороги рядом, каждая своим актором, в каркасе (Preview + wireframe): Surface Density Mode = None (полосы из треугольников от края до края), Refined (Delaunay) (ровные треугольники), Aligned rows (S-R) (ряды вдоль дороги). Вид сверху."
+    "ru": "Три одинаковые прямые дороги одна под другой, каждая своим актором, в каркасе (Preview + wireframe), сверху вниз: Surface Density Mode = None (полосы из треугольников от края до края), Refined (Delaunay) (ровные треугольники), Aligned rows (S-R) (ряды вдоль дороги). Вид сверху."
   },
   {
     "file": "img/bake/triangulation-edge-profile.png",

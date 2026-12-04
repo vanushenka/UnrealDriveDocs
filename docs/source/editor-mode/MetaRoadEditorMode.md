@@ -12,7 +12,7 @@ Every MetaRoad tool lives in this mode. The order to use them in: [The MetaRoad 
 ```{figure} /img/editor/editor-mode-window.png
 :alt: The Meta Road mode open on a small T-junction, with the mode panel on the left and the viewport on the right, six numbered callouts
 
-The Meta Road mode on a T-junction, a road end being dragged.
+The Meta Road mode on a T-junction, a road end selected.
 ```
 
 1. The mode panel.
@@ -21,7 +21,7 @@ The Meta Road mode on a T-junction, a road end being dragged.
 4. **Schematic** / **Preview**: which view the viewport shows.
 5. The **Selection** panel: the numbers of what you selected, such as a point, a lane or a key. With an actor that is
    not a MetaRoad actor selected, it offers **Convert to MetaRoad Actor**.
-6. The drag hint: what releasing the mouse here will do.
+6. The viewport hint: a key you can hold here and what it does.
 
 ## The palettes
 
@@ -90,6 +90,9 @@ width keys, and you edit it there.
 ![The T-junction in the Schematic view, lanes drawn as lines](/img/editor/editor-mode-schematic.png)
 
 ![The same T-junction in the Preview view, the road mesh built](/img/editor/editor-mode-preview.png)
+
+With one road of an actor selected, its other roads are dimmed to a dark checker until the selection changes: this is
+not a missing material.
 
 The preview rebuilds when the selection, a road of a previewed actor or its build settings change. **Preset** switches
 the view to **Preview** by itself. The actors made by **Bake** are hidden while the mode is on.

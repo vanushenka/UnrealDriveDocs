@@ -1,8 +1,7 @@
 # Roundabout Tool {{pro}}
 
 ```{note}
-**Meta Road** mode → **Create** → **Roundabout**. Pro only. The bar at the bottom of the viewport names the tool
-**Draw Roundabout**.
+**Meta Road** mode → **Create** → **Roundabout**. Pro only.
 ```
 
 Draw a ring road by its center and radius, in one drag. The ring is an ordinary closed road: you edit it, add lanes and

@@ -7,7 +7,11 @@
 The **Preview** view builds the road mesh live and saves it nowhere. **Bake** saves that mesh into the level. You get
 static mesh assets in the Content Browser and one generated actor per MetaRoad actor.
 
-![The Bake panel: the Generated Assets settings above the Bake Selected, Bake All, Clear Selected and Clear All buttons](/img/bake/bake-static-mesh-panel.png)
+```{figure} /img/bake/bake-static-mesh-panel.png
+:alt: The Bake panel: the Generated Assets settings above the Bake Selected, Bake All, Clear Selected and Clear All buttons
+
+1 **Generated Assets**, 2 **Bake Selected**, 3 **Bake All**, 4 **Clear Selected**, 5 **Clear All**.
+```
 
 ## How to bake
 
@@ -29,12 +33,16 @@ the mode is on.
 | What | Where |
 |---|---|
 | Generated actor `<actor label>_Gen` | The current level, at the MetaRoad actor's transform, with its World Partition settings: runtime grid, HLOD layer, spatial loading, data layers |
-| Its mesh components | One per layer the build settings switch on, for each **Sub Group** of the actor ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)) |
+| Its mesh components | One per layer the build settings switch on, for each **Sub Group** of the actor ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)). A layer with nothing to build, such as **Sidewalks** on roads without sidewalks, adds none |
 | Static mesh assets | The folder the **Generated Assets** settings resolve |
 | **Last Generated Actor** | Set on the MetaRoad actor (Details → **Meta Road**) |
 | The road snapshot | Stored on the MetaRoad actor: [The Road Snapshot](/concepts/RoadSnapshot.md) |
 
-![The Outliner with a MetaRoad actor and its generated actor, the Details panel listing the generated actor's mesh components](/img/bake/bake-static-mesh-outliner.png)
+```{figure} /img/bake/bake-static-mesh-outliner.png
+:alt: The Outliner with a MetaRoad actor and its generated actor, the Details panel showing the generated actor's one mesh component, SM_RoadSurface_0
+
+1 the MetaRoad actor, 2 its generated actor, 3 a mesh component of the generated actor.
+```
 
 The layers are the sections of the actor's **Build Settings** ([where to open them](/baking/Triangulation.md#where-to-find-these-settings)):
 **Drive Surface**, [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), **Sidewalks**, **Curbs**, **Marks**,

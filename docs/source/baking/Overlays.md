@@ -4,7 +4,7 @@
 **Overlays** layer builds the shapes laid on top: crosswalk stripes, chevrons, stamped arrows. It cuts them out of the
 finished road surface and lays them just above it, as a mesh of its own.
 
-![The same crosswalk in wireframe as Surface and as Overlay: as Surface the stripes split the lane edges, as Overlay the lane edges stay whole under them](/img/bake/overlays-surface-modes.png)
+![The same crosswalk in wireframe, left as Surface and right as Overlay: as Surface the stripes split the lane edges, as Overlay the lane edges stay whole under them](/img/bake/overlays-surface-modes.png)
 
 ```{note}
 Overlays are not [Decals](/baking/Decals.md). Decals copy the road surface to carry ruts and wear; overlays build the

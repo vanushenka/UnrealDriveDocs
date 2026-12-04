@@ -2,8 +2,7 @@
 
 ```{note}
 **Meta Road** mode → **Create** → **Mark**. Pro only. The tile is gray until one MetaRoad actor with a road is
-selected; its tooltip says why after "Not now:". The bar at the bottom of the viewport names the tool
-**Draw Mark Spline**.
+selected; its tooltip says why after "Not now:".
 ```
 
 Draw markings on the roads of the selected actor: lines, chevron islands, stamped arrows, box patterns. The result

@@ -2,8 +2,7 @@
 
 ```{note}
 **Meta Road** mode → **Create** → **Sidewalk**. Pro only. The tile is gray until one MetaRoad actor with a road is
-selected; its tooltip says why after "Not now:". The bar at the bottom of the viewport names the tool
-**Draw Sidewalk Spline**.
+selected; its tooltip says why after "Not now:".
 ```
 
 Draw a sidewalk island on the roads of the selected actor: a raised surface inside a closed outline, with a curb around

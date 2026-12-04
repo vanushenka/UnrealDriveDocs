@@ -2,17 +2,17 @@
   {
     "file": "img/attributes/polygon-stamps.png",
     "kind": "still",
-    "scene": "straight-road; a Polygon attribute on a driving lane with two keys: a turn-arrow profile and a stop-line profile",
+    "scene": "straight-road; a Polygon attribute on a driving lane with two keys: a turn-arrow profile and the shipped give-way profile GiveWay_Slow",
     "camera": "top",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A turn arrow and a stop line stamped on a lane, each at its own key.",
+    "shows": "A turn arrow and a give-way triangle stamped on a lane, each at its own key.",
     "steps": [
       "Select a driving lane",
       "Drag an arrow Road Polygon Profile onto it",
-      "Drag a stop-line Road Polygon Profile onto it further along"
+      "Drag the GiveWay_Slow Road Polygon Profile onto it further along"
     ],
-    "ru": "Прямая дорога сверху, Preview. На одной полосе два штампа: стрелка поворота и стоп-линия, каждый у своего ключа."
+    "ru": "Прямая дорога сверху, Preview. На одной полосе два штампа: стрелка поворота и треугольник «уступи дорогу» (GiveWay_Slow), каждый у своего ключа."
   },
   {
     "file": "img/attributes/polygon-drag-drop.mp4",
