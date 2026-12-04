@@ -40,6 +40,9 @@ FIRST_RIGHT_LANE = 0.03            # from the viewport's middle to the right, a 
 SWITCH_LABEL = "Edit"              # the view switch's text; the menu bar's Edit stands above it
 TOOLBAR_DEPTH_PX = 150             # the menu bar and the toolbar lie within this of the window's top
 DETAILS_LABEL = "Details"
+# The picture: the window from its toolbar's view switch down to below the road, its whole width (the menu bar, the
+# empty bottom of the preview and the status bar left out, which keeps it under the window picture's size limit).
+FRAME_BOTTOM = 0.78                # a fraction of the window's height, below the road the preview shows
 LANE = {}
 
 
@@ -81,12 +84,24 @@ def in_editor(editor):
     ]
 
 
+def window_point(editor, fx, fy):
+    def position(rn):
+        x, y, w, h = editor.rect(rn, pw.EDITOR_STILL)
+        return (x + w * fx, y + h * fy)
+    return position
+
+
+def frame(editor):
+    return co.Around(view_switch(editor), window_point(editor, 0.0, FRAME_BOTTOM), window_point(editor, 1.0, FRAME_BOTTOM))
+
+
 def callouts(editor):
     return [
         co.Callout(view_switch(editor), side="below"),
         co.Callout(lambda rn: LANE["at"], side="right"),
-        co.Callout(r.Text(DETAILS_LABEL), side="below"),
+        co.Callout(r.Text(DETAILS_LABEL), side="above"),   # below it would cover the first row's header
     ]
 
 
-pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/road-profile-editor.png", in_editor=in_editor, callouts=callouts)
+pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/road-profile-editor.png", in_editor=in_editor, callouts=callouts,
+                frame=frame)

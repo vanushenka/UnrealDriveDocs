@@ -80,5 +80,9 @@ def collapse_sections(editor):
     return [collapse(index) for index in range(len(SECTIONS))]
 
 
+def rows(editor):
+    return co.Around(pw.header_corner(SECTIONS[0], pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW))
+
+
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/build-preset-details.png", in_editor=collapse_sections,
-                frame=co.Around(pw.header_corner(SECTIONS[0], pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)
+                frame=rows, frame_size=FRAME_SIZE)

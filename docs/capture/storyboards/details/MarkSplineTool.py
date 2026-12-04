@@ -4,7 +4,8 @@ The video: a slip road leaving a road of two lanes each way, the actor selected;
 Profile, three clicks -- on the main road's edge, at the gore, on the slip road's edge -- and Accept (top camera,
 Schematic, the mode panel and the viewport). The still: a crossing with sidewalks and five mark splines -- a stripe
 along a lane edge, a chevron island (drawn with the tool), turn arrows stamped on a lane, a closed spline filled with a
-zone, a closed spline with a Waffle (Box Junction) pattern over the middle -- the built meshes from three-quarter.
+zone, a closed spline with a Waffle (Box Junction) pattern where an arm leaves the middle -- the built meshes from
+three-quarter.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -59,9 +60,12 @@ CROSSING_VIEW_WIDTH_M = 40.0
 STRIPE = [(14.0, 0.0), (28.0, 0.0)]                                      # the east arm's centre line, yellow
 CHEVRON_V = [(-16.0, 1.6), (-28.0, 0.0), (-16.0, -1.6)]                  # a painted taper in the west arm's middle
 ARROWS = [(ds.LANE_M / 2.0, -28.0), (ds.LANE_M / 2.0, -14.0)]            # the south arm's northbound lane
-ISLAND = [(0.0, 15.0), (1.4, 21.0), (0.0, 27.0), (-1.4, 21.0)]           # a filled island in the north arm's middle
-BOX_HALF_M = 5.0
-BOX = [(-BOX_HALF_M, -BOX_HALF_M), (BOX_HALF_M, -BOX_HALF_M), (BOX_HALF_M, BOX_HALF_M), (-BOX_HALF_M, BOX_HALF_M)]
+ISLAND = [(0.0, 20.0), (1.4, 25.0), (0.0, 30.0), (-1.4, 25.0)]           # a filled island in the north arm's middle
+# The box on the north arm where it leaves the junction: a Waffle fill is not built over a junction's inside.
+BOX_HALF_X_M = 3.3
+BOX_FROM_Y_M = 10.0
+BOX_TO_Y_M = 16.0
+BOX = [(-BOX_HALF_X_M, BOX_FROM_Y_M), (BOX_HALF_X_M, BOX_FROM_Y_M), (BOX_HALF_X_M, BOX_TO_Y_M), (-BOX_HALF_X_M, BOX_TO_Y_M)]
 ARROW = "TurnRight"
 ARROW_INTERVAL_CM = 500.0
 ISLAND_ZONE = "Biking"
@@ -111,11 +115,6 @@ def features_camera():
     return cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)
 
 
-def reload_level():
-    """The level written as a document and read back unchanged, as a save and a load would."""
-    ds.read_back(S, ds.write_level(OUT_DIR, "features"), OUT_DIR, "features")
-
-
 r.run([
     r.window(),
     # -- the video --
@@ -158,11 +157,6 @@ r.run([
     ds.add_mark(S, ISLAND, closed=True, looped_zone=ISLAND_ZONE, inlay=True, road=MARK_HOME),
     ds.add_mark(S, BOX, profile="solid_150_y", closed=True, fill_mark="solid_100_y", road=MARK_HOME),
     *ds.built_still(S, "features", features_camera),
-    # The same after the level went through a document and back (a reload), kept beside the run to compare: the box's
-    # Waffle fill did not show in the Preview as drawn (r7).
-    r.call(reload_level),
-    *mr.enter(),
-    *ds.built_still(S, "features_reloaded", features_camera),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("mark-spline-draw", "img/details/mark-spline-draw.mp4", crop="panel+viewport"),
     r.picture("features", "img/details/mark-spline-features.png", crop="viewport"),

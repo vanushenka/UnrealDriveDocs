@@ -182,14 +182,14 @@ EDITOR_STILL = "editor"
 def editor_board(name, out_dir, path, file, in_editor=None, callouts=None, frame=None, frame_size=None):
     """The board of one shipped profile's editor: open it, `in_editor(editor)` steps (expand, click), its window
     alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop, or, where the
-    subject is a few rows of the large window, cut to `frame` (a place: a control or co.Around(first row, last row)),
-    grown to `frame_size` (window pixels) to keep the rows' values in."""
+    subject is a part of the large window, cut to `frame(editor)` (a place: a control or co.Around(first row, last
+    row)), grown to `frame_size` (window pixels) to keep the rows' values in."""
     from docs_capture import callouts as co
     editor = AssetEditor(path)
     steps = [r.window(), *mr.enter(), editor.open(), *(in_editor(editor) if in_editor else []),
              *editor_still(editor, EDITOR_STILL)]
     if frame:
-        steps.append(co.frame(EDITOR_STILL, frame, min_size=frame_size))
+        steps.append(co.frame(EDITOR_STILL, frame(editor), min_size=frame_size))
     if callouts:
         steps.append(co.mark(EDITOR_STILL, *callouts(editor)))
     steps.append(editor.close())

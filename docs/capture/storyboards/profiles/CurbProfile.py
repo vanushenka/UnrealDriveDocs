@@ -34,5 +34,9 @@ FIRST_ROW = "Curbl Profile"
 LAST_ROW = "Default Material"
 FRAME_SIZE = (1660, 0)
 
+def rows(editor):
+    return co.Around(pw.header_corner(FIRST_ROW, pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW))
+
+
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/curb-profile-details.png",
-                frame=co.Around(pw.header_corner(FIRST_ROW, pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)
+                frame=rows, frame_size=FRAME_SIZE)
