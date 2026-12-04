@@ -1,0 +1,955 @@
+#include "DocsCaptureSubsystem.h"
+
+#include "Editor.h"
+#include "Editor/EditorPerformanceSettings.h"
+#include "EditorModeManager.h"
+#include "EditorViewportClient.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Docking/TabManager.h"
+#include "GenericPlatform/GenericApplication.h"
+#include "GenericPlatform/ICursor.h"
+#include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
+#include "HitProxies.h"
+#include "IAssetViewport.h"
+#include "ImageCore.h"
+#include "ImageUtils.h"
+#include "Input/Events.h"
+#include "Layout/Children.h"
+#include "Layout/WidgetPath.h"
+#include "LevelEditor.h"
+#include "Misc/Paths.h"
+#include "Modules/ModuleManager.h"
+#include "SceneView.h"
+#include "UnrealClient.h"
+#include "UnrealWidget.h"
+#include "Widgets/Docking/SDockTab.h"
+#include "Widgets/SViewport.h"
+#include "Widgets/SWindow.h"
+#include "Widgets/Text/STextBlock.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogDocsCapture, Log, All);
+
+namespace DocsCaptureImpl
+{
+	/** Slate's back buffer alpha is not coverage; a capture is opaque as the screen shows it. */
+	constexpr uint8 OpaqueAlpha = 255;
+
+	/** Bits of the button mask GetPointerState reports. */
+	constexpr int32 LeftButtonBit = 1 << 0;
+	constexpr int32 RightButtonBit = 1 << 1;
+	constexpr int32 MiddleButtonBit = 1 << 2;
+
+	/** The faux cursor holds whole pixels; an injected position between them is still where the storyboard left it. */
+	constexpr double CursorPositionTolerance = 1.0;
+
+	const FName DockTabType(TEXT("SDockTab"));
+	const FName TextBlockType(TEXT("STextBlock"));
+
+	/** The name of the session's realtime override on the level viewport (the viewport's toolbar shows it). */
+	FText RealtimeOverrideName() { return NSLOCTEXT("DocsCapture", "RealtimeOverride", "Docs Capture"); }
+
+	FKey ToKey(EDocsCaptureButton Button)
+	{
+		switch (Button)
+		{
+		case EDocsCaptureButton::Right: return EKeys::RightMouseButton;
+		case EDocsCaptureButton::Middle: return EKeys::MiddleMouseButton;
+		default: return EKeys::LeftMouseButton;
+		}
+	}
+
+	FModifierKeysState MakeModifiers(const TSet<FKey>& HeldKeys)
+	{
+		return FModifierKeysState(
+			HeldKeys.Contains(EKeys::LeftShift), HeldKeys.Contains(EKeys::RightShift),
+			HeldKeys.Contains(EKeys::LeftControl), HeldKeys.Contains(EKeys::RightControl),
+			HeldKeys.Contains(EKeys::LeftAlt), HeldKeys.Contains(EKeys::RightAlt),
+			HeldKeys.Contains(EKeys::LeftCommand), HeldKeys.Contains(EKeys::RightCommand),
+			/*bInAreCapsLocked*/ false);
+	}
+
+	/** A window a capture of the main window shows over it: a menu or a normal window, not a tooltip or a drag decorator. */
+	bool IsPastedOverMainWindow(const SWindow& Window)
+	{
+		return Window.GetType() == EWindowType::Menu || Window.GetType() == EWindowType::Normal;
+	}
+
+	uint32 MouseUser() { return static_cast<uint32>(FSlateApplication::Get().GetUserIndexForMouse()); }
+	uint32 KeyboardUser() { return static_cast<uint32>(FSlateApplication::Get().GetUserIndexForKeyboard()); }
+}
+
+/**
+ * Swallows the real mouse while a session runs, so a pointer passing over the editor window cannot disturb a
+ * storyboard; the session's own events pass while bInjecting is set. Keyboard events pass: the OS sends them only to
+ * the foreground window, and the console must stay usable (DocsCapture.EndSession).
+ */
+class FDocsCaptureInputBlocker : public IInputProcessor
+{
+public:
+	explicit FDocsCaptureInputBlocker(UDocsCaptureSubsystem* InOwner) : Owner(InOwner) {}
+
+	virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override
+	{
+		if (UDocsCaptureSubsystem* Subsystem = Owner.Get())
+		{
+			Subsystem->ReassertSessionState();
+		}
+	}
+
+	virtual bool HandleMouseMoveEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
+	virtual bool HandleMouseButtonUpEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
+	virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication&, const FPointerEvent&) override { return !bInjecting; }
+	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication&, const FPointerEvent&, const FPointerEvent*) override { return !bInjecting; }
+	virtual const TCHAR* GetDebugName() const override { return TEXT("DocsCaptureInputBlocker"); }
+
+	bool bInjecting = false;
+
+private:
+	TWeakObjectPtr<UDocsCaptureSubsystem> Owner;
+};
+
+namespace DocsCaptureImpl
+{
+	/** Marks the events sent inside its scope as the session's own. */
+	struct FInjectionScope
+	{
+		explicit FInjectionScope(FDocsCaptureInputBlocker& InBlocker) : Blocker(InBlocker)
+		{
+			checkf(!Blocker.bInjecting, TEXT("DocsCapture: nested injection"));
+			Blocker.bInjecting = true;
+		}
+		~FInjectionScope() { Blocker.bInjecting = false; }
+		FDocsCaptureInputBlocker& Blocker;
+	};
+}
+
+static FAutoConsoleCommand GDocsCaptureEndSessionCommand(
+	TEXT("DocsCapture.EndSession"),
+	TEXT("Ends a docs capture session: releases held input and gives the real mouse back to the editor."),
+	FConsoleCommandDelegate::CreateLambda([]()
+	{
+		if (GEditor)
+		{
+			if (UDocsCaptureSubsystem* Subsystem = GEditor->GetEditorSubsystem<UDocsCaptureSubsystem>())
+			{
+				Subsystem->EndSession();
+			}
+		}
+	}));
+
+void UDocsCaptureSubsystem::Deinitialize()
+{
+	if (bSessionActive)
+	{
+		EndSession();
+	}
+	Super::Deinitialize();
+}
+
+bool UDocsCaptureSubsystem::BeginSession()
+{
+	if (bSessionActive)
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("BeginSession: a session is already active"));
+		return false;
+	}
+	if (!ensureMsgf(FSlateApplication::IsInitialized() && GetRootWindow().IsValid(), TEXT("DocsCapture needs the level editor's main window")))
+	{
+		return false;
+	}
+
+	// A background editor stops rendering its viewports and throttles its tick; the change is not saved to config.
+	UEditorPerformanceSettings* PerformanceSettings = GetMutableDefault<UEditorPerformanceSettings>();
+	bSavedThrottleWhenNotForeground = PerformanceSettings->bThrottleCPUWhenNotForeground != 0;
+	PerformanceSettings->bThrottleCPUWhenNotForeground = false;
+
+	InputBlocker = MakeShared<FDocsCaptureInputBlocker>(this);
+	FSlateApplication::Get().RegisterInputPreProcessor(InputBlocker, EInputPreProcessorType::Overlay);
+
+	bSessionActive = true;
+	bHasPointer = false;
+	PressedButtons.Reset();
+	HeldKeys.Reset();
+	ReassertSessionState();
+	return true;
+}
+
+void UDocsCaptureSubsystem::EndSession()
+{
+	if (!bSessionActive)
+	{
+		return;
+	}
+	if (!FSlateApplication::IsInitialized())
+	{
+		// Editor shutdown: Slate and its input are already gone.
+		bSessionActive = false;
+		return;
+	}
+
+	// Leave no drag or held key behind in the editor.
+	for (const FKey& Button : PressedButtons.Array())
+	{
+		const EDocsCaptureButton Which = Button == EKeys::RightMouseButton ? EDocsCaptureButton::Right
+			: Button == EKeys::MiddleMouseButton ? EDocsCaptureButton::Middle : EDocsCaptureButton::Left;
+		PointerButton(LastWindowPixel, Which, false);
+	}
+	for (const FKey& Key : HeldKeys.Array())
+	{
+		KeyEvent(Key.GetFName(), false);
+	}
+
+	ReleaseViewportRealtime();
+	if (const TSharedPtr<IAssetViewport> Hidden = GizmoHiddenViewport.Pin())
+	{
+		Hidden->GetAssetViewportClient().ShowWidget(true);
+	}
+	GizmoHiddenViewport = nullptr;
+	FSlateApplication& App = FSlateApplication::Get();
+	App.UnregisterInputPreProcessor(InputBlocker);
+	InputBlocker.Reset();
+	App.UsePlatformCursorForCursorUser(true);
+	GetMutableDefault<UEditorPerformanceSettings>()->bThrottleCPUWhenNotForeground = bSavedThrottleWhenNotForeground;
+	bSessionActive = false;
+}
+
+void UDocsCaptureSubsystem::ReassertSessionState()
+{
+	if (!bSessionActive)
+	{
+		return;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+
+	// Real mouse moves over the window hand the cursor user back the platform cursor; give it the faux one again
+	// (a no-op when it still has it) and put it where the storyboard left it.
+	App.UsePlatformCursorForCursorUser(false);
+	if (bHasPointer && !FVector2D(App.GetCursorPos()).Equals(LastScreenPosition, DocsCaptureImpl::CursorPositionTolerance))
+	{
+		App.SetCursorPos(LastScreenPosition);
+	}
+
+	// A viewport takes mouse capture only while Slate believes the application is active.
+	if (!App.IsActive())
+	{
+		App.OnApplicationActivationChanged(true);
+	}
+
+	HoldViewportRealtime();
+}
+
+void UDocsCaptureSubsystem::HoldViewportRealtime()
+{
+	// The level viewport appears some frames after the editor starts, and a layout change replaces it.
+	const TSharedPtr<IAssetViewport> Viewport = GetLevelViewport();
+	if (!Viewport.IsValid() || RealtimeViewport.Pin() == Viewport)
+	{
+		return;
+	}
+	ReleaseViewportRealtime();
+	// A temporary override, not the saved realtime setting: frames are captured every tick, so the scene must redraw
+	// every tick, whatever the user's viewport setting is.
+	Viewport->GetAssetViewportClient().AddRealtimeOverride(true, DocsCaptureImpl::RealtimeOverrideName());
+	RealtimeViewport = Viewport;
+}
+
+void UDocsCaptureSubsystem::ReleaseViewportRealtime()
+{
+	if (const TSharedPtr<IAssetViewport> Viewport = RealtimeViewport.Pin())
+	{
+		Viewport->GetAssetViewportClient().RemoveRealtimeOverride(DocsCaptureImpl::RealtimeOverrideName());
+	}
+	RealtimeViewport.Reset();
+}
+
+TSharedPtr<SWindow> UDocsCaptureSubsystem::GetRootWindow() const
+{
+	return FGlobalTabmanager::Get()->GetRootWindow();
+}
+
+TSharedPtr<IAssetViewport> UDocsCaptureSubsystem::GetLevelViewport() const
+{
+	FLevelEditorModule& LevelEditor = FModuleManager::LoadModuleChecked<FLevelEditorModule>(TEXT("LevelEditor"));
+	return LevelEditor.GetFirstActiveViewport();
+}
+
+bool UDocsCaptureSubsystem::PrepareInjection(TSharedPtr<SWindow>& OutRoot)
+{
+	if (!bSessionActive)
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("Input needs an active session: call BeginSession first"));
+		return false;
+	}
+	OutRoot = GetRootWindow();
+	if (!ensureMsgf(OutRoot.IsValid(), TEXT("DocsCapture: the level editor's main window is gone")))
+	{
+		return false;
+	}
+	ReassertSessionState();
+	return true;
+}
+
+void UDocsCaptureSubsystem::SetWindowSize(int32 Width, int32 Height)
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return;
+	}
+	if (Root->IsWindowMaximized())
+	{
+		Root->Restore();
+	}
+	Root->ReshapeWindow(FVector2D(Root->GetPositionInScreen()), FVector2D(static_cast<double>(Width), static_cast<double>(Height)));
+}
+
+FIntPoint UDocsCaptureSubsystem::GetWindowSize() const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	return Root.IsValid() ? FVector2D(Root->GetSizeInScreen()).IntPoint() : FIntPoint::ZeroValue;
+}
+
+float UDocsCaptureSubsystem::GetWindowDpiScale() const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	return Root.IsValid() ? Root->GetDPIScaleFactor() : 0.f;
+}
+
+bool UDocsCaptureSubsystem::GetViewportRect(FIntPoint& OutMin, FIntPoint& OutSize) const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	const TSharedPtr<IAssetViewport> Viewport = GetLevelViewport();
+	const TSharedPtr<SViewport> Widget = Viewport.IsValid() ? Viewport->GetViewportWidget().Pin() : nullptr;
+	if (!Root.IsValid() || !Widget.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("GetViewportRect: no active level viewport"));
+		return false;
+	}
+	const FGeometry& Geometry = Widget->GetTickSpaceGeometry();
+	OutMin = (FVector2D(Geometry.GetAbsolutePosition()) - FVector2D(Root->GetPositionInScreen())).IntPoint();
+	OutSize = FVector2D(Geometry.GetAbsoluteSize()).IntPoint();
+	return true;
+}
+
+bool UDocsCaptureSubsystem::WorldToWindowPixel(const FVector& WorldPosition, FVector2D& OutWindowPixel) const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	const TSharedPtr<SViewport> Widget = AssetViewport.IsValid() ? AssetViewport->GetViewportWidget().Pin() : nullptr;
+	if (!Root.IsValid() || !Widget.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("WorldToWindowPixel: no active level viewport"));
+		return false;
+	}
+	FEditorViewportClient& Client = AssetViewport->GetAssetViewportClient();
+	FViewport* Viewport = Client.Viewport;
+	if (!ensureMsgf(Viewport && Viewport->GetSizeXY().GetMin() > 0, TEXT("DocsCapture: the level viewport has no size")))
+	{
+		return false;
+	}
+
+	FSceneViewFamilyContext ViewFamily(FSceneViewFamily::ConstructionValues(Viewport, Client.GetScene(), Client.EngineShowFlags)
+		.SetRealtimeUpdate(Client.IsRealtime()));
+	const FSceneView* View = Client.CalcSceneView(&ViewFamily);
+	if (View->WorldToScreen(WorldPosition).W <= 0.0)
+	{
+		return false; // Behind the camera.
+	}
+	FVector2D ViewportPixel;
+	if (!View->WorldToPixel(WorldPosition, ViewportPixel))
+	{
+		return false;
+	}
+
+	// Viewport pixels -> the widget's local units (render resolution may differ from the widget) -> screen.
+	const FGeometry& Geometry = Widget->GetTickSpaceGeometry();
+	const FVector2D LocalSize(Geometry.GetLocalSize());
+	const FVector2D Local = ViewportPixel * LocalSize / FVector2D(Viewport->GetSizeXY());
+	OutWindowPixel = FVector2D(Geometry.LocalToAbsolute(Local)) - FVector2D(Root->GetPositionInScreen());
+	return true;
+}
+
+bool UDocsCaptureSubsystem::PointerMove(const FVector2D& WindowPixel)
+{
+	TSharedPtr<SWindow> Root;
+	if (!PrepareInjection(Root))
+	{
+		return false;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FVector2D Screen = FVector2D(Root->GetPositionInScreen()) + WindowPixel;
+	const FVector2D Last = bHasPointer ? LastScreenPosition : Screen;
+
+	// The faux cursor moves first, as the OS cursor does before it reports a move; the event's delta is what a
+	// captured viewport turns into MouseX / MouseY.
+	App.SetCursorPos(Screen);
+	const FPointerEvent Event(DocsCaptureImpl::MouseUser(), FSlateApplication::CursorPointerIndex, Screen, Last,
+		PressedButtons, EKeys::Invalid, 0.f, DocsCaptureImpl::MakeModifiers(HeldKeys));
+	{
+		DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+		App.ProcessMouseMoveEvent(Event);
+	}
+	LastScreenPosition = Screen;
+	LastWindowPixel = WindowPixel;
+	bHasPointer = true;
+	return true;
+}
+
+bool UDocsCaptureSubsystem::PointerButton(const FVector2D& WindowPixel, EDocsCaptureButton Button, bool bDown)
+{
+	const FKey Key = DocsCaptureImpl::ToKey(Button);
+	if (PressedButtons.Contains(Key) == bDown)
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("PointerButton: %s is already %s"), *Key.ToString(), bDown ? TEXT("down") : TEXT("up"));
+		return false;
+	}
+	if ((!bHasPointer || LastWindowPixel != WindowPixel) && !PointerMove(WindowPixel))
+	{
+		return false;
+	}
+	TSharedPtr<SWindow> Root;
+	if (!PrepareInjection(Root))
+	{
+		return false;
+	}
+
+	// The event carries the buttons as they are after it, as Slate's own platform path builds it.
+	TSet<FKey> After = PressedButtons;
+	if (bDown)
+	{
+		After.Add(Key);
+	}
+	else
+	{
+		After.Remove(Key);
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FPointerEvent Event(DocsCaptureImpl::MouseUser(), FSlateApplication::CursorPointerIndex, LastScreenPosition,
+		LastScreenPosition, After, Key, 0.f, DocsCaptureImpl::MakeModifiers(HeldKeys));
+	{
+		DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+		// No native window: the session never asks the OS to capture the real mouse for a button press.
+		bDown ? App.ProcessMouseButtonDownEvent(nullptr, Event) : App.ProcessMouseButtonUpEvent(Event);
+	}
+	PressedButtons = MoveTemp(After);
+	return true;
+}
+
+bool UDocsCaptureSubsystem::PointerWheel(const FVector2D& WindowPixel, float Delta)
+{
+	if ((!bHasPointer || LastWindowPixel != WindowPixel) && !PointerMove(WindowPixel))
+	{
+		return false;
+	}
+	TSharedPtr<SWindow> Root;
+	if (!PrepareInjection(Root))
+	{
+		return false;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FPointerEvent Event(DocsCaptureImpl::MouseUser(), FSlateApplication::CursorPointerIndex, LastScreenPosition,
+		LastScreenPosition, PressedButtons, EKeys::Invalid, Delta, DocsCaptureImpl::MakeModifiers(HeldKeys));
+	DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+	App.ProcessMouseWheelOrGestureEvent(Event, nullptr);
+	return true;
+}
+
+bool UDocsCaptureSubsystem::KeyEvent(FName KeyName, bool bDown)
+{
+	const FKey Key(KeyName);
+	if (!Key.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("KeyEvent: unknown key '%s'"), *KeyName.ToString());
+		return false;
+	}
+	if (HeldKeys.Contains(Key) == bDown)
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("KeyEvent: %s is already %s"), *KeyName.ToString(), bDown ? TEXT("down") : TEXT("up"));
+		return false;
+	}
+	TSharedPtr<SWindow> Root;
+	if (!PrepareInjection(Root))
+	{
+		return false;
+	}
+	if (bDown)
+	{
+		HeldKeys.Add(Key);
+	}
+	else
+	{
+		HeldKeys.Remove(Key);
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FKeyEvent Event(Key, DocsCaptureImpl::MakeModifiers(HeldKeys), DocsCaptureImpl::KeyboardUser(), /*bIsRepeat*/ false,
+		/*CharacterCode*/ 0, /*KeyCode*/ 0);
+	DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+	bDown ? App.ProcessKeyDownEvent(Event) : App.ProcessKeyUpEvent(Event);
+	return true;
+}
+
+bool UDocsCaptureSubsystem::TypeText(const FString& Text)
+{
+	TSharedPtr<SWindow> Root;
+	if (!PrepareInjection(Root))
+	{
+		return false;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	DocsCaptureImpl::FInjectionScope Scope(*InputBlocker);
+	for (const TCHAR Character : Text)
+	{
+		const FCharacterEvent Event(Character, DocsCaptureImpl::MakeModifiers(HeldKeys), DocsCaptureImpl::KeyboardUser(), /*bIsRepeat*/ false);
+		App.ProcessKeyCharEvent(Event);
+	}
+	return true;
+}
+
+bool UDocsCaptureSubsystem::FocusViewport()
+{
+	const TSharedPtr<IAssetViewport> Viewport = GetLevelViewport();
+	const TSharedPtr<SViewport> Widget = Viewport.IsValid() ? Viewport->GetViewportWidget().Pin() : nullptr;
+	if (!Widget.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("FocusViewport: no active level viewport"));
+		return false;
+	}
+	FSlateApplication::Get().SetAllUserFocus(Widget, EFocusCause::Mouse);
+	return true;
+}
+
+void UDocsCaptureSubsystem::GetPointerState(FVector2D& OutWindowPixel, int32& OutButtonMask) const
+{
+	OutWindowPixel = LastWindowPixel;
+	OutButtonMask = (PressedButtons.Contains(EKeys::LeftMouseButton) ? DocsCaptureImpl::LeftButtonBit : 0)
+		| (PressedButtons.Contains(EKeys::RightMouseButton) ? DocsCaptureImpl::RightButtonBit : 0)
+		| (PressedButtons.Contains(EKeys::MiddleMouseButton) ? DocsCaptureImpl::MiddleButtonBit : 0);
+}
+
+bool UDocsCaptureSubsystem::ScreenshotWidget(const TSharedRef<SWidget>& Widget, TArray<FColor>& OutColors, FIntVector& OutSize) const
+{
+	FSlateApplication& App = FSlateApplication::Get();
+
+	// TakeScreenshot asserts a path to the widget; a hidden widget is a storyboard error, not a crash.
+	FWidgetPath Path;
+	if (!App.GeneratePathToWidgetUnchecked(Widget, Path))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("Capture: %s is not visible"), *Widget->GetTypeAsString());
+		return false;
+	}
+	if (!App.TakeScreenshot(Widget, OutColors, OutSize))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("Capture: TakeScreenshot failed for %s"), *Widget->GetTypeAsString());
+		return false;
+	}
+	for (FColor& Color : OutColors)
+	{
+		Color.A = DocsCaptureImpl::OpaqueAlpha;
+	}
+	return true;
+}
+
+bool UDocsCaptureSubsystem::SavePng(const TArray<FColor>& Colors, const FIntVector& Size, const FString& FilePath) const
+{
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(FilePath), /*Tree*/ true);
+	const FImageView Image(Colors.GetData(), Size.X, Size.Y);
+	if (!FImageUtils::SaveImageByExtension(*FilePath, Image))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("Capture: cannot write %s"), *FilePath);
+		return false;
+	}
+	return true;
+}
+
+bool UDocsCaptureSubsystem::CaptureWidget(const TSharedRef<SWidget>& Widget, const FString& FilePath) const
+{
+	TArray<FColor> Colors;
+	FIntVector Size;
+	return ScreenshotWidget(Widget, Colors, Size) && SavePng(Colors, Size, FilePath);
+}
+
+bool UDocsCaptureSubsystem::CaptureWindow(const FString& FilePath)
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return false;
+	}
+	TArray<FColor> Colors;
+	FIntVector Size;
+	if (!ScreenshotWidget(Root.ToSharedRef(), Colors, Size))
+	{
+		return false;
+	}
+
+	// The windows over the main one, back to front: after it in Slate's order (children follow their parent, a window
+	// brought to the front moves to the end). Each is drawn by itself and pasted at its place, cut to the main window.
+	TArray<TSharedRef<SWindow>> Windows;
+	FSlateApplication::Get().GetAllVisibleWindowsOrdered(Windows);
+	const int32 RootIndex = Windows.IndexOfByKey(Root.ToSharedRef());
+	if (!ensureMsgf(RootIndex != INDEX_NONE, TEXT("DocsCapture: the main window is not among the visible windows")))
+	{
+		return false;
+	}
+	const FVector2D Origin(Root->GetPositionInScreen());
+	for (int32 Index = RootIndex + 1; Index < Windows.Num(); ++Index)
+	{
+		const TSharedRef<SWindow>& Window = Windows[Index];
+		if (!DocsCaptureImpl::IsPastedOverMainWindow(*Window))
+		{
+			continue;
+		}
+		TArray<FColor> Over;
+		FIntVector OverSize;
+		if (!ScreenshotWidget(Window, Over, OverSize))
+		{
+			UE_LOG(LogDocsCapture, Error, TEXT("CaptureWindow: the window '%s' over the main one could not be captured"),
+				*Window->GetTitle().ToString());
+			return false;
+		}
+		const FIntPoint At = (FVector2D(Window->GetPositionInScreen()) - Origin).IntPoint();
+		for (int32 Y = FMath::Max(0, -At.Y); Y < OverSize.Y && At.Y + Y < Size.Y; ++Y)
+		{
+			for (int32 X = FMath::Max(0, -At.X); X < OverSize.X && At.X + X < Size.X; ++X)
+			{
+				Colors[(At.Y + Y) * Size.X + At.X + X] = Over[Y * OverSize.X + X];
+			}
+		}
+	}
+	return SavePng(Colors, Size, FilePath);
+}
+
+bool UDocsCaptureSubsystem::CaptureTitledWindow(const FString& Title, const FString& FilePath, FIntPoint& OutMin, FIntPoint& OutSize)
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return false;
+	}
+	TArray<TSharedRef<SWindow>> Windows;
+	FSlateApplication::Get().GetAllVisibleWindowsOrdered(Windows);
+	TArray<FString> Titles;
+	for (const TSharedRef<SWindow>& Window : Windows)
+	{
+		const FString WindowTitle = Window->GetTitle().ToString();
+		if (WindowTitle == Title)
+		{
+			OutMin = (FVector2D(Window->GetPositionInScreen()) - FVector2D(Root->GetPositionInScreen())).IntPoint();
+			OutSize = FVector2D(Window->GetSizeInScreen()).IntPoint();
+			return CaptureWidget(Window, FilePath);
+		}
+		Titles.Add(FString::Printf(TEXT("'%s'"), *WindowTitle));
+	}
+	UE_LOG(LogDocsCapture, Error, TEXT("CaptureTitledWindow: no visible window titled '%s'; visible: %s"), *Title,
+		*FString::Join(Titles, TEXT(", ")));
+	return false;
+}
+
+bool UDocsCaptureSubsystem::CaptureViewport(const FString& FilePath)
+{
+	const TSharedPtr<IAssetViewport> Viewport = GetLevelViewport();
+	const TSharedPtr<SViewport> Widget = Viewport.IsValid() ? Viewport->GetViewportWidget().Pin() : nullptr;
+	if (!Widget.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CaptureViewport: no active level viewport"));
+		return false;
+	}
+	return CaptureWidget(Widget.ToSharedRef(), FilePath);
+}
+
+bool UDocsCaptureSubsystem::CaptureWidgetAt(const FVector2D& WindowPixel, const FString& WidgetType, const FString& FilePath)
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!ensureMsgf(Root.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return false;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FVector2D Screen = FVector2D(Root->GetPositionInScreen()) + WindowPixel;
+	const FWidgetPath Path = App.LocateWindowUnderMouse(Screen, App.GetInteractiveTopLevelWindows());
+	for (int32 Index = Path.Widgets.Num() - 1; Index >= 0; --Index)
+	{
+		const TSharedRef<SWidget>& Widget = Path.Widgets[Index].Widget;
+		if (WidgetType.IsEmpty() || Widget->GetTypeAsString() == WidgetType)
+		{
+			return CaptureWidget(Widget, FilePath);
+		}
+	}
+	UE_LOG(LogDocsCapture, Error, TEXT("CaptureWidgetAt: no %s under (%.0f, %.0f)"), *WidgetType, WindowPixel.X, WindowPixel.Y);
+	return false;
+}
+
+TSharedPtr<SDockTab> UDocsCaptureSubsystem::FindVisibleTab(const FString& TabLabel, TArray<FString>& OutVisibleLabels) const
+{
+	FSlateApplication& App = FSlateApplication::Get();
+	TArray<TSharedRef<SWindow>> Windows;
+	App.GetAllVisibleWindowsOrdered(Windows);
+
+	// Breadth-first over every visible window; a tab whose content is not on screen (a back tab) is skipped.
+	TArray<TSharedRef<SWidget>> Queue;
+	for (const TSharedRef<SWindow>& Window : Windows)
+	{
+		Queue.Add(Window);
+	}
+	TSharedPtr<SDockTab> Found;
+	for (int32 QueueIndex = 0; QueueIndex < Queue.Num(); ++QueueIndex)
+	{
+		const TSharedRef<SWidget> Widget = Queue[QueueIndex];
+		if (Widget->GetType() == DocsCaptureImpl::DockTabType)
+		{
+			const TSharedRef<SDockTab> Tab = StaticCastSharedRef<SDockTab>(Widget);
+			FWidgetPath ContentPath;
+			if (App.GeneratePathToWidgetUnchecked(Tab->GetContent(), ContentPath))
+			{
+				const FString Label = Tab->GetTabLabel().ToString();
+				OutVisibleLabels.Add(Label);
+				if (Label == TabLabel && !Found.IsValid())
+				{
+					Found = Tab;
+				}
+			}
+		}
+		FChildren* Children = Widget->GetChildren();
+		for (int32 ChildIndex = 0; ChildIndex < Children->Num(); ++ChildIndex)
+		{
+			Queue.Add(Children->GetChildAt(ChildIndex));
+		}
+	}
+	return Found;
+}
+
+bool UDocsCaptureSubsystem::GetWidgetRect(const TSharedRef<SWidget>& Widget, FIntPoint& OutMin, FIntPoint& OutSize) const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	FWidgetPath Path;
+	// Any visibility along the path: a text block is often hit-test invisible, yet on screen.
+	if (!Root.IsValid() || !FSlateApplication::Get().GeneratePathToWidgetUnchecked(Widget, Path, EVisibility::All) || !Path.IsValid())
+	{
+		return false;
+	}
+	const FGeometry& Geometry = Path.Widgets.Last().Geometry;
+	OutMin = (FVector2D(Geometry.GetAbsolutePosition()) - FVector2D(Root->GetPositionInScreen())).IntPoint();
+	OutSize = FVector2D(Geometry.GetAbsoluteSize()).IntPoint();
+	return OutSize.X > 0 && OutSize.Y > 0;
+}
+
+bool UDocsCaptureSubsystem::CaptureTab(const FString& TabLabel, const FString& FilePath)
+{
+	TArray<FString> VisibleLabels;
+	const TSharedPtr<SDockTab> Tab = FindVisibleTab(TabLabel, VisibleLabels);
+	if (!Tab.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CaptureTab: no visible tab labelled '%s'; visible tabs: %s"), *TabLabel,
+			*FString::Join(VisibleLabels, TEXT(" | ")));
+		return false;
+	}
+	return CaptureWidget(Tab->GetContent(), FilePath);
+}
+
+bool UDocsCaptureSubsystem::GetTabRect(const FString& TabLabel, FIntPoint& OutMin, FIntPoint& OutSize) const
+{
+	TArray<FString> VisibleLabels;
+	const TSharedPtr<SDockTab> Tab = FindVisibleTab(TabLabel, VisibleLabels);
+	if (!Tab.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("GetTabRect: no visible tab labelled '%s'; visible tabs: %s"), *TabLabel,
+			*FString::Join(VisibleLabels, TEXT(" | ")));
+		return false;
+	}
+	if (!GetWidgetRect(Tab->GetContent(), OutMin, OutSize))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("GetTabRect: the content of tab '%s' is not on screen"), *TabLabel);
+		return false;
+	}
+	return true;
+}
+
+bool UDocsCaptureSubsystem::FindText(const FString& Text, const FString& TabLabel, int32 Index, FIntPoint& OutMin, FIntPoint& OutSize) const
+{
+	TSharedPtr<SWidget> Scope;
+	if (TabLabel.IsEmpty())
+	{
+		Scope = GetRootWindow();
+	}
+	else
+	{
+		TArray<FString> VisibleLabels;
+		const TSharedPtr<SDockTab> Tab = FindVisibleTab(TabLabel, VisibleLabels);
+		if (!Tab.IsValid())
+		{
+			UE_LOG(LogDocsCapture, Error, TEXT("FindText: no visible tab labelled '%s'; visible tabs: %s"), *TabLabel,
+				*FString::Join(VisibleLabels, TEXT(" | ")));
+			return false;
+		}
+		Scope = Tab->GetContent();
+	}
+	if (!ensureMsgf(Scope.IsValid(), TEXT("DocsCapture: no main window")))
+	{
+		return false;
+	}
+
+	// Breadth-first, into visible children only; a match must also be arranged on screen (not a switcher's hidden page).
+	TArray<TSharedRef<SWidget>> Queue;
+	Queue.Add(Scope.ToSharedRef());
+	int32 Matches = 0;
+	for (int32 QueueIndex = 0; QueueIndex < Queue.Num(); ++QueueIndex)
+	{
+		const TSharedRef<SWidget> Widget = Queue[QueueIndex];
+		if (Widget->GetType() == DocsCaptureImpl::TextBlockType
+			&& StaticCastSharedRef<STextBlock>(Widget)->GetText().ToString() == Text
+			&& GetWidgetRect(Widget, OutMin, OutSize))
+		{
+			if (Matches++ == Index)
+			{
+				return true;
+			}
+		}
+		FChildren* Children = Widget->GetChildren();
+		for (int32 ChildIndex = 0; ChildIndex < Children->Num(); ++ChildIndex)
+		{
+			const TSharedRef<SWidget> Child = Children->GetChildAt(ChildIndex);
+			if (Child->GetVisibility().IsVisible())
+			{
+				Queue.Add(Child);
+			}
+		}
+	}
+	UE_LOG(LogDocsCapture, Error, TEXT("FindText: '%s' #%d not on screen in %s (%d found)"), *Text, Index,
+		TabLabel.IsEmpty() ? TEXT("the main window") : *FString::Printf(TEXT("tab '%s'"), *TabLabel), Matches);
+	return false;
+}
+
+bool UDocsCaptureSubsystem::CloseTab(const FString& TabLabel)
+{
+	TArray<FString> VisibleLabels;
+	const TSharedPtr<SDockTab> Tab = FindVisibleTab(TabLabel, VisibleLabels);
+	if (!Tab.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CloseTab: no visible tab labelled '%s'; visible tabs: %s"), *TabLabel,
+			*FString::Join(VisibleLabels, TEXT(" | ")));
+		return false;
+	}
+	if (!Tab->RequestCloseTab())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CloseTab: tab '%s' refused to close"), *TabLabel);
+		return false;
+	}
+	return true;
+}
+
+FString UDocsCaptureSubsystem::ListVisibleTabs() const
+{
+	TArray<FString> VisibleLabels;
+	FindVisibleTab(FString(), VisibleLabels);
+	return FString::Join(VisibleLabels, TEXT("\n"));
+}
+
+FString UDocsCaptureSubsystem::ListOtherWindows() const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	TArray<TSharedRef<SWindow>> Windows;
+	FSlateApplication::Get().GetAllVisibleWindowsOrdered(Windows);
+	TArray<FString> Titles;
+	for (const TSharedRef<SWindow>& Window : Windows)
+	{
+		// Menus, tooltips and the drag decorator come and go with the pointer: only a normal window stands over the main one.
+		if (Window != Root && Window->GetType() == EWindowType::Normal)
+		{
+			const FVector2D Position(Window->GetPositionInScreen());
+			const FVector2D Size(Window->GetSizeInScreen());
+			Titles.Add(FString::Printf(TEXT("'%s' at (%.0f, %.0f), %.0f x %.0f"), *Window->GetTitle().ToString(),
+				Position.X, Position.Y, Size.X, Size.Y));
+		}
+	}
+	return FString::Join(Titles, TEXT("\n"));
+}
+
+FString UDocsCaptureSubsystem::DescribeWidgetsAt(const FVector2D& WindowPixel) const
+{
+	const TSharedPtr<SWindow> Root = GetRootWindow();
+	if (!Root.IsValid())
+	{
+		return FString();
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	const FVector2D Origin(Root->GetPositionInScreen());
+	const FWidgetPath Path = App.LocateWindowUnderMouse(Origin + WindowPixel, App.GetInteractiveTopLevelWindows());
+	FString Result;
+	for (int32 Index = 0; Index < Path.Widgets.Num(); ++Index)
+	{
+		const FArrangedWidget& Arranged = Path.Widgets[Index];
+		const FVector2D Min = FVector2D(Arranged.Geometry.GetAbsolutePosition()) - Origin;
+		const FVector2D Size(Arranged.Geometry.GetAbsoluteSize());
+		Result += FString::Printf(TEXT("%d %s tag=%s rect=(%.0f, %.0f, %.0f x %.0f)\n"), Index,
+			*Arranged.Widget->GetTypeAsString(), *Arranged.Widget->GetTag().ToString(), Min.X, Min.Y, Size.X, Size.Y);
+	}
+	return Result;
+}
+
+bool UDocsCaptureSubsystem::ActivateEditorMode(FName ModeId)
+{
+	FEditorModeTools& Modes = GLevelEditorModeTools();
+	if (!Modes.IsModeActive(ModeId))
+	{
+		Modes.ActivateMode(ModeId);
+	}
+	if (!Modes.IsModeActive(ModeId))
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("ActivateEditorMode: mode '%s' did not activate"), *ModeId.ToString());
+		return false;
+	}
+	return true;
+}
+
+bool UDocsCaptureSubsystem::SetTransformGizmoVisible(bool bVisible)
+{
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	if (!AssetViewport.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("SetTransformGizmoVisible: no active level viewport"));
+		return false;
+	}
+	FEditorViewportClient& Client = AssetViewport->GetAssetViewportClient();
+	Client.ShowWidget(bVisible);
+	Client.Invalidate();
+	GizmoHiddenViewport = bVisible ? nullptr : AssetViewport;
+	return true;
+}
+
+bool UDocsCaptureSubsystem::IsTransformGizmoVisible() const
+{
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	return AssetViewport.IsValid() && AssetViewport->GetAssetViewportClient().GetShowWidget();
+}
+
+FString UDocsCaptureSubsystem::DescribeHitProxyAt(const FVector2D& WindowPixel) const
+{
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	FIntPoint Min;
+	FIntPoint Size;
+	if (!AssetViewport.IsValid() || !GetViewportRect(Min, Size))
+	{
+		return TEXT("no active level viewport");
+	}
+	FEditorViewportClient& Client = AssetViewport->GetAssetViewportClient();
+	if (!ensureMsgf(Client.Viewport, TEXT("DocsCapture: the level viewport client has no viewport")))
+	{
+		return TEXT("no viewport");
+	}
+	const FIntPoint Pixel = (WindowPixel - FVector2D(Min)).IntPoint();
+	HHitProxy* Proxy = Client.Viewport->GetHitProxy(Pixel.X, Pixel.Y);
+	FString Result = FString::Printf(TEXT("viewport pixel (%d, %d): %s"), Pixel.X, Pixel.Y,
+		Proxy ? Proxy->GetType()->GetName() : TEXT("no hit proxy"));
+	if (Proxy && Proxy->IsA(HWidgetAxis::StaticGetType()))
+	{
+		Result += FString::Printf(TEXT(" axis %d"), static_cast<int32>(static_cast<HWidgetAxis*>(Proxy)->Axis));
+	}
+	Result += FString::Printf(TEXT("; gizmo axis now %d, mode %d"), static_cast<int32>(Client.GetCurrentWidgetAxis()),
+		static_cast<int32>(Client.GetWidgetMode()));
+	return Result;
+}
+
+IMPLEMENT_MODULE(FDefaultModuleImpl, DocsCapture)
