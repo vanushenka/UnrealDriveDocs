@@ -4,7 +4,8 @@
 
 Reads docs/capture/shots/<section>/*.json and docs/capture/placeholders.json, finds the page that links each picture,
 and writes <out folder>/index.html: a table of counts by kind and state, then every picture under its section and page,
-marked ready, placeholder (a card of docs/tools/placeholder.py) or missing (no file), with its Russian description.
+marked ready, placeholder (a card of docs/tools/placeholder.py), legacy (an older version's picture carried as it is,
+`legacy` in its entry) or missing (no file), with its Russian description.
 The sheet links the pictures where they are, so it is opened from the same machine. Keep <out folder> outside the
 repository. Problems (a shot list that does not read, a picture no page links) go to stderr.
 """
@@ -28,7 +29,7 @@ SECTIONS = [("intro", "Введение"), ("start", "Быстрый старт"
 KINDS = {"diagram": "Схема", "model": "Рисунок модели", "screenshot": "Снимок окна или панели",
          "still": "Кадр вьюпорта", "video": "Видео"}
 STATUS = {"ready": ("Готово", "готово", "ok"), "placeholder": ("Заглушка", "заглушка", "ph"),
-          "missing": ("Нет файла", "нет файла", "no")}
+          "legacy": ("Из версии 3", "из версии 3", "lg"), "missing": ("Нет файла", "нет файла", "no")}
 
 CSS = """
 body{background:#eceef0;font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:24px;color:#222}
@@ -42,7 +43,7 @@ th:first-child,td:first-child{text-align:left}
 .empty{border:2px solid #c33;min-height:160px;padding:8px;font-size:13px;color:#a22;box-sizing:border-box}
 .name{font-family:Consolas,monospace;font-size:12px;margin-top:6px;word-break:break-all}
 .chip{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;color:#fff;margin-left:6px}
-.ok{background:#2e8b3d}.ph{background:#808080}.no{background:#c33}
+.ok{background:#2e8b3d}.ph{background:#808080}.lg{background:#b8860b}.no{background:#c33}
 .ru{font-size:11px;color:#555;margin-top:4px}
 """
 
@@ -113,6 +114,8 @@ def main():
                     st = "missing"
                 elif ph.get(f) == sha1(p) or ph.get("docs/source/" + f) == sha1(p):
                     st = "placeholder"
+                elif e.get("legacy"):
+                    st = "legacy"
                 else:
                     st = "ready"
                 counts[(kind, st)] = counts.get((kind, st), 0) + 1
@@ -148,7 +151,7 @@ def main():
             f"<table>{head}{''.join(rows)}</table>{''.join(body)}</body></html>")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, "utf-8")
-    print(f"всего {sum(tot)}: готово {tot[0]}, заглушка {tot[1]}, нет файла {tot[2]}"
+    print(f"всего {sum(tot)}: готово {tot[0]}, заглушка {tot[1]}, из версии 3 {tot[2]}, нет файла {tot[3]}"
           + (f"; проблем {len(problems)}" if problems else ""))
     for p in problems:
         print("PROBLEM", p, file=sys.stderr)

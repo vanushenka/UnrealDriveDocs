@@ -104,6 +104,9 @@ Russian description of what must be in the frame and how to take it. The page li
 picture later changes no text. Every card has a row in `docs/IMAGES-TODO.md` (Russian): the page, the path, the
 description, why a script could not take it.
 
+A picture of an older version may stand on a page as it is only as a marked debt: `legacy` in its shot entry says, in
+Russian, what to redo. It must still be true, and `IMAGES-TODO.md` lists it until it is retaken.
+
 ## The shot list
 
 Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>.json` (the page's file name without
@@ -135,6 +138,7 @@ Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>
 | `shows` | one English sentence: what the reader must see. It is also the picture's alt text. For a diagram or a model figure it says exactly what is drawn and labelled |
 | `steps` | for a video or a picture of a state that needs actions: the actions in order, in UI words |
 | `callouts` | optional: the numbered controls a screenshot marks, in order |
+| `legacy` | optional, Russian: a picture of an older version carried as it is, and what to redo ("Placeholders") |
 | `ru` | the same in Russian, for the placeholder card and `IMAGES-TODO.md`: what is in the frame and how to take it |
 
 `python docs/tools/placeholder.py` reads every list, makes a card for each file that is not there yet, and rewrites

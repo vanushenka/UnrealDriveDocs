@@ -38,5 +38,60 @@
     "crop": "viewport",
     "shows": "A road crossing over another, side by side: on the left Use Max Z ramps the lower road up to the upper one; on the right Use Min Z dips the upper road down to the lower one.",
     "ru": "Две копии пересечения дороги поверх другой с перепадом высоты: слева Overlap Strategy = Use Max Z (нижняя дорога поднята к верхней с плавным пандусом), справа Use Min Z (верхняя опущена к нижней)."
+  },
+  {
+    "file": "img/bake/triangulation-error-tolerance.png",
+    "kind": "still",
+    "scene": "one curved road (a 90 degree bend, radius about 20 m), two driving lanes each way, two copies side by side, each its own MetaRoad actor; Surface Density Mode None; Error Tolerance 5 cm on the left copy, 1 cm on the right",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same bend at Error Tolerance 5 cm and 1 cm in wireframe: the finer tolerance puts more points along the curve, and none inside the lanes.",
+    "steps": ["Set Error Tolerance on each actor in Build Settings", "Turn on the wireframe in Visibility", "Select both actors"],
+    "ru": "Две одинаковые дуги дороги рядом, каждая своим актором, Preview с каркасом, вид сверху: слева Error Tolerance = 5 см (редкие точки вдоль дуги), справа 1 см (частые точки вдоль дуги). Внутри полос точек нет: треугольники от края до края. Без надписей на кадре. (Картинка версии 3 error-tolerance.png не перенесена: на ней панель «Apply To Selected», в 4.0 кнопка называется Apply.)"
+  },
+  {
+    "file": "img/bake/triangulation-edge-profile-blend.png",
+    "kind": "still",
+    "scene": "a T-junction of two roads, both with Edge Profile on and Surface Density Mode Refined (Delaunay); the side road's Cross Section attribute Depth 10 cm, the main road's Depth 50 cm",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Two roads with gutters of Depth 10 and 50 meeting at a junction, the gutters blending into each other.",
+    "legacy": "картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре нарисованы от руки жёлтый овал и подписи Depth = 10 / Depth = 50 / Blending zone",
+    "ru": "Т-образный перекрёсток: у боковой дороги водосток глубиной 10 см, у главной 50 см. Preview с каркасом, три четверти. В кадре видно, как на стыке водостоки двух дорог плавно переходят один в другой."
+  },
+  {
+    "file": "img/bake/triangulation-overlap-radius.png",
+    "kind": "still",
+    "scene": "two copies of a road crossing over another at a height difference above Overlap Blend Height, both Use Max Z; Overlap Radius 0 on the left copy, 1000 cm on the right",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same crossing at Overlap Radius 0 and 1000 cm: a step, then a long ramp.",
+    "legacy": "картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видна панель Preset / Apply и надписи Overlap Radius = 0 / 1000",
+    "ru": "Две копии пересечения, где одна дорога выше другой: слева Overlap Radius = 0 (нижняя дорога поднята уступом), справа 1000 см (длинный плавный пандус). Preview с каркасом, три четверти."
+  },
+  {
+    "file": "img/bake/triangulation-snap-to-ground.png",
+    "kind": "still",
+    "scene": "one road over a hilly landscape, Overlap Strategy Snap to Ground, Surface Density Mode Refined (Delaunay)",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road draped onto hilly ground with Snap to Ground.",
+    "legacy": "картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видна панель Preset / Apply",
+    "ru": "Дорога на холмистом ландшафте, Overlap Strategy = Snap to Ground: сетка дороги ложится на рельеф. Preview с каркасом, три четверти."
+  },
+  {
+    "file": "img/bake/triangulation-smooth.png",
+    "kind": "still",
+    "scene": "a junction where several roads of one MetaRoad actor and Sub Group meet at slightly different cross-slopes, Surface Density Mode Refined (Delaunay), two copies: Smooth off on the left, on on the right",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A junction where several roads meet, with Smooth off and on: the creases at the joints disappear.",
+    "legacy": "картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видны гизмо, панель Preset / Apply и надписи Smooth = off / on",
+    "ru": "Перекрёсток, где сходятся несколько дорог одного актора: слева Smooth выключен (видны складки и тени на стыках), справа включён (поверхность ровная). Preview с каркасом, три четверти."
   }
 ]

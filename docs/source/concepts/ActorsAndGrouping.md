@@ -1,49 +1,102 @@
 # Actors and Grouping
 
-A MetaRoad actor holds roads, junctions, detail splines and the build settings of its mesh. It is the only actor
-MetaRoad reads.
+A MetaRoad actor holds roads, junctions, detail splines and the build settings of its mesh. It builds one mesh for each
+**Sub Group** of its roads: roads of one actor and one **Sub Group** fuse into one surface. How you split the network decides what fuses, what rebuilds when you edit, and what Unreal culls and streams as one.
 
-```{image} /img/concepts/actors-and-grouping-split.svg
+```{image} /img/concepts/actors-and-grouping-units.svg
 :align: center
-:alt: A small network split into four tinted MetaRoad actors: two road actors, a junction actor and an interchange actor
+:alt: A MetaRoad actor with two Sub Groups builds two meshes; Bake writes them into one generated actor
 ```
 
 ## How to split
 
-A MetaRoad actor builds one mesh for each **Sub Group**, a setting in the **Details** of a road: roads with the same
-Sub Group share one mesh. **Bake** makes one generated actor per MetaRoad actor
-([Bake](/baking/BakeStaticMesh.md)).
+**Each junction, and each road between junctions, in its own actor.**
+
+```{image} /img/concepts/actors-and-grouping-split.svg
+:align: center
+:alt: A small network split into four tinted MetaRoad actors: two for roads, one for a junction and one for an interchange
+```
 
 | Put in one actor | Why |
 |---|---|
 | A road, or roads joined end to end along one street | They rebuild and bake as one mesh |
-| One junction's inside | It copies, streams and deletes as one thing; the roads that meet there stay where you put them |
-| One interchange | The same, for all its ramps |
-| One level of a crossing at two heights | In one actor and sub group the two levels fuse into one surface: give each level its own actor or **Sub Group** |
+| One junction's inside | It copies, streams and deletes as one thing |
+| One interchange | The same, for all its ramps; give its bridges their own **Sub Group** ([below](#a-bridge-over-a-road)) |
 
-Do not put a whole network in one actor: one huge mesh is hard to cull, LOD and collide. Where two actors' roads meet,
-the split does not show.
+## Many junctions in one actor
 
-MetaRoad keeps this split when it builds a junction:
+```{figure} /img/concepts/actors-and-grouping-one-actor-paved.png
+:alt: A block of streets with its junctions in one actor and Sub Group: the area inside the block is paved over
+Do not: a whole block in one actor and **Sub Group**. The ground inside the block is paved.
+```
 
-| You build | The junction goes into |
+```{figure} /img/concepts/actors-and-grouping-own-actors.png
+:alt: The same block with each junction and each road between junctions in its own actor: the inside of the block stays empty
+Do: each junction and each road between them in its own actor. The block stays empty; the joints do not show.
+```
+
+What one big actor costs:
+
+- **Paving.** A mesh is cut out along the outer edge of its roads only. Where its roads close a loop, the ground inside
+  is paved wherever the lanes on the inner side are driving lanes.
+- **Every edit rebuilds it all.** In the **Preview**, a change to any road rebuilds every mesh of its actor; selecting
+  the actor builds the whole network.
+- **One mesh for Unreal.** It is culled, given collision and streamed by World Partition as one piece.
+- **One triangle budget.** A large mesh runs out of it sooner: "surface densification stopped after N vertices".
+- **Smoothing reaches everything.** **Smooth** bends roads of one mesh that never touch, unless **Smooth Seams Only**
+  is on ([Triangulation](/baking/Triangulation.md#smoothing)).
+
+## A bridge over a road
+
+```{figure} /img/concepts/actors-and-grouping-bridge-one-group.png
+:alt: A bridge road and the road under it in one actor and Sub Group: the lower road climbs up to the deck where they cross
+Do not: the bridge and the road under it in one actor and **Sub Group**. The lower road climbs to the deck.
+```
+
+```{figure} /img/concepts/actors-and-grouping-bridge-split.png
+:alt: The bridge road in its own actor: the lower road stays flat and passes under the deck
+Do: the bridge in its own actor, or its own **Sub Group**. The road passes under it.
+```
+
+One mesh has one height at each point. Where the two roads cross in plan, **Overlap Strategy** keeps one of them (by
+default the higher), and the other ramps to it over **Overlap Radius**
+([Triangulation](/baking/Triangulation.md#overlapping-roads-and-the-ground)). Two meshes never meet, so each keeps its
+height.
+
+## Where actors meet
+
+The split does not show. Two meshes put the same vertices on the edge they share, and each takes the other's gutter
+there. Give both actors the same density settings: a neighbor at a different **Triangle Size** leaves thin triangles,
+and one at **None** a gap ([Triangulation](/baking/Triangulation.md#surface-density)).
+
+## What MetaRoad splits for you
+
+| You do | The result goes into |
 |---|---|
-| A junction of road ends | An actor of its own |
-| A T-junction or a slip road | The actor of the road it joins |
-| A crossing of one actor's roads | That actor |
-| A crossing of two actors' roads | An actor of its own. Each road is cut in two; its far half moves into a new actor with the old actor's settings and Outliner folder |
-| Any, with **Into New Actor** in the [Junction tool](/create-tools/JunctionTool.md) | A new actor |
+| **Draw Spline** or **Roundabout** {{pro}}, then **Create New Actor** or **Add to Selected Actor** | A new MetaRoad actor, or the selected one |
+| Build a junction of road ends | An actor of its own |
+| Build a T-junction or a slip road | The actor of the road it joins |
+| Build a crossing of one actor's roads | That actor: this is how a block ends up in one actor |
+| Build a crossing of two actors' roads | An actor of its own; each road's far half moves into a new actor with the old one's settings |
+| Any junction, with **Into New Actor** in the [Junction tool](/create-tools/JunctionTool.md) | A new actor |
+| [OpenStreetMap](/integrations/OpenStreetMap.md) import, **Grouping** left at **Actor Per Road And Junction** | An actor for every road and every junction. **Single Actor** puts the whole area in one |
+| [OpenDRIVE](/integrations/OpenDrive.md) import | An actor for every road and every junction |
 
-## Where a new road goes
+## Move a road to another actor or Sub Group
 
-**Draw Spline** and **Roundabout** {{pro}} end with two buttons in the viewport bar:
+To another actor:
 
-| Button | The new road goes into |
-|---|---|
-| **Create New Actor** | A new MetaRoad actor |
-| **Add to Selected Actor** | The selected MetaRoad actor |
+1. Right-click the road and choose **Attach To**.
+2. Pick a MetaRoad actor and click **Attach To**, or click **Create New Actor**. Its junctions move with it.
 
-To move a road later, right-click it and choose **Attach To**.
+To another **Sub Group**:
+
+1. Select the road.
+2. In **Details**, type a name into **Sub Group**, or pick one of the actor's names from its list. Empty is a group too.
+
+![The Sub Group row of a road's Details with its list open, showing (none) and Deck](/img/concepts/actors-and-grouping-sub-group.png)
+
+Detail splines and crosswalks have the same **Sub Group**: give them the one of the road they lie on.
 
 ## Roads on other actors
 
@@ -76,6 +129,6 @@ as **Stored On**.
 
 - [The Data Model](/concepts/DataModel.md)
 - [Junctions](/concepts/Junctions.md)
-- [The MetaRoad Workflow](/concepts/Workflow.md)
+- [Triangulation](/baking/Triangulation.md)
 - [Junction Tool](/create-tools/JunctionTool.md)
 - [Bake](/baking/BakeStaticMesh.md)

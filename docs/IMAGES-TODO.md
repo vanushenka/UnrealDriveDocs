@@ -1,7 +1,34 @@
-Картинок, которые ещё надо снять: 1 из 169.
+Картинок, которые ещё надо снять: 6 из 180.
+
+## baking/Triangulation.md
+
+| Файл | Вид | Что в кадре | Как снять |
+|---|---|---|---|
+| `img/bake/triangulation-error-tolerance.png` | still | Две одинаковые дуги дороги рядом, каждая своим актором, Preview с каркасом, вид сверху: слева Error Tolerance = 5 см (редкие точки вдоль дуги), справа 1 см (частые точки вдоль дуги). Внутри полос точек нет: треугольники от края до края. Без надписей на кадре. (Картинка версии 3 error-tolerance.png не перенесена: на ней панель «Apply To Selected», в 4.0 кнопка называется Apply.) | сцена: one curved road (a 90 degree bend, radius about 20 m), two driving lanes each way, two copies side by side, each its own MetaRoad actor; Surface Density Mode None; Error Tolerance 5 cm on the left copy, 1 cm on the right; камера: top; вид: preview; кадр: viewport. Шаги: 1) Set Error Tolerance on each actor in Build Settings. 2) Turn on the wireframe in Visibility. 3) Select both actors. |
+
+## concepts/ActorsAndGrouping.md
+
+| Файл | Вид | Что в кадре | Как снять |
+|---|---|---|---|
+| `img/concepts/actors-and-grouping-own-actors.png` | still | Тот же квартал из четырёх улиц, но каждая дорога нарисована в свой MetaRoad actor (Create New Actor), перекрёстки построены инструментом Junction: середина каждого перекрёстка в своём актёре, дальние половины дорог в новых актёрах. Выделены все актёры квартала, Preview с каркасом, вид сверху. В кадре: квадрат внутри квартала пустой (видна земля), треугольники кончаются на краю дорог; в местах, где дорога встречает перекрёсток, стыка не видно. | сцена: the same block of streets as actors-and-grouping-one-actor-paved, but each of the four roads drawn into its own MetaRoad actor with Create New Actor; the four crossings built with the Junction tool (a crossing of two actors' roads puts its inside into an actor of its own and moves each road's far half into a new actor), so every junction and every road between junctions is in its own actor; Surface Density Mode Refined (Delaunay) on every actor; камера: top; вид: preview; кадр: viewport. Шаги: 1) Select every MetaRoad actor of the block. 2) Turn on the wireframe in Visibility. |
+| `img/concepts/actors-and-grouping-bridge-one-group.png` | still | Дорога по земле с запада на восток и вторая дорога с севера на юг, которая поднимается на 6 м и проходит над первой как мост. Обе в ОДНОМ MetaRoad actor и одном Sub Group, Overlap Strategy = Use Max Z (по умолчанию). Preview, камера три четверти сбоку, чтобы было видно высоту. В кадре: нижняя дорога там, где над ней проходит мост, вздымается горбом до высоты моста (пандус примерно 5 м с каждой стороны) и опускается обратно; под мостом проезда нет. Это ожидаемый дефект, его и надо показать (тот же механизм виден на снятой картинке img/bake/triangulation-overlap-strategy.png, слева). | сцена: two-level crossing: a straight east-west road on the ground (z 0), 120 m long; a straight north-south road 200 m long that rises from z 0 to z 600 cm over 70 m, stays at z 600 cm for 60 m centred on the crossing, and comes down the same way; two driving lanes each way on both, no sidewalks; both roads in ONE MetaRoad actor, Sub Group empty on both, Overlap Strategy Use Max Z (the default), Overlap Radius 500 cm, Surface Density Mode Refined (Delaunay); no junction between them; камера: three-quarter; вид: preview; кадр: viewport |
+| `img/concepts/actors-and-grouping-bridge-split.png` | still | Та же сцена с мостом, но северо-южная дорога (мост) перенесена в свой MetaRoad actor (правый щелчок по дороге, Attach To, Create New Actor). Preview, тот же ракурс три четверти. В кадре: нижняя дорога ровная по всей длине и проходит под мостом, между ними видно пустое пространство. | сцена: the same two-level crossing as actors-and-grouping-bridge-one-group, with the north-south (bridge) road moved into its own MetaRoad actor with Attach To > Create New Actor; the same build settings on both actors; камера: three-quarter; вид: preview; кадр: viewport. Шаги: 1) Right-click the north-south road and choose Attach To. 2) Click Create New Actor. 3) Select both MetaRoad actors. |
+| `img/concepts/actors-and-grouping-sub-group.png` | screenshot | Панель Details выбранной дороги (восток-запад), категория Road: строка Sub Group с полем ввода и открытым списком под стрелкой справа; в списке «(none)», разделитель и «Deck». Кадр: несколько строк Details вокруг Sub Group. | сцена: the two-level crossing of actors-and-grouping-bridge-one-group, both roads in one MetaRoad actor, the bridge road's Sub Group set to Deck; кадр: frame. Шаги: 1) Select the east-west road. 2) In Details, find Sub Group in the Road category. 3) Click the arrow at the right of the Sub Group field. |
 
 ## profiles/AttributeProfile.md
 
 | Файл | Вид | Что в кадре | Как снять |
 |---|---|---|---|
 | `img/profiles/attribute-profile-pick-parent.png` | screenshot | Окно Pick Parent Class нового Attribute Profile (Content Browser → правый щелчок → Meta Road → Attribute Profile): в дереве классов видны имена классов RoadLaneAttributeSplineMeshDescriptor, RoadLaneAttributeComponentTemplateDescriptor, RoadLaneAttributeActorTemplateDescriptor, RoadLaneAttributeLoftingDescriptor и RoadLaneAttributeGenerateDescriptor. Редакция Pro, чтобы был Lofting. Кадр: одно окно. | сцена: any level, Pro edition (so Lofting is listed); кадр: dialog. Шаги: 1) Right-click in the Content Browser. 2) Click Meta Road > Attribute Profile. |
+
+## Картинки из версии 3, перенесённые как есть
+
+Долг: 5. Каждая остаётся здесь, пока её не переснимут (поле `legacy` в списке кадров).
+
+| Файл | Страница | Что переделать |
+|---|---|---|
+| `img/bake/triangulation-edge-profile-blend.png` | baking/Triangulation.md | картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре нарисованы от руки жёлтый овал и подписи Depth = 10 / Depth = 50 / Blending zone |
+| `img/bake/triangulation-overlap-radius.png` | baking/Triangulation.md | картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видна панель Preset / Apply и надписи Overlap Radius = 0 / 1000 |
+| `img/bake/triangulation-smooth.png` | baking/Triangulation.md | картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видны гизмо, панель Preset / Apply и надписи Smooth = off / on |
+| `img/bake/triangulation-snap-to-ground.png` | baking/Triangulation.md | картинка из версии 3 как есть: переснять в едином стиле (без сетки, гизмо и надписей на кадре); на кадре видна панель Preset / Apply |
+| `img/concepts/actors-and-grouping-one-actor-paved.png` | concepts/ActorsAndGrouping.md | картинка из версии 3 как есть (было bake-groupes3.png: «Splines» и «Bad», с сеткой, гизмо и надписями на кадре): переснять в едином стиле по этой записи |

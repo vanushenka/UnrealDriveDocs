@@ -4,7 +4,8 @@
 
 Reads docs/capture/shots/**/*.json (the shot lists, see docs/IMAGES.md), makes a card at the final path of every
 picture that is not there, keeps docs/capture/placeholders.json (path -> sha1 of the card as written) so a card is
-told from a real picture, and rewrites docs/IMAGES-TODO.md. `--check` writes nothing and lists the pictures that
+told from a real picture, and rewrites docs/IMAGES-TODO.md (with a second table of the entries marked `legacy`:
+pictures of an older version carried as they are). `--check` writes nothing and lists the pictures that
 pages link but no list names, and the listed pictures that are missing.
 """
 import argparse
@@ -263,6 +264,16 @@ def write_todo(entries, source, manifest, todo_path):
         page = found[0].relative_to(source).as_posix() if found else p.stem + ".md"
         lines += [f"## {page}", "", "| Файл | Вид | Что в кадре | Как снять |", "|---|---|---|---|"]
         lines += [f"| `{e['file']}` | {e['kind']} | {cell(e['ru'])} | {cell(howto(e))} |" for e in es]
+        lines.append("")
+    legacy = [(p, e) for p, _, e in entries if isinstance(e.get("legacy"), str) and e["legacy"]]
+    if legacy:
+        lines += ["## Картинки из версии 3, перенесённые как есть", "",
+                  f"Долг: {len(legacy)}. Каждая остаётся здесь, пока её не переснимут (поле `legacy` в списке кадров).", "",
+                  "| Файл | Страница | Что переделать |", "|---|---|---|"]
+        for p, e in sorted(legacy, key=lambda pe: pe[1]["file"]):
+            found = sorted(source.rglob(p.stem + ".md"))
+            page = found[0].relative_to(source).as_posix() if found else p.stem + ".md"
+            lines.append(f"| `{e['file']}` | {page} | {cell(e['legacy'])} |")
         lines.append("")
     todo_path.write_bytes("\n".join(lines).encode("utf-8"))
 

@@ -1,9 +1,68 @@
 [
   {
+    "file": "img/concepts/actors-and-grouping-units.svg",
+    "kind": "diagram",
+    "shows": "A MetaRoad actor with two Sub Groups builds two meshes; Bake writes them into one generated actor.",
+    "ru": "Схема из прямоугольников и стрелок на белой карточке. Слева белая рамка «MetaRoad actor» (мелко: its build settings serve every Sub Group), в ней два голубых блока: «Sub Group: empty» (мелко: the roads built as one mesh) и «Sub Group: Deck» (мелко: a road built apart, such as a bridge). От каждого стрелка «builds» к своему янтарному блоку «One mesh» (мелко: and its snapshot). Обе стрелки сходятся в одну с подписью «Bake» к янтарному блоку «Generated actor» (мелко: one for the MetaRoad actor, meshes for each Sub Group). Шесть заголовков: MetaRoad actor, Sub Group: empty, Sub Group: Deck, One mesh, One mesh, Generated actor."
+  },
+  {
     "file": "img/concepts/actors-and-grouping-split.svg",
     "kind": "model",
     "scene": "a small network: a four-arm junction built from four road ends; the west and east arms on one road actor, the north and south arms on another; the east arm leads to a small interchange (a road crossing over another with ramps); the junction's inside and the interchange each on a MetaRoad actor of their own",
     "shows": "A small network from above, each MetaRoad actor tinted its own colour and labelled: Road actor 1 (west and east roads), Road actor 2 (north and south roads), Junction actor (the built junction's inside), Interchange actor (the interchange's ramps and roads).",
     "ru": "Небольшая сеть сверху: перекрёсток на четыре ветки, построенный из четырёх концов дорог; западная и восточная дороги на одном актёре, северная и южная на другом; восточная дорога ведёт к маленькой развязке (дорога над дорогой со съездами). Середина перекрёстка и развязка каждая на своём MetaRoad actor. Каждый актёр залит своим полупрозрачным оттенком поверх дорог; четыре подписи с выносками: Road actor 1 (западная и восточная дороги), Road actor 2 (северная и южная), Junction actor (середина построенного перекрёстка), Interchange actor (съезды и дороги развязки)."
+  },
+  {
+    "file": "img/concepts/actors-and-grouping-one-actor-paved.png",
+    "kind": "still",
+    "scene": "a block of streets: two straight east-west roads 60 m apart and two straight north-south roads 60 m apart, each 150 m long, two driving lanes each way, no sidewalks, drawn into ONE MetaRoad actor with Add to Selected Actor, Sub Group empty on every road; the four crossings built with the Junction tool (a crossing of one actor's roads stays in that actor), so the four roads around the middle square and all four insides are in that one actor; Surface Density Mode Refined (Delaunay)",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A block of streets with its junctions in one actor and Sub Group: the area inside the block is paved over.",
+    "steps": ["Select the MetaRoad actor", "Turn on the wireframe in Visibility"],
+    "legacy": "картинка из версии 3 как есть (было bake-groupes3.png: «Splines» и «Bad», с сеткой, гизмо и надписями на кадре): переснять в едином стиле по этой записи",
+    "ru": "Квартал из четырёх улиц (две с запада на восток, две с севера на юг, по 60 м между ними, без тротуаров), все дороги и все четыре перекрёстка в ОДНОМ MetaRoad actor и одном Sub Group (пусто). Preview с каркасом, вид сверху. В кадре видно: весь квадрат внутри квартала замощён одной поверхностью вместе с дорогами, длинные тонкие треугольники веером тянутся через середину квартала от края до края. Это ожидаемый дефект группировки, его и надо показать."
+  },
+  {
+    "file": "img/concepts/actors-and-grouping-own-actors.png",
+    "kind": "still",
+    "scene": "the same block of streets as actors-and-grouping-one-actor-paved, but each of the four roads drawn into its own MetaRoad actor with Create New Actor; the four crossings built with the Junction tool (a crossing of two actors' roads puts its inside into an actor of its own and moves each road's far half into a new actor), so every junction and every road between junctions is in its own actor; Surface Density Mode Refined (Delaunay) on every actor",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same block with each junction and each road between junctions in its own actor: the inside of the block stays empty ground, and the roads and junctions meet without a visible joint.",
+    "steps": ["Select every MetaRoad actor of the block", "Turn on the wireframe in Visibility"],
+    "ru": "Тот же квартал из четырёх улиц, но каждая дорога нарисована в свой MetaRoad actor (Create New Actor), перекрёстки построены инструментом Junction: середина каждого перекрёстка в своём актёре, дальние половины дорог в новых актёрах. Выделены все актёры квартала, Preview с каркасом, вид сверху. В кадре: квадрат внутри квартала пустой (видна земля), треугольники кончаются на краю дорог; в местах, где дорога встречает перекрёсток, стыка не видно."
+  },
+  {
+    "file": "img/concepts/actors-and-grouping-bridge-one-group.png",
+    "kind": "still",
+    "scene": "two-level crossing: a straight east-west road on the ground (z 0), 120 m long; a straight north-south road 200 m long that rises from z 0 to z 600 cm over 70 m, stays at z 600 cm for 60 m centred on the crossing, and comes down the same way; two driving lanes each way on both, no sidewalks; both roads in ONE MetaRoad actor, Sub Group empty on both, Overlap Strategy Use Max Z (the default), Overlap Radius 500 cm, Surface Density Mode Refined (Delaunay); no junction between them",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A bridge road and the road under it in one actor and Sub Group: where they cross, the lower road climbs up to the deck and comes back down, and nothing passes under the deck.",
+    "ru": "Дорога по земле с запада на восток и вторая дорога с севера на юг, которая поднимается на 6 м и проходит над первой как мост. Обе в ОДНОМ MetaRoad actor и одном Sub Group, Overlap Strategy = Use Max Z (по умолчанию). Preview, камера три четверти сбоку, чтобы было видно высоту. В кадре: нижняя дорога там, где над ней проходит мост, вздымается горбом до высоты моста (пандус примерно 5 м с каждой стороны) и опускается обратно; под мостом проезда нет. Это ожидаемый дефект, его и надо показать (тот же механизм виден на снятой картинке img/bake/triangulation-overlap-strategy.png, слева)."
+  },
+  {
+    "file": "img/concepts/actors-and-grouping-bridge-split.png",
+    "kind": "still",
+    "scene": "the same two-level crossing as actors-and-grouping-bridge-one-group, with the north-south (bridge) road moved into its own MetaRoad actor with Attach To > Create New Actor; the same build settings on both actors",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The bridge road in its own actor: the lower road stays flat and passes under the deck, with clear space between them.",
+    "steps": ["Right-click the north-south road and choose Attach To", "Click Create New Actor", "Select both MetaRoad actors"],
+    "ru": "Та же сцена с мостом, но северо-южная дорога (мост) перенесена в свой MetaRoad actor (правый щелчок по дороге, Attach To, Create New Actor). Preview, тот же ракурс три четверти. В кадре: нижняя дорога ровная по всей длине и проходит под мостом, между ними видно пустое пространство."
+  },
+  {
+    "file": "img/concepts/actors-and-grouping-sub-group.png",
+    "kind": "screenshot",
+    "scene": "the two-level crossing of actors-and-grouping-bridge-one-group, both roads in one MetaRoad actor, the bridge road's Sub Group set to Deck",
+    "crop": "frame",
+    "shows": "The Sub Group row of a road's Details with its list open, showing (none) and Deck.",
+    "steps": ["Select the east-west road", "In Details, find Sub Group in the Road category", "Click the arrow at the right of the Sub Group field"],
+    "ru": "Панель Details выбранной дороги (восток-запад), категория Road: строка Sub Group с полем ввода и открытым списком под стрелкой справа; в списке «(none)», разделитель и «Deck». Кадр: несколько строк Details вокруг Sub Group."
   }
 ]
