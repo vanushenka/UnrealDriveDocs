@@ -1,60 +1,41 @@
 # Spline Mesh Attribute
 
-```{note}
-Inherited from **[Generate Attributes](/attributes/GenerateAttributes.md)** — shares its anchor, alignment, and per-key
-transform channels.
-```
+Bends a static mesh along a lane, piece after piece, so it follows every curve and slope: guardrails, barriers, fences,
+curbs.
 
-Sweeps a **`Static Mesh`** into a `USplineMeshComponent` along the lane at the `LengthOfSegment` interval — ideal for
-guardrails, barriers, and curbs that must bend with the road. Add it and place keys with
-[Attribute Mode](/editing/AttributeMode.md).
+![A guardrail bent along a curved road, its pieces meeting without gaps](/img/attributes/spline-mesh-guardrail.png)
 
-![A spline-mesh guardrail generated along a road lane](/img/spline-attribute.gif)
-
-## Create new Attribute
-
-Create a new attribute from the **Content Browser** under the **Meta Road** category:
-
-![Creating a new attribute from the Content Browser Meta Road category](/img/create-new-attribute.png)
-
-In the **Pick Parent Class** dialog choose `RoadLaneAttributeSplineMeshDescriptor`:
-
-![Choosing RoadLaneAttributeSplineMeshDescriptor as the parent class](/img/create-splinemesh-attribute.png)
+**Spline Mesh** is a parent: you place a profile made from it. In the Content Browser choose **Meta Road → Attribute
+Profile**, pick **RoadLaneAttributeSplineMeshDescriptor** in **Pick Parent Class**, open the profile and set
+**Static Mesh**. The profile appears in the [attribute tree](/editing/AttributeMode.md) under its own name. It goes on
+any lane and on the center lane, where it spans the whole road.
 
 ## Properties
 
-| Property | Description |
-|----------|-------------|
-| `StaticMesh` | The mesh swept into a `USplineMeshComponent` along each segment. |
-| `StartMesh` | End piece for the beginning of each run — a guardrail terminal. Keeps its own length — its bounding box **along X** — instead of stretching to `LengthOfSegment`. Empty = `StaticMesh`. |
-| `EndMesh` | The same at the end of the run. |
-| `BodyInstance` | Collision settings applied to the generated spline mesh. |
-| `LengthOfSegment` | Target arc-length [cm] of each generated segment (segment density). |
-| `Sampler` | How the lane is subdivided — **By Length of Segment** or **Between Keys**. |
+| Property | Default | What it does |
+|---|---|---|
+| **Static Mesh** | none | The piece bent into each segment. |
+| **Start Mesh** | none | The first piece of every run, such as a guardrail terminal. It keeps its own length along X. Empty: the run starts with **Static Mesh**. |
+| **End Mesh** | none | The same for the last piece. |
+| **Body Instance** | `BlockAllDynamic` | The collision of the pieces. The live preview has none; the bake has it. |
 
-A `Skip Segment` key splits the lane into several runs, and each one gets its own pair of end pieces. A closed loop
-has no ends and takes neither. "Start" follows the swept mesh, so `Revers Spline Direction` swaps the two. A run
-shorter than its own two terminals is built from them alone, squeezed to fit, with no ordinary segment between.
+**Length Of Segment**, **Sampler** and the key fields (where across the lane, scale, offset, roll) are shared by the
+whole family: see [Generate Attributes](/attributes/GenerateAttributes.md).
 
-<!-- ![A guardrail run capped with a sloped terminal at each end](/img/spline-mesh-caps.png) -->
+A key with **Skip Segment** splits the lane into several runs; each run gets its own **Start Mesh** and **End Mesh**.
+A closed loop has no ends and takes neither. **Revers Spline Direction** swaps the start and the end.
 
-For the shared per-key transform channels (`Alpha`, `Scale`, `Offset`, `Roll`, width overrides) and `Alignment`, see
-[How a Generate Attribute follows the lane](/attributes/GenerateAttributes.md#how-a-generate-attribute-follows-the-lane).
+![A guardrail run with a sloped terminal piece at each end and a gap where a key skips a segment](/img/attributes/spline-mesh-end-pieces.png)
 
-![The Spline Mesh attribute's property panel](/img/entry-spline.png)
+```{tip}
+Model the piece along its X axis. A mesh that runs along Y or Z is squeezed into the segment's length.
+```
 
-## Drag and Drop
-
-Drag a Spline Mesh attribute profile from the Content Browser onto a road lane to add it directly:
-
-![Dragging a Spline Mesh attribute profile onto a road lane](/img/grag-and-drop-attribute-splinemesh.gif)
-
-## Examples
-
-Sample assets: `/MetaRoad/MetaRoad/Profiles/SplineMeshes`.
+Samples: `/MetaRoad/MetaRoad/Profiles/SplineMeshes`.
 
 ## See also
 
-- [Generate Attributes](/attributes/GenerateAttributes.md) — the base family (anchor / alignment / per-key transform channels).
-- [Attribute Profile](/profiles/AttributeProfile.md) — how attribute assets are created in the Content Browser.
-- [Attribute Mode](/editing/AttributeMode.md) — add the attribute and place keys along a lane.
+- [Generate Attributes](/attributes/GenerateAttributes.md): the shared settings and key fields.
+- [Spline Component](/attributes/ComponentTemplateAttribute.md): rigid copies instead of a bent mesh.
+- [Attribute Profile](/profiles/AttributeProfile.md): make a profile.
+- [Attribute mode](/editing/AttributeMode.md): add it to a lane and place keys.

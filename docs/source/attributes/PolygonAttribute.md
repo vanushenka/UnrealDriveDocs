@@ -1,35 +1,36 @@
 # Polygon Attribute {{pro}}
 
-Places custom **2D polygon shapes** on a lane at specific arc-length positions — stop lines, arrows, hatching, or any
-surface overlay that doesn't fit the standard marking system. Each key references a
-[Polygon Profile](/profiles/PolygonProfile.md) asset. Keys use **stepped** evaluation.
+Stamps a flat shape onto the road at one spot: stop lines, arrows, give-way triangles, hatching, bus-stop boxes.
+
+![A turn arrow and a stop line stamped on a lane, each at its own key](/img/attributes/polygon-stamps.png)
+
+Each key places one copy of a [Road Polygon Profile](/profiles/PolygonProfile.md), the asset that holds the outline and
+its road zone. A key is a stamp, not a stretch: the shape stands at its key and does not run on to the next one. The
+shape follows the road's slopes and crossfall. It goes on any lane and on the center lane.
 
 ## Properties
 
-| Property | Description |
-|----------|-------------|
-| `Profile` | The [Polygon Profile](/profiles/PolygonProfile.md) asset containing the polygon shapes. |
-| `Alpha` | Lateral position [0.1–1.0] within the lane width where the polygon anchor is placed (0.1 = inner edge, 0.5 = center, 1.0 = outer edge). |
+| Property | Default | What it does |
+|---|---|---|
+| **Profile** | none | The Road Polygon Profile stamped at this key. |
+| **Alpha** | 0.5 | Where across the lane the stamp stands: 0 the inner edge, 0.5 the middle, 1 the outer edge. On the center lane it spans the road: 0 the left edge, 0.5 the reference line, 1 the right edge. Drag the key sideways in the viewport to set it. |
 
-Whether the shape is painted *on* the road or built *as* road is [Surface Mode](/baking/Overlays.md#surface-mode),
-and it lives on the **profile's polygon entry**, not here — so one shape stamps the same way wherever it is placed.
+Whether the shape lies on top of the road (**Overlay**, the default) or is woven into it is the profile's **Surface
+Mode**, set on each of its polygons: see [Surface Mode](/baking/Overlays.md#surface-mode). A profile's [holes](/profiles/PolygonProfile.md#holes)
+are cut out of the stamp.
 
-![A 2D polygon overlay placed on a lane](/img/polygone-attributr.gif)
+To add a stamp fast, select a lane and drag a Road Polygon Profile from the Content Browser onto it: a new key lands
+where you release, and the lane's other stamps stay.
 
-```{note}
-**New in 3.2.0.** A profile's shapes can carry [holes](/profiles/PolygonProfile.md#holes) — inner contours cut out
-of them — and this attribute carries them into the generated mesh. Placed on a lane, the shape shows the **road
-surface** through its holes, since the lane already owns that area.
+```{video} /img/attributes/polygon-drag-drop.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
-
-## Drag and Drop
-
-Drag a Polygon Profile from the Content Browser onto a lane to add a Polygon key at the nearest point:
-
-![Dragging a Polygon Profile onto a road lane](/img/grag-and-drop-poly.gif)
 
 ## See also
 
-- [Attribute Mode](/editing/AttributeMode.md) — add and edit this attribute along a lane.
-- [Attributes](/concepts/Attributes.md) — how attributes evaluate and are stored.
-- [Polygon Profile](/profiles/PolygonProfile.md) — the reusable 2D polygon shapes this attribute places.
+- [Road Polygon Profile](/profiles/PolygonProfile.md): draw the shapes this attribute stamps.
+- [Attribute mode](/editing/AttributeMode.md): add and edit keys along a lane.
+- [Attributes](/concepts/Attributes.md): how attributes work.

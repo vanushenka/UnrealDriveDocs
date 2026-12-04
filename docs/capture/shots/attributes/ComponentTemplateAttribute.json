@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/attributes/spline-component-cones.png",
+    "kind": "still",
+    "scene": "straight-road; the sample Spline Component profile with the cone component on a driving lane, Length Of Segment 300",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Traffic cones repeated at an even spacing along a lane.",
+    "steps": [
+      "Select a driving lane",
+      "Add the ComponentSample profile from the attribute tree"
+    ],
+    "ru": "Прямая дорога, вид три четверти, Preview. Вдоль одной полосы на равном шаге стоят дорожные конусы (образец ComponentSample из Profiles/Componets)."
+  }
+]

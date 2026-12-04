@@ -1,0 +1,39 @@
+[
+  {
+    "file": "img/attributes/lofting-cross-section.svg",
+    "kind": "diagram",
+    "shows": "A cross-section drawn in the road's sideways and up plane, swept along the lane into one surface.",
+    "ru": "Схема на белой карточке. Слева 2D-сечение (настил с двумя парапетами) в рамке -1..1 с осями R (вбок) и H (вверх); стрелка вправо к полосе в перспективе, вдоль которой это сечение протянуто в одну непрерывную поверхность, ось S вдоль полосы. Подписи: Cross-section, R, H, S, Lane, Lofted mesh."
+  },
+  {
+    "file": "img/attributes/lofting-editor.png",
+    "kind": "screenshot",
+    "scene": "the sample BridgeSample1 opened by double-click",
+    "crop": "window",
+    "shows": "The Lofting Descriptor Editor: the Viewport canvas with a deck and two parapet curves, the Details tab and the Selected Curve tab.",
+    "steps": [
+      "Double-click BridgeSample1 in /MetaRoad/MetaRoad/Profiles/Lofting",
+      "Click the deck curve so the Selected Curve tab shows its properties"
+    ],
+    "callouts": [
+      "The Viewport canvas",
+      "The SVG button",
+      "The Details tab",
+      "The Selected Curve tab"
+    ],
+    "ru": "Окно Lofting Descriptor Editor с образцом BridgeSample1: холст Viewport с кривыми настила и двух парапетов (активная подсвечена), вкладка Details, вкладка Selected Curve со свойствами выбранной кривой. Выноски: холст, кнопка SVG, Details, Selected Curve."
+  },
+  {
+    "file": "img/attributes/lofting-samples.png",
+    "kind": "still",
+    "scene": "three short straight roads side by side, one with TunnelSample1, one with BridgeSample1, one with BridgeSample2 on the center lane",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The three sample profiles built on a road: a tunnel and two bridge decks.",
+    "steps": [
+      "Add TunnelSample1, BridgeSample1 and BridgeSample2 each to the center lane of its own road"
+    ],
+    "ru": "Три короткие дороги рядом, вид три четверти, Preview: на одной туннель (TunnelSample1), на двух других мостовые настилы (BridgeSample1, BridgeSample2)."
+  }
+]

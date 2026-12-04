@@ -1,52 +1,37 @@
-# Component Template Attribute
+# Spline Component Attribute
 
-```{note}
-Inherited from **[Generate Attributes](/attributes/GenerateAttributes.md)** — shares its anchor, alignment, and per-key
-transform channels.
-```
+Repeats a component along a lane, one rigid copy a segment: cones, posts, bollards, signs, lights.
 
-Places any **`USceneComponent`** repeatedly along the lane at the `LengthOfSegment` interval — convenient for repeating
-props such as traffic cones, flagpoles, lamp posts, and power lines. Add it and place keys with
-[Attribute Mode](/editing/AttributeMode.md).
+![Traffic cones repeated at an even spacing along a lane](/img/attributes/spline-component-cones.png)
 
-![Scene components repeated along a road lane](/img/component-attribute.gif)
+**Spline Component** is a parent: you place a profile made from it. In the Content Browser choose **Meta Road →
+Attribute Profile**, pick **RoadLaneAttributeComponentTemplateDescriptor** in **Pick Parent Class**, open the profile
+and set **Component Template**. The profile appears in the [attribute tree](/editing/AttributeMode.md) under its own
+name.
 
-## Create new Attribute
-
-Create a new attribute from the **Content Browser** under the **Meta Road** category:
-
-![Creating a new attribute from the Content Browser Meta Road category](/img/create-new-attribute.png)
-
-In the **Pick Parent Class** dialog choose `RoadLaneAttributeComponentTemplateDescriptor`:
-
-![Choosing RoadLaneAttributeComponentTemplateDescriptor as the parent class](/img/create-component-attribute.png)
+The components live on the road's generated actor, so they are lighter than [Spline Actor](/attributes/ActorTemplateAttribute.md).
+Use Spline Actor when each object needs its own logic or must be selectable on its own.
 
 ## Properties
 
-| Property | Description |
-|----------|-------------|
-| `ComponentTemplate` | The `USceneComponent` subclass instantiated once per segment. If it is a `USplineMeshComponent`, the segment's spline params are applied to it. |
-| `ComponentToSegmentAlign` | Placement point within the segment [0 = start, 0.5 = mid, 1 = end]. |
-| `LengthOfSegment` | Target arc-length [cm] of each generated segment (segment density). |
-| `Sampler` | How the lane is subdivided — **By Length of Segment** or **Between Keys** (one component per key interval). |
+| Property | Default | What it does |
+|---|---|---|
+| **Component Template** | none | The component class placed once a segment. A spline mesh component is also bent along its segment. |
+| **Component to Segment Align** | 0 | Where in its segment the copy stands: 0 the start, 0.5 the middle, 1 the end. |
 
-For the shared per-key transform channels (`Alpha`, `Scale`, `Offset`, `Roll`, width overrides) and `Alignment`, see
-[How a Generate Attribute follows the lane](/attributes/GenerateAttributes.md#how-a-generate-attribute-follows-the-lane).
+**Length Of Segment** sets the spacing; **Sampler** set to **Between Keys** places one copy between each two keys. These
+and the key fields are shared by the whole family: see [Generate Attributes](/attributes/GenerateAttributes.md).
 
-![The Component Template attribute's property panel](/img/entry-component.png)
+```{tip}
+**Component Template** takes a component class, not a mesh. To place a mesh, make a Blueprint class of a **Static Mesh
+Component**, set its mesh there, and pick that class.
+```
 
-## Drag and Drop
-
-Drag a Component Template attribute profile from the Content Browser onto a road lane to add it directly:
-
-![Dragging a Component Template attribute profile onto a road lane](/img/grag-and-drop-attribute-component.gif)
-
-## Examples
-
-Sample assets: `/MetaRoad/MetaRoad/Profiles/Componets`.
+Samples: `/MetaRoad/MetaRoad/Profiles/Componets`.
 
 ## See also
 
-- [Generate Attributes](/attributes/GenerateAttributes.md) — the base family (anchor / alignment / per-key transform channels).
-- [Attribute Profile](/profiles/AttributeProfile.md) — how attribute assets are created in the Content Browser.
-- [Attribute Mode](/editing/AttributeMode.md) — add the attribute and place keys along a lane.
+- [Generate Attributes](/attributes/GenerateAttributes.md): the shared settings and key fields.
+- [Spline Mesh](/attributes/SplineMeshAttribute.md): one mesh bent along the lane.
+- [Attribute Profile](/profiles/AttributeProfile.md): make a profile.
+- [Attribute mode](/editing/AttributeMode.md): add it to a lane and place keys.

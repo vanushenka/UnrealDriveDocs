@@ -1,52 +1,35 @@
-# Actor Template Attribute
+# Spline Actor Attribute
 
-```{note}
-Inherited from **[Generate Attributes](/attributes/GenerateAttributes.md)** — shares its anchor, alignment, and per-key
-transform channels.
-```
+Spawns an actor along a lane, one a segment, attached to the road's generated actor: lamp posts, traffic lights,
+interactive props, anything with its own logic.
 
-Spawns any **`AActor`** repeatedly along the lane at the `LengthOfSegment` interval — for street furniture, signs,
-lights, or any prop actor that should repeat along the road. Add it and place keys with
-[Attribute Mode](/editing/AttributeMode.md).
+![Street lamps spawned at an even spacing along the edge of a road](/img/attributes/spline-actor-lamps.png)
 
-![Actors spawned repeatedly along a road lane](/img/actor-attribute.gif)
-
-## Create new Attribute
-
-Create a new attribute from the **Content Browser** under the **Meta Road** category:
-
-![Creating a new attribute from the Content Browser Meta Road category](/img/create-new-attribute.png)
-
-In the **Pick Parent Class** dialog choose `RoadLaneAttributeActortTemplateDescriptor`:
-
-![Choosing RoadLaneAttributeActortTemplateDescriptor as the parent class](/img/create-actor-attribute.png)
+**Spline Actor** is a parent: you place a profile made from it. In the Content Browser choose **Meta Road → Attribute
+Profile**, pick **RoadLaneAttributeActorTemplateDescriptor** in **Pick Parent Class**, open the profile and set
+**Actor**. The profile appears in the [attribute tree](/editing/AttributeMode.md) under its own name.
 
 ## Properties
 
-| Property | Description |
-|----------|-------------|
-| `Actor` | The `AActor` subclass spawned once per segment and attached to the road actor. |
-| `ActorToSegmentAlign` | Placement point within the segment [0 = start, 0.5 = mid, 1 = end]. |
-| `LengthOfSegment` | Target arc-length [cm] of each generated segment (segment density). |
-| `Sampler` | How the lane is subdivided — **By Length of Segment** or **Between Keys** (one actor per key interval). |
+| Property | Default | What it does |
+|---|---|---|
+| **Actor** | none | The actor class spawned once a segment. |
+| **Actor to Segment Align** | 0 | Where in its segment the actor stands: 0 the start, 0.5 the middle, 1 the end. |
 
-For the shared per-key transform channels (`Alpha`, `Scale`, `Offset`, `Roll`, width overrides) and `Alignment`, see
-[How a Generate Attribute follows the lane](/attributes/GenerateAttributes.md#how-a-generate-attribute-follows-the-lane).
+**Length Of Segment** sets the spacing; **Sampler** set to **Between Keys** spawns one actor between each two keys.
+**Align World Up Vector** keeps poles upright on a sloped road. These and the key fields are shared by the whole family:
+see [Generate Attributes](/attributes/GenerateAttributes.md).
 
-![The Actor Template attribute's property panel](/img/entry-actor.png)
+```{tip}
+Every segment spawns a whole actor. For hundreds of plain props, such as cones or posts, use
+[Spline Component](/attributes/ComponentTemplateAttribute.md): it places components and is much lighter.
+```
 
-## Drag and Drop
-
-Drag an Actor Template attribute profile from the Content Browser onto a road lane to add it directly:
-
-![Dragging an Actor Template attribute profile onto a road lane](/img/grag-and-drop-attribute-actor.gif)
-
-## Examples
-
-Sample assets: `/MetaRoad/MetaRoad/Profiles/Actors`.
+Samples: `/MetaRoad/MetaRoad/Profiles/Actors`.
 
 ## See also
 
-- [Generate Attributes](/attributes/GenerateAttributes.md) — the base family (anchor / alignment / per-key transform channels).
-- [Attribute Profile](/profiles/AttributeProfile.md) — how attribute assets are created in the Content Browser.
-- [Attribute Mode](/editing/AttributeMode.md) — add the attribute and place keys along a lane.
+- [Generate Attributes](/attributes/GenerateAttributes.md): the shared settings and key fields.
+- [Spline Component](/attributes/ComponentTemplateAttribute.md): components instead of actors.
+- [Attribute Profile](/profiles/AttributeProfile.md): make a profile.
+- [Attribute mode](/editing/AttributeMode.md): add it to a lane and place keys.

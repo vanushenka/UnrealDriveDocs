@@ -1,82 +1,63 @@
 # Generate Attributes
 
-**Generate Attributes** generate geometry that follows a road lane — guardrails, barriers, fences, trees, lamp posts,
-power lines, and (with lofting) bridges and interchanges. Like all [attributes](/concepts/Attributes.md) they are
-driven by keys placed along the lane; between keys the generated geometry follows the lane and blends the per-key
-transform smoothly.
+Generate attributes place geometry along a lane, following every curve and slope: guardrails, fences, lamp posts. The
+lane is cut into segments, and each segment gets one piece.
 
-You create a Generate Attribute as an **[Attribute Profile](/profiles/AttributeProfile.md)** asset — pick one of
-the types below — then add it to a lane and place keys with the [Attribute sub-mode](/editing/AttributeMode.md).
+![A lane cut into equal segments between two keys, one guardrail piece in each, the run drifting sideways from one key to the next](/img/attributes/generate-segments.svg)
 
-## Types
+(types)=
+## The kinds
 
-- **[Spline Mesh](/attributes/SplineMeshAttribute.md)** — sweep a static mesh into a spline mesh along the lane.
-- **[Component Template](/attributes/ComponentTemplateAttribute.md)** — repeat a scene component along the lane.
-- **[Actor Template](/attributes/ActorTemplateAttribute.md)** — spawn an actor repeatedly along the lane.
-- **[Lofting](/attributes/LoftingAttribute.md)** {{pro}} — extrude 2D cross-sections into a continuous surface (bridges, tunnels, decks).
+Each is a parent: you make an [Attribute Profile](/profiles/AttributeProfile.md) from it, and the profile appears in
+the [attribute tree](/editing/AttributeMode.md) under its own name.
 
-They all derive from the **Generate** base class, so they share the anchor, alignment and per-key
-transform described below.
+| Parent | Each segment gets | For |
+|---|---|---|
+| [Spline Mesh](/attributes/SplineMeshAttribute.md) | A static mesh bent into the segment | Guardrails, barriers, curbs |
+| [Spline Component](/attributes/ComponentTemplateAttribute.md) | A rigid component | Cones, posts, signs |
+| [Spline Actor](/attributes/ActorTemplateAttribute.md) | A spawned actor | Lamp posts, props with logic |
+| **Generate** | What your Blueprint builds: see the [Blueprint API](/attributes/GenerateBlueprintAPI.md) | Anything else |
 
-## How a Generate Attribute follows the lane
+[Lofting](/attributes/LoftingAttribute.md) {{pro}} sweeps one continuous mesh instead of pieces; it shares the key
+fields below.
 
-Each key positions the generated geometry with an **anchor** on the road surface plus a transform. Between keys the
-geometry is subdivided into small segments (roughly `LengthOfSegment` cm apart) and the transform is interpolated, so
-the run bends and twists smoothly with the road.
+## Profile settings
 
-**Alignment** decides where the anchor sits across the lane:
+| Setting | Default | What it does |
+|---|---|---|
+| **Length Of Segment** | 1500 | The spacing in cm. All segments come out equal, close to this. |
+| **Sampler** | **By Length of Segment** | **Between Keys**: one segment between each two keys, so N keys give N−1 pieces. |
+| **Align World Up Vector** | off | Keeps pieces upright on a slope, for poles and signs. |
+| **Revers Spline Direction** | off | Turns the pieces to face the other way. |
+| **Attribute Value Template** | -- | The key fields a new attribute's first key starts with. |
 
-- `Auto` — anchor at the geometric **center** of the lane/zone (`Alpha` is ignored).
-- `Fixed` — anchor placed by **`Alpha`**: `0` = inner edge, `0.5` = center, `1` = outer edge.
+## Key fields
 
-Per-key transform channels:
+Each key says where across the lane the run stands and how it is shaped there.
 
-| Field | Interp | Purpose |
-|-------|--------|---------|
-| `Alpha` | cubic | Anchor position across the lane (only in `Fixed` alignment) |
-| `Scale` | cubic | Cross-section scale — X = lateral, Y = vertical |
-| `Offset` | cubic | Cross-section offset [cm] — X = R-axis (lateral), Y = H-axis (height) |
-| `Roll` | cubic | Rotation around the road tangent (S-axis) [degrees] |
-| `bIsReverse` | stepped | Mirror the cross-section along X (left ↔ right) |
-| `bSkipSegment` | stepped | Skip this key's segment (leave a gap) |
-| `Alignment` | stepped | `Auto` or `Fixed` (see above) |
-| `OverrideLeftWidth` / `OverrideRightWidth` | stepped | Enable a manual width override |
-| `LeftWidth` / `RightWidth` | stepped | Override [cm]: distance from the anchor to each boundary |
+![A lane from above with three anchors: Alpha 0 at the inner edge, 0.5 in the middle, 1 at the outer edge, and Left Width and Right Width measured from the middle one](/img/attributes/generate-alignment.svg)
 
-## Create new Attribute
+| Field | Default | Between keys | What it does |
+|---|---|---|---|
+| **Alignment** | **Fixed (Use Alpha)** | held | **Auto (Geometric Center)** puts the run in the lane's middle and ignores **Alpha**. |
+| **Alpha** | 0.5 | blended | Where across the lane: 0 the inner edge, 1 the outer edge. On the center lane: 0 the road's left edge, 0.5 the reference line, 1 the right edge. |
+| **Scale** | 1, 1 | blended | X across the road, Y up. |
+| **Offset** | 0, 0 | blended | A shift in cm: X across the road, Y up. |
+| **Roll** | 0 | blended | A tilt around the road's direction, in degrees. |
+| **Is Reverse** | off | held | Mirrors the piece left to right. |
+| **Skip Segment** | off | held | Leaves a gap from this key to the next, such as at a junction mouth. |
+| **Override Left Width**, **Override Right Width** | off | held | Replace the lane's width on that side with **Left Width** / **Right Width** (500 cm), measured from the run. |
 
-Create a new attribute from the **Content Browser** under the **Meta Road** category:
+```{important}
+Dragging a profile from the Content Browser onto a lane that already carries it replaces that attribute's keys with
+one key at the lane's start.
+```
 
-![Creating a new attribute from the Content Browser Meta Road category](/img/create-new-attribute.png)
-
-In the **Pick Parent Class** dialog choose `RoadLaneAttributeGenerateDescriptor`:
-
-![Choosing RoadLaneAttributeGenerateDescriptor as the parent class](/img/curve-create.png)
-
-## Build your own
-
-Subclassing **Generate** in Blueprint is the primary way to build a custom attribute — the pipeline hands you one
-road-aware segment at a time and you emit whatever geometry you like. See
-**[Generate Attributes — Blueprint API](/attributes/GenerateBlueprintAPI.md)**.
-
-## Drag and Drop
-
-Drag a Generate attribute profile from the Content Browser onto a road lane to add it directly:
-
-![Dragging a custom Generate attribute profile onto a road lane](/img/grag-and-drop-attribute-custom.gif)
-
-## Examples
-
-Custom Generate Attribute examples ship at **`/MetaRoad/MetaRoad/Profiles/Custom`**:
-
-- **`CustomSample`** — a minimal Generate subclass that overrides `GenerateAsset()`.
-- **`BridgeBeam`** — repeats a bridge-beam actor along the lane and computes each beam's size.
-- **`InstancedMeshSample`** — the shared-component pattern: one instanced-mesh component built in
-  `BeginGenerateAsset`, one instance added per segment.
-
-![A custom Generate Attribute building geometry along a road lane](/img/custom-attribute.gif)
+Samples of **Generate**: `/MetaRoad/MetaRoad/Profiles/Custom`.
 
 ## See also
 
-- [Attribute Profile](/profiles/AttributeProfile.md) — creating Generate-attribute assets.
-- [Attribute Mode](/editing/AttributeMode.md) — adding attributes and placing keys.
+- [Generate Attributes: Blueprint API](/attributes/GenerateBlueprintAPI.md): build your own.
+- [Attribute Profile](/profiles/AttributeProfile.md): make a profile.
+- [Attribute mode](/editing/AttributeMode.md): add it to a lane and place keys.
+- [Attributes](/concepts/Attributes.md): how attributes work.

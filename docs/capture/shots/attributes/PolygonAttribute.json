@@ -1,0 +1,32 @@
+[
+  {
+    "file": "img/attributes/polygon-stamps.png",
+    "kind": "still",
+    "scene": "straight-road; a Polygon attribute on a driving lane with two keys: a turn-arrow profile and a stop-line profile",
+    "camera": "top",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A turn arrow and a stop line stamped on a lane, each at its own key.",
+    "steps": [
+      "Select a driving lane",
+      "Drag an arrow Road Polygon Profile onto it",
+      "Drag a stop-line Road Polygon Profile onto it further along"
+    ],
+    "ru": "Прямая дорога сверху, Preview. На одной полосе два штампа: стрелка поворота и стоп-линия, каждый у своего ключа."
+  },
+  {
+    "file": "img/attributes/polygon-drag-drop.mp4",
+    "kind": "video",
+    "scene": "straight-road with a driving lane selected in Attribute mode; the Content Browser docked below showing Road Polygon Profiles",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "window",
+    "shows": "A Road Polygon Profile dragged from the Content Browser onto a selected lane, a stamp landing where it is released.",
+    "steps": [
+      "Select a driving lane in Attribute mode",
+      "Drag an arrow Road Polygon Profile from the Content Browser over the lane",
+      "Release over the lane"
+    ],
+    "ru": "Режим Attribute, выбрана полоса. Ассет Road Polygon Profile (стрелка) перетаскивают из Content Browser на выбранную полосу; при отпускании в этом месте появляется ключ и штамп. Вид сверху, окно редактора с Content Browser."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "img/attributes/spline-mesh-guardrail.png",
+    "kind": "still",
+    "scene": "straight-road with one gentle curve; a Spline Mesh profile with a guardrail span mesh on the outer right lane",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A guardrail bent along a curved road, its pieces meeting without gaps.",
+    "steps": [
+      "Select the outer right lane",
+      "Add the guardrail Spline Mesh profile from the attribute tree",
+      "Set Alpha of its key to 1"
+    ],
+    "ru": "Дорога с плавным поворотом, вид три четверти, режим Preview, только вьюпорт. Вдоль правого края изогнутой дороги идёт отбойник (Spline Mesh), его куски изгибаются по дороге и стыкуются без щелей."
+  },
+  {
+    "file": "img/attributes/spline-mesh-end-pieces.png",
+    "kind": "still",
+    "scene": "straight-road; a guardrail Spline Mesh profile with Start Mesh and End Mesh set to a sloped terminal; three keys, the middle one with Skip Segment on",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A guardrail run with a sloped terminal piece at each end and a gap where a key skips a segment.",
+    "steps": [
+      "Set Start Mesh and End Mesh of the profile to a terminal piece",
+      "Add three keys on the lane",
+      "Tick Skip Segment on the middle key"
+    ],
+    "ru": "Прямая дорога, вид три четверти, Preview. Отбойник из двух участков: средний ключ с Skip Segment оставляет разрыв; у каждого участка на обоих концах наклонный концевой элемент (Start Mesh / End Mesh)."
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/attributes/spline-actor-lamps.png",
+    "kind": "still",
+    "scene": "straight-road; the sample Spline Actor profile with BP_RoadLight on the outer sidewalk lane",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "Street lamps spawned at an even spacing along the edge of a road.",
+    "steps": [
+      "Select the outer sidewalk lane",
+      "Add the ActorSample profile from the attribute tree"
+    ],
+    "ru": "Прямая дорога, вид три четверти, Preview. Вдоль края дороги на тротуаре на равном шаге стоят фонари (образец ActorSample с BP_RoadLight из Profiles/Actors)."
+  }
+]

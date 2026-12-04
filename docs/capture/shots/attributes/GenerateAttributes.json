@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/attributes/generate-segments.svg",
+    "kind": "model",
+    "scene": "one straight lane with two attribute keys 60 m apart, Length Of Segment 1500, the second key's Alpha 0.8 and the first's 0.5",
+    "shows": "A lane cut into equal segments between two keys, one guardrail piece in each, the run drifting sideways from one key to the next.",
+    "ru": "Полоса сверху (голубая лента), два ключа атрибута; между ними четыре равных сегмента, в каждом один кусок отбойника; линия отбойника плавно смещается вбок от первого ключа ко второму. Подписи: Key, Segment, Length Of Segment, Piece."
+  },
+  {
+    "file": "img/attributes/generate-alignment.svg",
+    "kind": "model",
+    "scene": "one straight lane, three anchors marked across it at Alpha 0, 0.5 and 1; Left Width and Right Width drawn from the middle anchor to the lane edges",
+    "shows": "A lane from above with three anchors: Alpha 0 at the inner edge, 0.5 in the middle, 1 at the outer edge, and Left Width and Right Width measured from the middle one.",
+    "ru": "Полоса сверху, поперёк неё три точки привязки: Alpha 0 у внутреннего края, 0.5 посередине, 1 у внешнего края; от средней точки размерные стрелки Left Width и Right Width до краёв полосы. Подписи: Alpha 0, Alpha 0.5, Alpha 1, Left Width, Right Width, Reference line."
+  }
+]

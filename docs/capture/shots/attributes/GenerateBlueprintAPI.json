@@ -1,0 +1,27 @@
+[
+  {
+    "file": "img/attributes/generate-blueprint-graph.png",
+    "kind": "screenshot",
+    "scene": "the sample CustomSample's Blueprint graph rebuilt with GenerateAsset -> Calc Slice Transform At Spline Offset -> Add Generated Component (class Static Mesh Component) -> Set Relative Transform",
+    "crop": "window",
+    "shows": "A Generate profile's Blueprint graph: the GenerateAsset event feeding Calc Slice Transform At Spline Offset and Add Generated Component.",
+    "steps": [
+      "Make an Attribute Profile with RoadLaneAttributeGenerateDescriptor as the parent",
+      "Override GenerateAsset",
+      "Connect Calc Slice Transform At Spline Offset and Add Generated Component"
+    ],
+    "ru": "Редактор Blueprint профиля с родителем Generate: событие GenerateAsset, узел Calc Slice Transform At Spline Offset, узел Add Generated Component (класс Static Mesh Component) и Set Relative Transform, соединённые проводами."
+  },
+  {
+    "file": "img/attributes/generate-blueprint-lifecycle.svg",
+    "kind": "diagram",
+    "shows": "BeginGenerateAsset once, GenerateAsset once per segment, EndGenerateAsset once; all three reach the same component through Get Or Add Generated Component.",
+    "ru": "Схема на белой карточке: слева направо три блока событий BeginGenerateAsset (один раз), GenerateAsset (повторяется для каждого сегмента, стопка), EndGenerateAsset (один раз); от каждого стрелка к одному общему блоку «Shared component» через подпись Get Or Add Generated Component; снизу блок Target Actor, на котором лежит компонент."
+  },
+  {
+    "file": "img/attributes/generate-blueprint-segment.svg",
+    "kind": "diagram",
+    "shows": "One segment as a curve from StartPos to EndPos with its two tangents, the lane's left and right widths at each end, and a point at Alpha 0.5 with its transform.",
+    "ru": "Схема на белой карточке: один сегмент — кривая от StartPos до EndPos со стрелками касательных на концах; на концах поперечные отрезки ширины полосы (Left Width, Right Width); в середине точка Alpha 0.5 с осями трансформа. Шесть подписей: StartPos, EndPos, Tangents, Left Width, Right Width, Alpha 0.5."
+  }
+]

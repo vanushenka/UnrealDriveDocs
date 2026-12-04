@@ -1,0 +1,17 @@
+[
+  {
+    "file": "img/attributes/landscape-band.png",
+    "kind": "still",
+    "scene": "a straight road over a hilly landscape with Landscape set; a Landscape attribute on the center lane with three keys, the middle one with Side Offset 800 and Side Falloff 2500",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The flattened band and its slope widening around one key and narrowing again after it.",
+    "steps": [
+      "Select the center lane",
+      "Add the Landscape attribute",
+      "Add two keys and raise Side Offset and Side Falloff on the middle one"
+    ],
+    "ru": "Прямая дорога по холмистому ландшафту, вид три четверти, Preview. Выровненная полоса ландшафта и откос вокруг дороги расширяются у среднего ключа атрибута Landscape и снова сужаются за ним."
+  }
+]
