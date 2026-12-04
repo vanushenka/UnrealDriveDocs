@@ -3,8 +3,9 @@
 A T-junction with sidewalks, its side road of three points; Edit > Spline, the side road selected and its middle point
 clicked, as a person does it. Top camera, schematic view, the mode panel and the viewport.
 
-spline-mode-follow: the same T-junction, its main road with a point 15 m west of the T; the main road clicked, that
-point clicked and dragged 5 m north by the move gizmo's arrow: the main road bends and the side road follows.
+spline-mode-follow: a main road of two lanes each way with a point 17 m west of where a one-lane slip road joins it from
+the south-west; the main road clicked, that point clicked and dragged 5 m north by the move gizmo's arrow: the main road
+bends and the slip road's end follows it, still along the lane.
 """
 
 import importlib
@@ -87,16 +88,19 @@ def point_selected():
     return len(addresses) == 1 and "/P#" in addresses[0]
 
 
-# -- spline-mode-follow: the main road's point nearest the T dragged sideways -------------------------------------------
+# -- spline-mode-follow: the main road's point nearest the slip road dragged sideways -----------------------------------
 
-# The main road with a point of its own beside the T-junction (scene metres); the side road as in the overview.
+# The main road with a point of its own west of where the slip road joins it (scene metres); the slip road from the
+# south-west, its end on the eastbound lanes.
 FOLLOW_MAIN_POINTS_M = [(-30.0, 0.0), (-15.0, 0.0), (30.0, 0.0)]
+FOLLOW_SLIP_POINTS_M = [(-24.0, -16.0), (-10.0, -8.5), (2.0, -5.25)]
 DRAGGED_POINT_M = FOLLOW_MAIN_POINTS_M[1]
 # Where the main road is clicked to select it (scene metres): on its line, away from the junction.
 MAIN_CLICK_M = (-23.0, 0.0)
 # The point dragged this far north (cm; the level's +y runs south).
 DRAG_NORTH_CM = 500.0
-FOLLOW_CENTRE = (-600.0, 0.0, 0.0)
+# The framing (cm, the level's +y runs south): the bent main road and the whole slip road, centred between them.
+FOLLOW_CENTRE = (-600.0, 300.0, 0.0)
 FOLLOW_FRAME_CM = 4000.0
 GLIDE_FRAMES = 12
 DRAG_FRAMES = 36
@@ -109,7 +113,7 @@ F = {"scene": None}
 
 def build_follow():
     docs_capture.scenes.new_stage()
-    F["scene"] = roads_scenes.t_junction(SIDE_POINTS_M, FOLLOW_MAIN_POINTS_M)
+    F["scene"] = roads_scenes.slip_road(FOLLOW_MAIN_POINTS_M, FOLLOW_SLIP_POINTS_M)
 
 
 def scene_point(point_m):
@@ -119,7 +123,7 @@ def scene_point(point_m):
 
 
 def dragged_point(rn):
-    """The main road's point nearest where the scene put it: the junction's build may have re-laid the road."""
+    """The main road's point nearest where the scene put it: the build may have re-laid the road."""
     return r.World(roads_scenes.nearest_point(F["scene"].road("main"), roads_scenes.ed.world_point(DRAGGED_POINT_M))[1])
 
 
@@ -151,7 +155,7 @@ follow = [
     # Where the first click selects the road again rather than its point, a second click takes the point.
     r.when(lambda: not main_point_selected(), r.click(dragged_point)),
     r.wait(8),
-    r.check(main_point_selected, "the click did not select the main road's point beside the T"),
+    r.check(main_point_selected, "the click did not select the main road's point west of the slip road"),
     r.gizmo(True),
     r.jump(REST),
     r.wait(6),

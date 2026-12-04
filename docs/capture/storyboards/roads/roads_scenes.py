@@ -296,3 +296,13 @@ def t_junction(side_points_m, main_points_m=T_MAIN_POINTS_M):
     side = road(ed.actor("Side road"), side_points_m)
     ed.done(LIB.land_end(ed.end(side), main, unreal.BodyCut.FULL_WIDTH), "T-junction")
     return finish({"main": main, "side": side})
+
+
+def slip_road(main_points_m, slip_points_m):
+    """A main road west to east through `main_points_m`, two driving lanes each way and no sidewalk; a one-way slip road of
+    one lane through `slip_points_m` from the south-west, its end landed on the main road's side as a slip road (one side's
+    cut), joining the eastbound lanes. Each road on an actor of its own. Roads {"main", "slip"}."""
+    main = road(ed.actor("Main road"), main_points_m, left=HIGHWAY, right=HIGHWAY)
+    slip = ed.road(ed.actor("Slip road"), slip_points_m, left=[], right=[LANE])
+    ed.done(LIB.land_end(ed.end(slip), main, unreal.BodyCut.ONE_SIDE), "slip road")
+    return finish({"main": main, "slip": slip})
