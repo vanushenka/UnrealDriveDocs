@@ -1,51 +1,50 @@
-# Baking (Mesh Generation)
+# Bake
 
 ```{note}
 **Meta Road** mode → **Create** palette → **Bake**, the last tile. Free and Pro.
 ```
 
-The **Preview** view builds the road mesh live and saves it nowhere. **Bake** writes that mesh into the level: static
-mesh assets in the Content Browser, and one generated actor per MetaRoad actor that places them.
+The **Preview** view builds the road mesh live and saves it nowhere. **Bake** saves that mesh into the level. You get
+static mesh assets in the Content Browser and one generated actor per MetaRoad actor.
 
 ![The Bake panel: the Generated Assets settings above the Bake Selected, Bake All, Clear Selected and Clear All buttons](/img/bake/bake-static-mesh-panel.png)
 
-## Bake
+## How to bake
 
-1. Select the MetaRoad actors to bake, or none if you will bake them all.
+1. Select the MetaRoad actors to bake. Select none to bake them all.
 2. Click **Bake**.
-3. Check the **Generated Assets** settings above the buttons (see below). They are kept for you between sessions.
+3. Check the **Generated Assets** settings above the buttons (see below). The defaults suit a first bake; the settings
+   are kept for you between sessions.
 4. Click **Bake Selected** or **Bake All**.
 5. Wait for the **Baking Road Meshes** notification. Its **Cancel** stops the bake and keeps the previous result.
-6. Read the result: **Bake complete**, or **Bake completed with warnings** / **with errors** with a count of actors and
-   an **Open Log** link.
+6. Read the result: **Bake complete**, **Bake completed with warnings** or **Bake completed with errors**. The last two
+   show a count of actors and an **Open Log** link.
 7. Save the level and the new assets.
 
-When a bake completes, the **Meta Road** mode closes by itself, so you see the baked meshes. While the mode is on,
-generated actors are hidden.
+When the bake completes, the **Meta Road** mode closes, so you see the baked meshes. Generated actors are hidden while
+the mode is on.
 
 ## What is written
 
 | What | Where |
 |---|---|
-| Generated actor `<actor label>_Gen` | The current level, at the MetaRoad actor's transform. It copies the actor's World Partition placement: runtime grid, HLOD layer, spatial loading, data layers |
-| Its mesh components | One per layer the build settings switch on, for every **Sub Group** of the actor |
+| Generated actor `<actor label>_Gen` | The current level, at the MetaRoad actor's transform, with its World Partition settings: runtime grid, HLOD layer, spatial loading, data layers |
+| Its mesh components | One per layer the build settings switch on, for each **Sub Group** of the actor ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)) |
 | Static mesh assets | The folder the **Generated Assets** settings resolve |
 | **Last Generated Actor** | Set on the MetaRoad actor (Details → **Meta Road**) |
 | The road snapshot | Stored on the MetaRoad actor: [The Road Snapshot](/concepts/RoadSnapshot.md) |
 
 ![The Outliner with a MetaRoad actor and its generated actor, the Details panel listing the generated actor's mesh components](/img/bake/bake-static-mesh-outliner.png)
 
-What goes into one mesh is decided by actors and sub groups: [Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split).
-
-The layers are the sections of the actor's **Build Settings**: **Drive Surface**, [Overlays](/baking/Overlays.md),
-[Decals](/baking/Decals.md), **Sidewalks**, **Curbs**, **Marks**, **Lofting** {{pro}}, **Spline Meshes** and
-**Road Snapshot** (data, no mesh). Where to open them: [Triangulation](/baking/Triangulation.md#where-to-find-these-settings).
+The layers are the sections of the actor's **Build Settings** ([where to open them](/baking/Triangulation.md#where-to-find-these-settings)):
+**Drive Surface**, [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), **Sidewalks**, **Curbs**, **Marks**,
+**Lofting** {{pro}}, **Spline Meshes** and **Road Snapshot** (data, no mesh).
 
 ## Baking again
 
 Edit the roads, then bake again. With **Replace on Regenerate** on (Details → **Meta Road**, default on), the bake first
-removes the actor's previous generated actor and the mesh assets it made; meshes you assigned yourself, through an
-attribute, are never removed. With it off, the old output stays beside the new.
+removes the actor's previous generated actor and the mesh assets it made. Meshes you assigned through an attribute stay.
+With it off, the old output stays beside the new.
 
 **Clear Selected** and **Clear All** remove the generated actors and their assets and make nothing new. They ignore
 **Replace on Regenerate**.
@@ -54,16 +53,17 @@ attribute, are never removed. With it off, the old output stays beside the new.
 
 | Option | Default | What it does |
 |---|---|---|
-| `Generation Location` | **World Relative** | The root folder: **World Relative** (the current level's folder), **Global** (`/Game`), or **Current Asset Browser Path** (the folder open in the Content Browser; `/Game` if none) |
-| `Generation Mode` | **Auto Generate But Do Not Autosave** | **Auto Generate And Autosave** saves each asset at once. **Interactive Prompt To Save** asks for a folder once per bake; cancelling it cancels the bake |
-| `Auto Generated Asset Path` | `_GENERATED` | Sub-folder under the root. Empty writes into the root |
-| `Store Unsaved Level Assets In Top Level Game Folder` | on | **World Relative** only: a level never saved writes into `/Game` instead of `/Temp` |
-| `Use Per User Autogen Subfolder` | on | Adds a sub-folder named after you, so people baking one level do not collide |
-| `Autogen Subfolder User Name Override` | your OS user name | The name of that sub-folder |
-| `Append Random String To Name` | on | Adds a short random suffix to each asset's name |
-| `Clean Strategy` | **Permanent Delete** | What a re-bake or **Clear** does with the old assets: **Permanent Delete** deletes them, **Move To Trash** moves them into a `_Trash` folder beside them |
+| **Generation Location** | **World Relative** | The root folder. **World Relative**: the current level's folder. **Global**: `/Game`. **Current Asset Browser Path**: the folder open in the Content Browser (`/Game` if none) |
+| **Generation Mode** | **Auto Generate But Do Not Autosave** | **Auto Generate And Autosave** saves each asset at once. **Interactive Prompt To Save** asks for a folder once per bake; cancel it to cancel the bake |
+| **Auto Generated Asset Path** | `_GENERATED` | Sub-folder under the root. Empty writes into the root |
+| **Store Unsaved Level Assets In Top Level Game Folder** | on | **World Relative** only: a level never saved writes into `/Game` instead of `/Temp` |
+| **Use Per User Autogen Subfolder** | on | Adds a sub-folder named after you, so people baking one level do not collide |
+| **Autogen Subfolder User Name Override** | your OS user name | The name of that sub-folder |
+| **Append Random String To Name** | on | Adds a short random suffix to each asset's name. Every bake makes new names |
+| **Clean Strategy** | **Permanent Delete** | What a re-bake or **Clear** does with the old assets: **Permanent Delete** deletes them, **Move To Trash** moves them into a `_Trash` folder beside them |
 
-The three path options do nothing with **Current Asset Browser Path**: the assets go straight into that folder.
+With **Current Asset Browser Path**, the assets go straight into that folder: **Auto Generated Asset Path**, **Use Per
+User Autogen Subfolder** and **Autogen Subfolder User Name Override** are hidden.
 
 ```{important}
 With **Permanent Delete**, {kbd}`Ctrl+Z` after a re-bake or **Clear** brings the old generated actor back with empty
