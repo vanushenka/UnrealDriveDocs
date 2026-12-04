@@ -64,6 +64,18 @@ def signal_id(side):
     return attribute_scenes.stable_id("signal", side)
 
 
+def own_actors(tree, by_id):
+    """Each approach of the crossing moved onto an actor of its own (the selected road's other roads on its actor would
+    draw as hidden lanes); returns the selected approach's actor, which holds the controller."""
+    shared = by_id[APPROACHES[SELECTED]]["actor"]
+    tree["actors"] = [actor for actor in tree["actors"] if actor["id"] != shared]
+    for side, road_id in APPROACHES.items():
+        actor = "Approach" + side.capitalize()
+        by_id[road_id]["actor"] = actor
+        tree["actors"].append({"id": actor, "derived": {"label": actor}})
+    return by_id[APPROACHES[SELECTED]]["actor"]
+
+
 def build():
     scenes.new_stage()
     with open(os.path.join(scenes.MODEL_DIR, "crossing.mrn"), encoding="utf-8") as handle:
@@ -72,6 +84,7 @@ def build():
     tree["types"][CONTROLLER] = CONTROLLER_TYPE
     by_id = {road["id"]: road for road in tree["roads"]}
     links = []
+    # The approaches stay on their one actor: the mode draws the signals of the selected road's actor only.
     actor = by_id[APPROACHES[SELECTED]]["actor"]
     for side, road_id in APPROACHES.items():
         road = by_id[road_id]
@@ -119,21 +132,15 @@ signal_drag = attribute_scenes.key_drag(PLACE, SELECTED, 0.0, SIGNAL_AT_CM, LANE
 
 
 def build_place():
-    """The crossing with no signal, each approach on an actor of its own, the controller (one phase, no link) on the
-    west approach's actor."""
+    """The crossing with no signal, each approach on an actor of its own (own_actors), the controller (one phase, no link)
+    on the west approach's actor."""
     scenes.new_stage()
     with open(os.path.join(scenes.MODEL_DIR, "crossing.mrn"), encoding="utf-8") as handle:
         tree = json.load(handle)
     tree["types"][SIGNAL] = SIGNAL_TYPE
     tree["types"][CONTROLLER] = CONTROLLER_TYPE
     by_id = {road["id"]: road for road in tree["roads"]}
-    shared = by_id[APPROACHES[SELECTED]]["actor"]
-    tree["actors"] = [actor for actor in tree["actors"] if actor["id"] != shared]
-    for side, road_id in APPROACHES.items():
-        actor = "Approach" + side.capitalize()
-        by_id[road_id]["actor"] = actor
-        tree["actors"].append({"id": actor, "derived": {"label": actor}})
-    tree["components"] = [{"id": attribute_scenes.stable_id("controller"), "actor": by_id[APPROACHES[SELECTED]]["actor"],
+    tree["components"] = [{"id": attribute_scenes.stable_id("controller"), "actor": own_actors(tree, by_id),
                            "type": CONTROLLER, "displayName": "Crossing", "signals": [],
                            "phases": [{"name": "East-West", "duration": CONTROLLER_PHASE_S, "signalStates": []}]}]
     os.makedirs(OUT_DIR, exist_ok=True)
