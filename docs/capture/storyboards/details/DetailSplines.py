@@ -52,16 +52,18 @@ SIDEWALK_TYPE = "SidewalkSplineComponent"
 # -- the overview (scene metres: the T's main road along x, its side road from the south) --
 TOP_CENTRE = (0.0, -19.0)   # the view the tools draw in: the mouth, the island and the chevron's tip
 TOP_WIDTH_M = 46.0
-CHEVRON_V = [(-1.2, -24.5), (0.0, -32.0), (1.2, -24.5)]       # a taper south of the island, its tip to the south
-ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
+CHEVRON_V = [(-1.2, -21.5), (0.0, -26.0), (1.2, -21.5)]       # a taper south of the island, its tip to the south
+ISLAND = [(0.0, -12.0), (1.4, -16.0), (0.0, -20.0), (-1.4, -16.0)]
 ON_SIDE_ROAD = "side"   # the chevron and the island lie on the side road: drawn on its actor
-CROSS_X_M = 14.0                                              # the crossing over the main road's east arm
+CROSS_X_M = 11.0                                              # the crossing over the main road's east arm
 CROSS_HALF_M = ds.LANE_M + ds.WALK_M - 0.5
-ARROWS = [(-24.0, -ds.LANE_M / 2.0), (-12.0, -ds.LANE_M / 2.0)]   # the eastbound lane of the west arm, towards the T
-ARROW = "TurnRight"
-ARROW_INTERVAL_CM = 500.0
-OVERVIEW_CENTRE = (-2.0, -11.0)
-OVERVIEW_WIDTH_M = 28.0
+ARROWS = [(26.0, ds.LANE_M / 2.0), (14.0, ds.LANE_M / 2.0)]   # the westbound lane of the east arm, towards the T
+ARROW = "TurnLeft_Slow"                                       # westbound, turning left into the side road
+ARROW_INTERVAL_CM = 800.0                                     # long arrows: apart, not one smear
+# The overview stands close over the side road's mouth: the island and the chevron near, the crossing and the arrows
+# behind them. The island's kerb is low: from farther away its raised paving reads as flat, an outline on the road.
+OVERVIEW_CENTRE = (1.0, -18.5)
+OVERVIEW_WIDTH_M = 14.0
 
 # -- the magnetic segment: a road of 20 m; the island in its south lane, along the lane's outer edge, end to end --
 MAGNETIC_HALF_M = 10.0
@@ -72,7 +74,7 @@ MAGNETIC_ISLAND = [(-MAGNETIC_HALF_M, EDGE_Y_M), (MAGNETIC_HALF_M, EDGE_Y_M),
 LINKED = ((0, "lowS"), (1, "highS"))         # point index -> the road end whose lane corner it is linked to
 MAGNETIC_FROM = 0                            # the segment leaving this point follows the edge
 ISLAND_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
-MAGNETIC_VIEW_WIDTH_M = 24.0
+MAGNETIC_VIEW_WIDTH_M = 18.0
 
 # -- the link: the same road; an island in its south lane whose east point stops short of the road's end; that point
 # dragged east onto the lane's outer corner, then the road's east end dragged north, the linked point following it --
@@ -223,12 +225,13 @@ r.run([
     r.click(ds.world(*LINK_FILL)),
     r.wait(10),
     r.check(one_selected, "the click on the island's fill did not select the island alone"),
-    r.move(r.ViewportFrac(0.5, 0.9), frames=4),
-    r.wait(6),
+    # The point is clicked before the recording starts: the video opens on the point selected, its gizmo on it, not
+    # on the island's gizmo standing mid-road.
+    r.click(ds.world(*LINK_ISLAND[LINK_POINT]), frames=8),
+    r.wait(10),
     r.record("detail-splines-link", "window"),
     # About 170 frames in all: a video holds at most 8 s at 30 fps, a second of them still.
-    r.click(ds.world(*LINK_ISLAND[LINK_POINT]), frames=8),
-    r.wait(4),
+    r.wait(12),
     r.move(point_drag.grab, frames=6), r.press(), r.wait(2),
     r.move(point_drag.at(0.85), frames=22),
     r.move(point_drag.at(1.0), frames=8, ease="out"),

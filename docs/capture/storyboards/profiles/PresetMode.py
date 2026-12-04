@@ -40,7 +40,10 @@ S = {"scene": None}
 PRESET_TILE = "Preset"
 PRESET_BUTTON = "None Selected"      # the preset button's text before a preset is picked
 APPLY = "Apply"
-VIEW_MARGIN = 0.85                 # the two roads fill about two thirds of the viewport
+# Three-quarter cameras (scene metres) that keep each road whole above the Apply bar: the near road's end no longer
+# runs out of the frame, the far road as large as that allows.
+STILL_VIEW_CENTRE, STILL_VIEW_WIDTH_M = (-12.0, -3.0), 26.0     # the two roads
+VIDEO_VIEW_CENTRE, VIDEO_VIEW_WIDTH_M = (-7.0, -3.0), 22.0      # the one road of the video
 PICKED_PRESET = "UV0_Debug"
 ROAD_HALF_M = 15.0
 MENU_FRAMES = 15
@@ -69,7 +72,7 @@ r.run([
     r.window(),
     build(ds.two_actors),
     *mr.enter(),
-    r.camera(cameras.three_quarter_of(S, margin=VIEW_MARGIN), settle=10),
+    r.camera(lambda: cameras.three_quarter(ds.at(*STILL_VIEW_CENTRE), STILL_VIEW_WIDTH_M * ds.CM), settle=10),
     *mr.select_actors(S),
     *mr.open_tile(mr.EDIT_PALETTE, PRESET_TILE),
     *mr.view(mr.VIEW_PREVIEW),
@@ -85,7 +88,7 @@ r.run([
     build(ds.straight_road, ROAD_HALF_M),
     *mr.enter(),
     r.gizmo(False),                                     # the road actor stands at the origin, in the frame
-    r.camera(cameras.three_quarter_of(S, margin=VIEW_MARGIN), settle=10),
+    r.camera(lambda: cameras.three_quarter(ds.at(*VIDEO_VIEW_CENTRE), VIDEO_VIEW_WIDTH_M * ds.CM), settle=10),
     *mr.select_actors(S),
     *mr.open_tile(mr.EDIT_PALETTE, PRESET_TILE),
     *mr.view(mr.VIEW_PREVIEW),

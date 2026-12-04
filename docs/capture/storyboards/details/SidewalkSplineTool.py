@@ -42,19 +42,22 @@ SIDEWALK_TILE = "Sidewalk"
 CROSSWALK_TILE = "Crosswalk"
 SIDEWALK_TYPE = "SidewalkSplineComponent"
 
-# The island: a diamond on the side road's centre line, 10 m long and 2.4 m wide, 12 m south of the main road's line.
-ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
+# The island: a diamond on the side road's centre line, 9 m long and 2.4 m wide, 11.5 m south of the main road's line.
+ISLAND = [(0.0, -11.5), (1.2, -16.0), (0.0, -20.5), (-1.2, -16.0)]
 # The crossing: over the side road's west lane, from its kerb to the island's west corner, the point it meets.
 CURB_CUT_POINT = 3
 ISLAND_ROAD = "side"     # the road clicked before the tool: the island goes on its actor
 CROSS_Y_M = ISLAND[CURB_CUT_POINT][1]
 CROSS_FROM_X_M = -ds.LANE_M
 CROSS_TO_X_M = ISLAND[CURB_CUT_POINT][0]
-# The views: the side road's mouth from above; the crossing's end at the island close from three-quarter.
-TOP_CENTRE = (0.0, -15.0)
-TOP_WIDTH_M = 15.0
-NEAR_CENTRE = ((CROSS_FROM_X_M + CROSS_TO_X_M) / 2.0, CROSS_Y_M)
-NEAR_WIDTH_M = 7.0
+# The views: the side road's mouth from above, the main road's near half and centre line in the frame's top; the
+# crossing's end at the island close from three-quarter.
+TOP_CENTRE = (0.0, -9.0)
+TOP_WIDTH_M = 24.0
+# The near view stands on the curb cut itself: the crossing's last stripe and the island's lowered corner.
+CUT_VIEW_BACK_M = 1.0      # the view's centre this far from the island's corner, back along the crossing
+NEAR_CENTRE = (CROSS_TO_X_M - CUT_VIEW_BACK_M, CROSS_Y_M)
+NEAR_WIDTH_M = 4.5
 
 
 def build():

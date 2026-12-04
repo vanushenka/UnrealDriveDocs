@@ -43,6 +43,8 @@ OPEN_GAP_ROWS = 1.5
 LAST_ROW = "Description"
 FRAME_SIZE = (960, 0)
 TEXT_MATCHES = 8
+# The frame's top edge this much lower again, so no sliver of the search bar's row is left above the first header.
+TOP_CLEAR_PX = 4.0
 
 
 def header_below(rn, label, y):
@@ -81,7 +83,7 @@ def collapse_sections(editor):
 
 
 def rows(editor):
-    return co.Around(pw.header_corner(SECTIONS[0], pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW))
+    return co.Around(pw.header_corner(SECTIONS[0], pw.FIRST_HEADER_INSET_PX + TOP_CLEAR_PX), r.Text(LAST_ROW))
 
 
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/build-preset-details.png", in_editor=collapse_sections,

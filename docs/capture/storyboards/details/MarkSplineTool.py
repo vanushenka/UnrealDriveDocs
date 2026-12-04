@@ -51,26 +51,29 @@ MAIN_EDGE_Y_M = -2.0 * ds.LANE_M
 SAMPLE_STEP_M = 0.1
 V_LEG_M = 15.0
 GORE = {}                            # "main", "tip", "slip": the V's three clicks (scene metres), found after the build
-SLIP_VIEW_FROM_TIP = (6.0, -2.5)     # the view's centre from the V's tip
-SLIP_VIEW_WIDTH_M = 20.0
+# The view's centre from the V's tip: the main road whole across the frame (its four lanes, 14 m) and the slip road's
+# lane below it, the V in the middle.
+SLIP_VIEW_FROM_TIP = (7.0, 2.75)
+SLIP_VIEW_WIDTH_M = 24.0
 
-# The crossing's five marks (scene metres; the arms are 40 m, lanes 3.5 m, sidewalks 2 m), on the actor of its west arm.
+# The crossing's five marks (scene metres; the arms are 40 m, lanes 3.5 m, sidewalks 2 m), on the actor of its west arm,
+# each on an arm close to the junction so the three-quarter view takes them all in near its middle.
 MARK_HOME = "west"
 CROSSING_VIEW_WIDTH_M = 40.0
-STRIPE = [(14.0, 0.0), (28.0, 0.0)]                                      # the east arm's centre line, yellow
-CHEVRON_V = [(-16.0, 1.6), (-28.0, 0.0), (-16.0, -1.6)]                  # a painted taper in the west arm's middle
-ARROWS = [(ds.LANE_M / 2.0, -28.0), (ds.LANE_M / 2.0, -14.0)]            # the south arm's northbound lane
-ISLAND = [(0.0, 20.0), (1.4, 25.0), (0.0, 30.0), (-1.4, 25.0)]           # a filled island in the north arm's middle
-# The box on the north arm where it leaves the junction: a Waffle fill is not built over a junction's inside.
-BOX_HALF_X_M = 3.3
-BOX_FROM_Y_M = 10.0
-BOX_TO_Y_M = 16.0
-BOX = [(-BOX_HALF_X_M, BOX_FROM_Y_M), (BOX_HALF_X_M, BOX_FROM_Y_M), (BOX_HALF_X_M, BOX_TO_Y_M), (-BOX_HALF_X_M, BOX_TO_Y_M)]
+STRIPE = [(0.0, 10.0), (0.0, 20.0)]                                      # the north arm's centre line, yellow
+CHEVRON_V = [(-16.0, 1.6), (-23.0, 0.0), (-16.0, -1.6)]                  # a painted taper in the west arm, past the box
+ARROWS = [(ds.LANE_M / 2.0, -21.0), (ds.LANE_M / 2.0, -10.0)]            # the south arm's northbound lane
+ISLAND = [(10.0, 0.0), (12.5, 1.4), (15.0, 0.0), (12.5, -1.4)]           # a filled island in the east arm's middle
+# The box on the west arm where it leaves the junction: a Waffle fill is not built over a junction's inside.
+BOX_FROM_X_M = -9.0
+BOX_TO_X_M = -14.0
+BOX_HALF_Y_M = 3.3
+BOX = [(BOX_FROM_X_M, -BOX_HALF_Y_M), (BOX_TO_X_M, -BOX_HALF_Y_M), (BOX_TO_X_M, BOX_HALF_Y_M), (BOX_FROM_X_M, BOX_HALF_Y_M)]
 ARROW = "TurnRight"
 ARROW_INTERVAL_CM = 500.0
 ISLAND_ZONE = "Biking"
-NEAR_CENTRE = (0.0, -2.0)
-NEAR_WIDTH_M = 40.0
+NEAR_CENTRE = (-3.0, -2.0)
+NEAR_WIDTH_M = 33.0
 
 
 def build(scene_function):
@@ -120,10 +123,11 @@ r.run([
     # -- the video --
     build(ds.slip_road),
     *mr.enter(),
+    r.gizmo(False),                     # the clicked road's end point stands in the frame: no move gizmo on it
     r.call(find_gore),
     r.camera(lambda: cameras.top(ds.at(GORE["tip"][0] + SLIP_VIEW_FROM_TIP[0], GORE["tip"][1] + SLIP_VIEW_FROM_TIP[1]),
                                  SLIP_VIEW_WIDTH_M * ds.CM), settle=10),
-    *ds.select_actor(S, "main"),
+    *ds.select_road(S, "main"),   # clicked: the main road keeps its zone colours while the tool draws
     *mr.view(mr.VIEW_SCHEMATIC),
     ds.tool_settings(TOOL_SETTINGS, running=False, bDrawChevrons=False),   # the tool keeps its options between runs
     r.click(r.Text(CREATE_PALETTE, tab=mr.PANEL_TAB)),
