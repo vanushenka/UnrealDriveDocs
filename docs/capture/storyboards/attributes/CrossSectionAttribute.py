@@ -42,14 +42,19 @@ CM = 100.0
 # stage's ground so they stay above it.
 ROAD_HEIGHT_M = 1.0
 ROAD_LENGTH_M = 40.0
-# A little way into the road from its start, the road running on away from the camera: the cut end shows the whole
-# cross section, a gutter at each curb, and stands below the frame's middle with the road's first metres above it.
-FOCUS_INTO_ROAD_M = 2.5
+# A little way into the road from its start, the road running on away from the camera: the cut end, its edge dipping
+# into a gutter at each curb, stands about two thirds down the frame, the road above it to the top, and both curbs sit
+# near the frame's sides (projected: the end at y 490 of 724, the curbs at x 140 and 1010 of 1146).
+FOCUS_INTO_ROAD_M = 3.5
 FOCUS_CM = ((-ROAD_LENGTH_M / 2.0 + FOCUS_INTO_ROAD_M) * CM, 0.0, ROAD_HEIGHT_M * CM)
-# The cross section from sidewalk to sidewalk.
-SUBJECT_WIDTH_CM = 1300.0
+SUBJECT_WIDTH_CM = 1430.0
+# As low as the stage allows: the viewport sees 32 degrees above its axis and the stage has no sky.
+END_ON_PITCH = -36.0
 # Looking straight along the road, so the cut end faces the camera.
 ALONG_ROAD_YAW = 0.0
+# A candidate kept as an unpublished still of the same run: the cut end higher in the frame, the sidewalks whole.
+WIDE_STILL, WIDE_INTO_ROAD_M, WIDE_WIDTH_CM = "gutter-wide", 2.0, 1600.0
+WIDE_FOCUS_CM = ((-ROAD_LENGTH_M / 2.0 + WIDE_INTO_ROAD_M) * CM, 0.0, ROAD_HEIGHT_M * CM)
 
 
 def build():
@@ -64,7 +69,10 @@ def build():
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "gutter", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, yaw=ALONG_ROAD_YAW)),
+    *attribute_scenes.preview_still(S, "gutter", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, pitch=END_ON_PITCH,
+                                                                           yaw=ALONG_ROAD_YAW)),
+    *attribute_scenes.preview_still(S, WIDE_STILL, attribute_scenes.low_view(WIDE_FOCUS_CM, WIDE_WIDTH_CM,
+                                                                             pitch=END_ON_PITCH, yaw=ALONG_ROAD_YAW)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("gutter", "img/attributes/cross-section-attribute-gutter.png", crop="viewport"),
 ])

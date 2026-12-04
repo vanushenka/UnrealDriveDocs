@@ -82,7 +82,7 @@ LINK_CORNER = (MAGNETIC_HALF_M, EDGE_Y_M)     # the south lane's outer corner at
 LINK_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
 ROAD_SHIFT_M = 2.5                            # how far the road's east end moves north
 LINK_VIEW_CENTRE = (1.0, -0.5)
-LINK_VIEW_WIDTH_M = 23.0
+LINK_VIEW_WIDTH_M = 16.0
 FOLLOW_MIN_CM = 100.0                         # the linked point moves at least this much with the road's end
 
 

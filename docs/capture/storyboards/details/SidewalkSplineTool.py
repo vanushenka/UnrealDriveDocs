@@ -82,6 +82,7 @@ r.run([
     r.call(build),
     *mr.enter(),
     r.gizmo(False),
+    ds.log_homes(S),
     *mr.view(mr.VIEW_SCHEMATIC),
     r.camera(cameras.top_of(S), settle=10),           # the whole side road, its middle where the click selects it
     *ds.select_road(S, ISLAND_ROAD),

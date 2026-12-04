@@ -104,6 +104,17 @@ class Graph:
         """The type ids the graph's action menu offers, those containing `containing` (case-insensitive)."""
         return [n for n in self.editor.list_available_nodes([]) if containing.lower() in n.lower()]
 
+    def type_id(self, title):
+        """The one type id whose title (the part after the last '|') is `title` without spaces, e.g. "MakeArray",
+        "ConstructObjectfromClass"; fails naming the near ones."""
+        wanted = title.replace(" ", "").lower()
+        ids = list(self.editor.list_available_nodes([]))
+        exact = sorted({n for n in ids if n.rsplit("|", 1)[-1].lower() == wanted})
+        if len(exact) != 1:
+            near = sorted({n for n in ids if wanted in n.lower()})[:12]
+            raise CaptureError(f"{len(exact)} node types titled {title!r}: {exact or near}")
+        return exact[0]
+
     def variable(self, name, pin_type):
         """A member variable of the Blueprint (pin_type: unreal.BlueprintEditorLibrary.get_object_reference_type(cls),
         get_struct_type(struct) ...)."""

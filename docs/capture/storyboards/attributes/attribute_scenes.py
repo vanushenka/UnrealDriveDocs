@@ -136,8 +136,11 @@ def _fill(name, blueprint):
 def _shape_profiles():
     """The profiles {name: descriptor class}: Blueprints made in memory, their defaults set on their class objects."""
     import unreal
-    _, cone = _blueprint(CONE_COMPONENT, unreal.StaticMeshComponent)
+    cone_blueprint, cone = _blueprint(CONE_COMPONENT, unreal.StaticMeshComponent)
     unreal.get_default_object(cone).set_editor_property("static_mesh", _mesh(CONE_MESH))
+    # A Blueprint class gives a new object only the defaults that differed from its parent's when it was compiled: the
+    # mesh set on its class object reaches the cones only through a second compile.
+    unreal.BlueprintEditorLibrary.compile_blueprint(cone_blueprint)
     _, lamp = _blueprint(LAMP_ACTOR, unreal.Actor)
     _, cones = _blueprint(PROFILE_BLUEPRINTS[CONES], unreal.RoadLaneAttributeComponentTemplateDescriptor)
     row = unreal.get_default_object(cones)
