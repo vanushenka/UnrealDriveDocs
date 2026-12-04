@@ -7,6 +7,9 @@ into every frame from the recording's frames.json, crops and scales, and encodes
     python encode.py <recording folder> --out drag.gif --gif --crop 100,80,800,450 --width 640 --ffmpeg C:/tools/ffmpeg.exe
     python encode.py <recording folder> --frames-out finished/       (PNG frames only, no ffmpeg)
     python encode.py --still shot.png --out shot_pointer.png          (a still and its sidecar JSON)
+
+A still marked by docs_capture.callouts.mark has a shot.callouts.json beside it: its numbered discs and boxes are drawn
+into every picture made from it (--no-callouts leaves them out).
 """
 
 import argparse
@@ -103,13 +106,114 @@ def crop_box(crop, meta, panel_tab):
     return [int(left), int(top), int(right - left), int(bottom - top)]
 
 
-def load_font(size):
-    for name in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"):
+def load_font(size, names=("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf")):
+    for name in names:
         try:
             return ImageFont.truetype(name, size)
         except OSError:
             continue
     return ImageFont.load_default()
+
+
+BOLD_FONTS = ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")
+
+
+def load_callouts(still_path, origin):
+    """The still's callouts with their geometry moved from window pixels into the still's pixels, or [] when the
+    still has none; fails when the still was taken again after it was marked (its callouts may point anywhere)."""
+    path = os.path.splitext(still_path)[0] + CALLOUTS_SUFFIX
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        document = json.load(handle)
+    if os.stat(still_path).st_mtime_ns != document["still_mtime_ns"]:
+        sys.exit(f"{still_path}: the still was written again after its callouts were marked; mark the still you deliver")
+    ox, oy = origin
+    callouts = []
+    for record in document["callouts"]:
+        record = dict(record)
+        if "rect" in record:
+            x, y, w, h = record["rect"]
+            record["rect"] = [x - ox, y - oy, w, h]
+        else:
+            x, y = record["point"]
+            record["point"] = [x - ox, y - oy]
+        callouts.append(record)
+    return callouts
+
+
+def callout_geometry(record):
+    """(disc centre or None, box (left, top, right, bottom) or None) of one callout, in the still's pixels."""
+    if "rect" in record:
+        x, y, w, h = record["rect"]
+        outline = [x, y, x + w, y + h]
+    else:
+        x, y = record["point"]
+        outline = [x - POINT_CLEARANCE, y - POINT_CLEARANCE, x + POINT_CLEARANCE, y + POINT_CLEARANCE]
+    box = None
+    if record.get("box"):
+        pad = record.get("pad", 0.0)
+        box = outline = [outline[0] - pad, outline[1] - pad, outline[2] + pad, outline[3] + pad]
+    centre = None
+    if record.get("number") is not None:
+        mid_x, mid_y = (outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0
+        reach = DISC_GAP + DISC_DIAMETER / 2.0
+        if record.get("offset") is not None:
+            centre = (mid_x + record["offset"][0], mid_y + record["offset"][1])
+        else:
+            centre = {"left": (outline[0] - reach, mid_y), "right": (outline[2] + reach, mid_y),
+                      "above": (mid_x, outline[1] - reach), "below": (mid_x, outline[3] + reach)}[record["side"]]
+    return centre, box
+
+
+def place_callouts(callouts, place, factor, size, label):
+    """Each callout's disc (centre, radius) and box in the picture's pixels; fails the picture when one leaves it."""
+    width, height = size
+    placed = []
+    for record in callouts:
+        centre, box = callout_geometry(record)
+        disc = None
+        if centre is not None:
+            cx, cy = place(centre)
+            radius = DISC_DIAMETER / 2.0 * factor
+            disc = (cx, cy, radius)
+            if cx - radius < 0 or cy - radius < 0 or cx + radius > width or cy + radius > height:
+                sys.exit(f"{label}: callout {record['number']} ({record['what']}) falls outside the picture: its disc "
+                         f"at ({cx:.0f}, {cy:.0f}) in a {width} x {height} picture; give it another side= or an "
+                         f"offset=, or deliver a wider crop")
+        if box is not None:
+            left, top = place(box[:2])
+            right, bottom = place(box[2:])
+            box = (left, top, right, bottom)
+            if left < 0 or top < 0 or right > width or bottom > height:
+                sys.exit(f"{label}: the box round {record['what']} falls outside the picture: ({left:.0f}, {top:.0f}) - "
+                         f"({right:.0f}, {bottom:.0f}) in a {width} x {height} picture; deliver a wider crop or a "
+                         f"smaller pad=")
+        placed.append((record.get("number"), disc, box))
+    return placed
+
+
+def draw_callouts(image, placed):
+    """Draws the boxes, then the discs over them, onto an RGBA image."""
+    ss = OVERLAY_SUPERSAMPLE
+    layer = Image.new("RGBA", (image.width * ss, image.height * ss), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    for _, _, box in placed:
+        if box is not None:
+            draw.rectangle([round(v * ss) for v in box], outline=ACCENT, width=BOX_LINE * ss)
+    for number, disc, _ in placed:
+        if disc is None:
+            continue
+        cx, cy, radius = (v * ss for v in disc)
+        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=CALLOUT_WHITE)
+        inner = radius * (1.0 - DISC_RING / (DISC_DIAMETER / 2.0))
+        draw.ellipse([cx - inner, cy - inner, cx + inner, cy + inner], fill=ACCENT)
+        text = str(number)
+        font = load_font(max(1, round(2.0 * radius * DIGIT_EM[min(len(text), 2)])), BOLD_FONTS)
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        # The digit's ink, not its line box, is centred in the disc.
+        draw.text((cx - (left + right) / 2.0, cy - (top + bottom) / 2.0), text, font=font, fill=CALLOUT_WHITE)
+    image.alpha_composite(layer.resize(image.size, Image.LANCZOS))
 
 
 def arrow_polygon(tip, scale):
@@ -151,7 +255,8 @@ def draw_overlay(image, state, ripples, scale, font, key_badges):
         badge.text((x0 + BADGE_PADDING[0] - left, y1 - h + BADGE_PADDING[1] - top), text, font=font, fill=BADGE_TEXT)
 
 
-def finish_frame(path, state, ripples, args, font):
+def finish_frame(path, state, ripples, args, font, callouts=()):
+    """Crops and scales one capture and draws its callouts, then the pointer over them."""
     image = Image.open(path).convert("RGBA")
     shifted = dict(state)
     offset = (0, 0)
@@ -167,6 +272,8 @@ def finish_frame(path, state, ripples, args, font):
     def place(point):
         return ((point[0] - offset[0]) * factor, (point[1] - offset[1]) * factor)
 
+    if callouts:
+        draw_callouts(image, place_callouts(callouts, place, factor, image.size, path))
     if state.get("pointer") is not None:
         shifted["pointer"] = place(state["pointer"])
     placed_ripples = [(age, place(at)) for age, at in ripples]
@@ -262,7 +369,8 @@ def encode_still(args):
     if args.no_pointer:
         state["pointer"] = None
     args.crop = crop_box(args.crop, state, args.panel_tab)
-    image = finish_frame(args.still, state, [], args, load_font(BADGE_FONT_SIZE))
+    callouts = [] if args.no_callouts else load_callouts(args.still, state.get("origin_in_window", (0, 0)))
+    image = finish_frame(args.still, state, [], args, load_font(BADGE_FONT_SIZE), callouts)
     image.save(args.out, optimize=True)
     print(f"{args.still} -> {args.out}")
 
@@ -287,6 +395,8 @@ def main():
     parser.add_argument("--pointer-scale", type=float, default=1.0, help="size of the drawn pointer")
     parser.add_argument("--no-key-badges", action="store_true", help="do not show held keys")
     parser.add_argument("--no-pointer", action="store_true", help="(--still) draw no pointer")
+    parser.add_argument("--no-callouts", action="store_true",
+                        help="(--still) draw none of the callouts marked beside the still (<still>.callouts.json)")
     args = parser.parse_args()
     if args.still:
         if not args.out:

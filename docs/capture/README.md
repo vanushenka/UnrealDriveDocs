@@ -291,7 +291,8 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
   - right-click menus and drop-down menus: they open in a menu window of their own, which a window still does not
     capture;
   - dialogs and other windows of their own (the `dialog` crop); native OS dialogs (file pickers) are never capturable;
-  - callouts (numbered discs, rectangles round a control): not drawn yet; deliver the picture without them and say so;
+  - callouts on a video, or on a still of a tab or a widget: not drawn; callouts on a window or viewport still are
+    ready (section 11);
   - typing into a text field: `type_text` exists, no picture has used it yet;
 - **PNG size.** A `viewport` still of the demo stage comes out at about 330 KB of the 400 allowed (the lit ground is a
   soft gradient; the stage turns off the vignette and the output dithering that made it 470 KB). A `window` crop of a
@@ -306,3 +307,42 @@ then; swallows real mouse events that reach the editor window; switches off "Use
 the viewport realtime. Pointer events carry the position and its delta from the last injected one, so a viewport that
 holds mouse capture turns them into the same mouse axis input a hand gives. `DocsCapture.EndSession` in the editor's
 console gives the real mouse back if a run is stopped by hand.
+
+## 11. Callouts
+
+A shot list's `callouts` (`IMAGES.md`) become numbered discs in the accent colour, and boxes round controls, drawn by
+`encode` into the picture. The board marks the still right after taking it (`py/docs_capture/callouts.py`; the example
+`storyboards/examples/PanelCallouts.py`):
+
+```python
+import docs_capture.callouts                         # beside the other imports, and add it to the reload loop
+from docs_capture import callouts as co
+...
+r.still("panel"),
+co.mark("panel",
+        co.Callout(co.Around(r.Text("Create", tab=mr.PANEL_TAB), r.Text("Misc", tab=mr.PANEL_TAB)), box=True),
+        r.Text("Bake Selected", tab=mr.PANEL_TAB),
+        co.Callout(r.Text("Find Junctions", tab=mr.PANEL_TAB), side="above")),
+```
+
+- **Numbers** follow the order given: 1, 2, 3 ... as the shot list's `callouts` lists them. A bare control is a disc on
+  its left.
+- **A control** is any position of section 4: `r.Text`, `r.Viewport`, `r.ViewportFrac`, `r.World`, `(x, y)`, a function.
+  `r.Text`, `r.Tab(label)` (a docked tab's content), `co.Rect(x, y, w, h)` (window pixels) and `co.Around(a, b, ...)` (the
+  rectangle round several, such as a row of buttons) give a rectangle, which a box can be drawn round; the others give a
+  point.
+- **`co.Callout(at, side, offset, box, disc, pad)`**: the disc sits `left` (default), `right`, `above` or `below` the
+  control (or its box), or at `offset=(dx, dy)` window pixels from the control's centre; `box=True` draws the 2 px box
+  `pad` (6) window pixels round the rectangle; `disc=False` with `box=True` marks a control without a number.
+- **Where it is recorded:** `mark()` takes no frame, so it runs in the same frame as the still: each control is resolved
+  then, in window pixels, into `<still>.callouts.json` beside the still. `encode` moves the discs and boxes through the
+  picture's crop and scale and draws them; the disc is 22 px across in a 1280 px picture of the window and keeps its size
+  against the UI in a narrower crop.
+- **Every picture of that still** carries its callouts: for a picture without them take another still.
+- **A callout outside the crop fails the picture** with the callout's number, control and place: give it another
+  `side=` or an `offset=`, or a wider crop. A disc left of a control at the panel's left edge (the first tile) falls
+  outside a `panel` crop.
+- **Choose the side by the picture**: a disc never covers the label it marks, but `left` of a button with an icon sits
+  on the icon, and next to a close neighbour it crowds it. Look at the picture.
+- `mark()` fails on a still not taken yet, on a tab or widget still, on a second `mark()` of one still, on text not on
+  screen, and on a box round a point; `encode` fails a still taken again after its `mark()`.
