@@ -23,7 +23,7 @@ Brings a real area's roads and junctions into the level from [OpenStreetMap](htt
 5. Draw the area: {kbd}`Shift` + drag, or **Draw Area** and drag. **Whole File** needs none.
 6. Under **Roads To Import**, tick the kinds of road. Check **Where the Roads Go**.
 7. Read the line above the buttons: what **Import** will do, or why it cannot. Click **Import**.
-8. Look at the result in the level, then [check it](#check-the-result).
+8. Look at the result in the level: the map covers the roads, so turn off **Tiles Visibility** ([Visibility](/misc/Visibility.md)) to see them, then [check it](#check-the-result).
 
 ```{figure} /img/io/openstreetmap-window.png
 :alt: The Import OpenStreetMap window on the Area from a Server tab: an area of about 500 × 500 m drawn on the map, the Server row unfolded after Ping, the options on the right, five numbered callouts
@@ -51,6 +51,7 @@ restrictions.
 
 ## Check the result
 
+- **Only the lines of the roads show**: the map covers their surface. Turn **Tiles Visibility** off.
 - **Not built junction** (it did not fit, or **Build Junctions** was off): select it in [Junction mode](/editing/JunctionMode.md), click **Build...**.
 - **A shallow slip road** can come out as a junction: redraw it with the [Junction Tool](/create-tools/JunctionTool.md).
 - **Bridges** can sit at road level; the close sides of a divided road can overlap.
