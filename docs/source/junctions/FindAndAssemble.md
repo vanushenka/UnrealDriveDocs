@@ -1,7 +1,7 @@
 # Find Junctions and Assemble
 
 ```{note}
-Select a MetaRoad actor and click **Junction** in the **Edit** palette. The first row of the panel switches the view:
+Select one MetaRoad actor and click **Junction** in the **Edit** palette. The first row of the panel switches the view:
 **Select**, **Assemble**, and the **Find Junctions** button at its right end.
 ```
 
@@ -18,7 +18,8 @@ they are.
 :playsinline:
 ```
 
-1. Click **Find Junctions**. Each suggested junction is drawn dashed orange; the junctions already there are dimmed.
+1. Click **Find Junctions**. Each suggestion on the selected actor's roads is drawn dashed orange; the junctions
+   already there are dimmed.
 2. Click a suggestion. It turns yellow, and the panel shows its card: **Suggested Junction**, with the roads it holds.
 3. Click **Create Junction**. Or click **Adjust Seams...** to change its seams in **Assemble** first.
 

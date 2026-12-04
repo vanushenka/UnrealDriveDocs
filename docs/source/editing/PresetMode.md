@@ -53,9 +53,8 @@ The **Apply** bar is at the bottom of the viewport, where tools show **Accept** 
 ## What Apply does
 
 Until you click **Apply**, the roads keep their own settings: only the Preview shows the new ones, and a bake uses the
-roads' own. **Apply** writes the panel's settings into the selected road actors. They then show as out of date until
-you rebuild them from the [out-of-date notice](/concepts/RoadSnapshot.md#keeping-it-up-to-date). **Apply** is grayed
-out while no road actor is selected.
+roads' own. **Apply** writes the panel's settings into the selected road actors, and the Preview rebuilds them with
+those settings at once: no rebuild is left to do. **Apply** is grayed out while no road actor is selected.
 
 ```{important}
 A road you previewed and did not apply also comes back **out of date** when you leave Preset mode: the Preview built it

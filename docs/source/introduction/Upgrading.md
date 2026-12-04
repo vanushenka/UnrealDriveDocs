@@ -29,12 +29,15 @@ Opening a 3.x level in the 4.0 editor changes it at once: its road links become 
    of another class, move the roads with **Attach To**
    ([Actors and Grouping](/concepts/ActorsAndGrouping.md#roads-on-other-actors)).
 
-6. **Find the 3.x junctions.** A junction built in 3.x opens as plain roads. Select a MetaRoad actor, click
-   **Edit → Junction**, then **Find Junctions**. The 3.x junctions are drawn dashed orange.
+6. **Find the 3.x junctions.** A junction built in 3.x opens as plain roads. Select one MetaRoad actor, click
+   **Edit → Junction**, then **Find Junctions**. With several actors selected, the panel has no **Find Junctions**.
+   The panel counts the suggested junctions of the whole level; the viewport draws dashed orange only those on the
+   selected actor's roads.
 
-   ![Find Junctions in a level made in 3.x: suggested junctions dashed orange in the viewport, the panel with Create All](/img/intro/upgrading-find-junctions.png)
+   ![Find Junctions in a level made in 3.x: the selected actor's suggested junction dashed orange in the viewport, the panel with 20 suggested junctions and Create All 20](/img/intro/upgrading-find-junctions.png)
 
-7. **Confirm them.** Click **Create All N** to make them all junctions in one undo step, or confirm them one by one
+7. **Confirm them.** Click **Create All N** to make every suggestion of the level a junction in one undo step, or
+   confirm them one by one
    ([Find Junctions and Assemble](/junctions/FindAndAssemble.md)).
 
 8. **Check the network.** Type `meta.road.ValidateNetwork` in the console. The Output Log gets one `MRVALIDATE` line

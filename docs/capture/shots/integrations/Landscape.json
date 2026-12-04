@@ -16,7 +16,7 @@
     "scene": "the same hilly Landscape with one road",
     "crop": "window",
     "shows": "The Landscape Edit Layers list with the RoadSplines layer, and the Landscape group of a MetaRoad actor with its Landscape set.",
-    "steps": ["Landscape Mode → Edit Layers: create a layer of the class Landscape Edit Layer Road Splines", "Select the MetaRoad actor", "Details → Landscape: set Landscape"],
+    "steps": ["Landscape Mode → Sculpt → Edit Layers: unfold the Layers row, click + and pick the class Landscape Edit Layer Road Splines", "Lock the Details panel on the MetaRoad actor (Landscape Mode selects only Landscapes)", "Details → Landscape: set Landscape"],
     "callouts": ["The RoadSplines layer", "Landscape", "Fit Mode", "Landscape Layer → Rebuild"],
     "ru": "Всё окно редактора: слева список Edit Layers режима Landscape со слоем RoadSplines, справа Details выбранного MetaRoad actor, группа Landscape с заданным Landscape. Выноски: слой RoadSplines, поле Landscape, Fit Mode, кнопка Rebuild в строке Landscape Layer."
   },

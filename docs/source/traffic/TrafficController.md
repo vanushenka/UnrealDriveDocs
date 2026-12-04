@@ -41,9 +41,9 @@ The **Traffic Controller** category:
 ## Link signals
 
 Select the controller component itself, not only its actor, to see its signals: each a pole, a head and a line along
-its lane, in the color of its state in the previewed phase. A signal on a road of another actor shows only once it is
-linked: link it from its right-click menu in **Edit → Attribute**. Dragging a head does not move it: move signals in
-[Attribute mode](/editing/AttributeMode.md).
+its lane, in the color of its state in the previewed phase. Right-click a head there to link it: no sub-mode is needed.
+A signal on a road of another actor shows there only once it is linked: link it from its right-click menu in
+**Edit → Attribute**. Dragging a head does not move it: move signals in [Attribute mode](/editing/AttributeMode.md).
 
 ```{video} /img/junctions/traffic-controller-link.mp4
 :autoplay:

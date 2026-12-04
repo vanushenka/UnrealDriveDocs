@@ -17,8 +17,8 @@ Double-click a preset to edit it in a Details window. Save the asset to keep a c
 
 | Property | Default | What it does |
 |---|---|---|
-| **Settings** | the default build settings | What a road takes when you apply the preset, section by section |
-| **Display Name**, **Description** | -- | Your notes |
+| The groups **Triangulation** to **Road Snapshot** | the default build settings | What a road takes when you apply the preset, group by group |
+| **Road Build Preset → Display Name**, **Description** | -- | Your notes |
 
 ## Use it
 

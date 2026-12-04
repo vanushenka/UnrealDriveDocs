@@ -14,9 +14,11 @@ flattens the area inside it.
 
 ## Set it up
 
-1. Select the Landscape and open **Landscape Mode → Edit Layers**.
-2. Create a layer of the class **Landscape Edit Layer Road Splines**. It is named `RoadSplines`.
-3. Select the MetaRoad actor. In **Details → Landscape**, set **Landscape** to your Landscape.
+1. Select the Landscape and open **Landscape Mode → Sculpt**. In the **Edit Layers** group, unfold the **Layers** row
+   and click **+** at its right.
+2. Pick the class **Landscape Edit Layer Road Splines**. The layer is named `RoadSplines`.
+3. Leave Landscape Mode: it selects only Landscapes. Select the MetaRoad actor. In **Details → Landscape**, set
+   **Landscape** to your Landscape.
 4. Edit a road: the terrain under it follows.
 
 ![The Landscape Edit Layers list with the RoadSplines layer, and the Landscape group of a MetaRoad actor with its Landscape set](/img/integrations/landscape-setup.png)
@@ -67,9 +69,10 @@ lane. Its keys override **Landscape Layer Factor**, **Landscape Side Falloff**, 
 
 ## Paint
 
-Create the paint layers of your Landscape material as usual
-([Landscape Paint Mode](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-paint-mode-in-unreal-engine)),
-then type one of them into **Landscape Layer Name**. The ground under the road is painted with it.
+Give each paint layer of your Landscape material a Layer Info object in **Landscape Mode → Paint → Target Layers**
+([Landscape Paint Mode](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-paint-mode-in-unreal-engine)):
+a layer without one is not painted. Then type the layer's name into **Landscape Layer Name**. The ground under the road
+is painted with it.
 
 ![A road on a Landscape with its verge painted by the layer named in Landscape Layer Name](/img/integrations/landscape-paint.png)
 

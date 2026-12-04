@@ -40,8 +40,8 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "Space held over a built crossing shows its entering lane arrows; a U-turn is drawn from one to a leaving arrow of the same arm, and on Accept the junction's outline turns violet (assembled).",
-    "steps": ["Select a road of the crossing in Spline mode", "Hold Space", "Click an entering lane arrow inside the junction", "Release Space", "Click a point inside the junction", "Click a leaving lane arrow of the same arm", "Click Add to Selected Actor"],
-    "ru": "Над построенным перекрёстком с зажатым Space видны белые стрелки въезда; от одной рисуется разворот до стрелки выезда того же плеча; после принятия контур перекрёстка становится фиолетовым (собран вручную). Вид сверху, схема, панель слева."
+    "shows": "Space held over a built crossing shows its entering lane arrows; a U-turn is drawn from one to a leaving arrow of the same arm, and accepted; the road stays selected in Spline mode, and in Edit > Junction the junction's outline is violet (assembled).",
+    "steps": ["Select a road of the crossing in Spline mode", "Hold Space", "Click an entering lane arrow inside the junction", "Release Space", "Click a point inside the junction", "Click a leaving lane arrow of the same arm", "Click Add to Selected Actor", "Click Edit, then Junction"],
+    "ru": "Над построенным перекрёстком с зажатым Space видны белые стрелки въезда; от одной рисуется разворот до стрелки выезда того же плеча; после принятия дорога остаётся выбранной в режиме Spline; в Edit → Junction контур перекрёстка фиолетовый (собран вручную) — фиолетовый контур рисует только Junction. Вид сверху, схема, панель слева."
   }
 ]
