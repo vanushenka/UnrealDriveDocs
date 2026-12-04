@@ -1,0 +1,26 @@
+[
+  {
+    "file": "img/concepts/attributes-tracks.svg",
+    "kind": "diagram",
+    "shows": "One lane carrying three attributes, Speed, Mark and a guardrail, each a row of keys along the lane.",
+    "ru": "Схема на белой карточке: одна полоса (голубая лента #7fb2e8) слева направо, под ней ось расстояния вдоль полосы с подписью «SOffset (cm, from the lane's start)». Над полосой три горизонтальные дорожки одна над другой, подписи слева: Speed, Mark, Guardrail. На каждой дорожке ключи -- точки-ромбы в своих местах (первый ключ каждой дорожки в начале полосы): Speed три ключа, Mark два, Guardrail два. Одна выноска «Key» к одному ромбу. Всего шесть подписей: Lane, SOffset, Speed, Mark, Guardrail, Key."
+  },
+  {
+    "file": "img/concepts/attributes-stepped-interpolated.svg",
+    "kind": "diagram",
+    "shows": "Stepped keys hold their value until the next key; interpolated keys blend smoothly into the next.",
+    "ru": "Схема на белой карточке: два маленьких графика рядом, у обоих по горизонтали расстояние вдоль полосы, по вертикали значение, на обоих одни и те же три ключа (точки). Левый подписан «Stepped»: ступенчатая линия, значение держится до следующего ключа и прыгает в нём. Правый подписан «Interpolated»: плавная кривая через те же точки. Подписи: Stepped, Interpolated, Key, S. Чернила #1f2733, линии 1.4 px."
+  },
+  {
+    "file": "img/concepts/attributes-tree.png",
+    "kind": "screenshot",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel",
+    "shows": "The Attribute mode panel: the searchable attribute tree with its pin, Attribute and Type columns.",
+    "steps": ["Select the road", "Click Edit > Attribute", "Click the right driving lane"],
+    "callouts": ["Search attributes... box", "Pin column", "Attribute column", "Type column"],
+    "ru": "Панель режима, плитка Edit > Attribute, на прямой дороге выбрана правая полоса движения. В кадре только панель режима: поле поиска «Search attributes...», дерево атрибутов со столбцами pin, Attribute, Type; у Speed стоит булавка (атрибут есть на полосе). Выноски-кружки: 1 поле поиска, 2 столбец булавок, 3 столбец Attribute, 4 столбец Type."
+  }
+]

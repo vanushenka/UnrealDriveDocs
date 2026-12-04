@@ -1,0 +1,19 @@
+[
+  {
+    "file": "img/concepts/road-snapshot-flow.svg",
+    "kind": "diagram",
+    "shows": "A build writes the Road Snapshot onto the MetaRoad actor; PCG, ZoneGraph, the landscape fit and Blueprint projection read it.",
+    "ru": "Схема из прямоугольников и стрелок на белой карточке. Слева голубой блок «Build» (мелко под ним: Preview, Bake, Update). Стрелка к блоку «MetaRoad actor», внутри которого янтарный блок «Road Snapshot». Из Road Snapshot четыре стрелки вправо к четырём блокам столбиком: PCG, ZoneGraph, Landscape fit, Blueprint projection. Шесть подписей ровно: Build, Road Snapshot, PCG, ZoneGraph, Landscape fit, Blueprint projection (рамка actor подписана мелким вторичным текстом). Отдельной серой пунктирной стрелки к мешам нет: читатели берут снимок, не меши."
+  },
+  {
+    "file": "img/concepts/road-snapshot-details.png",
+    "kind": "screenshot",
+    "scene": "straight-road",
+    "view": "schematic",
+    "crop": "dialog",
+    "shows": "The Snapshot category of a MetaRoad actor: the Status row reading Out of date, and the Update button.",
+    "steps": ["Select the MetaRoad actor in the Outliner", "Move a spline point of its road", "Scroll the Details panel to the Snapshot category"],
+    "callouts": ["Status row", "Update button"],
+    "ru": "Панель Details выбранного MetaRoad actor, развёрнута категория Snapshot: строка Status с жёлтым значком и текстом Out of date, справа кнопка Update; ниже Use With PCG, Use With ZoneGraph, Cook Mode, Surface Storage. Перед снимком сдвинуть точку дороги, чтобы статус стал Out of date. В кадре только категория Snapshot панели Details. Выноски: 1 строка Status, 2 кнопка Update."
+  }
+]

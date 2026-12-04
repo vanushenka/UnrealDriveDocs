@@ -1,0 +1,28 @@
+[
+  {
+    "file": "img/concepts/workflow-five-steps.svg",
+    "kind": "diagram",
+    "shows": "Five steps in a row: draw or import, connect, shape the lanes, add details, then build, bake and export, each with its tiles.",
+    "ru": "Схема на белой карточке: пять скруглённых блоков в ряд слева направо, соединённых стрелками. Заголовки блоков (это и есть пять подписей): 1 Draw or import, 2 Connect, 3 Shape the lanes, 4 Add details, 5 Build, bake, export. Под заголовком в каждом блоке мелким шрифтом (12.5 px, вторичный цвет) плитки шага: 1 -- Create: Spline, Roundabout; I/O: OSM, XODR, MRN; 2 -- Edit: Spline, Junction; Create: Junction; 3 -- Edit: Section, Offset, Width; 4 -- Create: Mark, Sidewalk, Crosswalk; Edit: Attribute; 5 -- Edit: Preset; Create: Bake; I/O: FBX, MRN, XODR. Блоки 1-3 голубым оттенком дорог, блок 4 фиолетовым оттенком деталей, блок 5 янтарным оттенком производных данных. Под рядом тонкая пунктирная стрелка справа налево без подписи: к любому шагу можно вернуться."
+  },
+  {
+    "file": "img/concepts/workflow-schematic.png",
+    "kind": "still",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "A T-junction in the Schematic view, seen from above: lanes drawn as lines.",
+    "ru": "Т-образный перекрёсток в виде Schematic, камера сверху, главная дорога горизонтально: розовые линии дорог, края полос линиями, контур перекрёстка. Ничего не выделено. Только вьюпорт."
+  },
+  {
+    "file": "img/concepts/workflow-preview.png",
+    "kind": "still",
+    "scene": "t-junction",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same T-junction in the Preview view: the built road surface with its markings.",
+    "ru": "Тот же Т-образный перекрёсток в виде Preview, камера три четверти: построенное покрытие дорог с разметкой и тротуарами. Ничего не выделено. Только вьюпорт."
+  }
+]

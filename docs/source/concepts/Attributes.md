@@ -1,125 +1,88 @@
 # Attributes
 
-**Attributes are the most powerful idea in MetaRoad.** One uniform mechanism lets a plain lane carry *any* data or
-generate *any* geometry along its length: the same lane can become a marked highway, a guardrail run, a lofted bridge, a
-landscape-shaping cut, or a carrier of your own custom data. Everything is a **typed curve of keys sampled along the
-lane by arc-length (`SOffset`)**, and new attribute types plug in with **no changes to the core plugin**.
+An attribute adds data or geometry along a lane: a speed limit, a painted line, a guardrail, a bridge deck. Every kind
+works the same way: a row of keys placed along the lane, each key holding a value.
 
-```{image} /img/attribute-tracks.svg
-:align: center
-:width: 560px
-:alt: One lane carrying several attributes, each a track of keys along the SOffset axis
-```
+![One lane carrying three attributes, Speed, Mark and a guardrail, each a row of keys along the lane](/img/concepts/attributes-tracks.svg)
 
-*One lane can carry many attributes at once — each is an independent track of **keys** placed along the lane's `SOffset`
-(arc-length) axis, and the first key of each sits at `S = 0`.*
-
-You place and edit attributes in the editor with the [Attribute sub-mode](/editing/AttributeMode.md).
-
-## What attributes let you do
-
-Each capability below is produced by a built-in attribute type — at bake time, or live for Landscape:
-
-- **Paint lane markings** — the [Road Mark](/attributes/RoadMarkAttribute.md) attribute generates center lines, edge
-  lines, dashes, and custom strips.
-- **Line the road with meshes and props** — [Spline Mesh](/attributes/SplineMeshAttribute.md) sweeps a mesh (guardrails,
-  barriers, curbs) while [Component](/attributes/ComponentTemplateAttribute.md) and
-  [Actor](/attributes/ActorTemplateAttribute.md) templates repeat props (lamp posts, cones, power lines) along the lane.
-- **Build bridges, tunnels and walls** — [Lofting](/attributes/LoftingAttribute.md) {{pro}} extrudes a 2D cross-section
-  into a continuous surface that follows the road.
-- **Shape sidewalks and drop curbs** — [Sidewalk Height](/attributes/SidewalkHeightAttribute.md) ramps the walkway and
-  [Curb Cut](/attributes/CurbCutAttribute.md) {{pro}} lowers the curb at crossings and driveways.
-- **Shape the road across its width** — [Cross Section](/attributes/CrossSectionAttribute.md) sinks the driving
-  surface toward its edges, so the road drains instead of holding water.
-- **Drop surface overlays** — the [Polygon](/attributes/PolygonAttribute.md) {{pro}} attribute places stop lines,
-  arrows, and hatching.
-- **Shape the terrain** — the [Landscape](/attributes/LandscapeAttribute.md) {{pro}} attribute deforms the Unreal
-  landscape along the road.
-- **Carry your own data** — [Speed](/attributes/SpeedAttribute.md) (and any custom struct) stores values along the lane
-  that you can read at runtime to drive your own systems.
+You add and edit attributes in [Attribute mode](/editing/AttributeMode.md).
 
 ## How an attribute works
 
-- An attribute is attached to a **lane** (or the section center-line). It has a unique **type** (e.g. `Speed`, `Mark`,
-  `Fence`) and holds a sorted list of **keys**.
-- Each **Attribute Key** pairs an `SOffset` (arc-length position along the lane; `0` = the lane's start) with
-  **Attribute Data** — an arbitrary C++ or Blueprint structure (a speed value, a mark profile, a cross-section, …). The
-  first key is fixed at `SOffset = 0`.
-- **Evaluation** is either **stepped** or **interpolated**, depending on the value type:
+| Part | What it is |
+|---|---|
+| Attribute | One kind on one lane, such as **Speed** on the right lane. A lane holds many kinds at once, one of each. The center lane of a section can hold attributes too. |
+| Key | A place along the lane where the value is set. Its `SOffset` is the distance in cm from where the lane starts. |
+| Value | What the key holds: a number, a mark profile, a mesh and its spacing. Each kind has its own fields. |
 
-```{image} /img/attribute-stepped-interpolated.svg
-:align: center
-:width: 520px
-:alt: Stepped versus interpolated attribute evaluation
-```
+A new attribute starts with one key at the lane's start. **Add Key** adds more; you drag a key along the lane.
 
-*Stepped attributes hold the last key's value until the next key (speed limits, road marks); interpolated attributes
-blend smoothly between keys (landscape height, curve transforms).*
+Between two keys a value is either held or blended:
 
-- Attributes are stored per lane and per section center-line, keyed by attribute type, so one lane can carry many
-  different attributes at once.
+![Stepped keys hold their value until the next key; interpolated keys blend smoothly into the next](/img/concepts/attributes-stepped-interpolated.svg)
 
-For example, the `Speed` attribute below is set on a single lane (ID `+1` in section `1`) with three keys at `SOffset`
-0 cm, 400 cm and 800 cm. Each key's **Attribute Data** is a single float, giving 20, 60 and 100 km/h along the lane:
-
-![A Speed attribute on one lane with three keys at 0, 400 and 800 cm giving 20, 60 and 100 km/h](/img/lane-attr.png "Speed attribute with three keys")
+- **Stepped:** the value holds until the next key. Most kinds work this way, such as **Speed** and **Mark**.
+- **Interpolated:** the value blends into the next key's. **Cross Section** and **Landscape** work this way.
 
 ## Data or geometry
 
-An attribute produces one of two things along the lane:
+| An attribute makes | Kinds | You get it |
+|---|---|---|
+| Data | **Speed**, **Signal**, your own kinds | You read it: in PCG with **Get Road Attribute Keys** {{pro}}, a [Traffic Controller](/traffic/TrafficController.md), your own code |
+| Geometry | **Mark**, **Polygon**, the generate kinds, **Lofting** | Built into the road mesh, or placed along the lane as meshes and actors |
+| A changed surface | **Road Zone**, **Cross Section**, **Sidewalk Height**, **Curb Cut** | The road surface itself changes over the stretch |
+| A changed landscape | **Landscape** | The Unreal landscape is shaped along the road |
 
-- **Data** — a value sampled at every position (Speed, or your own struct). Nothing is generated; you *read* it — at
-  bake, at runtime, or from your own code.
-- **Geometry** — meshes, props, or surfaces laid along the lane. The [Generate Attributes](/attributes/GenerateAttributes.md)
-  family and Lofting position an **anchor** on the road surface and lay geometry along it with a per-key transform
-  (scale, offset, roll, width). See [Generate Attributes](/attributes/GenerateAttributes.md) for the anchor/alignment model.
+## The kinds
 
-## Types of attributes
+The labels are as the attribute tree shows them.
 
-Every attribute type that ships with MetaRoad:
+| Kind | What it does | Where it goes |
+|---|---|---|
+| [Speed](/attributes/SpeedAttribute.md) | The speed limit along the lane, in m/s (**Max Speed**) | Any lane |
+| [Signal](/attributes/SignalAttribute.md) | A traffic light on the lane, switched by a [Traffic Controller](/traffic/TrafficController.md) | A lane, not the center lane |
+| [Mark](/attributes/RoadMarkAttribute.md) | Painted lines: center lines, edge lines, dashes | Any lane |
+| [Road Zone](/attributes/RoadZoneAttribute.md) | Another surface type, material or texture density over a stretch | A lane, not the center lane |
+| [Cross Section](/attributes/CrossSectionAttribute.md) | Lowers the driving surface toward its edges, so water drains | The center lane only |
+| [Sidewalk Height](/attributes/SidewalkHeightAttribute.md) | Raises or lowers the sidewalk, for ramps and slopes | A sidewalk lane |
+| [Curb Cut](/attributes/CurbCutAttribute.md) {{pro}} | Drops the curb at a crossing or a driveway | A sidewalk lane |
+| [Polygon](/attributes/PolygonAttribute.md) {{pro}} | Stamps a shape on the road: stop lines, arrows, hatching | Any lane |
+| [Landscape](/attributes/LandscapeAttribute.md) {{pro}} | Shapes the landscape along the road | The center lane only |
 
-- **[Speed](/attributes/SpeedAttribute.md)** — per-lane speed-limit metadata.
-- **[Signal](/attributes/SignalAttribute.md)** — a traffic signal on a lane, sequenced by a
-  [Traffic Controller](/traffic/TrafficController.md).
-- **[Road Mark](/attributes/RoadMarkAttribute.md)** — lane markings generated at bake time.
-- **[Road Zone](/attributes/RoadZoneAttribute.md)** — change a lane's surface type, material or texture density
-  over a stretch of its length.
-- **[Cross Section](/attributes/CrossSectionAttribute.md)** — lower the driving surface toward its edges (a
-  gutter). Section center line only.
-- **[Curb Cut](/attributes/CurbCutAttribute.md)** {{pro}} — dropped curbs on sidewalks.
-- **[Landscape](/attributes/LandscapeAttribute.md)** {{pro}} — deform the Unreal landscape along the road.
-- **[Sidewalk Height](/attributes/SidewalkHeightAttribute.md)** — vary sidewalk vertex height for ramps and slopes.
-- **[Polygon](/attributes/PolygonAttribute.md)** {{pro}} — custom 2D overlays: stop lines, arrows, hatching.
-- **[Generate Attributes](/attributes/GenerateAttributes.md)** — generate geometry along a lane (guardrails, barriers, fences,
-  lamp posts, power lines, bridges). A family of related types:
-  - **[Generate (base)](/attributes/GenerateBlueprintAPI.md)** — the base class; subclass it in Blueprint to
-    build your own generator.
-  - **[Spline Mesh](/attributes/SplineMeshAttribute.md)** — sweep a static mesh into a spline mesh along the lane.
-  - **[Component Template](/attributes/ComponentTemplateAttribute.md)** — repeat a scene component along the lane.
-  - **[Actor Template](/attributes/ActorTemplateAttribute.md)** — spawn an actor repeatedly along the lane.
-  - **[Lofting](/attributes/LoftingAttribute.md)** {{pro}} — extrude 2D cross-sections into a continuous surface
-    (bridges, tunnels, decks).
+A sidewalk ring, a closed road whose middle is sidewalk, takes **Sidewalk Height** and **Curb Cut** on its center lane.
+
+### Kinds you make from a parent
+
+These parents are not in the tree themselves. Make an **Attribute Profile** from one (Content Browser → **Meta Road**),
+set its mesh or actor, and the profile appears in the tree under its own name.
+
+| Parent | What a profile of it does |
+|---|---|
+| [Spline Mesh](/attributes/SplineMeshAttribute.md) | Bends a static mesh along the lane: guardrails, barriers, curbs |
+| [Spline Component](/attributes/ComponentTemplateAttribute.md) | Repeats a component along the lane: cones, posts |
+| [Spline Actor](/attributes/ActorTemplateAttribute.md) | Repeats an actor along the lane: lamp posts, power lines |
+| [Lofting](/attributes/LoftingAttribute.md) {{pro}} | Sweeps a 2D cross-section into a surface: bridges, tunnels, walls |
+| [Generate](/attributes/GenerateBlueprintAPI.md) | Anything: you build the geometry in its **GenerateAsset** event, in Blueprint |
+
+See [Generate Attributes](/attributes/GenerateAttributes.md) for how these place geometry on the road surface.
 
 ## Extending attributes
 
-Attributes are built to be extended — a new type **appears automatically** in the Attribute tree and the build pipeline,
-with no edits to the core plugin (MetaRoad auto-discovers every attribute descriptor, native **and** Blueprint):
+A new kind appears in the attribute tree and in the build by itself, with no change to the plugin:
 
-- **Attribute Profile assets** register and pre-configure a type — see
-  [Attribute Profile](/profiles/AttributeProfile.md).
-- **Blueprint** — subclass **[Generate](/attributes/GenerateBlueprintAPI.md)** and override
-  `GenerateAsset()` to emit any geometry along a lane (no C++ needed); the mesh pipeline builds it automatically.
-- **C++** — subclass `FRoadLaneAttributeValue` + `URoadLaneAttributeDescriptor` for a brand-new data type with its own
-  evaluation and editor drawing. *(To be documented in the upcoming C++ API section.)*
+- **An Attribute Profile** pre-sets a kind: see [Attribute Profile](/profiles/AttributeProfile.md).
+- **Blueprint:** a profile of **Generate** makes any geometry along a lane.
+- **C++:** a new value type with its own fields and evaluation. See the [C++ API](/reference/CPP_API.md).
 
-## Editing attributes
+## The attribute tree
 
-Add, pin, and key attributes on a lane in [Attribute Mode](/editing/AttributeMode.md) — a searchable tree of every type,
-with a pin column that adds or removes a type on the selected lane(s):
+In [Attribute mode](/editing/AttributeMode.md) the tree lists every kind, with a search box. The pin column sets or
+removes a kind on the selected lanes.
 
-![The attribute tree in Attribute Mode](/img/attribute-tree.png)
+![The Attribute mode panel: the searchable attribute tree with its pin, Attribute and Type columns](/img/concepts/attributes-tree.png)
 
 ## See also
 
-- [Attribute Mode](/editing/AttributeMode.md) — add and edit attributes in the editor.
-- [The Road Model](/concepts/RoadModel.md#road-lanes) — how lanes (which carry attributes) fit into a road.
+- [Attribute mode](/editing/AttributeMode.md): add, key and edit attributes.
+- [Roads](/concepts/RoadModel.md): the lanes that carry attributes.
+- [Attribute Profile](/profiles/AttributeProfile.md): make and pre-set a kind.

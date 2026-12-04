@@ -1,108 +1,94 @@
 # The Road Snapshot
 
-Every build of a road — the live **Preview**, a **Bake**, the **Update** button — also stores a compact description
-of the **built** road on the `AMetaRoad` actor: the **Road Snapshot**. It is the road *as data*: where the lanes and
-the edges actually are on the finished surface, heights included. Blueprint's road projection reads it, and so do ZoneGraph, the PCG nodes and the landscape
-fit, which are Pro. None of them read the meshes, and none of them need a bake.
+Every build of a road (the **Preview**, a **Bake**, the **Update** button) stores the built road as data on its
+MetaRoad actor: the **Road Snapshot**. PCG, ZoneGraph, the landscape fit and a game read it instead of the meshes, so
+none of them needs a bake.
 
-```{image} /img/road-snapshot-flow.svg
-:align: center
-:width: 640px
-:alt: Every build of a road writes the Road Snapshot onto the road actor; ZoneGraph, the PCG nodes, the landscape fit and Blueprint projection read it
-```
+![A build writes the Road Snapshot onto the MetaRoad actor; PCG, ZoneGraph, the landscape fit and Blueprint projection read it](/img/concepts/road-snapshot-flow.svg)
+
+PCG, ZoneGraph and the landscape fit are {{pro}}; Blueprint projection is in both editions.
 
 ## What it holds
 
-One snapshot per [generation unit](/concepts/Workflow.md#bake-spline-grouping) — the road actor and each of its
-sub-groups:
+The actor keeps one snapshot for each **Sub Group** of its roads, as it builds one mesh for each
+([Actors and Grouping](/concepts/ActorsAndGrouping.md)).
 
-| Channel | What | Read by |
-|---------|------|---------|
-| **Lane lines** | Three lines per lane — inner edge, center, outer edge — with the lane's zone, direction and offset along the road | [Get Road Lane Data](/integrations/PCG.md), [ZoneGraph](/integrations/ZoneGraph.md), Project To Road |
-| **Outer contours** | The outline of the whole paved area, holes included — one ring for a whole junction | Get Road Boundary, ZoneGraph, `Distance To Edge` |
-| **Surface** | The road's own triangulation, with the zone of every triangle and the curb lift | Get Road Surface, heights in Project To Road, the [Generated Mesh landscape fit](/integrations/Landscape.md#fit-mode) |
-| **Owners** | Which lane, junction interior or feature actually paved each triangle — the build's own answer, not a guess from the nearest center line | Project To Road, with `Lane From Surface` ticked |
-| **Curb cuts** {{pro}} | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are and how far each reaches along the road | `On Ramp` and `Distance To Curb Cut` in Project To Road |
+| Part | What | Read by |
+|---|---|---|
+| Lane lines | Three lines a lane (inner edge, center, outer edge), with the lane's zone and direction | [PCG](/integrations/PCG.md) **Get Road Lane Data**, [ZoneGraph](/integrations/ZoneGraph.md), projection |
+| Outer contours | The outline of the whole paved area, holes included | **Get Road Boundary**, ZoneGraph, `DistanceToEdge` |
+| Surface | The road's own triangles, with the zone of each and the curb lift | **Get Road Surface**, heights in projection, the [landscape fit](/integrations/Landscape.md) in **Generated Mesh** mode |
+| Owners | Which lane or junction paved each triangle | **Project To Road** with **Lane From Surface** ticked |
+| Curb cuts {{pro}} | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are | `bOnRamp` and `DistanceToCurbCut` of **Project To Road** |
 
-The lane lines and the contours are always stored, and so are the curb cuts {{pro}} — they are a handful of numbers per
-road. The surface and the owners are stored when the actor declares a reader for them — `Use With PCG` (on by
-default) or `Fit Mode = Generated Mesh` {{pro}} — because it is the big part: a few hundred kilobytes per road.
-ZoneGraph is not one of them: it reads the lane lines and the contours, which every snapshot carries.
+The lane lines, the contours and the curb cuts are always stored. The surface and the owners, a few hundred kilobytes
+a road, are stored only when **Use With PCG** is on or the landscape **Fit Mode** is **Generated Mesh** {{pro}}.
 
-```{note}
-Heights come from the **built** surface: ground snapping, the [cross-section gutter](/attributes/CrossSectionAttribute.md),
-overlap blending and the curb lift are all in them. That is why the readers use the snapshot rather than the
-spline: the spline knows none of that.
-```
+Heights come from the built surface, with ground snapping, the [Cross Section](/attributes/CrossSectionAttribute.md)
+gutter and the curb lift in them.
 
 ## Keeping it up to date
 
-Any edit to the road marks its snapshot **out of date**; so does moving the actor, and so does connecting or
-disconnecting a spline — which stales **both** roads. Editing one road also stales every road connected to it,
-because they share the surface along the joint. It is refreshed by the next Preview rebuild, by a Bake, or on
-demand:
+An edit of a road, of a road joined to it, or a move of its actor marks its snapshot **Out of date**. The next build
+refreshes it.
 
-- **Per road** — select the actor → **Details → Snapshot**. The **Status** row reads *Up to date*, *Out of date* or
-  *No data*; **Update** rebuilds it now.
-- **Whole level** — a notice at the top right of the viewport, *N road actors are out of date*, with a
-  **Rebuild** button. Roads currently rebuilding in the Preview are not counted.
+| Where | What you see | What you do |
+|---|---|---|
+| Details → **Snapshot** | **Status**: **Up to date**, **Out of date** or **No data** | **Update** builds the selected actors' snapshots now |
+| Viewport, top right | "N road actors are out of date and need to be rebuilt" | **Rebuild** builds every out-of-date road; roads the Preview is rebuilding are left to it |
 
-<!-- ![The Snapshot category of a road actor, with its status row and the Update button](/img/snapshot-details.png) -->
+![The Snapshot category of a MetaRoad actor: the Status row reading Out of date, and the Update button](/img/concepts/road-snapshot-details.png)
 
-<!-- ![The out-of-date notice at the top right of the viewport, with its Rebuild button](/img/snapshot-out-of-date-notice.png) -->
+Out of date is a warning, not a stop: ZoneGraph builds from a stale road with a warning in the log, and the PCG nodes
+mark it `bStale`. Under World Partition the notice counts loaded roads only.
 
-Out of date is a warning, not a stop: ZoneGraph still builds from a stale road (with a warning in the log) and
-the PCG nodes report it per road (`bStale`), so nothing goes dark while you edit.
+## Settings
 
-The **Road Snapshot** section of the road's [build settings](/baking/Triangulation.md#where-to-find-these-settings)
-tunes the lane lines only:
+**Details → Snapshot** of a MetaRoad actor:
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Build` | on | Off = the stored snapshot is never updated, and the road leaves the out-of-date notice |
-| `Lane Chord Tolerance (cm2)` | 100 | How far a lane line may leave the true curve before a point is added — **squared**, so 100 is 10 cm |
-| `Max Lane Segment Length` | 300 cm | Longest stretch between two points of a lane line. Anything narrower than this along the lane — a curb cut is about 200 cm — falls between points and is not in the lane lines |
+| Option | Default | What it does |
+|---|---|---|
+| **Use With PCG** | on | Store the surface and the owners: for the [PCG nodes](/integrations/PCG.md) {{pro}}, and for surface heights in projection. Off keeps the level smaller |
+| **Use With ZoneGraph** | on | Include this road in the [ZoneGraph](/integrations/ZoneGraph.md) build {{pro}}. Changes nothing stored |
+| **Cook Mode** | **Full** | What a packaged game gets: **Full**, everything; **None**, nothing |
+| **Surface Storage** | **Persistent** | **Persistent** saves the surface with the level. **Transient Rebuild On Demand** keeps it out of the level file; see the warning below |
 
-The contours and the surface come from the mesh itself, so their density is
-[Triangle Size](/baking/Triangulation.md#surface-density).
+The **Road Snapshot** section of the actor's [build settings](/baking/Triangulation.md) sets the lane lines only:
 
-## Settings on the road actor
+| Option | Default | What it does |
+|---|---|---|
+| **Build** | on | Off: the snapshot is never updated |
+| **Lane Chord Tolerance (cm2)** | 100 | How far a lane line may leave the true curve. Squared: 100 is 10 cm |
+| **Max Lane Segment Length** | 300 | The longest step between two points of a lane line, in cm |
 
-**Details → Snapshot**:
+The contours and the surface follow the mesh's [Triangle Size](/baking/Triangulation.md#surface-density).
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `Use With PCG` | on | Store the surface for the [PCG nodes](/integrations/PCG.md) {{pro}} |
-| `Use With ZoneGraph` | on | Include this road in the [ZoneGraph](/integrations/ZoneGraph.md) build {{pro}}. Purely a gate on the export — storage is unaffected |
-| `Cook Mode` | `Full` | What a packaged game gets: `Full` — everything, or `None` — nothing. A game cannot rebuild it |
-| `Surface Storage` | `Persistent` | `Persistent` saves the surface in the level. `Transient Rebuild On Demand` rebuilds it each editor session instead — smaller `.umap`, but the road loads **without its contours** (nothing for ZoneGraph or the exclusion mask) and shows as out of date until rebuilt. Suits a road being authored, not one being shipped. Ignored under `Fit Mode = Generated Mesh` |
+```{important}
+A road with **Transient Rebuild On Demand** loads with no surface, contours or lane edges, and shows as out of date.
+ZoneGraph and the boundary nodes get nothing from it until you rebuild it. Use it while authoring, never for a road
+you ship. Under a **Generated Mesh** landscape fit the surface is always saved.
+```
 
 ## In a packaged game
 
-The snapshot ships with the level (per `Cook Mode`) and nothing in the game can rebuild it — build every road
-before you package. The cook warns per road if you do not: once for an out-of-date snapshot, and once for
-`Cook Mode = None` on a road that still declares a reader.
+The snapshot ships with the level, as **Cook Mode** says, and nothing in the game can rebuild it: build every road
+before you package. The cook warns for each out-of-date road, and for each road with **Cook Mode** **None** that still
+has **Use With PCG** or **Use With ZoneGraph** on.
 
-In the game it is read by the PCG nodes {{pro}} and by Blueprint. **Make Road Projector** (a set of roads) or
-**Make World Road Projector** (every road in the world) builds a handle; **Project** then answers, for a location,
-which road, lane and zone is under it, the surface height there and the distance to the edge of the pavement —
-within `Max Distance` (5000 cm), measured from the lane edge.
+In a game, the PCG nodes {{pro}} and these Blueprint nodes read it:
 
 | Node | Use it for |
-|------|------------|
-| `Make Road Projector` / `Make World Road Projector` | Build the handle. It holds a **copy** of the geometry, so rebuild it after the roads change |
-| `Project` | The query above |
-| `Set Lane From Surface` | Report the lane the build actually paved a spot with, instead of the nearest center line. Off by default — see [Project To Road](/integrations/PCG.md) for what changes |
-| `Is Empty` / `Get Num Roads Without Data` | Why `Project` always returns not-found: no roads indexed, or roads with no committed snapshot |
+|---|---|
+| **Make Road Projector**, **Make World Road Projector** | Index a set of roads, or every road in the world. The handle holds a copy, so make it again after roads change |
+| **Project** | For a location: the road, lane and zone under it, the surface height, the distance to the paved edge. **Max Distance** defaults to 5000 cm, from the lane's edge |
+| **Set Lane From Surface** | Answer with the lane that paved the spot, not the nearest lane's center. Off by default |
+| **Is Empty**, **Get Num Roads Without Data** | Why **Project** finds nothing: no roads indexed, or roads with no snapshot |
 
-<!-- ![Make Road Projector feeding Project in a Blueprint graph](/img/road-projector-bp.png) -->
-
-A road **created at runtime** gets its own snapshot when it is built — see
-[Building Roads at Runtime](/baking/RuntimeBuild.md).
+A road built while the game runs gets its own snapshot: see [Building Roads at Runtime](/baking/RuntimeBuild.md).
 
 ## See also
 
-- [The MetaRoad Workflow](/concepts/Workflow.md) — where the snapshot sits in Create → Edit → Bake.
-- [PCG](/integrations/PCG.md), [ZoneGraph](/integrations/ZoneGraph.md), [Landscape](/integrations/Landscape.md) —
-  the readers.
-- [Building Roads at Runtime](/baking/RuntimeBuild.md) — a snapshot produced in a running game.
+- [The MetaRoad Workflow](/concepts/Workflow.md)
+- [Actors and Grouping](/concepts/ActorsAndGrouping.md)
+- [PCG](/integrations/PCG.md), [ZoneGraph](/integrations/ZoneGraph.md), [Landscape](/integrations/Landscape.md)
+- [Building Roads at Runtime](/baking/RuntimeBuild.md)
