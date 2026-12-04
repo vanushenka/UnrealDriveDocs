@@ -1,14 +1,14 @@
 # Closed-Loop Splines
 
-A road closed into a ring can fill its middle with a zone. Use it for refuge islands, pedestrian platforms, and markings
+A road closed into a ring can fill its middle with a road zone. Use it for refuge islands, pedestrian platforms, and markings
 painted on the road such as arrows or a crossing's fill.
 
 ![Three closed loops on a road: a raised refuge island, a painted crossing fill and a painted arrow](/img/roads/closed-loop-uses.png)
 
 ## Draw one
 
-In the [Draw Spline Tool](/create-tools/DrawSplineTool.md), tick **Loop** and pick a **Looped Road Zone**, `Driving` or
-`Sidewalk`. Click the outline point by point and accept. The [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}
+In the [Draw Spline Tool](/create-tools/DrawSplineTool.md), tick **Loop** and pick a **Looped Road Zone** of
+[kind](/concepts/RoadZones.md#road-zones-per-surface) **RoadZoneDriving** or **RoadZoneSidewalk**. Click the outline point by point and accept. The [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}
 draws a ring the same way.
 
 ```{video} /img/roads/closed-loop-draw.mp4
@@ -28,13 +28,13 @@ In **Section** mode, click inside the loop: the mode panel shows **Looped Fill**
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Road Zone** (**Looped Road Zone** in **Details**) | none | The zone that fills the loop, `Driving` or `Sidewalk`, and its settings below it |
+| **Road Zone** (called **Looped Road Zone** in **Details**) | none | The road zone that fills the loop, and its settings below it |
 | **Texture**: **Angle**, **Scale**, **Shift** | 0, 1, 0 | The fill's texture: its turn in degrees; a multiplier on the road's [texture density](/baking/Texturing.md#uv-density), 1 matches the road; a slide in world cm |
-| **Surface Mode** (**Details** only) | `Surface` | `Surface`: real ground, such as an island. `Inlay`: set flush into the road, such as a painted arrow. `Overlay`: laid on top of the finished road; it may cross a curb or a lane line |
+| **Surface Mode** (**Details** only) | **Surface** | **Surface** for real ground, such as an island; **Inlay** for a painted arrow. **Overlay** is built as **Inlay**. See [Surface Mode](/concepts/RoadZones.md#surface-mode) |
 
 More on the fill's texture: [Per-shape Texture group](/baking/Texturing.md#per-shape-texture-group).
 
-```{important}
+```{tip}
 Keep a loop in the same actor and **Sub Group** as the road it lies on. They are then built and baked as one surface
 without seams ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)).
 ```

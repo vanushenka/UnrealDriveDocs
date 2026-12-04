@@ -1,10 +1,10 @@
 # Roads
 
-A road is a curve, its reference line, with lanes on both sides of it. Along the road the lanes change by sections.
+A road is a curve, its reference line, with lanes on both sides of it. Along the road, the lanes change from section to section.
 
 ![A road from above with five labels: Reference line (the pink line, which is also the center lane 0), Left lanes -1 and -2, Right lanes 1 and 2, Section boundary (the line across the road), Lane 3 (the right-side lane that starts at that boundary); each lane carries its index](/img/concepts/road-model-overview.svg)
 
-How roads, junctions and actors fit together: [Data Model](/concepts/DataModel.md).
+How roads, junctions and actors fit together: [The Data Model](/concepts/DataModel.md).
 
 (road-reference-line)=
 
@@ -20,18 +20,18 @@ The pink line in the viewport is the road's reference line. Every place on the r
 | **R** | Across the reference line, positive to the right | The **R** field of an offset key |
 
 The reference line passes through its spline points. Move them, turn their tangents and set their **Spline Point Type**
-in [Spline mode](/editing/SplineMode.md). A selected point's **Location** and **Rotation** in the **Selection** panel
-set its height and its roll; roll tilts the road across, for a banked curve.
+in [Spline mode](/editing/SplineMode.md). In the **Selection** panel, a point's **Location**
+sets its height and its **Rotation** its roll: roll tilts the road across, for a banked curve.
 
 (lane-sections)=
 (asymmetric-lane-sections)=
 
 ## Sections and side sections
 
-A section is a stretch of road with one set of lanes. Where a lane starts or ends, a new section begins at a section
-boundary.
+A section is a stretch of road with one set of lanes. A new section begins wherever a lane starts or ends; the line
+between two sections is the section boundary.
 
-A side section lets one side change its lanes in its own place. A right-turn lane can start at 50 m while the left
+A side section lets one side of the road change its lanes where the other side does not. A right-turn lane can start at 50 m while the left
 side runs on unchanged.
 
 ![A road from above with three labels: Side-section boundary (a line across the right side only), New right lane (the turn lane that starts there), Left side unchanged (the left lanes running on with no boundary)](/img/concepts/road-model-side-section.svg)
@@ -68,14 +68,14 @@ A lane narrower than 2 cm along its whole length is removed when the road update
 ## Offset
 
 The offset shifts all lanes sideways off the reference line, for example to make room for a left-turn lane. It is a
-curve of keys along the road, each with an **S** and an **R**; edit it in [Offset mode](/editing/OffsetMode.md).
+row of keys, points along the road, each with an **S** and an **R**; edit it in [Offset mode](/editing/OffsetMode.md).
 
 ![A road from above with three labels: Reference line (the straight pink line), Center lane (the white line between left and right lanes, leaving the pink line), Offset key (one of the two keys, with its R value)](/img/concepts/road-model-offset.svg)
 
 ## Road direction
 
-**Direction** in **Details > Road Layout** says which side traffic drives on. With **Right Hand**, the default, the
-right lanes run the way the reference line runs and the left lanes run against it; **Left Hand** is the mirror.
+**Direction** in **Details > Road Layout** says which side traffic drives on. With **Right Hand** (the default), right
+lanes run the way the reference line runs and left lanes run against it. **Left Hand** is the mirror.
 
 ## A closed road
 
@@ -86,8 +86,8 @@ How roads join is a junction's matter: see [Junctions](/concepts/Junctions.md).
 
 ## See also
 
-- [Draw Spline](/create-tools/DrawSplineTool.md)
-- [Section mode](/editing/SectionMode.md)
-- [Width mode](/editing/WidthMode.md)
-- [Road Zones](/concepts/RoadZones.md)
+- [Draw Spline Tool](/create-tools/DrawSplineTool.md)
+- [Section Mode](/editing/SectionMode.md)
+- [Width Mode](/editing/WidthMode.md)
+- [Road Zones and Zone Types](/concepts/RoadZones.md)
 - [Attributes](/concepts/Attributes.md)

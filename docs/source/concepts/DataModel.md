@@ -12,11 +12,11 @@ all built from them.
 
 | Thing | What it holds | Where you edit it |
 |---|---|---|
-| Road | A reference line (the road's own curve), an offset and its sections | [Draw Spline](/create-tools/DrawSplineTool.md), [Spline mode](/editing/SplineMode.md), [Offset mode](/editing/OffsetMode.md) |
+| Road | A reference line (the road's own curve), a sideways offset and its sections | [Draw Spline Tool](/create-tools/DrawSplineTool.md), [Spline mode](/editing/SplineMode.md), [Offset mode](/editing/OffsetMode.md) |
 | Section | A stretch of road with one set of lanes | [Section mode](/editing/SectionMode.md) |
 | Lane | Its road zone, its width along the road, its direction | [Section mode](/editing/SectionMode.md), [Width mode](/editing/WidthMode.md) |
 | Attribute | Extra data along a lane: speed, marks, signals, props | [Attribute mode](/editing/AttributeMode.md) |
-| Junction | Its seams, its inside, its movement table, its traffic control | [Junction mode](/editing/JunctionMode.md), [Junction tool](/create-tools/JunctionTool.md) |
+| Junction | Its [seams and inside](/concepts/Junctions.md#what-a-junction-holds), its movement table, its traffic control | [Junction mode](/editing/JunctionMode.md), [Junction tool](/create-tools/JunctionTool.md) |
 | Detail spline {{pro}} | A mark, a sidewalk or a crosswalk drawn on top of the roads | [Detail Splines](/concepts/DetailSplines.md) |
 | MetaRoad actor | Its roads, junctions and detail splines, and the build settings of its mesh | [Actors and Grouping](/concepts/ActorsAndGrouping.md); the Details panel |
 
@@ -32,36 +32,35 @@ that make up the junction itself, such as the turns. They are ordinary roads, on
 
 You never store these. MetaRoad works them out from what you made:
 
-- **The shape of a junction:** a joint, a slip road, a T-junction, a crossing or an interchange. It is read from the
-  roads that meet there, and the Junction List names it. You never set it.
-- **The inside of a built junction:** laid again at once when you change the junction: an arrow, a shape option,
-  **Reset to Default**.
-- **The default movement table:** which lane may go where. It holds until you or an import set lane pairs; the junction
-  card shows **Movement Table: Default** until then.
+- **The shape of a junction:** a joint, a slip road, a T-junction, a crossing or an interchange
+  ([Junctions](/concepts/Junctions.md)). You never set it.
+- **The inside of a built junction:** MetaRoad lays it again at once when you change an arrow or a shape option, or
+  click **Reset to Default** ([states](/concepts/Junctions.md#built-assembled-not-built)).
+- **The default movement table:** which lane may go where
+  ([The movement table](/concepts/Junctions.md#the-movement-table)). The card shows **Movement Table: Default** until
+  you or an import set lane pairs.
 - **The meshes:** the **Preview** view rebuilds the road mesh as you edit. **Bake** saves the meshes as assets when you
   click it.
-- **The Road Snapshot:** the built road stored as data, for PCG, ZoneGraph and games. It is written by the preview,
-  by a bake or by **Update**; an edit marks it **Out of date** until then.
+- **The Road Snapshot:** the built road stored as data, for PCG, ZoneGraph and games
+  ([The Road Snapshot](/concepts/RoadSnapshot.md)).
 
 ## Rules worth knowing
 
-- **Roads count only on a MetaRoad actor.** A road on any other actor is not joined and not built. The viewport notice
-  "N roads not on MetaRoad actors -- not joined, not built" has a **Convert** button
+- **Roads count only on a MetaRoad actor.** A road on any other actor is not joined and not built
   ([Roads on other actors](/concepts/ActorsAndGrouping.md#roads-on-other-actors)).
 - **Only a junction joins roads.** Two road ends that touch stay apart until a junction joins them. In the editor, drag
-  a road end onto another road's end or side ([Connect Roads by Dragging](/junctions/ConnectByDragging.md)). From a Blueprint or a script, add and change
-  roads with the [Network library](/runtime/NetworkBlueprint.md): a road changed around it leaves its junctions as they
-  were.
-- **A junction is kept on one actor,** even where roads of several actors meet. Junction mode lists the junctions of the
-  selected actor; for one kept elsewhere, **Select Owner Actor** takes you there.
-- **Nothing is re-joined behind your back.** A road in a World Partition cell that is not loaded is normal: its junction
-  waits for it. A junction that names a road no longer in the level keeps that name; `meta.road.ValidateNetwork` reports
-  it.
+  a road end onto another road ([Connect Roads by Dragging](/junctions/ConnectByDragging.md)). In a Blueprint or a
+  script, change roads with the [Network library](/runtime/NetworkBlueprint.md): a road changed without it leaves its
+  junctions behind ([Junctions](/concepts/Junctions.md#making-a-junction)).
+- **A junction is kept on one actor,** even where roads of several actors meet
+  ([A junction's owner actor](/concepts/ActorsAndGrouping.md#a-junctions-owner-actor)).
+- **Nothing is re-joined behind your back.** A road in an unloaded World Partition cell is normal: its junction waits
+  for it. A junction whose road is gone from the level stays; `meta.road.ValidateNetwork` reports it.
 
 ## See also
 
 - [Roads](/concepts/RoadModel.md)
 - [Junctions](/concepts/Junctions.md)
 - [Actors and Grouping](/concepts/ActorsAndGrouping.md)
-- [Road Snapshot](/concepts/RoadSnapshot.md)
-- [MR Network specification](/spec/mrn/index.md): the file format that writes this model down
+- [The Road Snapshot](/concepts/RoadSnapshot.md)
+- [MR Network — MetaRoad Network Format](/spec/mrn/index.md): the file format that writes this model down

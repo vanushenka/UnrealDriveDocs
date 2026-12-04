@@ -1,8 +1,8 @@
 # The Road Snapshot
 
-Every build of a road (the **Preview**, a **Bake**, the **Update** button) stores the built road as data on its
-MetaRoad actor: the **Road Snapshot**. PCG, ZoneGraph, the landscape fit and a game read it instead of the meshes, so
-none of them needs a bake.
+Every build stores the built road as data on its MetaRoad actor: the **Road Snapshot**. A build is the **Preview**, a
+**Bake** or the **Update** button. PCG, ZoneGraph, the landscape fit and a game read the snapshot instead of the meshes,
+so none of them needs a bake.
 
 ![A build writes the Road Snapshot onto the MetaRoad actor; PCG, ZoneGraph, the landscape fit and Blueprint projection read it](/img/concepts/road-snapshot-flow.svg)
 
@@ -18,14 +18,14 @@ The actor keeps one snapshot for each **Sub Group** of its roads, as it builds o
 | Lane lines | Three lines a lane (inner edge, center, outer edge), with the lane's zone and direction | [PCG](/integrations/PCG.md) **Get Road Lane Data**, [ZoneGraph](/integrations/ZoneGraph.md), projection |
 | Outer contours | The outline of the whole paved area, holes included | **Get Road Boundary**, ZoneGraph, `DistanceToEdge` |
 | Surface | The road's own triangles, with the zone of each and the curb lift | **Get Road Surface**, heights in projection, the [landscape fit](/integrations/Landscape.md) in **Generated Mesh** mode |
-| Owners | Which lane or junction paved each triangle | **Project To Road** with **Lane From Surface** ticked |
+| Owners | Which lane or junction made each triangle of the surface | **Project To Road** with **Lane From Surface** ticked |
 | Curb cuts {{pro}} | Where the [dropped curbs](/attributes/CurbCutAttribute.md) are | `bOnRamp` and `DistanceToCurbCut` of **Project To Road** |
 
 The lane lines, the contours and the curb cuts are always stored. The surface and the owners, a few hundred kilobytes
 a road, are stored only when **Use With PCG** is on or the landscape **Fit Mode** is **Generated Mesh** {{pro}}.
 
-Heights come from the built surface, with ground snapping, the [Cross Section](/attributes/CrossSectionAttribute.md)
-gutter and the curb lift in them.
+Its heights are those of the built surface: ground snapping, the [Cross Section](/attributes/CrossSectionAttribute.md)
+gutter and the curb lift included.
 
 ## Keeping it up to date
 
@@ -39,7 +39,7 @@ refreshes it.
 
 ![The Snapshot category of a MetaRoad actor: the Status row reading Out of date, and the Update button](/img/concepts/road-snapshot-details.png)
 
-Out of date is a warning, not a stop: ZoneGraph builds from a stale road with a warning in the log, and the PCG nodes
+An out-of-date snapshot is a warning, not a stop: ZoneGraph still builds from it and logs a warning, and the PCG nodes
 mark it `bStale`. Under World Partition the notice counts loaded roads only.
 
 ## Settings
@@ -53,7 +53,7 @@ mark it `bStale`. Under World Partition the notice counts loaded roads only.
 | **Cook Mode** | **Full** | What a packaged game gets: **Full**, everything; **None**, nothing |
 | **Surface Storage** | **Persistent** | **Persistent** saves the surface with the level. **Transient Rebuild On Demand** keeps it out of the level file; see the warning below |
 
-The **Road Snapshot** section of the actor's [build settings](/baking/Triangulation.md) sets the lane lines only:
+The **Road Snapshot** section of the actor's [**Build Settings**](/baking/Triangulation.md) sets the lane lines only:
 
 | Option | Default | What it does |
 |---|---|---|
@@ -84,7 +84,7 @@ In a game, the PCG nodes {{pro}} and these Blueprint nodes read it:
 | **Set Lane From Surface** | Answer with the lane that paved the spot, not the nearest lane's center. Off by default |
 | **Is Empty**, **Get Num Roads Without Data** | Why **Project** finds nothing: no roads indexed, or roads with no snapshot |
 
-A road built while the game runs gets its own snapshot: see [Runtime Build](/baking/RuntimeBuild.md).
+A road made and built while the game runs gets its own snapshot: see [Runtime Build](/baking/RuntimeBuild.md).
 
 ## See also
 

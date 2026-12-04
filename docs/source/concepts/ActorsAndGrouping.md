@@ -10,26 +10,29 @@ MetaRoad reads.
 
 ## How to split
 
-Each MetaRoad actor is built as one mesh, one for each **Sub Group** its roads name (Details of a road).
+A MetaRoad actor builds one mesh for each **Sub Group**, a setting in the **Details** of a road: roads with the same
+Sub Group share one mesh. **Bake** makes one generated actor per MetaRoad actor
+([Bake](/baking/BakeStaticMesh.md)).
 
 | Put in one actor | Why |
 |---|---|
 | A road, or roads joined end to end along one street | They rebuild and bake as one mesh |
 | One junction's inside | It copies, streams and deletes as one thing; the roads that meet there stay where you put them |
 | One interchange | The same, for all its ramps |
-| One level of a crossing at two heights | In one actor and sub group the two decks fuse into one surface: give each level its own actor or **Sub Group** |
+| One level of a crossing at two heights | In one actor and sub group the two levels fuse into one surface: give each level its own actor or **Sub Group** |
 
-Do not put a whole network in one actor: one huge mesh is hard to cull, LOD and collide. Where roads of two actors meet,
-both meshes share the points along the seam, so the split does not show.
+Do not put a whole network in one actor: one huge mesh is hard to cull, LOD and collide. Where two actors' roads meet,
+the split does not show.
 
 MetaRoad keeps this split when it builds a junction:
 
-- A junction of road ends gets an actor of its own.
-- A T-junction or a slip road is built into the actor of the road it joins; a crossing of one actor's roads, into that
-  actor.
-- A crossing of roads of two actors cuts each road in two. The far half moves into a new actor with the old actor's
-  settings and Outliner folder; the junction gets an actor of its own.
-- **Into New Actor** in the [Junction tool](/create-tools/JunctionTool.md) puts any junction's inside into a new actor.
+| You build | The junction goes into |
+|---|---|
+| A junction of road ends | An actor of its own |
+| A T-junction or a slip road | The actor of the road it joins |
+| A crossing of one actor's roads | That actor |
+| A crossing of two actors' roads | An actor of its own. Each road is cut in two; its far half moves into a new actor with the old actor's settings and Outliner folder |
+| Any, with **Into New Actor** in the [Junction tool](/create-tools/JunctionTool.md) | A new actor |
 
 ## Where a new road goes
 
@@ -46,11 +49,10 @@ To move a road later, right-click it and choose **Attach To**.
 
 A road on any other actor is ignored: not joined, not suggested, not built. The viewport notice
 "N roads not on MetaRoad actors -- not joined, not built" counts them; its **Convert** button moves them onto MetaRoad
-actors. The same **Convert to MetaRoad Actor** is in the actor's right-click menu (section **MetaRoad**), the road's
-right-click menu, and the mode panel while such an actor is selected.
+actors. **Convert to MetaRoad Actor** is also in three other places: the actor's right-click menu (section
+**MetaRoad**), the road's right-click menu, and the mode panel while such an actor is selected.
 
-- Each plain actor's roads move into a new MetaRoad actor of the same label, with the same ids and places. One
-  {kbd}`Ctrl+Z` undoes it.
+- Each plain actor's roads move, unchanged, into a new MetaRoad actor with the same label. One {kbd}`Ctrl+Z` undoes it.
 - A Blueprint actor is refused: set its parent class to MetaRoad (**Class Settings > Parent Class**).
 - An actor of another class is refused: move its roads with **Attach To**.
 
@@ -58,9 +60,11 @@ right-click menu, and the mode panel while such an actor is selected.
 
 A junction is kept on one actor, its owner, even where roads of several actors meet. MetaRoad picks it:
 
-- A junction with an inside: the actor of its inside.
-- A T-junction or a slip road with nothing inside: the actor of the road it joins.
-- Two road ends joined: the actor of one of the two roads.
+| Junction | Owner actor |
+|---|---|
+| With an inside | The actor of its inside |
+| A T-junction or a slip road with nothing inside | The actor of the road it joins |
+| Two road ends joined | The actor of one of the two roads |
 
 When those roads move to another actor, the junction follows them.
 
@@ -68,15 +72,10 @@ Junction mode lists the junctions of the selected actor. A junction kept on anot
 **Select Owner Actor**, on its card or its right-click menu, selects that actor. **Technical Details** shows the owner
 as **Stored On**.
 
-## Why the split matters later
-
-The split decides what rebuilds together after an edit and what bakes together: **Bake** makes one generated actor per
-MetaRoad actor ([Baking](/baking/BakeStaticMesh.md)).
-
 ## See also
 
 - [The Data Model](/concepts/DataModel.md)
 - [Junctions](/concepts/Junctions.md)
 - [The MetaRoad Workflow](/concepts/Workflow.md)
 - [Junction Tool](/create-tools/JunctionTool.md)
-- [Baking (Mesh Generation)](/baking/BakeStaticMesh.md)
+- [Bake](/baking/BakeStaticMesh.md)
