@@ -1,0 +1,44 @@
+[
+  {
+    "file": "img/roads/section-mode-overview.png",
+    "kind": "screenshot",
+    "scene": "straight-road, split once with Split Full Section at its middle",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road in Section mode: section center lines, the handle at each section's start, a selected lane in orange, the line across the road where it was clicked, the floating Section box with its S field, and the Selection panel.",
+    "steps": [
+      "Click the Edit palette, then the Section tile",
+      "Select the road",
+      "Click the road's center line at its middle, right-click and choose Split Full Section",
+      "Click one lane of the second section, so it turns orange and the Selection panel shows its fields",
+      "Keep the Section box in frame: it shows S while a section or a lane is selected"
+    ],
+    "callouts": [
+      "A section's center line",
+      "The handle at a section's start",
+      "The selected lane, orange",
+      "The line across the road where it was clicked",
+      "The Section box with the S field",
+      "The Selection panel"
+    ],
+    "ru": "Режим Edit > Section, сцена straight-road, разрезанная один раз пополам (Split Full Section), камера сверху, вид Schematic, панель слева. Видны осевые линии секций и ручка в начале каждой секции; одна полоса второй секции выбрана (оранжевая), поперёк дороги линия в месте щелчка; плавающее окошко Section с полем S; панель Selection показывает поля полосы. Шесть номерных выносок."
+  },
+  {
+    "file": "img/roads/section-mode-split-add-lane.mp4",
+    "kind": "video",
+    "scene": "straight-road",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A right lane is clicked at the middle of the road and the right side is split there; a lane is then added on the right side of the new section only, widening from zero.",
+    "steps": [
+      "Click the Edit palette, then the Section tile",
+      "Click the outer right lane at the middle of the road",
+      "Right-click, choose Split Right section",
+      "Click the outer right lane of the new section",
+      "Right-click, choose Add Lane to Right"
+    ],
+    "ru": "Режим Edit > Section, сцена straight-road, камера сверху, вид Schematic, панель слева. Щёлкнуть крайнюю правую полосу посередине дороги, правый клик -> Split Right section; щёлкнуть крайнюю правую полосу новой секции, правый клик -> Add Lane to Right: новая полоса появляется только справа и расширяется от нуля на первых 5 м."
+  }
+]

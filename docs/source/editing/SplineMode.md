@@ -1,62 +1,100 @@
 # Spline Mode
 
 ```{note}
-This is the **Spline** tile in the **Edit** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). Unlike the other edit sub-modes, the spline
-editor is **also available outside the Meta Road mode** — just select an `AMetaRoad` in the level.
+**Edit → Spline** in the Meta Road mode, then select a road. Point editing works outside the mode too: select a road
+in the level and its points show.
 ```
 
-![Spline sub-mode active in the Meta Road palette](/img/spline-mode2.png)
+Spline mode reshapes a road: you move, add and delete the points of its [reference line](/concepts/RoadModel.md#the-reference-line)
+and bend it with tangent handles. Junctions and roads joined to it follow as you drag.
 
-**Spline Mode** lets you edit a `URoadSplineComponent` like an ordinary Unreal spline — create and delete nodes and
-edit tangents. This is the editing mode for the [Road Reference Line](/concepts/RoadModel.md#road-reference-line). The
-spline is drawn pink in this mode.
+## What you see
 
-![Editing a road spline's nodes and tangents in the viewport](/img/spline-edit.gif)
+![A road selected in Spline mode: its pink reference line, the points, a selected point with its tangent handles, an end joined to another road marked green, and the Selection panel with the point's fields](/img/roads/spline-mode-overview.png)
 
-## Selection
+1. The reference line, pink.
+2. The points. A selected point is orange.
+3. The tangent handles of the selected point.
+4. A road end joined to a junction: green when every road of the junction is there, grey when one of them is not
+   loaded, red when the junction is damaged, for example a road of it is missing.
+5. The Selection panel: the selected point's numbers.
 
-In the **Details** panel, the **Selection** group edits the selected **spline node**:
+## You want / you do
 
-![The Details Selection group for a selected spline node](/img/spline-selection.png)
+| You want | You do |
+|---|---|
+| Move a point | Drag it |
+| Bend the road at a point | Drag a tangent handle |
+| A sharp corner at a point | {kbd}`Alt`+drag a tangent handle: the point turns **Broken** and the handle moves alone |
+| Add a point | Right-click the line between two points → **Add Spline Point Here** |
+| Add a point by dragging | {kbd}`Alt`+drag a point: a copy follows the pointer. On an end point it extends the road |
+| Delete a point | Select it, {kbd}`Delete` |
+| Change how the curve leaves a point | Right-click → **Spline Point Type** → **CurveAuto**, **CurveUser**, **CurveAutoClamped**, **Linear**, **Arc** (a circular arc to the next point, up to 180°), **Broken** |
+| Put a point on the ground, another road's point or an actor | Right-click → **Snap/Align** → **Snap to Floor**, **Snap to Nearest Spline Point**, **Snap to Actor** |
+| Make the lanes meet their neighbours' widths at both ends | Right-click → **Fit Lanes Width** |
+| Move the road to another MetaRoad actor | Right-click → **Attach To** |
+| Hide the road while you work | Right-click → **Hide**; **Unhide All** shows the actor's roads again |
+| Join a road on a plain actor to the network | Right-click → **Convert to MetaRoad Actor** |
 
-## Arc node
+## What follows a road
 
-You can also assign a node the **Arc** type for circular-arc segments:
+Every frame of a drag goes to the network. You see the result while you drag; one {kbd}`Ctrl+Z` takes it back.
 
-![Setting a spline node to the Arc type for a circular segment](/img/spline-arc.gif)
+```{video} /img/roads/spline-mode-follow.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-## Connections
+| What is joined to the road | What happens when you move a point |
+|---|---|
+| Another road's end, joined end to end | The joint moves whole: the other road's end goes with yours |
+| A slip road or a T-junction on the road's side | It follows the new shape and keeps its angle to the lane |
+| A junction at the road's end | The roads inside it stretch with the seam. To lay it again to the new shape, open it in [Junction mode](/editing/JunctionMode.md) with **Change Arms...** and click **Accept** |
+| Your road's end stands on another road's side | It is pinned: the drag is refused and the status line says why. Move the other road, or take the end off in [Junction mode](/editing/JunctionMode.md) |
 
-You manage the road's endpoint connections in this mode (see
-[Intersections and Junctions](/concepts/Junctions.md)):
+Moving the whole actor carries what is joined to its roads the same way.
 
-![Editing a road's endpoint connections in Spline Mode](/img/spline-conn.gif)
+## Road ends
 
-### Starting a road from a lane
+Drag a road end onto another road's end, a lane arrow, a section boundary or a built junction to join them. Hold
+{kbd}`Space` while dragging to land on a road's side: [Connect Roads by Dragging](/junctions/ConnectByDragging.md).
 
-With a road selected, hold **Space**: white arrows mark the lanes a new road can start from, also inside a built junction
-(see [Drawing inside a junction](/create-tools/DrawSplineTool.md#drawing-inside-a-junction)). Click one to draw from it.
+Hold {kbd}`Space` with a road selected, without dragging: lane arrows show where a new road can start. Click one to
+draw from it: [Draw Spline Tool](/create-tools/DrawSplineTool.md).
 
-### Ending a road on a section boundary
+## The Selection panel
 
-A road end let go on another road's body **snaps onto a section boundary** (or the near side's own lane-section
-boundary) when it is let go within **20 screen pixels** of it — a slip road, an entry, or a T whose axis meets the
-boundary. A marker shows the boundary while you hold the end over it, and the status line says
-"on the section boundary at S=…". A crossing over a boundary is allowed and does not snap.
+The panel under the palette, titled **Spline** in this mode, shows the selected point.
 
-<!-- ![A slip road let go near a 3 -> 2 lane step, snapping onto the section boundary](/img/slip-road-boundary-snap.gif) -->
+| Field | What it is |
+|---|---|
+| **Input Key** | The point's number along the curve |
+| **Location** | Where the point is; **Relative** to the actor or **World** |
+| **Rotation** | Which way the point faces; **Relative** or **World** |
+| **Scale** | The point's scale |
+| **Arrive Tangent** / **Leave Tangent** | The handles' direction and length |
+| **Type** | The point type, as in **Spline Point Type** |
 
-- **To land near a boundary but not on it**, zoom in: the snap distance is in pixels, so it shrinks in the world.
-- **A deceleration or acceleration lane** is a staircase of lane counts: split the section where the ramp meets the
-  road and add (or delete) the outer lane in one piece ([Section Mode](/editing/SectionMode.md#adding-and-removing-lanes)),
-  then drop the ramp's end on that boundary — it takes the lane that ends (exit) or begins (entry) there.
-- A boundary another junction already stands on does not snap; let go right on it and the landing is refused.
-- If the ramp lands where the road loses a lane it does not take (or gains one it does not feed), the status line says
-  "the host's lane N ends here — nothing continues it": add or delete that lane so every lane has a way.
+The buttons of **Select Spline Points**, above the fields, select the first, previous, next or last point, or all of
+them.
+
+## Keys
+
+| Key | Does |
+|---|---|
+| Click / {kbd}`Ctrl`+click | Select a point / add a point to the selection |
+| {kbd}`.` / {kbd}`,` | Select the next / previous point |
+| {kbd}`Shift+.` / {kbd}`Shift+,` | Add the next / previous point to the selection |
+| {kbd}`F` | Focus the view on the selection |
+| {kbd}`Shift+P` / {kbd}`Alt+Shift+P` | Snap the point to the nearest road point / to an actor |
+| {kbd}`Esc` | Clear the selection |
 
 ## See also
 
-- [Road Reference Line](/concepts/RoadModel.md#road-reference-line) — the data this mode edits.
-- [Intersections and Junctions](/concepts/Junctions.md) — the endpoint connections you wire here.
-- [Draw Spline Tool](/create-tools/DrawSplineTool.md) — create new road splines.
+- [Roads](/concepts/RoadModel.md) -- the reference line, sections and lanes.
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md) -- join a road end to another road.
+- [Junctions](/concepts/Junctions.md) -- what follows a road and why.
+- [Section Mode](/editing/SectionMode.md) -- change the lanes along the road.
+- [Draw Spline Tool](/create-tools/DrawSplineTool.md) -- draw a new road.

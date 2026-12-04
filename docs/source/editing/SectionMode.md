@@ -1,149 +1,100 @@
 # Section Mode
 
 ```{note}
-This is the **Section** tile in the **Edit** palette of the Meta Road editor mode
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)).
+**Edit → Section** in the Meta Road mode, then select a road.
 ```
 
-![Section sub-mode active in the Meta Road palette](/img/section-mode2.png)
+Section mode changes a road's lanes: you add, delete and retype lanes, and split the road into
+[sections](/concepts/RoadModel.md#sections-and-side-sections) so the lanes change along it, on both sides or on one.
 
-**Section Mode** edits the [Road Lanes](/concepts/RoadModel.md#road-lanes) and
-[Road Sections](/concepts/RoadModel.md#lane-sections) of the selected road.
+## What you see
 
-## Road Section Editing
+![A road in Section mode: section center lines, the handle at each section's start, a selected lane in orange, the line across the road where it was clicked, the floating Section box with its S field, and the Selection panel](/img/roads/section-mode-overview.png)
 
-### Selecting a section
+1. The center line of each section. Click it to select the section.
+2. The handle at a section's start: its boundary.
+3. The selected lane or section, orange.
+4. A line across the road where you clicked: a split goes there.
+5. The **Section** box with the **S** field: where the selected section starts, in centimeters along the road.
+6. The Selection panel: the fields of the selected lane or section.
 
-Click a section in the viewport. The selected section is highlighted, a move **handle** appears at its start, and a
-viewport overlay shows its **S** (arc-length) offset. The Details **Selection** panel then shows the section's
-properties:
+(selecting-a-lane)=
+(selecting-multiple-lanes)=
 
-![The selected road section and its Selection panel](/img/section-mode.png)
+## You want / you do
 
-| Property | Meaning |
-|----------|---------|
-| **Side** | `Both` / `Left` / `Right` — which side(s) this section governs (enables [asymmetric layouts](/concepts/RoadModel.md#asymmetric-lane-sections)) |
-| **SOffset** | Arc-length position where the section starts |
-| **SOffset End Cached** | Computed end of the section (read-only) |
-| **Label** | Optional name for the section |
-| **Skip Landscape** | Exclude this section from landscape deformation |
-| **Section Index** | Position in the layout (read-only) |
-| **Attributes** | Section-level attributes (e.g. a road **Mark**) |
+| You want | You do |
+|---|---|
+| Select a lane | Click it. {kbd}`Ctrl`+click adds or removes a lane, also in another section of the same road |
+| Select a section | Click its center line or its handle |
+| Add a lane | Select a lane, right-click → **Add Lane to Left** or **Add Lane to Right** |
+| Delete lanes | Select them, right-click → **Delete Lane** |
+| Set what a lane is: driving, sidewalk, parking... | **Road Zone** in the Selection panel |
+| Make a lane run against its side's traffic | Right-click → **Reverse Direction**, or **Direction** → **Invert** |
+| Change the lanes from a point on | Click the road where the change goes, right-click → **Split Full Section**; then add or delete lanes in the new section |
+| Change one side only | Click a lane of that side where the change goes, right-click → **Split Left section** or **Split Right section** |
+| Move a boundary | Select the section and drag the gizmo along the road, or type **S**. It stops at the next boundary |
+| Merge a section into the one before it | Select it, right-click → **Delete Section** |
+| Cut the road in two | Click the road where to cut, right-click → **Split Spline**. The two halves stay joined; the second half is selected |
+| Give the whole road a profile's lanes | Drag a [Road Profile](/profiles/RoadProfile.md) from the Content Browser onto the road |
+| Save the section's lanes as a profile | Right-click → **Create Profile** |
 
-Drag the section handle in the viewport to move its boundary along the road:
+With several lanes selected, **Delete Lane**, **Reverse Direction** and every field of the Selection panel act on all
+of them; a field where they differ shows **Multiple Values**.
 
-![Resizing a road section by dragging its handle](/img/section-resize.gif)
+A lane you add takes the width of the lane that carries it on at each end. Where no lane does, it widens from zero over
+its first 5 m. Set its width in [Width Mode](/editing/WidthMode.md).
 
-### Adding and removing sections
-
-Add (split) and delete **Road Sections** from the right-click context menu — you need a new section wherever the lane
-count changes (for example before a ramp):
-
-![Adding and removing road sections via the context menu](/img/section-split.gif)
-
-```{note}
-**Delete Section** also refreshes the [detail splines](/concepts/DetailSplines.md) {{pro}} attached to this road: their
-linked nodes re-pin and their magnetic segments re-follow the renumbered sections straight away, instead of staying
-attached to geometry that has moved.
+```{video} /img/roads/section-mode-split-add-lane.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
 ```
 
-### Splitting a spline
+## Roads joined to a boundary
 
-**Split Spline** — in the same right-click menu, just below the two section splits — cuts the selected **road spline**
-in two at the point you clicked. Use it when a road has grown too long to manage comfortably, or when you want to give
-one half a different [Sub Group](/concepts/Workflow.md#bake-spline-grouping), profile or landscape target.
+A boundary is also where a slip road, a T-junction or a crossing joins the road's side.
 
-- The **first half** keeps the original component and its **Predecessor** connection, together with every section and
-  lane before the cut.
-- The **second half** becomes a **new road spline component on the same actor**. It takes the geometry, the sections
-  and lanes after the cut — re-based so the cut sits at `S = 0` — the matching part of the
-  [center-line offset curve](/editing/OffsetMode.md), the **Successor** connection, and the connections of the lanes
-  that moved with it.
-- The **cut itself is left unconnected**: the two halves are separate roads until you wire them together in
-  [Spline Mode](/editing/SplineMode.md).
-- The new second half becomes the **selected spline**, so you can carry on editing it.
+- Moving the boundary of a slip road or a T-junction moves that road along with it, as far as the road allows. The
+  status line says what stopped it.
+- **Delete Section** on a crossing's boundary is refused. Remove the crossing first with **Dissolve** in
+  [Junction mode](/editing/JunctionMode.md).
+- A road with a junction on its side takes no profile: the drop is refused and a notice says why.
 
-A section boundary is created at the cut if there is not one there already, so no section ends up split between the
-two halves.
+## The Selection panel
 
-```{important}
-**Closed-loop splines cannot be split.** On a ring road the command simply does nothing (a warning goes to the Output
-Log) — clear **Closed Loop** on the spline first if you need to cut it.
-```
+Its title names what you selected, for example **Lane -1** or **Section 2**.
 
-```{note}
-Cutting between two control points inserts a new control point at the cut and recomputes the tangents of its two
-neighbours, so a hand-tuned curve can shift slightly right there. Cut at an existing spline node to leave the curve
-untouched.
-```
+| Lane field | What it is |
+|---|---|
+| **Road Zone** | What the lane is. Below it, the zone's own fields: material, decal, curb ([Road Zones](/concepts/RoadZones.md)) |
+| **Direction** | **Default** runs with its side's traffic, **Invert** against it |
+| **Skip Procedural Generation** | Leave the lane out of the road mesh |
+| **Decal Priority** | Which lane's decals win where decals of several lanes overlap (0-1) |
+| **String Tags**, **Float Tags**, **Zone Tags** | Your own data; **Zone Tags** go to ZoneGraph |
+| **Label** | A name for your own use |
+| **Attributes** | The lane's attributes; double-click one to edit it in [Attribute Mode](/editing/AttributeMode.md) |
 
-```{tip}
-Only the road layout travels across the cut. The road spline's own component settings — **Sub Group**, **Material
-Priority**, **Skip Procedural Generation** and the whole **Landscape** group — start at their defaults on the new half,
-so set them again if the road used them. A **Sub Group** left at its default would otherwise bake the two halves as
-separate meshes.
-```
+| Section field | What it is |
+|---|---|
+| **SOffset** | Where the section starts, in centimeters from the road's start |
+| **SOffset End Cached**, **Section Index** | Where it ends, its number (read only) |
+| **Label** | A name for your own use |
+| **Skip Landscape** | The section does not shape the landscape |
+| **Attributes** | Attributes of the center line, such as a road mark |
 
-## Road Lane Editing
+## Keys
 
-### Selecting a lane
-
-Click a lane in the viewport; it is highlighted (orange) with a move gizmo. The Details **Selection** panel shows the
-lane's properties:
-
-![The selected road lane and its Selection panel](/img/lane-selection2.png)
-
-| Property | Meaning |
-|----------|---------|
-| **Road Zone** | The lane's surface — a [Road Zone](/concepts/RoadZones.md) (a Zone Type + optional material/decal/priority overrides) |
-| **Zone Type** | Which [Zone Type](/concepts/RoadZones.md) the lane uses (Driving / Sidewalk / Tram / …) — sets the default material and behavior |
-| **Direction** | `Default` / `Invert` — per-lane traffic direction |
-| **Override Material / Decal / Priority** | Per-lane overrides of the zone's defaults |
-| **Invert UV0**, **Skip Procedural Generation** | Per-lane mesh flags |
-| **String / Float / Zone Tags** | Arbitrary per-lane metadata |
-
-The surface-type system (Zone Types, Road Zones, materials, project settings) is described in
-[Road Zones and Zone Types](/concepts/RoadZones.md).
-
-### Selecting multiple lanes
-
-![Ctrl+clicking to multi-select several lanes across sections](/img/multy-lane-selection.gif)
-
-You can select **several lanes at once**. Hold **Ctrl** and click lanes to toggle each one in or out of the selection —
-the set may **span different sections**. A plain (non-`Ctrl`) click clears the set and selects a single lane again. The
-last lane you click is the **primary** one: it carries the move gizmo and drives the **Road Zone** picker.
-
-With more than one lane selected, the **Selection** panel becomes a **multi-edit**:
-
-- Editing any property writes it to **every** selected lane at once.
-- Where the selected lanes disagree on a value, the field shows **`Multiple Values`**.
-
-The right-click context menu also acts on the whole selection:
-
-- **Delete Lane** — removes all selected lanes.
-- **Reverse Direction** — flips the [traffic direction](/concepts/RoadModel.md#lane-direction) of all selected lanes.
-
-### Adding and removing lanes
-
-Add and delete **Road Lanes** from the right-click context menu:
-
-![Adding and removing road lanes via the context menu](/img/lane-add.gif)
-
-A lane added or deleted in one section of a split road makes a **staircase** of lane counts — the way to author a
-deceleration lane before an exit or an acceleration lane after an entry; drop the ramp's end on that section boundary
-(see [Ending a road on a section boundary](/editing/SplineMode.md#ending-a-road-on-a-section-boundary)).
-
-```{note}
-**Add Lane**, **Delete Lane** and **Reverse Direction** re-anchor the [detail splines](/concepts/DetailSplines.md)
-{{pro}} attached to this road as soon as you use them — adding or removing a lane renumbers the lanes outside it, and
-every Mark or Sidewalk spline linked to the road re-pins its nodes and re-magnetizes its segments against the new
-numbering instead of keeping a stale attachment.
-```
+| Key | Does |
+|---|---|
+| {kbd}`Ctrl`+click | Add a lane to the selection, or take it out |
+| {kbd}`Ctrl+Z` | Undo the last edit, with everything that followed it |
 
 ## See also
 
-- [Road Lanes](/concepts/RoadModel.md#road-lanes) and [Lane Sections](/concepts/RoadModel.md#lane-sections) — the data model this mode edits.
-- [Road Zones and Zone Types](/concepts/RoadZones.md) — the lane surface types you assign here.
-- [Width Mode](/editing/WidthMode.md) and [Attribute Mode](/editing/AttributeMode.md) — other per-lane editing.
-- [Detail Splines](/concepts/DetailSplines.md) {{pro}} — Mark and Sidewalk splines that anchor to the lanes and
-  sections you edit here.
+- [Roads](/concepts/RoadModel.md#sections-and-side-sections) -- what sections, side sections and lanes are.
+- [Road Zones and Zone Types](/concepts/RoadZones.md) -- what a lane can be.
+- [Width Mode](/editing/WidthMode.md) -- how wide each lane is along the road.
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md) -- land a ramp on a section boundary.
+- [Road Profile](/profiles/RoadProfile.md) -- lanes saved to draw new roads with.

@@ -1,0 +1,41 @@
+[
+  {
+    "file": "img/roads/spline-mode-overview.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road selected in Spline mode: its pink reference line, the points, a selected point with its tangent handles, an end joined to another road marked green, and the Selection panel with the point's fields.",
+    "steps": [
+      "Choose Meta Road in the level editor's mode list",
+      "Click the Edit palette, then the Spline tile",
+      "Select the side road",
+      "Click the side road's middle point so its tangent handles and the Selection panel show"
+    ],
+    "callouts": [
+      "The reference line",
+      "A point; the selected one in orange",
+      "The tangent handles of the selected point",
+      "The green mark on the road end joined to the T-junction",
+      "The Selection panel, titled Spline"
+    ],
+    "ru": "Режим Edit > Spline, сцена t-junction, камера сверху, вид Schematic, панель режима слева. Выбрана боковая дорога: розовая опорная линия, точки сплайна, средняя точка выбрана (оранжевая) и показывает ручки касательных; конец боковой дороги, присоединённый к Т-образному перекрёстку, отмечен зелёным. Панель Selection (заголовок Spline) показывает поля точки. Пять номерных выносок: линия, точка, ручки касательных, зелёная метка конца, панель."
+  },
+  {
+    "file": "img/roads/spline-mode-follow.mp4",
+    "kind": "video",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A point of the main road is dragged sideways; the road bends and the side road of the T-junction follows it, keeping its angle to the lane.",
+    "steps": [
+      "Click the Edit palette, then the Spline tile",
+      "Select the main road",
+      "Drag the main road's point nearest the T-junction about 5 m sideways",
+      "Release"
+    ],
+    "ru": "Режим Edit > Spline, сцена t-junction, камера сверху, вид Schematic, панель слева. Выбрать главную дорогу, взять её точку рядом с Т-образным перекрёстком и протянуть метров на 5 вбок: главная дорога изгибается, боковая дорога едет следом и сохраняет угол к полосе. Отпустить."
+  }
+]
