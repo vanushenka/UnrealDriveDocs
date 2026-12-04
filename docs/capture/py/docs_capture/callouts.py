@@ -13,6 +13,10 @@ is resolved then, in window pixels, and written to <still>.callouts.json beside 
 puts each disc beside its control, moves discs and boxes through the picture's crop and scale, draws them, and fails the
 picture when one falls outside the crop. Every picture delivered from that still carries its callouts.
 
+frame(still, place, pad, min_size) is a step of the same kind: it records in the still's sidecar the box that
+r.picture(still, ..., crop="frame") cuts, a group of settings rows say, so a few rows of a large window read at their
+own pixels.
+
 A control is named as any position of the runner is: r.Text(label, tab), r.Viewport, r.ViewportFrac, r.World, (x, y)
 window pixels, or a function returning one. Some give a rectangle, which a box can be drawn round and a disc sits
 beside: r.Text (the text block), r.Tab(label) (the docked tab's content), Rect(x, y, w, h) (window pixels) and
@@ -21,6 +25,7 @@ Around(...) (the rectangle round several of them). The rest give a point, which 
 
 import json
 import os
+import struct
 
 from . import runner as r
 from .ue import CaptureError
@@ -31,8 +36,12 @@ SIDES = ("left", "right", "above", "below")
 BOX_PAD = 6.0
 # The suffix of the file mark() writes beside <still>.png; encode.py reads it.
 CALLOUTS_SUFFIX = ".callouts.json"
-# Still targets whose pixels are window pixels moved by a known origin (a tab or widget still has no origin).
+# Still targets whose pixels are window pixels moved by a known origin (a tab or widget still has no origin); a still
+# of a window of its own (r.Window) is a "window" still whose origin is that window's corner.
 MARKABLE_TARGETS = ("window", "viewport")
+# Pixels round the place a frame cuts to, by default.
+FRAME_PAD = 24
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 _marked = set()  # (output folder, still) pairs marked in this editor session: a still is marked once.
 
@@ -134,6 +143,76 @@ def _record(index, number, callout, rn):
             "pad": callout.pad, "what": _describe(callout.at)}
 
 
+def _still_files(rn, still, step_name):
+    """(png path, sidecar path, sidecar) of a still taken already, whose pixels are window pixels moved by an origin."""
+    png = os.path.join(rn.out_dir, f"{still}.png")
+    sidecar = os.path.join(rn.out_dir, f"{still}.json")
+    if not (os.path.isfile(png) and os.path.isfile(sidecar)):
+        raise CaptureError(f"{step_name}({still!r}): there is no still {still!r} yet; put it right after "
+                           f"r.still({still!r})")
+    with open(sidecar, encoding="utf-8") as handle:
+        meta = json.load(handle)
+    if meta.get("target") not in MARKABLE_TARGETS:
+        raise CaptureError(f"{step_name}({still!r}): a {meta.get('target')} still has no place in the window; take it "
+                           f"as r.still({still!r}) (the main window) or r.still({still!r}, r.Window(title))")
+    return png, sidecar, meta
+
+
+def _png_size(path):
+    """(width, height) from a PNG's header."""
+    with open(path, "rb") as handle:
+        header = handle.read(24)
+    if header[:8] != PNG_SIGNATURE:
+        raise CaptureError(f"{path} is not a PNG")
+    return struct.unpack(">II", header[16:24])
+
+
+def _fit(low, high, length, minimum):
+    """An interval grown to `minimum` about its middle, then moved inside [0, length], then cut to it."""
+    if high - low < minimum:
+        middle = (low + high) / 2.0
+        low, high = middle - minimum / 2.0, middle + minimum / 2.0
+    if low < 0:
+        low, high = 0.0, high - low
+    if high > length:
+        low, high = low - (high - length), float(length)
+    return max(0.0, low), min(float(length), high)
+
+
+def frame(still, place, pad=FRAME_PAD, min_size=None):
+    """A step right after r.still(still): the box of r.picture(still, ..., crop="frame") -- the place (a control, or
+    Around(...) a group of them) with `pad` pixels on every side, grown to `min_size` (width, height) about its middle
+    when smaller (to keep a title above a group, say), kept inside the still. One frame a still."""
+    if min_size is not None and len(min_size) != 2:
+        raise CaptureError(f"frame({still!r}) min_size {min_size!r}: (width, height) in pixels")
+
+    def step(rn):
+        png, sidecar, meta = _still_files(rn, still, "frame")
+        if "frame" in meta:
+            raise CaptureError(f"frame({still!r}) twice: one frame a still; take another still for another frame")
+        rect = _rect(place, rn)
+        if rect is None:
+            x, y = r.resolve(place, rn)
+            rect = (x, y, 0.0, 0.0)
+        ox, oy = meta.get("origin_in_window", (0.0, 0.0))
+        width, height = _png_size(png)
+        x, y, w, h = rect[0] - ox, rect[1] - oy, rect[2], rect[3]
+        if x + w <= 0 or y + h <= 0 or x >= width or y >= height:
+            raise CaptureError(f"frame({still!r}): {_describe(place)} is at ({rect[0]:.0f}, {rect[1]:.0f}) in the window, "
+                               f"outside the still (a {width} x {height} capture at ({ox:.0f}, {oy:.0f})): another "
+                               f"window holds it")
+        minimum = min_size or (0, 0)
+        left, right = _fit(x - pad, x + w + pad, width, minimum[0])
+        top, bottom = _fit(y - pad, y + h + pad, height, minimum[1])
+        meta["frame"] = {"box": [round(left), round(top), round(right - left), round(bottom - top)],
+                         "what": _describe(place)}
+        with open(sidecar, "w", encoding="utf-8") as handle:
+            json.dump(meta, handle, indent=1)
+        return
+        yield
+    return step
+
+
 def mark(still, *items):
     """A step right after r.still(still): numbers the controls in the order given (a disc each; box-only callouts take
     no number) and records where they are. An item is a Callout or a bare control (a disc on its left)."""
@@ -142,15 +221,7 @@ def mark(still, *items):
         raise CaptureError(f"mark({still!r}) names no control")
 
     def step(rn):
-        png = os.path.join(rn.out_dir, f"{still}.png")
-        sidecar = os.path.join(rn.out_dir, f"{still}.json")
-        if not (os.path.isfile(png) and os.path.isfile(sidecar)):
-            raise CaptureError(f"mark({still!r}): there is no still {still!r} yet; put it right after r.still({still!r})")
-        with open(sidecar, encoding="utf-8") as handle:
-            target = json.load(handle).get("target")
-        if target not in MARKABLE_TARGETS:
-            raise CaptureError(f"mark({still!r}): a {target} still cannot carry callouts; take it as r.still({still!r}) "
-                               f"(the window) and choose the crop in r.picture()")
+        png, _, _ = _still_files(rn, still, "mark")
         key = (rn.out_dir, still)
         if key in _marked:
             raise CaptureError(f"mark({still!r}) twice: give all of a still's callouts in one mark()")

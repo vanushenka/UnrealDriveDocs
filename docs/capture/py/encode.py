@@ -69,7 +69,8 @@ X264_CRF = 18
 GIF_MAX_COLORS = 256
 
 
-NAMED_CROPS = ("panel+viewport", "viewport", "panel", "window")
+# "frame" is the box docs_capture.callouts.frame recorded in the still's sidecar, in the still's pixels.
+NAMED_CROPS = ("panel+viewport", "viewport", "panel", "window", "frame")
 # The mode panel of the docs' captures: the docked tab whose content a "panel" crop takes.
 DEFAULT_PANEL_TAB = "Meta Road"
 # The largest file of a picture (IMAGES.md, "Files"). A PNG that shows the viewport keeps the lit scene's gradients and
@@ -120,6 +121,10 @@ def crop_box(crop, meta, panel_tab):
     """The crop as a box in the capture's pixels: a named crop from the rectangles the capture recorded."""
     if crop is None or not isinstance(crop, str):
         return crop
+    if crop == "frame":
+        if "frame" not in meta:
+            sys.exit("crop 'frame' needs co.frame(still, place) right after the still")
+        return meta["frame"]["box"]
     ox, oy = meta.get("origin_in_window", (0, 0))
     if crop == "window":
         if meta.get("target") != "window":

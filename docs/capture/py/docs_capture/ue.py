@@ -172,6 +172,10 @@ class Editor:
     def set_game_view(self, on):
         _check(self.sub.set_game_view(on), f"set_game_view({on})")
 
+    def set_viewport_decorations(self, shown):
+        """The level viewport's ground grid and axis triad; the session puts back what they were when it ends."""
+        _check(self.sub.set_viewport_decorations(shown), f"set_viewport_decorations({shown})")
+
     def set_engine_selection_outline(self, on):
         """The engine's outline round selected meshes: on is the editor's own setting (the console override 2 lets it
         through), off forces the show flag off in every viewport."""

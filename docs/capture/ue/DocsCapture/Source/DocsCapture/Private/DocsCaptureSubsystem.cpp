@@ -229,6 +229,14 @@ void UDocsCaptureSubsystem::EndSession()
 		}
 	}
 	GameViewViewport = nullptr;
+	if (const TSharedPtr<IAssetViewport> Decorated = DecorationsViewport.Pin())
+	{
+		FEditorViewportClient& Client = Decorated->GetAssetViewportClient();
+		Client.EngineShowFlags.SetGrid(bDecorationsGridWas);
+		Client.bDrawAxes = bDecorationsAxesWas;
+		Client.Invalidate();
+	}
+	DecorationsViewport = nullptr;
 	FSlateApplication& App = FSlateApplication::Get();
 	App.UnregisterInputPreProcessor(InputBlocker);
 	InputBlocker.Reset();
@@ -1082,6 +1090,28 @@ bool UDocsCaptureSubsystem::SetGameView(bool bGameView)
 	}
 	AssetViewport->GetAssetViewportClient().Invalidate();
 	GameViewViewport = bGameView ? AssetViewport : nullptr;
+	return true;
+}
+
+bool UDocsCaptureSubsystem::SetViewportDecorations(bool bShown)
+{
+	const TSharedPtr<IAssetViewport> AssetViewport = GetLevelViewport();
+	if (!AssetViewport.IsValid())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("SetViewportDecorations: no active level viewport"));
+		return false;
+	}
+	FEditorViewportClient& Client = AssetViewport->GetAssetViewportClient();
+	if (!DecorationsViewport.IsValid())
+	{
+		bDecorationsGridWas = Client.EngineShowFlags.Grid;
+		bDecorationsAxesWas = Client.bDrawAxes;
+		DecorationsViewport = AssetViewport;
+	}
+	// Game View swaps the whole show-flag set and keeps the editor's set aside: the grid set here comes back with it.
+	Client.EngineShowFlags.SetGrid(bShown);
+	Client.bDrawAxes = bShown;
+	Client.Invalidate();
 	return true;
 }
 

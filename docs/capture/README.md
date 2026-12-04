@@ -178,6 +178,7 @@ Rules that make a board work:
 | `panel` | the Meta Road tab | the mode panel alone |
 | `window` | the whole window | the editor's layout |
 | `dialog` | all of a still taken as `r.still(name, r.Window(title))` | a dialog, an asset editor, an import window |
+| `frame` | the box `co.frame(still, place)` recorded: a group of rows with a margin, at its own pixels (section 11) | a few settings rows of a large window |
 
 A window still is the main window with whatever stands over it: an open menu (drop-down, right-click) and a floating
 window are pasted in at their place, as a person sees them. A window of its own (a dialog, an asset editor, the Pick
@@ -405,7 +406,7 @@ co.mark("panel",
   then, in window pixels, into `<still>.callouts.json` beside the still. `encode` moves the discs and boxes through the
   picture's crop and scale and draws them; the disc is 22 px across in a 1280 px picture of the window and keeps its size
   against the UI in a narrower crop.
-- **Every picture of that still** carries its callouts: for a picture without them take another still.
+- **Every picture of that still** carries its callouts, unless `r.picture(..., callouts=False)`.
 - **A callout outside the crop fails the picture** with the callout's number, control and place: give it another
   `side=` or an `offset=`, or a wider crop. A disc left of a control at the panel's left edge (the first tile) falls
   outside a `panel` crop.
@@ -413,3 +414,26 @@ co.mark("panel",
   on the icon, and next to a close neighbour it crowds it. Look at the picture.
 - `mark()` fails on a still not taken yet, on a tab or widget still, on a second `mark()` of one still, on text not on
   screen, and on a box round a point; `encode` fails a still taken again after its `mark()`.
+
+### A frame round a group of rows
+
+A whole window for a few settings rows leaves their labels too small to read. `co.frame()` names the place a picture is
+cut to; `crop="frame"` cuts it:
+
+```python
+T = "Project Settings"
+r.still("zonegraph"),                                # the main window, or r.still(name, r.Window(title))
+co.frame("zonegraph", co.Around(r.Text("Zone Graph", tab=T), r.Text("Zone Graph Link Source", tab=T)), pad=24),
+...
+r.picture("zonegraph", "img/integrations/zonegraph-settings.png", crop="frame"),
+```
+
+- **The box** is the place (a control, or `co.Around(...)` the first and the last row of the group) with `pad` pixels on
+  every side (24 by default), grown to `min_size=(width, height)` about its middle when smaller (to keep a group's
+  title or a column's header in, say), and moved inside the still where it would leave it. It is resolved in the step,
+  right after the still, and written into the still's sidecar (`"frame"`).
+- **At its own pixels:** a frame narrower than 1280 px is never scaled up; the picture is held to the panel's 400 KB.
+- **On the main window or a window of its own:** a place another window holds fails the step with where it is and
+  where the still is; text not on screen fails as in `mark()`. One frame a still: another frame needs another still.
+- **Callouts** on a framed still are placed after the cut: a disc on the left of a row needs `pad` of 32 or more, or
+  `side="above"` / `"right"`; `encode` says which disc falls outside.

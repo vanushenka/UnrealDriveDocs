@@ -216,6 +216,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool SetGameView(bool bGameView);
 
+	/** The level viewport's ground grid (the Grid show flag) and the axis triad in its lower-left corner, shown or hidden;
+	 *  what they were is put back when the session ends. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool SetViewportDecorations(bool bShown);
+
 	UFUNCTION(BlueprintPure, Category = "DocsCapture")
 	bool IsTransformGizmoVisible() const;
 
@@ -263,4 +268,8 @@ private:
 	TWeakPtr<IAssetViewport> GizmoHiddenViewport;
 	/** The viewport the session put in Game View, to take it out at the session's end. */
 	TWeakPtr<IAssetViewport> GameViewViewport;
+	/** The viewport whose grid and axis triad the session hid, and what they were, to put them back at the session's end. */
+	TWeakPtr<IAssetViewport> DecorationsViewport;
+	bool bDecorationsGridWas = true;
+	bool bDecorationsAxesWas = true;
 };
