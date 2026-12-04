@@ -36,6 +36,7 @@ AXIS_PROBE_CM = 100.0
 SELECT_FRAMES = 6
 VISIBILITY_SETTINGS = "/Script/MetaRoadEditor.MetaRoadVisibilitySettings"
 DRAW_BOUNDARIES = "bDrawBoundaries"
+TILES_VISIBILITY = "bTilesVisibility"
 
 
 def selection():
@@ -46,18 +47,28 @@ def junction_count(scene_ref):
     return sum(len(actor.get_editor_property("junctions")) for actor in scene_ref["scene"].actors)
 
 
-def draw_boundaries(shown):
-    """The Visibility panel's Draw Boundaries: the thin blue contours the Preview draws over each previewed road's
-    meshes. Off is its shipped default and enter() sets it so; a host's own setting is put back when the storyboard
-    ends."""
+def _visibility_switch(name, shown):
+    """A switch of the Visibility panel (Misc > Visibility) set as the panel sets it; the host's own setting is put back
+    when the storyboard ends."""
     def step(rn):
         settings = unreal.get_default_object(unreal.load_class(None, VISIBILITY_SETTINGS))
-        before = settings.get_editor_property(DRAW_BOUNDARIES)
-        rn.restore_at_end(DRAW_BOUNDARIES, lambda: settings.set_editor_property(DRAW_BOUNDARIES, before))
-        settings.set_editor_property(DRAW_BOUNDARIES, shown)
+        before = settings.get_editor_property(name)
+        rn.restore_at_end(name, lambda: settings.set_editor_property(name, before))
+        settings.set_editor_property(name, shown)
         for _ in range(SELECT_FRAMES):
             yield
     return step
+
+
+def draw_boundaries(shown):
+    """The Visibility panel's Draw Boundaries: the thin blue contours the Preview draws over each previewed road's
+    meshes. Off is its shipped default and enter() sets it so."""
+    return _visibility_switch(DRAW_BOUNDARIES, shown)
+
+
+def tiles_visibility(shown):
+    """The Visibility panel's Tiles Visibility: the map tiles a level's tile window draws under its roads."""
+    return _visibility_switch(TILES_VISIBILITY, shown)
 
 
 def enter():

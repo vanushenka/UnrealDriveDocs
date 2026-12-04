@@ -15,6 +15,7 @@ Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else 
 """
 
 import importlib
+import math
 import os
 import sys
 
@@ -72,14 +73,15 @@ CREATE_ALL = "Create All {}"
 MOST_SUGGESTIONS = 99
 # The roads the 3.x solver laid inside its junctions are short: the camera frames the roads shorter than this.
 INSIDE_ROAD_M = 20.0
-# The whole level, then the junctions, framed this many times their extent.
+# ... and of those, the ones this near the middle of them all (the level's main crossing).
+JUNCTIONS_RADIUS_M = 150.0
+# The whole level, then the selected actor's junction roads, framed this many times their extent.
 LEVEL_MARGIN = 1.2
-FIND_MARGIN = 1.3
+FIND_MARGIN = 2.0
 # Frames for the level's load and upgrade, and for the suggestions to be drawn.
 LOAD_FRAMES = 60
 FOUND_FRAMES = 30
-OLD = {"scene": None, "inside": [], "create_all": r.Text("", tab=P)}
-PICKED_ROAD = "picked"
+OLD = {"scene": None, "inside": [], "framed": [], "create_all": r.Text("", tab=P)}
 REST = r.ViewportFrac(0.98, 0.97)
 # The folded notices' badge: this far in from the viewport's top right corner (window pixels at scale 1).
 BADGE_FROM_RIGHT_PX = 36
@@ -125,6 +127,112 @@ def road_on(owner, subobjects, root, y_m, layout):
     return spline
 
 
+def unstepped(fn):
+    """A call that may show the editor's progress window (a level load): that window ticks Slate, and Slate's tick steps
+    the runner, which would step into this very call again. The runner's stepping is held while it runs."""
+    def step(rn):
+        rn._advance = lambda: None
+        try:
+            fn()
+        finally:
+            del rn._advance
+        return
+        yield
+    return step
+
+
+def open_old_level():
+    """The 3.3 level, as a person opens it in 4.0: its road links become junctions on load (MRMIGRATE in the log)."""
+    world = unreal.EditorLoadingAndSavingUtils.load_map(OLD_LEVEL)
+    if world is None:
+        raise CaptureError(f"{OLD_LEVEL} did not open: the capture project needs a level saved by MetaRoad 3.3 there")
+    owners = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+              if isinstance(a, unreal.MetaRoad)]
+    roads = {f"{owner.get_actor_label()}/{spline.get_name()}": spline
+             for owner in owners for spline in owner.get_components_by_class(unreal.RoadSplineComponent)}
+    if not roads:
+        raise CaptureError(f"{OLD_LEVEL} holds no road on a MetaRoad actor")
+    short = {name: middle(spline) for name, spline in roads.items() if spline.get_spline_length() < INSIDE_ROAD_M * CM}
+    if not short:
+        raise CaptureError(f"{OLD_LEVEL} holds no road shorter than {INSIDE_ROAD_M} m: no 3.x junction to frame")
+    # The busiest place: the short roads round the median of their middles.
+    centre_x = sorted(at.x for at in short.values())[len(short) // 2]
+    centre_y = sorted(at.y for at in short.values())[len(short) // 2]
+    OLD["inside"][:] = [name for name, at in short.items()
+                        if math.hypot(at.x - centre_x, at.y - centre_y) < JUNCTIONS_RADIUS_M * CM]
+    OLD["scene"] = scenes.Scene(owners, roads)
+    unreal.log(f"[docs_capture] {OLD_LEVEL}: {len(owners)} MetaRoad actors, {len(roads)} roads, "
+               f"{len(OLD['inside'])} shorter than {INSIDE_ROAD_M} m")
+    unreal.SystemLibrary.execute_console_command(world, f"r.BackbufferQuantizationDitheringOverride {scenes.DITHER_BITS}")
+
+
+def middle(spline):
+    return spline.get_location_at_distance_along_spline(spline.get_spline_length() / 2.0, unreal.SplineCoordinateSpace.WORLD)
+
+
+def select_busiest_actor():
+    """The MetaRoad actor that holds most of the junctions' roads selected, as a click in the Outliner selects it: the
+    panel shows the mode's tools for one selected actor, and the suggestions on its roads are drawn."""
+    held = {}
+    for name in OLD["inside"]:
+        owner = OLD["scene"].road(name).get_owner()
+        held[owner] = held.get(owner, 0) + 1
+    busiest = max(held, key=held.get)
+    unreal.log(f"[docs_capture] {busiest.get_actor_label()} holds {held[busiest]} of the {len(OLD['inside'])} roads framed")
+    OLD["framed"][:] = [name for name in OLD["inside"] if OLD["scene"].road(name).get_owner() == busiest]
+    unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([busiest])
+
+
+def lay_ground():
+    """The other pictures' stage under the old level's roads, in memory only: every actor of the level but its MetaRoad
+    actors (its ground, lights, sky, fog and tile window) hidden in the editor, and the stage's grey ground, sun and
+    exposure laid in their place."""
+    for actor in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if not isinstance(actor, unreal.MetaRoad):
+            actor.set_is_temporarily_hidden_in_editor(True)
+    centre, width, depth = OLD["scene"].bounds()
+    lowest = min(spline.get_location_at_spline_point(index, unreal.SplineCoordinateSpace.WORLD).z
+                 for spline in OLD["scene"].roads.values() for index in range(spline.get_number_of_spline_points()))
+    scenes.dress_stage(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(),
+                       unreal.Vector(centre.x, centre.y, lowest + scenes.GROUND_BELOW_ROADS_CM))
+
+
+def find_create_all():
+    """The panel's Create All button reads the number of suggestions: found and kept for the callout."""
+    for count in range(1, MOST_SUGGESTIONS + 1):
+        if r.text_visible(CREATE_ALL.format(count), P)():
+            OLD["create_all"].text = CREATE_ALL.format(count)
+            unreal.log(f"[docs_capture] Find Junctions suggests {count}")
+            return
+    raise CaptureError(f"Find Junctions in {OLD_LEVEL} suggests nothing: no Create All in the panel")
+
+
+find_junctions = [
+    unstepped(open_old_level),
+    r.wait(LOAD_FRAMES),
+    *mr.enter(),
+    # The level's tile window draws a map service's imagery: the Visibility panel's Tiles Visibility off.
+    mr.tiles_visibility(False),
+    r.camera(cameras.top_of(OLD, margin=LEVEL_MARGIN), settle=10),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    r.call(select_busiest_actor),
+    r.wait(FOUND_FRAMES),
+    *mr.open_tile(mr.EDIT_PALETTE, mr.JUNCTION_TILE),
+    r.gizmo(False),
+    r.click(r.Text(FIND_JUNCTIONS, tab=P)),
+    r.wait(FOUND_FRAMES),
+    r.call(find_create_all),
+    r.camera(cameras.top_of(OLD, margin=FIND_MARGIN, roads=OLD["framed"]), settle=10),
+    r.jump(REST),
+    r.wait(FOUND_FRAMES),
+    r.call(lay_ground),
+    r.wait(FOUND_FRAMES),
+    r.still("found"),
+    co.mark("found", co.Callout(r.Text(FIND_JUNCTIONS, tab=P), box=True, side="above"),
+            co.Callout(OLD["create_all"], box=True, side="right")),
+]
+
+
 def build():
     scenes.new_stage()
     layout = street_layout()
@@ -139,6 +247,7 @@ def build():
 
 r.run([
     r.window(),
+    *find_junctions,
     r.call(build),
     *mr.enter(),
     r.camera(*cameras.top(VIEW_CENTRE, VIEW_WIDTH_CM), settle=10),
@@ -155,5 +264,6 @@ r.run([
     co.frame("convert_notice", co.Around(r.ViewportFrac(*NOTICE_FRAME_TOP_RIGHT), r.ViewportFrac(*NOTICE_FRAME_BOTTOM_LEFT)),
              pad=NOTICE_FRAME_PAD_PX),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
+    r.picture("found", "img/intro/upgrading-find-junctions.png", crop="panel+viewport"),
     r.picture("convert_notice", "img/intro/upgrading-convert-notice.png", crop="frame"),
 ])

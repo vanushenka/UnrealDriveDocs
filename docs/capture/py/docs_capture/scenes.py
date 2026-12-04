@@ -25,6 +25,7 @@ GROUND_SIZE_M = 2000.0
 GROUND_COLOR = unreal.LinearColor(0.18, 0.18, 0.18, 1.0)   # A middle grey under the editor's schematic.
 GROUND_MESH = "/Engine/BasicShapes/Plane"                    # 100 x 100 cm.
 GROUND_MATERIAL = "/Engine/BasicShapes/BasicShapeMaterial"   # Its vector parameter "Color" tints it.
+GROUND_BELOW_ROADS_CM = -2.0   # The ground this far under the roads, so their schematic draws over it.
 SUN_ROTATION = unreal.Rotator(roll=0.0, pitch=-55.0, yaw=-35.0)
 SUN_LUX = 6.0
 DITHER_BITS = 16
@@ -71,9 +72,27 @@ def new_stage():
     world = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
     if world is None:
         raise CaptureError("new_blank_map made no level")
-    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    dress_stage(world, unreal.Vector(0.0, 0.0, GROUND_BELOW_ROADS_CM))
+    unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([])
+    return world
 
-    ground = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0.0, 0.0, -2.0))
+
+def dress_stage(world, ground_centre):
+    """The stage's ground (centred at `ground_centre`, cm), sun and exposure, in the level now open (not saved): what
+    new_stage gives a blank level, and a loaded level whose own ground, lights and sky are hidden."""
+    _add_ground(ground_centre)
+    sun = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
+        unreal.DirectionalLight, STAGE_PROPS_AT, SUN_ROTATION)
+    sun.set_actor_label("DocsSun")
+    # Movable: no static lighting to build, so the viewport shows no "lighting needs to be rebuilt" warning.
+    sun.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    sun.light_component.set_intensity(SUN_LUX)
+    _add_exposure(world)
+
+
+def _add_ground(centre):
+    """The stage's grey ground plane, GROUND_SIZE_M a side, centred at `centre` (cm), in the level now open (not saved)."""
+    ground = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.StaticMeshActor, centre)
     ground.set_actor_label("DocsGround")
     component = ground.static_mesh_component
     component.set_static_mesh(unreal.load_asset(GROUND_MESH))
@@ -81,13 +100,12 @@ def new_stage():
     ground.set_actor_scale3d(unreal.Vector(scale, scale, 1.0))
     material = component.create_dynamic_material_instance(0, unreal.load_asset(GROUND_MATERIAL))
     material.set_vector_parameter_value("Color", GROUND_COLOR)
+    return ground
 
-    sun = actors.spawn_actor_from_class(unreal.DirectionalLight, STAGE_PROPS_AT, SUN_ROTATION)
-    sun.set_actor_label("DocsSun")
-    # Movable: no static lighting to build, so the viewport shows no "lighting needs to be rebuilt" warning.
-    sun.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
-    sun.light_component.set_intensity(SUN_LUX)
 
+def _add_exposure(world):
+    """The stage's fixed exposure (an unbound volume) and its dither override, in the level now open (not saved)."""
+    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     volume = actors.spawn_actor_from_class(unreal.PostProcessVolume, STAGE_PROPS_AT)
     volume.set_actor_label("DocsExposure")
     volume.set_editor_property("unbound", True)
@@ -105,8 +123,6 @@ def new_stage():
     # The tonemapper dithers the 8-bit output with noise one quantization step strong; at 16 bits the step is too small
     # to show, so flat ground stays flat and a still compresses well.
     unreal.SystemLibrary.execute_console_command(world, f"r.BackbufferQuantizationDitheringOverride {DITHER_BITS}")
-    actors.set_selected_level_actors([])
-    return world
 
 
 # -- roads from an MR Network document ----------------------------------------------------------------------------------
