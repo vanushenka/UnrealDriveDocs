@@ -1,5 +1,5 @@
-"""Decals (baking/Decals.md): two Preview stills of the centre of a crossing joined side by side, the decal layer off
-(no decal material) and on -- the Driving zone type's decal material, the plugin's tire track, set on the actor's
+"""Decals (baking/Decals.md): two Preview stills of the centre of a crossing joined side by side, the Decals layer off
+(its Build unticked) and on -- the Driving zone type's decal material, the plugin's tire track, set on the actor's
 Override Materials: the asphalt has dark streaks of its own, the pair tells the tracks from them.
 Each is a copy of its own, framed the same way.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -48,7 +48,9 @@ def build():
     copies = []
     for label, at, decal in COPIES:
         copy = bs.crossing(label, at=at)
-        if decal is not None:
+        if decal is None:
+            bs.set_build(copy, bs.DECALS, build=False)
+        else:
             bs.set_build(copy, bs.TRIANGULATION, overrideMaterials=bs.zone_materials([bs.ZONE_DRIVING], decal=decal))
         copies.append(copy)
     S["scene"] = bs.realize(copies, OUT_DIR, "decals")

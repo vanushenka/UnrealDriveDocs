@@ -46,6 +46,9 @@ SECTION_START_AT = (SPLIT_AT_CM, 0.0)
 SELECTED_LANE_AT = (3500.0, LANE_CLICK_RIGHT_CM)
 CLICK_LINE_AT = (LANE_CLICK_S_CM, -1.5 * roads_scenes.LANE_WIDTH_CM)
 REST = r.ViewportFrac(0.98, 0.97)
+# Where the pointer rests in a video: drawn there, it must cover neither the road nor the key overlay at the
+# viewport's bottom right.
+VIDEO_REST = r.ViewportFrac(0.75, 0.9)
 S = {"scene": None}
 
 
@@ -84,8 +87,8 @@ SPLIT_RIGHT_ITEM = "Split Right section"
 ADD_LANE_RIGHT_ITEM = "Add Lane to Right"
 # The camera's centre this far south of the road's line (cm): the road stands high in the view, so the menus that open
 # under the pointer on the right lanes stay inside the viewport.
-VIDEO_CENTRE_SOUTH_CM = 500.0
-VIDEO_FRAME_CM = 3400.0
+VIDEO_CENTRE_SOUTH_CM = 1000.0
+VIDEO_FRAME_CM = 3800.0
 GLIDE_FRAMES = 12
 MENU_FRAMES = 8
 END_FRAMES = 20
@@ -125,13 +128,13 @@ def split_add_lane():
         *mr.select_road(V, "road"),
         *mr.open_tile(mr.EDIT_PALETTE, SECTION_TILE),
         r.gizmo(False),
-        r.jump(REST),
+        r.jump(VIDEO_REST),
         r.wait(6),
         r.record("split-add-lane", "window"),
         r.wait(6),
         *lane_command(VIDEO_SPLIT_S_CM, SPLIT_RIGHT_ITEM),
         *lane_command(VIDEO_SECOND_CLICK_S_CM, ADD_LANE_RIGHT_ITEM),
-        r.move(REST, frames=GLIDE_FRAMES),
+        r.move(VIDEO_REST, frames=GLIDE_FRAMES),
         r.wait(END_FRAMES),
         r.stop(),
     ]

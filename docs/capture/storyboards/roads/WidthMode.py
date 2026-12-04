@@ -46,12 +46,18 @@ SELECTED_KEY = 1
 # The road (40 m along x round the origin) framed this wide (cm).
 FRAME_CM = 3700.0
 REST = r.ViewportFrac(0.98, 0.97)
+# Where the pointer rests in a video: drawn there, it must cover neither the road nor the key overlay at the
+# viewport's bottom right.
+VIDEO_REST = r.ViewportFrac(0.75, 0.9)
 # The callouts (station cm, cm right of the reference line): the outer edge of lane -1 (unselected), the first width
 # key of lane 1 on its outer edge; the overlay's and the Selection panel's titles.
 UNSELECTED_EDGE_AT = (1000.0, -roads_scenes.LANE_WIDTH_CM)
 FIRST_KEY_AT = OVERVIEW_KEYS[0]
 OVERLAY_TITLE = "Width Key"
 SELECTION_TITLE = "Width Key 1"
+# The panel's title text spans its whole row: its disc goes in the empty row right of the words (window px from the
+# row's centre), not past the panel's edge onto the viewport.
+SELECTION_DISC_OFFSET = (-60.0, 0.0)
 S = {"scene": None}
 
 
@@ -153,7 +159,7 @@ def width_drag(name, this_lane_only):
         r.wait(8),
         key_selected(JOINT_S / roads_scenes.CM),
         r.gizmo(True),
-        r.jump(REST),
+        r.jump(VIDEO_REST),
         r.wait(6),
         r.record(name, "window"),
         r.wait(6),
@@ -168,7 +174,7 @@ def width_drag(name, this_lane_only):
         r.wait(HOLD_FRAMES),
         # The gizmo would stand over the joint the last second is about.
         r.gizmo(False),
-        r.move(REST, frames=GLIDE_FRAMES),
+        r.move(VIDEO_REST, frames=GLIDE_FRAMES),
         r.wait(END_FRAMES),
         r.stop(),
     ]
@@ -198,7 +204,7 @@ r.run([
             co.Callout(on_road(FIRST_KEY_AT), side="left"),
             co.Callout(selected_key, side="below"),
             co.Callout(r.Text(OVERLAY_TITLE), side="left"),
-            co.Callout(r.Text(SELECTION_TITLE, tab=mr.PANEL_TAB), side="right")),
+            co.Callout(r.Text(SELECTION_TITLE, tab=mr.PANEL_TAB), offset=SELECTION_DISC_OFFSET)),
     *width_drag("followers", this_lane_only=False),
     *width_drag("this-lane-only", this_lane_only=True),
 ], out_dir=OUT_DIR, name=NAME, deliver=[

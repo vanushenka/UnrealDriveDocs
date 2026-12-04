@@ -81,8 +81,17 @@ LINK_CORNER = (MAGNETIC_HALF_M, EDGE_Y_M)     # the south lane's outer corner at
 LINK_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
 ROAD_SHIFT_M = 2.5                            # how far the road's east end moves north
 LINK_VIEW_CENTRE = (1.0, -0.5)
-LINK_VIEW_WIDTH_M = 26.0
+LINK_VIEW_WIDTH_M = 23.0
 FOLLOW_MIN_CM = 100.0                         # the linked point moves at least this much with the road's end
+
+
+def overview_camera():
+    return cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM)
+
+
+def reload_level():
+    """The level written as a document and read back unchanged, as a save and a load would."""
+    ds.read_back(S, ds.write_level(OUT_DIR, "overview"), OUT_DIR, "overview")
 
 
 def link_point_location():
@@ -176,7 +185,12 @@ r.run([
                      count(unreal.CrosswalkComponent)) == (1, 1, 1), "the tools did not draw one of each"),
     *ds.select_none(),
     ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True),
-    *ds.built_still(S, "overview", lambda: cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM)),
+    # The same result twice: as drawn, and after the level went through a document and back (a reload). The first is
+    # kept beside the run only, to compare: the sidewalk island drawn by the tool showed flat in the Preview (r8).
+    *ds.built_still(S, "overview_as_drawn", overview_camera),
+    r.call(reload_level),
+    *mr.enter(),
+    *ds.built_still(S, "overview", overview_camera),
     # -- the magnetic segment --
     build(ds.straight_road, MAGNETIC_HALF_M),
     *mr.enter(),
@@ -209,22 +223,23 @@ r.run([
     r.move(r.ViewportFrac(0.5, 0.9), frames=4),
     r.wait(6),
     r.record("detail-splines-link", "window"),
-    r.click(ds.world(*LINK_ISLAND[LINK_POINT])),
-    r.wait(6),
-    r.move(point_drag.grab, frames=10), r.press(), r.wait(3),
-    r.move(point_drag.at(0.85), frames=30),
-    r.move(point_drag.at(1.0), frames=10, ease="out"),
-    r.wait(14),                  # held over the corner: the nearest target turns bold
+    # About 170 frames in all: a video holds at most 8 s at 30 fps, a second of them still.
+    r.click(ds.world(*LINK_ISLAND[LINK_POINT]), frames=8),
+    r.wait(4),
+    r.move(point_drag.grab, frames=6), r.press(), r.wait(2),
+    r.move(point_drag.at(0.85), frames=22),
+    r.move(point_drag.at(1.0), frames=8, ease="out"),
+    r.wait(10),                  # held over the corner: the nearest target turns bold
     r.release(),
-    r.wait(12),
+    r.wait(8),
     r.call(remember_point),
     *mr.select_road(S, "main"),
     *mr.click_end(S, "main", True),
-    r.move(road_drag.grab, frames=10), r.press(), r.wait(3),
-    r.move(road_drag.at(1.0), frames=30, ease="out"),
-    r.wait(6),
+    r.move(road_drag.grab, frames=6), r.press(), r.wait(2),
+    r.move(road_drag.at(1.0), frames=22, ease="out"),
+    r.wait(4),
     r.release(),
-    r.wait(18),
+    r.wait(12),
     r.stop(),
     r.check(point_followed, "the island's point did not follow the road's end: it was not linked"),
 ], out_dir=OUT_DIR, name=NAME, deliver=[

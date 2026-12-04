@@ -132,16 +132,6 @@ def build_crossing():
     F["scene"] = docs_capture.scenes.crossing()
 
 
-def calm_end():
-    """Nothing selected, the keyboard's focus off the viewport (its focus frame would stand round the result)."""
-    return [
-        r.click(EMPTY_GROUND, frames=GLIDE_FRAMES),
-        r.wait(SHOWN_FRAMES),
-        *mr.view(mr.VIEW_SCHEMATIC),
-        r.jump(REST),
-    ]
-
-
 def draw_from_arrow(arrow, then):
     """Space held, the arrow clicked, Space let go; then the clicks `then` (World positions)."""
     return [
@@ -160,8 +150,10 @@ from_lane = [
     r.call(build_straight),
     *mr.enter(),
     *mr.view(mr.VIEW_SCHEMATIC),
-    r.camera(*cameras.top(FROM_LANE_CENTRE, FROM_LANE_FRAME_CM), settle=10),
+    # The road is selected under a camera on all of it (a click on its middle), then framed at its end.
+    r.camera(cameras.top_of(F), settle=10),
     *mr.select_road(F, "road"),
+    r.camera(*cameras.top(FROM_LANE_CENTRE, FROM_LANE_FRAME_CM), settle=10),
     *mr.open_spline_mode(),
     r.jump(REST),
     r.record("from-lane", "window"),
@@ -169,7 +161,8 @@ from_lane = [
     *draw_from_arrow(START_ARROW, [BESIDE_DISC] + FROM_LANE_POINTS),
     r.click(r.Text(CREATE_NEW_ACTOR), frames=GLIDE_FRAMES),
     r.wait(BUILT_FRAMES),
-    *calm_end(),
+    *roads_scenes.calm_end(EMPTY_GROUND),
+    r.wait(SHOWN_FRAMES),
     r.stop(),
     r.check(lambda: roads_in_level() == 2, "Create New Actor made no road from the lane"),
 ]
@@ -178,9 +171,10 @@ inside_junction = [
     r.call(build_crossing),
     *mr.enter(),
     *mr.view(mr.VIEW_SCHEMATIC),
-    r.camera(*cameras.top(INSIDE_CENTRE, INSIDE_FRAME_CM), settle=10),
+    r.camera(cameras.top_of(F), settle=10),
     *mr.select_actors(F),
     *mr.select_road(F, "south"),
+    r.camera(*cameras.top(INSIDE_CENTRE, INSIDE_FRAME_CM), settle=10),
     *mr.open_spline_mode(),
     r.jump(REST),
     r.record("inside-junction", "window"),
@@ -188,7 +182,8 @@ inside_junction = [
     *draw_from_arrow(ENTERING_ARROW, [INSIDE_POINT, LEAVING_ARROW]),
     r.click(r.Text(ADD_TO_ACTOR), frames=GLIDE_FRAMES),
     r.wait(BUILT_FRAMES),
-    *calm_end(),
+    *roads_scenes.calm_end(EMPTY_GROUND),
+    r.wait(SHOWN_FRAMES),
     r.stop(),
 ]
 

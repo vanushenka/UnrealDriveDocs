@@ -35,4 +35,4 @@ LAST_ROW = "Default Material"
 FRAME_SIZE = (1660, 0)
 
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/curb-profile-details.png",
-                frame=co.Around(r.Text(FIRST_ROW), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)
+                frame=co.Around(pw.header_corner(FIRST_ROW, pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)

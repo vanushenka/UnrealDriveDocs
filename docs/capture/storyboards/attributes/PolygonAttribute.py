@@ -91,7 +91,7 @@ drag_drop = [
     r.click(attribute_scenes.on_lane(PLAIN, "road", CLICK_AT_CM, LANE_RIGHT_CM), frames=GLIDE_FRAMES),
     r.wait(mr.SELECT_FRAMES),
     r.check(attribute_scenes.lanes_selected(PLAIN, "road", "R1"), "the click did not select the right lane"),
-    *attribute_scenes.drag_asset(DROPPED, attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, LANE_RIGHT_CM), DRAG_FRAMES),
+    *attribute_scenes.drag_asset(attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, LANE_RIGHT_CM), DRAG_FRAMES),
     r.wait(END_FRAMES),
     r.stop(),
 ]

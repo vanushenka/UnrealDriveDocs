@@ -41,6 +41,28 @@ def redraw(actors):
             spline.set_visibility(True)
 
 
+def anything_selected():
+    return bool(unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_selected_level_actors())
+
+
+# Frames between the deselecting key and the check of what it left selected.
+DESELECT_FRAMES = 8
+
+
+def calm_end(empty_ground):
+    """The steps that end a video on its result in its zones' colours: Escape selects nothing, as the level editor's
+    Select None does; where it leaves something selected, a click on empty ground (`empty_ground`) does it -- a click
+    that puts the viewport's orange focus frame round the picture, which Escape does not."""
+    from docs_capture import runner as r
+    return [
+        r.focus_viewport(),
+        r.tap("Escape"),
+        r.wait(DESELECT_FRAMES),
+        r.when(anything_selected, r.click(empty_ground)),
+        r.wait(DESELECT_FRAMES),
+    ]
+
+
 def finish(roads):
     """Every MetaRoad actor of the level built as Rebuild builds it and drawn, nothing selected; the Scene of these
     roads."""

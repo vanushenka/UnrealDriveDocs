@@ -6,8 +6,10 @@ may hold them; the Meta Road mode's viewport notice counts them and offers Conve
   img/intro/upgrading-convert-notice.png   the viewport with the notice "3 roads not on MetaRoad actors" and Convert
                                            (its callout on Convert)
 
-Not taken here: img/intro/upgrading-find-junctions.png -- it needs a level saved by MetaRoad 3.3 with junctions of the 3.x
-solver, which no shipped sample is.
+Not taken here: img/intro/upgrading-find-junctions.png -- it needs a level made in 3.x whose 3.x junctions open as plain
+roads. None of the plugin's levels is one: Find Junctions in the 3.3 test level Upgrade_3_3 (two parallel roads), in the
+corpus copy of Komenda and in the Komenda sample says "No place in the level looks like a junction that is not recorded
+as one.", with no Create All.
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """

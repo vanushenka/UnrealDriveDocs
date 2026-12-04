@@ -106,6 +106,16 @@ def open_mark_tool():
     return [*ds.select_actor(S, MARK_HOME), *mr.open_tile(CREATE_PALETTE, MARK_TILE), r.wait(6)]
 
 
+
+def features_camera():
+    return cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)
+
+
+def reload_level():
+    """The level written as a document and read back unchanged, as a save and a load would."""
+    ds.read_back(S, ds.write_level(OUT_DIR, "features"), OUT_DIR, "features")
+
+
 r.run([
     r.window(),
     # -- the video --
@@ -146,7 +156,12 @@ r.run([
     ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True, road=MARK_HOME),
     ds.add_mark(S, ISLAND, closed=True, looped_zone=ISLAND_ZONE, inlay=True, road=MARK_HOME),
     ds.add_mark(S, BOX, profile="solid_150_y", closed=True, fill_mark="solid_100_y", road=MARK_HOME),
-    *ds.built_still(S, "features", lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)),
+    *ds.built_still(S, "features", features_camera),
+    # The same after the level went through a document and back (a reload), kept beside the run to compare: the box's
+    # Waffle fill did not show in the Preview as drawn (r7).
+    r.call(reload_level),
+    *mr.enter(),
+    *ds.built_still(S, "features_reloaded", features_camera),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("mark-spline-draw", "img/details/mark-spline-draw.mp4", crop="panel+viewport"),
     r.picture("features", "img/details/mark-spline-features.png", crop="viewport"),

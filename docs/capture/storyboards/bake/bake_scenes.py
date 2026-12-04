@@ -169,6 +169,7 @@ def rebuild(actors=None):
 SETTINGS_CLASS = "/Script/MetaRoadMeshBuild.MetaRoadBuildSettings"
 TRIANGULATION = "/Script/MetaRoadMeshBuild.TriangulateRoadToolProperties"
 DRIVE_SURFACE = "/Script/MetaRoadMeshBuild.RoadSurfaceToolProperties"
+DECALS = "/Script/MetaRoadMeshBuild.RoadDecalToolProperties"
 # The zone types the shipped UV debug presets give their material (the presets' Override Materials).
 UV_PRESET_ZONES = ("Biking", "Border", "Driving", "Marking", "Median", "Parking", "Restricted", "Shoulder", "Sidewalk",
                    "Undirected")

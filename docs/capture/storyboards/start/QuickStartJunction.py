@@ -115,6 +115,9 @@ r.run([
     r.wait(10),
     r.stop(),
     r.check(B.authored, "unticking Left wrote nothing on the T"),
+    # The arrow's click may leave the T's whole actor selected, which draws its other roads in the dark checker of a
+    # selected actor: the T picked again by its row, as in the picture of the selected T.
+    *B.select_junction(FIRST),
     # Step 5: Stop.
     *B.control_stop(),
     r.check(r.text_visible("Stop", P), "the card does not read Stop"),

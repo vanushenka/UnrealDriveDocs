@@ -2,8 +2,8 @@
 buttons, with the road actor of a built T-junction selected; then Bake Selected, and the editor with the Outliner
 showing the MetaRoad actor and its generated actor, and the Details of the generated actor with its mesh components.
 The bake writes its meshes into new packages that nothing saves (Generation Mode: do not autosave); the per-user
-subfolder of their path is switched off for the board, so no user name stands in an asset path. The scene is the docs'
-model crossing (streets with sidewalks and marks).
+subfolder of their path is switched off for the board, so no user name stands in an asset path. The scene is a
+crossing whose Driving lanes carry a decal material, so the generated actor lists more than one mesh component.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
 
@@ -70,14 +70,19 @@ STAGE_FOLDER = "Stage"
 STAGE_ACTORS = ("DocsGround", "DocsSun", "DocsExposure")
 
 
+TIRE_TRACK = "/MetaRoad/MetaRoad/Materials/MI_TireTrack"
+
+
 def build():
-    """The docs' model crossing: streets with sidewalks and their lane marks, the junction in an actor of its own, so the
-    bake makes a mesh per layer."""
+    """A crossing of streets with sidewalks, the junction in an actor of its own; the Driving zone type given the tire
+    track as its decal material, so the bake makes the road surface and the Decals layer, a mesh each."""
     scenes.new_stage()
+    copy = bs.crossing("Bake")
+    bs.set_build(copy, bs.TRIANGULATION, overrideMaterials=bs.zone_materials([bs.ZONE_DRIVING], decal=TIRE_TRACK))
+    S["scene"] = bs.realize([copy], OUT_DIR, "bake")
     for actor in _actors().get_all_level_actors():
         if actor.get_actor_label() in STAGE_ACTORS:
             actor.set_folder_path(STAGE_FOLDER)
-    S["scene"] = scenes.import_model("crossing")
 
 
 def _actors():
@@ -108,6 +113,26 @@ def outliner_row_end(row, depth, label_px):
         return (x + OUTLINER_LABEL_PX + depth * OUTLINER_INDENT_PX + label_px,
                 y + OUTLINER_FIRST_ROW_PX + row * OUTLINER_ROW_PX)
     return at
+
+
+# The splitter under the Details' component tree (window pixels below the Details tab's top, a little right of its
+# left edge), dragged down so the tree lists every mesh component of the generated actor.
+TREE_SPLITTER_PX = (190.0, 79.0)
+TREE_GROWS_PX = 70.0
+
+
+def tree_splitter(grown):
+    def at(rn):
+        x, y, _, _ = rn.ed.tab_rect(DETAILS)
+        return (x + TREE_SPLITTER_PX[0], y + TREE_SPLITTER_PX[1] + (TREE_GROWS_PX if grown else 0.0))
+    return at
+
+
+def log_components():
+    """The generated actor's mesh components, for the run's log: the picture's list is checked against it."""
+    for actor in _actors().get_selected_level_actors():
+        names = [c.get_name() for c in actor.get_components_by_class(unreal.StaticMeshComponent)]
+        unreal.log(f"[docs_capture] {actor.get_actor_label()} components: {names}")
 
 
 def component_tree(rn):
@@ -141,8 +166,11 @@ r.run([
     r.wait(BAKE_FRAMES),
     r.check(baked, "Bake Selected made no generated actor"),
     r.call(select_generated),
+    r.call(log_components),
     r.jump(r.ViewportFrac(0.99, 0.99)),
     r.wait(20),
+    r.drag(tree_splitter(False), tree_splitter(True), frames=15),
+    r.wait(10),
     r.wheel(COMPONENT_SCROLL_NOTCHES, component_tree),
     r.jump(r.ViewportFrac(0.99, 0.99)),
     r.wait(10),

@@ -102,6 +102,22 @@ def widget_at(rn, x, y, widget_type):
     raise CaptureError(f"no {widget_type} at ({x:.0f}, {y:.0f})")
 
 
+def header_corner(label, below_px=0.0):
+    """A position for co.Around(): the top left of a Details category header's text, `below_px` lower. Its text
+    spans the whole row, so the header's own rectangle would widen a frame to the window; and a frame's pad above a
+    first header would take in the search bar."""
+    def position(rn):
+        rect = rn.ed.find_text(label, "")
+        if rect is None:
+            raise CaptureError(f"no header {label!r} on screen")
+        return (rect[0], rect[1] + below_px)
+    return position
+
+
+# A frame's top edge from a first header's text: the frame's pad less this, so it stops below the search bar.
+FIRST_HEADER_INSET_PX = 14.0
+
+
 # -- the Content Browser ---------------------------------------------------------------------------------------------------
 
 def _content_browser_rect(rn):

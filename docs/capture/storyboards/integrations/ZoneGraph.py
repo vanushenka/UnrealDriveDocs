@@ -70,7 +70,8 @@ SECTION_TITLE = "Plugins - " + SECTION
 MAP_KEY_VALUE = "Driving"
 DROPDOWN_END_RIGHT_OF_VALUE = 170
 ARROWS_LEFT_OF_TITLE = 8
-SETTINGS_FRAME_PAD = 6        # Small: the filter buttons stand just above the title, the next group just below the cut.
+SETTINGS_FRAME_PAD = 9        # Small: the filter buttons stand just above the title, the next group just below the
+                              # cut; enough for the last row's disc.
 
 
 def build():

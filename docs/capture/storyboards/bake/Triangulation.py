@@ -1,7 +1,6 @@
 """Triangulation (baking/Triangulation.md): Preview stills of an actor's Triangulation settings -- the three Surface
 Density Modes in wireframe; Use Max Z against Use Min Z where a street crosses over another (side by side); Edge
-Profile, the cut end of a street whose driving surface sinks into a gutter at both curbs; Smooth off and on (side by
-side) where a climbing street crosses a level one in one actor.
+Profile, the cut end of a street whose driving surface sinks into a gutter at both curbs.
 Every copy is a MetaRoad actor of its own, so each takes its own settings. Then the Road Build Settings window, opened
 by Build Settings Edit... in a street actor's Details, with Triangulation on top.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -91,15 +90,14 @@ def _moved(point, at):
 
 
 # -- Overlap Strategy: a street crossing over another 1.5 m higher, Use Max Z (left) and Use Min Z (right) ---------------
+# Both stand raised: inside the overlap Use Min Z's surface comes out a few centimetres under the lower street's own
+# height, and the stage's ground, 2 cm under a street at zero, would show through it in patches.
+OVER_BASE_M = 1.0
 OVER_HALF_M = 20.0
 OVER_HEIGHT_M = 1.5         # above Overlap Blend Height (60 cm): the two surfaces are not averaged
 OVER_STRATEGIES = ("useMaxZ", "useMinZ")   # Overlap Strategy, as the document words it; left to right in the picture
 OVER_VIEW_M = 24.0          # the crossing and the ramps either side of it
-OVER_PITCH, OVER_YAW = -28.0, -40.0        # low, so the over / under reads, the horizon above the frame
-# A third copy, Use Min Z with the Decals layer off, behind the cameras: a probe of the light patches Use Min Z shows in
-# the overlap (not delivered).
-PROBE_AT = (0.0, -150.0)
-DECAL_SECTION = "/Script/MetaRoadMeshBuild.RoadDecalToolProperties"
+OVER_PITCH, OVER_YAW = -33.0, -40.0        # low, so the over / under reads, the horizon above the frame
 
 
 def build_overlap():
@@ -107,18 +105,12 @@ def build_overlap():
     copies = []
     for strategy, at in zip(OVER_STRATEGIES, PAIR_AT):
         copy = bs.lay_copy(f"Overlap {strategy}", [
-            ("low", [(-OVER_HALF_M, 0.0, 0.0), (OVER_HALF_M, 0.0, 0.0)], scenes.street()),
-            ("high", [(0.0, -OVER_HALF_M, OVER_HEIGHT_M), (0.0, OVER_HALF_M, OVER_HEIGHT_M)], scenes.street()),
+            ("low", [(-OVER_HALF_M, 0.0, OVER_BASE_M), (OVER_HALF_M, 0.0, OVER_BASE_M)], scenes.street()),
+            ("high", [(0.0, -OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M),
+                      (0.0, OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M)], scenes.street()),
         ], at=at)
         bs.set_build(copy, bs.TRIANGULATION, overlapStrategy=strategy)
         copies.append(copy)
-    probe = bs.lay_copy("Overlap Probe", [
-        ("low", [(-OVER_HALF_M, 0.0, 0.0), (OVER_HALF_M, 0.0, 0.0)], scenes.street()),
-        ("high", [(0.0, -OVER_HALF_M, OVER_HEIGHT_M), (0.0, OVER_HALF_M, OVER_HEIGHT_M)], scenes.street()),
-    ], at=PROBE_AT)
-    bs.set_build(probe, bs.TRIANGULATION, overlapStrategy="useMinZ")
-    bs.set_build(probe, DECAL_SECTION, build=False)
-    copies.append(probe)
     S["scene"] = bs.realize(copies, OUT_DIR, "overlap")
 
 
@@ -130,10 +122,9 @@ GUTTER_HALF_M = 20.0
 GUTTER_DEPTH_CM = 50.0      # the Cross Section key's Depth: the Details' slider top
 GUTTER_TRIANGLE_CM = 50     # Triangle Size: the gutter's 150 cm falloff gets vertices to curve through
 # The camera looks along the street at its west (cut) end, low, so the end's cross section faces it.
-GUTTER_FOCUS_M = (-GUTTER_HALF_M + 4.0, 0.0, GUTTER_HEIGHT_M)
+GUTTER_FOCUS_M = (-GUTTER_HALF_M + 3.0, 0.0, GUTTER_HEIGHT_M)
 GUTTER_VIEW_M = 13.0
-GUTTER_PITCH, GUTTER_YAW = -15.0, 0.0
-GUTTER_SIDE_YAW = 25.0      # a second still from a little to the side, to compare
+GUTTER_PITCH, GUTTER_YAW = -33.0, 0.0     # the horizon above the frame
 
 
 def build_gutter():
@@ -144,32 +135,6 @@ def build_gutter():
     cross_section = {"keys": [{"s": 0, "value": {"profile": {"depth": GUTTER_DEPTH_CM}}}]}
     S["scene"] = bs.realize([copy], OUT_DIR, "gutter", edit=lambda document, ids: bs.road_attribute(
         document, [ids["Gutter/road"]], "CrossSection", cross_section))
-
-
-# -- Smooth: a street climbing 12 % crosses a level one, both in one actor, Smooth off (left) and on (right) ------------
-# Smooth works on the vertices inside a surface of several splines of one actor: Refined density gives it vertices;
-# where the two streets overlap their heights are averaged, so the surface folds along the overlap's edges.
-SMOOTH_HALF_M = 18.0
-SMOOTH_RISE_M = 2.0         # the climbing street's rise from its centre to each end
-SMOOTH_LEVEL_M = SMOOTH_RISE_M   # the level street's height: the crossing's
-SMOOTH_TRIANGLE_CM = 100
-SMOOTH_VIEW_M = 26.0
-SMOOTH_PITCH, SMOOTH_YAW = -30.0, -40.0
-
-
-def build_smooth():
-    scenes.new_stage()
-    copies = []
-    for smooth, at in zip((False, True), PAIR_AT):
-        copy = bs.lay_copy(f"Smooth {'On' if smooth else 'Off'}", [
-            ("level", [(-SMOOTH_HALF_M, 0.0, SMOOTH_LEVEL_M), (SMOOTH_HALF_M, 0.0, SMOOTH_LEVEL_M)], scenes.street()),
-            ("climbing", [(0.0, -SMOOTH_HALF_M, SMOOTH_LEVEL_M - SMOOTH_RISE_M),
-                          (0.0, SMOOTH_HALF_M, SMOOTH_LEVEL_M + SMOOTH_RISE_M)], scenes.street()),
-        ], at=at)
-        bs.set_build(copy, bs.TRIANGULATION, surfaceDensityMode="refined", triangleSize=SMOOTH_TRIANGLE_CM,
-                     smooth=smooth)
-        copies.append(copy)
-    S["scene"] = bs.realize(copies, OUT_DIR, "smooth")
 
 
 # -- the Road Build Settings window: Details > Meta Road > Build Settings Edit... on a street's actor --------------------
@@ -188,22 +153,9 @@ def build_street():
 r.run([
     r.window(),
     *bs.preview_still(S, "density", build_density, density_camera, wireframe=True),
-    *pair_stills(("overlap_max", "overlap_min"), build_overlap, (0.0, 0.0, OVER_HEIGHT_M / 2.0), OVER_VIEW_M,
-                 OVER_PITCH, OVER_YAW),
-    r.camera(look_at(_moved((0.0, 0.0, OVER_HEIGHT_M / 2.0), PROBE_AT), OVER_VIEW_M, OVER_PITCH, OVER_YAW), settle=10),
-    r.wait(bs.PREVIEW_FRAMES),
-    r.still("probe_min_no_decals"),
-    r.camera(look_at(_moved((0.0, 0.0, OVER_HEIGHT_M / 2.0), PAIR_AT[1]), OVER_VIEW_M, OVER_PITCH, OVER_YAW), settle=10),
-    r.call(bs.visibility, bShowWireframe=True),
-    r.wait(bs.PREVIEW_FRAMES),
-    r.still("probe_min_wireframe"),
-    r.call(bs.visibility, bShowWireframe=False),
+    *pair_stills(("overlap_max", "overlap_min"), build_overlap, (0.0, 0.0, OVER_BASE_M + OVER_HEIGHT_M / 2.0),
+                 OVER_VIEW_M, OVER_PITCH, OVER_YAW),
     *bs.preview_still(S, "gutter", build_gutter, look_at(GUTTER_FOCUS_M, GUTTER_VIEW_M, GUTTER_PITCH, GUTTER_YAW)),
-    r.camera(look_at(GUTTER_FOCUS_M, GUTTER_VIEW_M, GUTTER_PITCH, GUTTER_SIDE_YAW), settle=10),
-    r.wait(bs.PREVIEW_FRAMES),
-    r.still("gutter_side"),
-    *pair_stills(("smooth_off", "smooth_on"), build_smooth, (0.0, 0.0, SMOOTH_LEVEL_M), SMOOTH_VIEW_M,
-                 SMOOTH_PITCH, SMOOTH_YAW),
     r.call(build_street),
     *mr.enter(),
     r.open_tab(DETAILS_TAB_ID),
@@ -216,5 +168,4 @@ r.run([
     r.picture("density", "img/bake/triangulation-density-modes.png", crop="viewport"),
     r.side_by_side(["overlap_max", "overlap_min"], "img/bake/triangulation-overlap-strategy.png", crop="viewport"),
     r.picture("gutter", "img/bake/triangulation-edge-profile.png", crop="viewport"),
-    r.side_by_side(["smooth_off", "smooth_on"], "img/bake/triangulation-smooth.png", crop="viewport"),
 ])

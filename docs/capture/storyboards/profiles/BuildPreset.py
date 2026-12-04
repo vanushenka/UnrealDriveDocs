@@ -81,4 +81,4 @@ def collapse_sections(editor):
 
 
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/build-preset-details.png", in_editor=collapse_sections,
-                frame=co.Around(r.Text(SECTIONS[0]), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)
+                frame=co.Around(pw.header_corner(SECTIONS[0], pw.FIRST_HEADER_INSET_PX), r.Text(LAST_ROW)), frame_size=FRAME_SIZE)

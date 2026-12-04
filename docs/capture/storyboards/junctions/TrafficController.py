@@ -71,6 +71,11 @@ MAX_SIGNAL_ROWS = 8
 # Window pixels: two texts on one row differ in height by less than this; the cut keeps this much round the editor.
 SAME_ROW_PX = 8.0
 CROP_PAD_PX = 8.0
+# The disc of the first phase's row sits on the caption's row this far right of the caption's left (the caption's
+# text block fills the row up to Add).
+PHASE_DISC_AFTER_CAPTION_PX = 80.0
+# Above the category's header the cut keeps room for the disc that marks Add and Duplicate from above.
+CROP_TOP_PX = 16.0
 # The west approach's light is the one linked in the video: the nearest to the three-quarter camera.
 UNLINKED_APPROACH = 2
 LINK_TO = f"Link to {roads_scenes.CONTROLLER_NAME}"
@@ -84,7 +89,7 @@ GLIDE_FRAMES = 14
 MENU_FRAMES = 18
 SHOWN_FRAMES = 20
 
-PHASES_PICTURE = r.picture("phases", "img/junctions/traffic-controller-phases.png", crop="panel")
+PHASES_PICTURE = r.picture("phases", "img/junctions/traffic-controller-phases.png", crop="frame")
 
 
 def build(unlinked=()):
@@ -204,8 +209,8 @@ def show_phase_editor():
 
 
 def mark_and_cut_phases():
-    """The callouts of the phase editor, and the picture cut to it: the Details panel's width, from the Phases caption
-    to the last signal's state."""
+    """The callouts of the phase editor, and the frame the picture is cut to: the Details panel's width, from the
+    Traffic Controller category's header to the last signal's state."""
     def step(rn):
         editor = _phase_editor(rn)
         if editor is None:
@@ -213,27 +218,25 @@ def mark_and_cut_phases():
         caption, states_caption, states, tab = editor["caption"], editor["states_caption"], editor["states"], editor["tab"]
         add, duplicate = editor["add"], editor["duplicate"]
         # The first phase's row: under the Phases caption, as tall as the caption's row, across the panel. Its disc sits
-        # on the caption's row, in the gap between the caption and Add.
+        # on the caption's row, between the caption's text and Add.
         row_top = caption[1] + caption[3] + CROP_PAD_PX
         first_phase = (caption[0], row_top, tab[0] + tab[2] - caption[0] - CROP_PAD_PX * 4, caption[3] + CROP_PAD_PX)
-        gap_x = (caption[0] + caption[2] + add[0]) / 2.0
-        phase_disc = (gap_x - (first_phase[0] + first_phase[2] / 2.0),
+        phase_disc = (caption[0] + PHASE_DISC_AFTER_CAPTION_PX - (first_phase[0] + first_phase[2] / 2.0),
                       (caption[1] + caption[3] / 2.0) - (first_phase[1] + first_phase[3] / 2.0))
-        # Signal States: its caption and a row per linked light, down to the last state drop-down.
-        last = states[-1]
-        states_box = co.Rect(states_caption[0], states_caption[1], states_caption[2],
-                             last[1] + last[3] - states_caption[1])
+        # Signal States: a row per linked light, from the first state drop-down to the last; the caption stays above
+        # the box, so the drop-down's disc can sit on the caption's row.
+        first, last = states[0], states[-1]
+        states_box = co.Rect(states_caption[0], first[1], states_caption[2], last[1] + last[3] - first[1])
         yield from co.mark(
             "phases",
             co.Callout(co.Around(co.Rect(*add), co.Rect(*duplicate)), box=True, side="above"),
             co.Callout(co.Rect(*first_phase), box=True, offset=phase_disc),
             co.Callout(states_box, box=True, side="right"),
-            co.Callout(co.Rect(*states[0]), side="left"))(rn)
+            co.Callout(co.Rect(*first), side="above"))(rn)
         category = _on_the_row_of(rn, CATEGORY, CATEGORY)
-        top = (category[1] if category is not None and category[1] < caption[1] else caption[1]) - CROP_PAD_PX
-        bottom = states[-1][1] + states[-1][3] + CROP_PAD_PX
-        PHASES_PICTURE["crop"] = f"{int(tab[0])},{int(top)},{int(tab[2])},{int(bottom - top)}"
-        unreal.log(f"[docs_capture] phase editor cut {PHASES_PICTURE['crop']}")
+        top = (category[1] if category is not None and category[1] < caption[1] else caption[1]) - CROP_TOP_PX
+        bottom = last[1] + last[3] + CROP_PAD_PX
+        yield from co.frame("phases", co.Rect(tab[0], top, tab[2], bottom - top), pad=0)(rn)
     return step
 
 

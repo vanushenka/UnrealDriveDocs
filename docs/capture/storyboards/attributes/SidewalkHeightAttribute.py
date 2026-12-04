@@ -43,8 +43,12 @@ HEIGHT_KEYS_M = (15, 25)
 # A second still, not published: the curb's face square on from across the road, nearly level, so the ramp's slope
 # reads as a line falling from 15 cm to the road.
 SIDE_STILL = "ramp-side"
-SIDE_PITCH = -4.0
+SIDE_PITCH = -3.0
 SIDE_YAW = 90.0
+# The kerb line between the keys, a little above the road; the subject as wide as the ramp, so the camera stands on the
+# far lane of the road.
+SIDE_FOCUS_CM = (0.0, attribute_scenes.LANE_WIDTH_M * CM, 10.0)
+SIDE_WIDTH_CM = 900.0
 
 
 def build():
@@ -59,7 +63,7 @@ r.run([
     r.window(),
     r.call(build),
     *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM)),
-    *attribute_scenes.preview_still(S, SIDE_STILL, attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, pitch=SIDE_PITCH,
+    *attribute_scenes.preview_still(S, SIDE_STILL, attribute_scenes.low_view(SIDE_FOCUS_CM, SIDE_WIDTH_CM, pitch=SIDE_PITCH,
                                                                              yaw=SIDE_YAW)),
 ],out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("ramp", "img/attributes/sidewalk-height-attribute-ramp.png", crop="viewport"),

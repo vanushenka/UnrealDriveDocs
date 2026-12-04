@@ -69,10 +69,12 @@ LOOP_BOX_LEFT_PX = 18.0
 # The island's outline, clicked point by point (scene metres, on the reference line).
 DRAWN_ISLAND_M = [(-7.0, -1.2), (7.0, -1.2), (7.0, 1.2), (-7.0, 1.2)]
 DRAW_FRAME_CM = 4400.0
-GLIDE_FRAMES = 10
-MENU_FRAMES = 10
-POINT_FRAMES = 4
-ACCEPTED_FRAMES = 30
+GLIDE_FRAMES = 8
+MENU_FRAMES = 6
+POINT_FRAMES = 3
+ACCEPTED_FRAMES = 20
+# Empty ground, clicked to select nothing where Escape leaves the actor selected.
+EMPTY_GROUND = r.ViewportFrac(0.9, 0.12)
 D = {"scene": None}
 
 
@@ -120,6 +122,7 @@ draw = [
                                                      r.wait(POINT_FRAMES))],
     r.click(r.Text(ADD_TO_ACTOR), frames=GLIDE_FRAMES),
     r.wait(MENU_FRAMES),
+    *roads_scenes.calm_end(EMPTY_GROUND),
     r.jump(REST),
     r.wait(ACCEPTED_FRAMES),
     r.stop(),

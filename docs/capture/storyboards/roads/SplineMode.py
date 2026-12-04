@@ -116,6 +116,11 @@ def scene_point(point_m):
     return at
 
 
+def dragged_point(rn):
+    """The main road's point nearest where the scene put it: the junction's build may have re-laid the road."""
+    return r.World(roads_scenes.nearest_point(F["scene"].road("main"), roads_scenes.ed.world_point(DRAGGED_POINT_M))[1])
+
+
 def main_point_selected():
     addresses = mr.selection()
     unreal.log(f"[docs_capture] selection {addresses}")
@@ -138,7 +143,11 @@ follow = [
     r.click(scene_point(MAIN_CLICK_M)),
     r.wait(8),
     *mr.open_spline_mode(),
-    r.click(scene_point(DRAGGED_POINT_M)),
+    r.describe_hit(dragged_point),
+    r.click(dragged_point),
+    r.wait(8),
+    # Where the first click selects the road again rather than its point, a second click takes the point.
+    r.when(lambda: not main_point_selected(), r.click(dragged_point)),
     r.wait(8),
     r.check(main_point_selected, "the click did not select the main road's point beside the T"),
     r.gizmo(True),

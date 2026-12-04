@@ -96,7 +96,7 @@ drop_profile = [
     r.key_up("LeftControl"),
     r.wait(mr.SELECT_FRAMES),
     r.check(attribute_scenes.lanes_selected(PLAIN, "road", "R1", "R2"),"the right inner and outer lanes are not the selection"),
-    *attribute_scenes.drag_asset(DROPPED, attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, OUTER_RIGHT_CM), DRAG_FRAMES),
+    *attribute_scenes.drag_asset(attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, OUTER_RIGHT_CM), DRAG_FRAMES),
     r.wait(END_FRAMES),
     r.stop(),
 ]

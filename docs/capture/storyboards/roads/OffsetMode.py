@@ -43,6 +43,9 @@ SELECTED_KEY = 1
 # The road (40 m along x round the origin) framed this wide (cm).
 FRAME_CM = 3700.0
 REST = r.ViewportFrac(0.98, 0.97)
+# Where the pointer rests in a video: drawn there, it must cover neither the road nor the key overlay at the
+# viewport's bottom right.
+VIDEO_REST = r.ViewportFrac(0.75, 0.9)
 # The callouts (station cm, cm right of the reference line): the reference line, the centre lane where it has left
 # the line, the first key; the overlay's title.
 REFERENCE_LINE_AT = (1000.0, 0.0)
@@ -132,7 +135,7 @@ def drag_key():
         # The road actor's move gizmo takes a click before the lane under it does: hidden until the new key holds it.
         r.gizmo(False),
         *mr.open_tile(mr.EDIT_PALETTE, OFFSET_TILE),
-        r.jump(REST),
+        r.jump(VIDEO_REST),
         r.wait(6),
         r.record("drag-key", "window"),
         r.wait(6),
@@ -151,7 +154,7 @@ def drag_key():
         r.release(),
         r.wait(HOLD_FRAMES),
         r.gizmo(False),
-        r.move(REST, frames=GLIDE_FRAMES),
+        r.move(VIDEO_REST, frames=GLIDE_FRAMES),
         r.wait(END_FRAMES),
         r.stop(),
     ]

@@ -54,6 +54,17 @@ def open_graph():
     unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).open_editor_for_assets([graph])
 
 
+def follow_title(rn):
+    """The Blueprint editor's window takes the title of the graph in front: the still follows it, the one window beside
+    the main one."""
+    titles = pw.window_titles(rn)
+    if len(titles) != 1:
+        raise CaptureError(f"{len(titles)} windows beside the main one after opening the graph: {rn.ed.other_windows()}")
+    editor.window.title = titles[0]
+    return
+    yield
+
+
 def close_editor():
     """The editor closed however the board ends: a window left open takes the next board's clicks."""
     unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).close_all_editors_for_asset(editor.asset())
@@ -66,6 +77,7 @@ r.run([
     *pw.editor_still(editor, OPENED_STILL),
     r.call(open_graph),
     r.wait(GRAPH_FRAMES),
+    follow_title,
     *pw.editor_still(editor, GRAPH_STILL),
     editor.close(),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[close_editor], deliver=[

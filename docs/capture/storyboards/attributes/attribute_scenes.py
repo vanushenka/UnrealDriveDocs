@@ -170,6 +170,14 @@ def check_shapes_placed(name, mesh_path):
     said = f"{name}: {placed} mesh(es) of {mesh_path} in the level; the profile {_class_path(PROFILE_BLUEPRINTS[name])}"
     unreal.log(f"[docs_capture] {said}")
     if placed == 0:
+        # What the build made of the profile's template, and what the template holds: where the meshes went missing.
+        if name == CONES:
+            template = unreal.load_class(None, _class_path(CONE_COMPONENT))
+            made = [c for c in unreal.ObjectIterator(template) if c.get_world() == world]
+            said += (f"; {len(made)} {CONE_COMPONENT} component(s) in the level, meshes "
+                     f"{sorted({str(c.get_editor_property('static_mesh')) for c in made})}; the template's own mesh "
+                     f"{unreal.get_default_object(template).get_editor_property('static_mesh')}; the profile's template "
+                     f"{unreal.get_default_object(unreal.load_class(None, _class_path(PROFILE_BLUEPRINTS[CONES]))).get_editor_property('component_template')}")
         raise RuntimeError(said)
 
 
@@ -508,6 +516,14 @@ BROWSER_SYNC_FRAMES = 30
 # The first move of a drag: further than Slate's drag trigger distance (5 px), so the drag begins.
 DRAG_START_PX = 24.0
 DRAG_START_FRAMES = 4
+# The Content Browser's widgets are found by their Slate types down a column of pixels, this far apart.
+WIDGET_SCAN_PX = 6.0
+# A column through the asset view, as a fraction of the Content Browser's width (the sources panel takes the left).
+ASSET_VIEW_FRAC_X = 0.6
+SEARCH_BOX_TYPES = ("SAssetSearchBox", "SSearchBox", "SFilterSearchBox")
+# The first tile's column: this far right of the search box's left edge.
+FIRST_TILE_IN_PX = 40.0
+TILE_TYPE_PART = "AssetTileItem"
 
 
 def content_browser_label(rn):
@@ -518,15 +534,55 @@ def content_browser_label(rn):
     return labels[0]
 
 
+def _widget_lines(rn, x, y):
+    """(type, (x, y, w, h)) of every widget under a window pixel, outermost first."""
+    import re
+    pattern = re.compile(r"^\d+ (\S+) tag=\S* rect=\(([-\d.]+), ([-\d.]+), ([-\d.]+) x ([-\d.]+)\)")
+    found = (pattern.match(line.strip()) for line in rn.ed.describe_widgets_at(x, y).splitlines())
+    return [(m.group(1), tuple(float(v) for v in m.groups()[1:])) for m in found if m]
+
+
+def _scan_down(rn, x, top, bottom, wanted):
+    """The rectangle of the first widget whose type `wanted` accepts, met going down a column of window pixels."""
+    from docs_capture.ue import CaptureError
+    y = top
+    while y < bottom:
+        for widget_type, rect in _widget_lines(rn, x, y):
+            if wanted(widget_type):
+                return rect
+        y += WIDGET_SCAN_PX
+    raise CaptureError(f"no widget wanted from ({x:.0f}, {top:.0f}) down to {bottom:.0f}; at the middle: "
+                       f"{rn.ed.describe_widgets_at(x, (top + bottom) / 2.0)}")
+
+
+def _browser_rect(rn):
+    return rn.ed.tab_rect(content_browser_label(rn))
+
+
+def _search_box(rn):
+    """(x, y, w, h) of the Content Browser's search box over its asset view (the sources panel left of it has its own)."""
+    x, y, w, h = _browser_rect(rn)
+    return _scan_down(rn, x + w * ASSET_VIEW_FRAC_X, y, y + h, lambda t: t in SEARCH_BOX_TYPES)
+
+
+def _centre(rect):
+    x, y, w, h = rect
+    return (x + w / 2.0, y + h / 2.0)
+
+
 def show_in_content_browser(path):
-    """The Content Browser docked again (mr.enter() closes it) and showing the asset `path` (its folder, the asset
-    selected)."""
+    """The Content Browser docked again (mr.enter() closes it), in the asset `path`'s folder, its search box holding the
+    asset's name: the asset's tile comes first (a name that others only extend sorts before them)."""
     import unreal
     from docs_capture import runner as r
+    name = path.rsplit("/", 1)[-1].split(".")[0]
     return [
         r.open_tab(CONTENT_BROWSER_TAB),
         r.wait(BROWSER_OPEN_FRAMES),
         r.call(lambda: unreal.EditorAssetLibrary.sync_browser_to_objects([path])),
+        r.wait(BROWSER_SYNC_FRAMES),
+        r.click(lambda rn: _centre(_search_box(rn)), frames=1),
+        r.type_text(name),
         r.wait(BROWSER_SYNC_FRAMES),
     ]
 
@@ -540,21 +596,27 @@ def close_content_browser():
             editor.close_tab(label)
 
 
-def asset_tile(name):
-    """A runner position: the label of the asset `name`'s tile in the Content Browser."""
-    from docs_capture import runner as r
-    return lambda rn: r.Text(name, tab=content_browser_label(rn)).resolve(rn)
+def first_tile(rn):
+    """A runner position: the middle of the first tile of the Content Browser's asset view (its tile labels are not
+    text blocks a search finds), below the search box."""
+    x, y, w, h = _search_box(rn)
+    bx, by, bw, bh = _browser_rect(rn)
+    tile = _scan_down(rn, x + FIRST_TILE_IN_PX, y + h, by + bh, lambda t: TILE_TYPE_PART in t)
+    import unreal
+    unreal.log(f"[docs_capture] the first tile of the Content Browser at {tile}")
+    return _centre(tile)
 
 
-def drag_asset(name, to, frames):
-    """The asset `name` pressed in the Content Browser, carried to the position `to` and released there."""
+def drag_asset(to, frames):
+    """The Content Browser's first tile (show_in_content_browser() puts the asset there) pressed, carried to the
+    position `to` and released there."""
     from docs_capture import runner as r
 
     def started(rn):
-        x, y = asset_tile(name)(rn)
+        x, y = first_tile(rn)
         return (x, y - DRAG_START_PX)
     return [
-        r.move(asset_tile(name), frames=12),
+        r.move(first_tile, frames=12),
         r.press(),
         r.wait(3),
         r.move(started, frames=DRAG_START_FRAMES),

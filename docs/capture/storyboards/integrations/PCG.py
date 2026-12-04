@@ -34,7 +34,11 @@ GENERATE_FRAMES = 240         # The level's PCG components generate after the lo
 ROW = ("Street lights", "Kerb litter", "Zone furniture")    # Framed across the picture, left to right.
 BEHIND = ("Roadside trees",)  # Found and reported, framed only as far as the row's camera shows it.
 ROW_YAW = 0.0                 # Looking along +x: +y runs to the right.
-ROW_FILL = 0.9                # The part of the viewport's width the row fills.
+# The part of the viewport's width the row fills at the camera's aim, which lies AIM_TOWARD_ROADS of the way from the
+# labels to their roads' middles (further aims leave less empty ground in front of the labels): the labels stand nearer
+# the camera and spread wider than that.
+ROW_FILL = 0.7
+AIM_TOWARD_ROADS = 0.75
 PREVIEW_FRAMES = 90           # The Preview's meshes of every road of the sample, and the graphs' answer to them.
 # The sample's PCG volumes draw as boxes in the editor; they are hidden for the picture by the show flag's console
 # variable, its override taken back at the end.
@@ -96,7 +100,7 @@ def find_exhibits():
     if missing:
         raise CaptureError(f"no label {missing} in the sample level; its labels: {sorted(labels)}")
     roads = _roads()
-    xs, ys = [], []
+    ys, label_xs, road_xs = [], [], []
     for name in ROW + BEHIND:
         label = labels[name.lower()]
         if label.get_editor_property("hidden_in_game"):
@@ -107,9 +111,12 @@ def find_exhibits():
         unreal.log(f"[docs_capture] exhibit {name!r}: label at ({at.x:.0f}, {at.y:.0f}), road {road.get_actor_label()} "
                    f"at ({origin.x:.0f}, {origin.y:.0f}) +- ({extent.x:.0f}, {extent.y:.0f})")
         if name in ROW:
-            xs += [at.x, origin.x - extent.x, origin.x + extent.x]
+            label_xs.append(at.x)
+            road_xs.append(origin.x)
             ys += [at.y, origin.y - extent.y, origin.y + extent.y]
-    S["centre"] = unreal.Vector((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0, 0.0)
+    label_x, road_x = sum(label_xs) / len(label_xs), sum(road_xs) / len(road_xs)
+    aim_x = label_x + (road_x - label_x) * AIM_TOWARD_ROADS
+    S["centre"] = unreal.Vector(aim_x, (min(ys) + max(ys)) / 2.0, 0.0)
     S["width"] = max(ys) - min(ys)
 
 

@@ -7,7 +7,7 @@ rebuilt in memory as the out-of-date notice's Rebuild does (the viewport then sh
 the sample keeps over its ground are hidden for the picture, and every road actor is selected, because the Preview
 builds the meshes of the selected actors only (mr.result_view: no selection drawing over them).
 
-Several cameras are taken: the whole level, and each of its largest junction actors from two sides; the board
+VIEWS lists the cameras taken, each at a road actor of the sample (a junction's actor) or at the whole level; the board
 delivers the one chosen (PICK).
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -44,22 +44,28 @@ SAMPLES = {
 }
 # The map-tile windows a sample keeps over its ground (satellite pictures, "NO DATA" squares): hidden for the picture.
 TILE_WINDOW_CLASS = "TileMapWindow"
-# The largest junction actors of a sample taken, each from two sides.
-JUNCTIONS_TAKEN = 3
-# Three-quarter views: the library's pitch, and the two sides each junction is seen from (yaw, degrees).
-PITCH_DEG = cameras.THREE_QUARTER_PITCH
-YAWS_DEG = (cameras.THREE_QUARTER_YAW, cameras.THREE_QUARTER_YAW + 180.0)
-# The subject's width over the junction actor's extent: the junction fills about 60-70 % of the frame.
-JUNCTION_MARGIN = 1.0
-# An actor wider than this holds long roads besides its junctions: not framed as a junction.
-MAX_JUNCTION_WIDTH_CM = 15000.0
-LEVEL_MARGIN = 0.85
+LEVEL = None                  # A view of the whole level rather than of one actor.
+# Komenda's largest crossing: a dual carriageway crossed by a street, with slip roads.
+KOMENDA_CROSSING = "RoadActor30"
+# BigRoundabout's ring and its arms.
+ROUNDABOUT = "RoadActor"
+# (still, sample, the actor framed or LEVEL, the subject's width over the actor's extent, camera yaw in degrees). The
+# pitch is the library's three-quarter one.
+VIEWS = (
+    ("roundabout_a", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW),
+    ("roundabout_b", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW + 180.0),
+    ("roundabout_c", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW + 90.0),
+    ("komenda_a", "komenda", KOMENDA_CROSSING, 1.3, cameras.THREE_QUARTER_YAW + 180.0),
+    ("komenda_b", "komenda", KOMENDA_CROSSING, 1.6, cameras.THREE_QUARTER_YAW + 180.0),
+    ("komenda_c", "komenda", KOMENDA_CROSSING, 1.4, cameras.THREE_QUARTER_YAW + 150.0),
+    ("komenda_d", "komenda", KOMENDA_CROSSING, 1.4, cameras.THREE_QUARTER_YAW + 210.0),
+)
 PREVIEW_FRAMES = 120          # The Preview's meshes of every road of the sample.
 CAMERA_SETTLE = 20
 # The still delivered: chosen by looking at a run's candidates.
-PICK = "roundabout_level_a"
+PICK = "komenda_b"
 
-S = {}                        # sample -> {"scene": Scene, "junctions": [(centre, width)], "level": (centre, width)}
+S = {}                        # sample -> {"scene": Scene, "extents": {actor label: (centre, width)}, "level": ...}
 
 
 def _actors():
@@ -91,63 +97,43 @@ def open_sample(key):
         roads = _road_actors()
         if not roads:
             raise CaptureError(f"the sample level {SAMPLES[key]} holds no MetaRoad actor")
+        # As the out-of-date notice's Rebuild does: the viewport then shows no notice (nothing is saved).
         up_to_date, asked, refusal, cancelled, left = unreal.MetaRoadBlueprintLibrary.rebuild_road_actors(roads, False)
-        unreal.log(f"[docs_capture] {key}: rebuild {up_to_date} of {asked} up to date; refusal {refusal!r}, "
-                   f"cancelled {cancelled}, left {list(left)}")
         if up_to_date != asked or refusal or cancelled:
             raise CaptureError(f"rebuild of {key}'s roads: {up_to_date} of {asked} up to date; {refusal} {list(left)}")
-        classes = {}
         for actor in _actors().get_all_level_actors():
-            name = actor.get_class().get_name()
-            classes[name] = classes.get(name, 0) + 1
-            if name == TILE_WINDOW_CLASS:
+            if actor.get_class().get_name() == TILE_WINDOW_CLASS:
                 actor.set_is_temporarily_hidden_in_editor(True)
-        unreal.log(f"[docs_capture] {key}: actors by class {classes}")
-        junctions = []
-        for actor in roads:
-            count = len(actor.get_editor_property("junctions"))
-            centre, width = _extent([actor])
-            unreal.log(f"[docs_capture] {key}: {actor.get_actor_label()} junctions {count}, "
-                       f"roads {len(actor.get_components_by_class(unreal.RoadSplineComponent))}, "
-                       f"centre ({centre.x / 100:.0f}, {centre.y / 100:.0f}, {centre.z / 100:.0f}) m, width {width / 100:.0f} m")
-            if count and width <= MAX_JUNCTION_WIDTH_CM:
-                junctions.append((width, centre, actor.get_actor_label()))
-        junctions.sort(key=lambda j: -j[0])
         S[key] = {
             "scene": scenes.Scene(roads, {}),
-            "junctions": [(centre, width * JUNCTION_MARGIN, label) for width, centre, label in junctions],
+            "extents": {actor.get_actor_label(): _extent([actor]) for actor in roads},
             "level": _extent(roads),
         }
         _actors().set_selected_level_actors([])
+        # As the boards' own stage does: no dithering noise over the 8-bit output.
         unreal.SystemLibrary.execute_console_command(world, f"r.BackbufferQuantizationDitheringOverride {scenes.DITHER_BITS}")
     return r.call(step)
 
 
 def three_quarter(centre, width, yaw):
-    """The library's three-quarter camera, seen from another side."""
-    rotation = unreal.Rotator(roll=0.0, pitch=PITCH_DEG, yaw=yaw)
+    """The library's three-quarter camera (cameras.three_quarter), seen from another side."""
+    rotation = unreal.Rotator(roll=0.0, pitch=cameras.THREE_QUARTER_PITCH, yaw=yaw)
     forward = rotation.get_forward_vector()
     distance = width / (cameras.SUBJECT_FILL * 2.0 * math.tan(math.radians(cameras.FOV_DEG) / 2.0))
     return (unreal.Vector(centre.x - forward.x * distance, centre.y - forward.y * distance,
                           centre.z - forward.z * distance), rotation)
 
 
-def at_junction(key, index, yaw):
-    def framing():
-        junctions = S[key]["junctions"]
-        if index >= len(junctions):
-            raise CaptureError(f"{key} has {len(junctions)} junction actors, asked for #{index}")
-        centre, width, label = junctions[index]
-        unreal.log(f"[docs_capture] {key} j{index}: {label}, width {width / 100:.0f} m, yaw {yaw}")
-        return three_quarter(centre, width, yaw)
-    return framing
-
-
-def at_level(key, yaw):
-    def framing():
-        centre, width = S[key]["level"]
-        return three_quarter(centre, width * LEVEL_MARGIN, yaw)
-    return framing
+def framing(key, actor, margin, yaw):
+    def at():
+        if actor is LEVEL:
+            centre, width = S[key]["level"]
+        elif actor in S[key]["extents"]:
+            centre, width = S[key]["extents"][actor]
+        else:
+            raise CaptureError(f"no road actor {actor!r} in {key}: {sorted(S[key]['extents'])}")
+        return three_quarter(centre, width * margin, yaw)
+    return at
 
 
 def takes(key):
@@ -155,22 +141,17 @@ def takes(key):
 
     def scene():
         ref["scene"] = S[key]["scene"]
-    steps = [open_sample(key), *mr.enter(), r.call(scene), *mr.result_view(ref), r.wait(PREVIEW_FRAMES), r.compiled()]
-    for side, yaw in zip("ab", YAWS_DEG):
-        steps += [r.camera(at_level(key, yaw), settle=CAMERA_SETTLE), r.still(f"{key}_level_{side}")]
-    for index in range(JUNCTIONS_TAKEN):
-        for side, yaw in zip("ab", YAWS_DEG):
-            steps += [r.when(lambda k=key, i=index: i < len(S[k]["junctions"]),
-                             r.camera(at_junction(key, index, yaw), settle=CAMERA_SETTLE)),
-                      r.when(lambda k=key, i=index: i < len(S[k]["junctions"]), r.still(f"{key}_j{index}_{side}"))]
+    steps = [open_sample(key), *mr.enter(), r.call(scene), *mr.result_view(ref), r.wait(PREVIEW_FRAMES)]
+    for still, sample, actor, margin, yaw in VIEWS:
+        if sample == key:
+            steps += [r.camera(framing(key, actor, margin, yaw), settle=CAMERA_SETTLE), r.still(still)]
     steps.append(r.selection_outline(True))
     return steps
 
 
 r.run([
     r.window(),
-    *takes("roundabout"),
-    *takes("komenda"),
+    *[step for key in SAMPLES if any(view[1] == key for view in VIEWS) for step in takes(key)],
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture(PICK, "img/intro/about-interchange.png", crop="viewport"),
 ])
