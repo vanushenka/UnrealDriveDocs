@@ -6,6 +6,14 @@ sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
 import docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+# The asset editor steps the profiles' boards share, and the PCG graph laid beside this board.
+sys.path.insert(0, os.path.join(CAPTURE_ROOT, "storyboards", "profiles"))
+sys.path.insert(0, os.path.join(CAPTURE_ROOT, "storyboards", "integrations"))
+import docs_capture.callouts
+import profile_windows
+import pcg_graph
+for module in (docs_capture.callouts, profile_windows, pcg_graph):
+    importlib.reload(module)
 import math
 import unreal
 from docs_capture import cameras, scenes
@@ -13,8 +21,8 @@ from docs_capture import metaroad as mr
 from docs_capture import runner as r
 from docs_capture.ue import CaptureError
 
-# The pictures of integrations/PCG that the editor's main window shows: the plugin's PCG sample level. The graph
-# picture (pcg-roads-from-input) is a PCG graph editor, a window of its own: not taken here.
+# The pictures of integrations/PCG: the plugin's PCG sample level in the main window, then the graph picture
+# (pcg-roads-from-input), a PCG graph laid in memory and its editor, a window of its own (pcg_graph.py).
 #
 # The sample level is opened as it is shipped and only looked at: nothing is saved. Its PCG components make their
 # results when the level loads; the board waits for them.
@@ -34,6 +42,9 @@ GENERATE_FRAMES = 240         # The level's PCG components generate after the lo
 ROW = ("Street lights", "Kerb litter", "Zone furniture")    # Framed across the picture, left to right.
 BEHIND = ("Roadside trees",)  # Found and reported, framed only as far as the row's camera shows it.
 ROW_YAW = 0.0                 # Looking along +x: +y runs to the right.
+# Steeper than the three-quarter camera: no sky above the sample's ground, and the labels written on the ground of the
+# row behind read less foreshortened.
+ROW_PITCH = -50.0
 # The part of the viewport's width the row fills at the camera's aim, which lies AIM_TOWARD_ROADS of the way from the
 # labels to their roads' middles (further aims leave less empty ground in front of the labels): the labels stand nearer
 # the camera and spread wider than that.
@@ -125,9 +136,8 @@ def select_roads():
 
 
 def row_camera():
-    """Pitched as the three-quarter camera, looking along +x at the row's middle, the row filling ROW_FILL of the
-    viewport's width."""
-    rotation = unreal.Rotator(roll=0.0, pitch=cameras.THREE_QUARTER_PITCH, yaw=ROW_YAW)
+    """Pitched ROW_PITCH, looking along +x at the row's middle, the row filling ROW_FILL of the viewport's width."""
+    rotation = unreal.Rotator(roll=0.0, pitch=ROW_PITCH, yaw=ROW_YAW)
     forward = rotation.get_forward_vector()
     distance = S["width"] / (ROW_FILL * 2.0 * math.tan(math.radians(cameras.FOV_DEG) / 2.0))
     c = S["centre"]
@@ -148,6 +158,8 @@ r.run([
     r.wait(PREVIEW_FRAMES),
     r.still("sample_level"),
     r.selection_outline(True),
+    *pcg_graph.steps(),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[lambda: show_volumes(True)], deliver=[
     r.picture("sample_level", "img/integrations/pcg-sample-level.png", crop="viewport"),
+    pcg_graph.picture(),
 ])
