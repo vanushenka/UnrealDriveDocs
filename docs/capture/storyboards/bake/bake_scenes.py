@@ -63,11 +63,13 @@ def beside(index, count, spacing_m):
     return (along * right_east, along * right_north)
 
 
-def lay_road(owner, points, sides, at=(0.0, 0.0)):
-    """A road on `owner` through scene points, straight between them, its lanes (left, right) in the plugin's lane
-    grammar. Returns the road spline."""
+def lay_road(owner, points, sides, at=(0.0, 0.0), point_type=None):
+    """A road on `owner` through scene points, straight between them (or as `point_type`, a RoadSplinePointType, puts
+    them: CURVE for a smooth bend through the points), its lanes (left, right) in the plugin's lane grammar. Returns the
+    road spline."""
     from metaroad_mcp import convert   # the plugin's lane grammar
-    result, made = _lib().add_road_spline(owner, [world_point(p, at) for p in points], unreal.RoadSplinePointType.LINEAR)
+    result, made = _lib().add_road_spline(owner, [world_point(p, at) for p in points],
+                                          point_type or unreal.RoadSplinePointType.LINEAR)
     done(result, f"a road on {owner.get_actor_label()}")
     left, right = sides
     layout = [convert.section({"s_cm": 0.0, "left": list(left), "right": list(right)}, made, 0)]
@@ -83,13 +85,13 @@ class Copy:
         self.build = {}
 
 
-def lay_copy(label, roads, at=(0.0, 0.0), join=None):
-    """The roads [(name, points, sides)] on a new MetaRoad actor `label` standing at `at`; then `join(roads, world)`
-    builds the copy's junctions. Returns the Copy."""
+def lay_copy(label, roads, at=(0.0, 0.0), join=None, point_type=None):
+    """The roads [(name, points, sides)] on a new MetaRoad actor `label` standing at `at` (their points put as
+    lay_road's `point_type`); then `join(roads, world)` builds the copy's junctions. Returns the Copy."""
     before = {a.get_path_name() for a in metaroads()}
     owner = _actors().spawn_actor_from_class(unreal.MetaRoad, world_point((0.0, 0.0), at))
     owner.set_actor_label(label)
-    made = {name: lay_road(owner, points, sides, at) for name, points, sides in roads}
+    made = {name: lay_road(owner, points, sides, at, point_type) for name, points, sides in roads}
     if join is not None:
         join(made, _world())
     return Copy(label, made, [a for a in metaroads() if a.get_path_name() not in before])
@@ -341,6 +343,19 @@ def preview_still(scene_ref, name, build, camera, wireframe=False, before=()):
         *before,
         r.still(name),
     ]
+
+
+def look_at(center_m, width_m, pitch, yaw):
+    """A function for runner.camera(): the camera `pitch` degrees down, turned `yaw`, at the scene point `center_m`
+    (east, north, up metres), far enough back that `width_m` fills cameras.SUBJECT_FILL of the view."""
+    def framing():
+        rotation = unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw)
+        forward = rotation.get_forward_vector()
+        distance = width_m * CM / (cameras.SUBJECT_FILL * 2.0 * math.tan(math.radians(cameras.FOV_DEG) / 2.0))
+        c = world_point(center_m)
+        return (unreal.Vector(c.x - forward.x * distance, c.y - forward.y * distance, c.z - forward.z * distance),
+                rotation)
+    return framing
 
 
 # What a street spans beyond its reference line: a lane and a sidewalk each side (m).

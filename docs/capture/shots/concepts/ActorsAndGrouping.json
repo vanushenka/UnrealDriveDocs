@@ -20,9 +20,8 @@
     "view": "preview",
     "crop": "viewport",
     "shows": "A block of streets with its junctions in one actor and Sub Group: the area inside the block is paved over.",
-    "steps": ["Select the MetaRoad actor", "Turn on the wireframe in Visibility"],
-    "legacy": "картинка из версии 3 как есть (было bake-groupes3.png: «Splines» и «Bad», с сеткой, гизмо и надписями на кадре): переснять в едином стиле по этой записи",
-    "ru": "Квартал из четырёх улиц (две с запада на восток, две с севера на юг, по 60 м между ними, без тротуаров), все дороги и все четыре перекрёстка в ОДНОМ MetaRoad actor и одном Sub Group (пусто). Preview с каркасом, вид сверху. В кадре видно: весь квадрат внутри квартала замощён одной поверхностью вместе с дорогами, длинные тонкие треугольники веером тянутся через середину квартала от края до края. Это ожидаемый дефект группировки, его и надо показать."
+    "steps": ["Select the MetaRoad actor"],
+    "ru": "Квартал из четырёх улиц (две с запада на восток, две с севера на юг, по 60 м между ними, без тротуаров), все дороги и все четыре перекрёстка в ОДНОМ MetaRoad actor и одном Sub Group (пусто). Preview, вид сверху. В кадре видно: квадрат внутри квартала залит асфальтом вместе с дорогами, скруглённых углов квартала внутри нет; улицы с разметкой проходят сквозь перекрёстки. Это ожидаемый дефект группировки, его и надо показать."
   },
   {
     "file": "img/concepts/actors-and-grouping-own-actors.png",
@@ -32,8 +31,8 @@
     "view": "preview",
     "crop": "viewport",
     "shows": "The same block with each junction and each road between junctions in its own actor: the inside of the block stays empty ground, and the roads and junctions meet without a visible joint.",
-    "steps": ["Select every MetaRoad actor of the block", "Turn on the wireframe in Visibility"],
-    "ru": "Тот же квартал из четырёх улиц, но каждая дорога нарисована в свой MetaRoad actor (Create New Actor), перекрёстки построены инструментом Junction: середина каждого перекрёстка в своём актёре, дальние половины дорог в новых актёрах. Выделены все актёры квартала, Preview с каркасом, вид сверху. В кадре: квадрат внутри квартала пустой (видна земля), треугольники кончаются на краю дорог; в местах, где дорога встречает перекрёсток, стыка не видно."
+    "steps": ["Select every MetaRoad actor of the block"],
+    "ru": "Тот же квартал из четырёх улиц, но каждая дорога нарисована в свой MetaRoad actor (Create New Actor), перекрёстки построены инструментом Junction: середина каждого перекрёстка в своём актёре, дальние половины дорог в новых актёрах. Выделены все актёры квартала, Preview, вид сверху, тот же кадр, что у картинки one-actor-paved. В кадре: квадрат внутри квартала пустой (видна земля, углы квартала скруглены); в местах, где дорога встречает перекрёсток, стыка не видно."
   },
   {
     "file": "img/concepts/actors-and-grouping-bridge-one-group.png",

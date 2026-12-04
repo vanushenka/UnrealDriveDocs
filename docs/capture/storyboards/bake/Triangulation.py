@@ -1,6 +1,8 @@
 """Triangulation (baking/Triangulation.md): Preview stills of an actor's Triangulation settings -- the three Surface
 Density Modes in wireframe; Use Max Z against Use Min Z where a street crosses over another (side by side); Edge
-Profile, the cut end of a street whose driving surface sinks into a gutter at both curbs.
+Profile, the cut end of a street whose driving surface sinks into a gutter at both curbs; Error Tolerance 5 cm against
+1 cm on a bend, from above in wireframe; Overlap Radius 0 against 1000 cm where a street crosses over another (side by
+side).
 Every copy is a MetaRoad actor of its own, so each takes its own settings. Then the Road Build Settings window, opened
 by Build Settings Edit... in a street actor's Details, with Triangulation on top.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -64,17 +66,7 @@ PAIR_SPACING_M = 150.0
 PAIR_AT = (bs.beside(0, 2, PAIR_SPACING_M), bs.beside(1, 2, PAIR_SPACING_M))
 
 
-def look_at(center_m, width_m, pitch, yaw):
-    """A function for runner.camera(): the camera `pitch` degrees down, turned `yaw`, at the scene point `center_m`
-    (east, north, up metres), far enough back that `width_m` fills cameras.SUBJECT_FILL of the view."""
-    def framing():
-        rotation = unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw)
-        forward = rotation.get_forward_vector()
-        distance = width_m * bs.CM / (cameras.SUBJECT_FILL * 2.0 * math.tan(math.radians(cameras.FOV_DEG) / 2.0))
-        c = bs.world_point(center_m)
-        return (unreal.Vector(c.x - forward.x * distance, c.y - forward.y * distance, c.z - forward.z * distance),
-                rotation)
-    return framing
+look_at = bs.look_at
 
 
 def pair_stills(names, build, center_m, width_m, pitch, yaw):
@@ -103,18 +95,75 @@ OVER_VIEW_M = 24.0          # the crossing and the ramps either side of it
 OVER_PITCH, OVER_YAW = -34.0, -70.0
 
 
-def build_overlap():
+def overlap_builder(name, settings):
+    """A build step: two copies of the crossing, at PAIR_AT left to right, each taking one dict of `settings` (the
+    Triangulation section's fields)."""
+    def build():
+        scenes.new_stage()
+        copies = []
+        for index, (fields, at) in enumerate(zip(settings, PAIR_AT)):
+            copy = bs.lay_copy(f"{name} {index}", [
+                ("low", [(-OVER_HALF_M, 0.0, OVER_BASE_M), (OVER_HALF_M, 0.0, OVER_BASE_M)], scenes.street()),
+                ("high", [(0.0, -OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M),
+                          (0.0, OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M)], scenes.street()),
+            ], at=at)
+            bs.set_build(copy, bs.TRIANGULATION, **fields)
+            copies.append(copy)
+        S["scene"] = bs.realize(copies, OUT_DIR, name)
+    return build
+
+
+build_overlap = overlap_builder("overlap", [{"overlapStrategy": strategy} for strategy in OVER_STRATEGIES])
+# Overlap Radius: Use Max Z on both, a step at 0 (left), a long ramp at 1000 cm (right). The ramp needs vertices inside
+# the lower street to climb through: Surface Density Mode Refined (Delaunay).
+OVER_RADII_CM = (0, 1000)
+OVER_RADIUS_TRIANGLE_CM = 50   # small triangles: the step at 0 stands nearly upright
+build_overlap_radius = overlap_builder("overlap_radius", [{"overlapStrategy": "useMaxZ", "overlapRadius": radius,
+                                                           "surfaceDensityMode": "refined",
+                                                           "triangleSize": OVER_RADIUS_TRIANGLE_CM}
+                                                          for radius in OVER_RADII_CM])
+
+
+# -- Error Tolerance: one bend, two copies side by side, 5 cm (left) and 1 cm (right), Surface Density Mode None ----------
+BEND_RADIUS_M = 20.0
+BEND_LEAD_M = 12.0          # a straight run into and out of the bend
+BEND_STEPS = 4              # points along the quarter circle, a smooth curve through them
+TOLERANCES_CM = (5.0, 1.0)
+BEND_SPACING_M = 52.0       # between the copies, east-west: the bends (14 m wide) never touch
+# The top camera frames the copies' reference lines at this share of their width: the streets' own width then fills
+# about 85 % of the view.
+BEND_MARGIN = 0.74
+BEND_HALF_WIDTH_M = 7.0     # two lanes each way
+
+
+
+def bend_points():
+    """A street heading east that turns north on a quarter circle of BEND_RADIUS_M (east, north metres)."""
+    arc = [(BEND_RADIUS_M * math.sin(math.radians(90.0 * k / BEND_STEPS)),
+            BEND_RADIUS_M * (1.0 - math.cos(math.radians(90.0 * k / BEND_STEPS)))) for k in range(BEND_STEPS + 1)]
+    return [(-BEND_LEAD_M, 0.0)] + arc + [(BEND_RADIUS_M, BEND_RADIUS_M + BEND_LEAD_M)]
+
+
+def tolerance_camera():
+    """The top camera over both bends, centred on the streets' extent: a bend's street reaches half its width past its
+    reference line east of the bend and south of the lead-in."""
+    centre, width, _ = S["scene"].bounds()
+    shift = bs.world_point((BEND_HALF_WIDTH_M / 2.0, -BEND_HALF_WIDTH_M / 2.0))
+    return cameras.top(unreal.Vector(centre.x + shift.x, centre.y + shift.y, centre.z), width * BEND_MARGIN)
+
+
+def build_tolerance():
     scenes.new_stage()
     copies = []
-    for strategy, at in zip(OVER_STRATEGIES, PAIR_AT):
-        copy = bs.lay_copy(f"Overlap {strategy}", [
-            ("low", [(-OVER_HALF_M, 0.0, OVER_BASE_M), (OVER_HALF_M, 0.0, OVER_BASE_M)], scenes.street()),
-            ("high", [(0.0, -OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M),
-                      (0.0, OVER_HALF_M, OVER_BASE_M + OVER_HEIGHT_M)], scenes.street()),
-        ], at=at)
-        bs.set_build(copy, bs.TRIANGULATION, overlapStrategy=strategy)
+    middle = (BEND_RADIUS_M - BEND_LEAD_M) / 2.0
+    for index, tolerance in enumerate(TOLERANCES_CM):
+        at = (BEND_SPACING_M * (index - 0.5) - middle, -(BEND_RADIUS_M + BEND_LEAD_M) / 2.0)
+        copy = bs.lay_copy(f"Tolerance {index}", [("road", bend_points(), scenes.street(lanes_each_way=2,
+                                                                                         sidewalk=False))],
+                           at=at, point_type=unreal.RoadSplinePointType.CURVE)
+        bs.set_build(copy, bs.TRIANGULATION, errorTolerance=tolerance)
         copies.append(copy)
-    S["scene"] = bs.realize(copies, OUT_DIR, "overlap")
+    S["scene"] = bs.realize(copies, OUT_DIR, "tolerance")
 
 
 # -- Edge Profile: the cut end of a raised street, its driving surface sinking into a gutter at both curbs -------------
@@ -177,6 +226,9 @@ def build_street():
 
 r.run([
     r.window(),
+    *bs.preview_still(S, "tolerance", build_tolerance, tolerance_camera, wireframe=True),
+    *pair_stills(("radius_step", "radius_ramp"), build_overlap_radius, (0.0, 0.0, OVER_BASE_M + OVER_HEIGHT_M / 2.0),
+                 OVER_VIEW_M, OVER_PITCH, OVER_YAW),
     *bs.preview_still(S, "density", build_density, density_camera, wireframe=True),
     *pair_stills(("overlap_max", "overlap_min"), build_overlap, (0.0, 0.0, OVER_BASE_M + OVER_HEIGHT_M / 2.0),
                  OVER_VIEW_M, OVER_PITCH, OVER_YAW),
@@ -197,4 +249,6 @@ r.run([
     r.picture("density", "img/bake/triangulation-density-modes.png", crop="viewport"),
     r.side_by_side(["overlap_max", "overlap_min"], "img/bake/triangulation-overlap-strategy.png", crop="viewport"),
     r.picture("gutter", "img/bake/triangulation-edge-profile.png", crop="viewport"),
+    r.picture("tolerance", "img/bake/triangulation-error-tolerance.png", crop="viewport"),
+    r.side_by_side(["radius_step", "radius_ramp"], "img/bake/triangulation-overlap-radius.png", crop="viewport"),
 ])

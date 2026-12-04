@@ -107,7 +107,7 @@ These settings work inside one mesh. A bridge and the road under it belong in di
 
 ![A road crossing over another, side by side: on the left Use Max Z ramps the lower road up to the upper one; on the right Use Min Z dips the upper road down to the lower one](/img/bake/triangulation-overlap-strategy.png)
 
-![The same crossing at Overlap Radius 0 and 1000 cm: a step, then a long ramp](/img/bake/triangulation-overlap-radius.png)
+![The same crossing at Overlap Radius 0 and 1000 cm: on the left the lower road rises in a step, on the right in a long ramp](/img/bake/triangulation-overlap-radius.png)
 
 | **Snap to Ground** adds | Default |
 |---|---|

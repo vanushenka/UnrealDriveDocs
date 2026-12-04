@@ -260,6 +260,12 @@ gives a road sections. `land_end(roads, world, road, high_s, on)` lands an end o
 crossing); `make_junction(roads, world, [(road, high_s), ...])` builds one junction over ends. A library call that
 refuses fails the board with its verdict. A scene several pages need is moved into `scenes.py` by the tooling's owner.
 
+**Build settings and copies** (`storyboards/bake/bake_scenes.py`): `lay_copy(label, roads, at, join, point_type)` lays
+roads on an actor of their own (`point_type=unreal.RoadSplinePointType.CURVE` for a bend through the points),
+`set_build(copy, section, **fields)` and `realize(copies, out_dir, name)` give actors their build settings through an MR
+Network document, `preview_still(...)` takes a Preview still, `look_at(center_m, width_m, pitch, yaw)` is a camera at
+any pitch and yaw. A board of another section puts that folder on `sys.path` (`storyboards/concepts/ActorsAndGrouping.py`).
+
 **A scene's road carries the markings a drawn road carries.** The Draw tool gives a new road the lanes of its Draw
 Profile (by default the shipped `2_Lanes+Borders`), markings included; a lane grammar text has no markings. So
 `lay_road` takes the shipped road profile with the road's number of driving lanes each side (the one with the most
