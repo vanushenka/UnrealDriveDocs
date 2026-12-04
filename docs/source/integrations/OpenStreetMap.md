@@ -21,11 +21,11 @@ Brings a real area's roads and junctions into the level from [OpenStreetMap](htt
 3. For a file, click **...** and pick an `.osm` or `.osm.pbf` file. A blue box on the map shows where it lies.
 4. Type coordinates (`52.5163, 13.3777`) or a place's name into **Go to** and click **Find**.
 5. Draw the area: {kbd}`Shift` + drag, or **Draw Area** and drag. **Whole File** needs none.
-6. Under **Roads to Import**, tick the kinds of road. Check **Where the Roads Go**.
+6. Under **Roads To Import**, tick the kinds of road. Check **Where the Roads Go**.
 7. Read the line above the buttons: what **Import** will do, or why it cannot. Click **Import**.
 
 ```{figure} /img/io/openstreetmap-window.png
-:alt: The Import OpenStreetMap window on the Area from a Server tab, an area drawn on the map, five numbered callouts
+:alt: The Import OpenStreetMap window on the Area from a Server tab: an area of about 500 × 500 m drawn on the map, the Server row unfolded after Ping, the options on the right, five numbered callouts
 
 1 tabs, 2 the map with the area, 3 **Server** and **Ping**, 4 the options, 5 the status line and **Import**.
 ```
@@ -60,11 +60,11 @@ The dashed yellow box is where the roads will lie on the Tile Map Window.
 | **Grouping** (Advanced) | Actor Per Road And Junction | **Single Actor**: everything in one actor, for a small area. |
 | **Speed Limits** (Advanced) | on | OSM's `maxspeed` as the [Speed](/attributes/SpeedAttribute.md) attribute on the driving lanes. |
 | **Build Junctions** | on | Off: junctions are made but stay **Not built**. Fast for a large area. |
-| **Roundabouts As Rings** | on | One ring road with an island. Off: one-way roads. |
+| **Roundabouts as Rings** | on | One ring road with an island. Off: one-way roads. |
 | **Signals and Signs** (Advanced) | on | Lights, stop and give-way signs set the junction's **Traffic Control**. |
 | **Turn Restrictions** (Advanced) | on | OSM's forbidden and required turns. |
 | **Junction Stubs** (Advanced) | off | A short straight piece before the turns at each arm. |
-| **Roads to Import** | four of the seven kinds | Off: yards, driveways and parking aisles; roads of no known class; tracks. |
+| **Roads To Import** | four of the seven kinds | Off: yards, driveways and parking aisles; roads of no known class; tracks. |
 | **Default Lanes and Road Profiles** | Project Settings | Lanes, [road profile](/profiles/RoadProfile.md) and widths per road kind, where OSM gives none. |
 | **One Undo Step** | on | Turn off for a very large area. |
 

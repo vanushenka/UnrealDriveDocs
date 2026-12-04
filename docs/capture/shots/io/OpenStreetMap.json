@@ -2,37 +2,38 @@
   {
     "file": "img/io/openstreetmap-pick-area.mp4",
     "kind": "video",
-    "scene": "an empty level with a Tile Map Window; the OSM import window open on the Area from a Server tab",
+    "scene": "an empty level with a Tile Map Window (source OSM) at Alexanderplatz, Berlin; the OSM import window open on the Area from a Server tab, 1216 x 820 at the main window's corner, its map on the window's area",
     "crop": "dialog",
-    "shows": "In the import window a place is found with Go to, an area is drawn with Shift and a drag, and the status line changes to what Import will do.",
+    "shows": "In the import window a place is found with Go to, an area is drawn with Draw Area and a drag, and the status line changes to what Import will do.",
     "steps": [
       "Click I/O > Import > OSM",
       "Click the Area from a Server tab",
       "Type 52.5163, 13.3777 into Go to and click Find",
-      "Hold Shift and drag a box of about 500 x 500 m on the map",
-      "Release; the status line reads Will import: ..."
+      "Click Draw Area (or hold Shift) and drag a box of about 500 x 500 m on the map",
+      "Release; the status line reads Will import: the area of 0.25 km² ..."
     ],
-    "ru": "Окно импорта OpenStreetMap, вкладка Area from a Server: в поле Go to вводят 52.5163, 13.3777 и жмут Find, карта переезжает; с зажатым Shift протягивают прямоугольник около 500 x 500 м; строка над кнопками меняется на Will import: .... Кроп: окно целиком. Уровень пустой, с одним Tile Map Window."
+    "ru": "Окно импорта OpenStreetMap, вкладка Area from a Server: карта открыта на области окна тайлов уровня (Alexanderplatz); в поле Go to вводят 52.5163, 13.3777 и жмут Find, карта переезжает к Бранденбургским воротам; жмут Draw Area и протягивают прямоугольник около 500 x 500 м (с Shift то же без кнопки, но Shift скрипт нажать не может); строка над кнопками меняется на Will import: the area of 0.25 km² .... Кроп: окно целиком, 1216 x 820. Уровень пустой, с одним Tile Map Window."
   },
   {
     "file": "img/io/openstreetmap-window.png",
     "kind": "screenshot",
-    "scene": "an empty level with a Tile Map Window; the OSM import window open on the Area from a Server tab, an area drawn",
+    "scene": "an empty level with a Tile Map Window (source OSM) at the Brandenburg Gate, Berlin; the OSM import window open on the Area from a Server tab, 1216 x 820 at the main window's corner (at its own height its map makes the PNG larger than a dialog's 400 KB), an area drawn",
     "crop": "dialog",
-    "shows": "The Import OpenStreetMap window on the Area from a Server tab with an area drawn on the map, the Server row with Ping, the options on the right and the status line above Import.",
+    "shows": "The Import OpenStreetMap window on the Area from a Server tab with an area drawn on the map, the Server row with Ping and the first server's answer, the options on the right and the status line above Import.",
     "steps": [
       "Click I/O > Import > OSM",
       "Click the Area from a Server tab",
-      "Draw an area of about 500 x 500 m with Shift and a drag",
-      "Unfold Server under the map and click Ping; wait for the answers"
+      "Type 52.5163, 13.3777 into Go to and click Find",
+      "Click Draw Area (or hold Shift) and drag an area of about 500 x 500 m",
+      "Unfold Server under the map and click Ping; wait for every answer (up to 15 s)"
     ],
     "callouts": [
       "The tabs Area from a Server, Whole File, Part of a File",
       "The map with the drawn area",
       "Server and Ping",
-      "The options: Where the Roads Go, Roads, Junctions, Roads to Import",
+      "The options: Where the Roads Go, Roads To Import, Import, Roads, Junctions",
       "The status line and Import"
     ],
-    "ru": "Окно Import OpenStreetMap (Experimental) целиком, вкладка Area from a Server: на карте нарисована область около 500 x 500 м, под картой раскрыт Server с ответами Ping, справа настройки, внизу строка статуса и кнопка Import. Пять номеров: вкладки, карта с областью, Server и Ping, настройки, строка статуса с Import. Уровень пустой, с одним Tile Map Window."
+    "ru": "Окно Import OpenStreetMap (Experimental) целиком, 1216 x 820, вкладка Area from a Server: на карте нарисована область около 500 x 500 м у Бранденбургских ворот, под картой раскрыт Server с ответом первого сервера после Ping (какой он в день съёмки: answered / busy / no answer), справа настройки, внизу строка статуса и кнопка Import. Пять номеров: вкладки, карта с областью, Server и Ping, настройки (Where the Roads Go ... Junctions), строка статуса с Import. Уровень пустой, с одним Tile Map Window."
   }
 ]

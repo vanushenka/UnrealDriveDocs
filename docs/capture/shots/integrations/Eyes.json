@@ -26,9 +26,9 @@
   {
     "file": "img/integrations/eyes-contours-map.png",
     "kind": "still",
-    "scene": "a small imported area with a Tile Map Window placed on its real place, the tiles of one tile source cached (not in the demo scenes yet)",
-    "shows": "The contours view of a small area drawn over map tiles, the road outlines on the gray map.",
-    "steps": ["Open the area with its Tile Map Window", "Console: meta.road.Eyes.py view -Style=contours -Underlay=\"<source name>;grey;opacity=0.5\"", "Take <frame>.contours.png from Saved/MetaRoad/Eyes/<Map>/door/"],
-    "ru": "Вид contours небольшого района поверх тайлов карты (источник из настроек проекта): контуры дорог на серой карте. В уровне нужен Tile Map Window на реальном месте. Команда: meta.road.Eyes.py view -Style=contours -Underlay=\"<source name>;grey;opacity=0.5\". Такой сцены среди демо-сцен пока нет."
+    "scene": "a Tile Map Window (source OSM, Zoom 18, 6 x 6) at a real place and four roads laid along the streets its tiles show: both carriageways of a boulevard and two side streets; nothing imported (storyboards/integrations/EyesMap.py)",
+    "shows": "The contours view of a small area drawn over map tiles: four road outlines on the grey map, the source and its credit in the legend band.",
+    "steps": ["Open the area with its Tile Map Window", "Console: meta.road.Eyes.py view -Style=contours -Underlay=\"OSM;grey;opacity=0.5\" -Box=-150,-140,250,110", "Take <frame>.contours.png from the -Out folder (by default Saved/MetaRoad/Eyes/<Map>/door/)"],
+    "ru": "Вид contours небольшого района поверх тайлов карты (источник OSM, серым, полупрозрачно): контуры четырёх дорог на серой карте, в полосе легенды источник и его подпись. В уровне Tile Map Window на реальном месте и четыре дороги, проложенные по улицам его тайлов; ничего не импортировано. Команда: meta.road.Eyes.py view -Style=contours -Underlay=\"OSM;grey;opacity=0.5\" -Box=-150,-140,250,110."
   }
 ]

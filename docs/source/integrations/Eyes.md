@@ -45,7 +45,7 @@ world origin.
 
 ![The movements view of the crossing: a curve for each movement through the junction, from the lane it enters to the lane it leaves by](/img/integrations/eyes-movements.png)
 
-![The contours view of a small area drawn over map tiles, the road outlines on the gray map](/img/integrations/eyes-contours-map.png)
+![The contours view of a small area drawn over map tiles: four road outlines on the grey map, the source and its credit in the legend](/img/integrations/eyes-contours-map.png)
 
 | Switch | Default | What it does |
 |---|---|---|

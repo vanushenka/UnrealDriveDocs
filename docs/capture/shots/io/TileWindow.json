@@ -2,7 +2,7 @@
   {
     "file": "img/io/tile-window-under-road.png",
     "kind": "still",
-    "scene": "a Tile Map Window at Zoom 18, Window Size 6 x 6, under a straight road drawn along a street of the map",
+    "scene": "a Tile Map Window (source OSM, the list's first) at Zoom 18, Window Size 6 x 6, under a straight two-lane one-way road laid along a carriageway of a boulevard of the map",
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
@@ -12,7 +12,7 @@
       "Set Zoom to 18 and Window Size to 6 x 6",
       "Draw a straight road along a street the tiles show"
     ],
-    "ru": "Вид сверху, схема: под уровнем окно Tile Map Window (Zoom 18, Window Size 6 x 6), плитки карты заполняют землю, прямая дорога проведена вдоль улицы на карте. Источник -- первый в списке по умолчанию; место выбрать с ясно видной улицей. Подпись источника на снимок не наносить."
+    "ru": "Вид сверху, схема: под уровнем окно Tile Map Window (Zoom 18, Window Size 6 x 6), плитки карты заполняют землю, прямая дорога (две полосы в одну сторону) проложена по проезжей части бульвара на карте. Источник -- первый в списке по умолчанию (OSM). Подпись источника на снимок не наносить: она стоит под картинкой на странице."
   },
   {
     "file": "img/io/tile-window-world-space.mp4",
@@ -21,7 +21,7 @@
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
-    "shows": "With Use World Coordinate Space on, the Tile Map Window is dragged sideways and shows the next part of the map under its new position.",
+    "shows": "With Use World Coordinate Space on, the Tile Map Window is dragged sideways (east) and shows the next part of the map under its new position; the streets stay where they were in the world. The window is selected (orange outline, move gizmo); its box steps by whole tiles.",
     "steps": [
       "Select the Tile Map Window",
       "Turn on Use World Coordinate Space in the Details panel",

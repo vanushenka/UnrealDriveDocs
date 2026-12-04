@@ -8,7 +8,11 @@ A **Tile Map Window** shows a web map under the level, made of map tiles. Use it
 **Import roads here** button (Details panel) brings in the roads of the area it shows: see
 [OpenStreetMap Import](/integrations/OpenStreetMap.md) {{pro}} {{experimental}}.
 
-![A Tile Map Window under a road, seen from above](/img/io/tile-window-under-road.png)
+```{figure} /img/io/tile-window-under-road.png
+:alt: A Tile Map Window seen from above in Schematic: map tiles fill the ground, a road's lanes run along a street of the map
+
+Map: © OpenStreetMap contributors
+```
 
 ## Steps
 
@@ -49,6 +53,7 @@ To cover a large area piece by piece, lay one map under the whole level and move
 :loop:
 :muted:
 :playsinline:
+:caption: Map: © OpenStreetMap contributors
 ```
 
 ## Map sources

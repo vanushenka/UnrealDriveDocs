@@ -13,6 +13,6 @@
     "file": "img/attributes/cross-section-attribute-exponent.svg",
     "kind": "diagram",
     "shows": "Three edge profiles with one Depth and Falloff Width, drawn at Exponent 2, 1 and 0.5.",
-    "ru": "Схема на белой карточке (готовая основа -- старый файл img/cross-section-exponent.svg): поперечный профиль края проезжей части, слева середина дороги, справа бордюр. Три кривые с одинаковыми Depth и Falloff Width: Exponent 2 (полого внутри, круто у края), 1 (прямая), 0.5 (наоборот). Подписи: Depth, Falloff Width, Exponent 2, Exponent 1, Exponent 0.5, Curb."
+    "ru": "Схема на белой карточке: поперечный профиль края проезжей части, слева середина дороги, справа бордюр. Три кривые с одинаковыми Depth и Falloff Width: Exponent 2 (полого внутри, круто у края), 1 (прямая), 0.5 (наоборот). Подписи: Depth, Falloff Width, Exponent 2, Exponent 1, Exponent 0.5, Curb."
   }
 ]
