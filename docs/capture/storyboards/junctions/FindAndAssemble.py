@@ -114,10 +114,12 @@ find = opening() + [
     r.call(log_junctions("after Create Junction")),
 ]
 
+# The recording starts in Assemble: the panel keeps the Find view the previous video left, which is not this video's.
 make = opening() + [
-    r.record("make", "window"),
-    r.click(r.Text(ASSEMBLE, tab=P), frames=GLIDE_FRAMES),
+    r.click(r.Text(ASSEMBLE, tab=P)),
+    r.jump(REST),
     r.wait(SETTLE_FRAMES),
+    r.record("make", "window"),
     r.click(seam(*SEAMS[0]), frames=SEAM_GLIDE_FRAMES),
     r.wait(SETTLE_FRAMES),
     r.key_down("LeftControl"),
@@ -130,10 +132,29 @@ make = opening() + [
     r.call(log_junctions("after Make Junction")),
 ]
 
+# The card's name column is widened by its splitter, as a person drags it, so the group header "Shape Options -- wait
+# for Rebuild" reads whole: the splitter stands this far (window pixels) from the panel's left at the panel's width, and
+# is dragged this far right, on the Movement Table row.
+NAME_COLUMN_PX = 176.0
+WIDEN_PX = 60.0
+
+
+def name_column_edge(rn):
+    x, y, w, h = rn.ed.find_text("Movement Table", P, 0)
+    return (rn.ed.tab_rect(P)[0] + NAME_COLUMN_PX, y + h / 2.0)
+
+
+def name_column_widened(rn):
+    x, y = name_column_edge(rn)
+    return (x + WIDEN_PX, y)
+
+
 card = [
     r.click(r.Text(SELECT, tab=P)),
     r.wait(SHOWN_FRAMES),
     r.click(ramp_middle),
+    r.wait(SHOWN_FRAMES),
+    r.drag(name_column_edge, name_column_widened, frames=12),
     r.wait(SHOWN_FRAMES),
     r.jump(REST),
     r.wait(SHOWN_FRAMES),

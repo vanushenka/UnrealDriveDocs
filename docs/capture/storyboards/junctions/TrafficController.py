@@ -45,7 +45,9 @@ from docs_capture.ue import CaptureError
 NAME = "TrafficController"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 CENTRE = (0.0, 0.0, 0.0)
-FRAME_CM = 4000.0
+# The crossing framed close: its four lights fill most of the viewport. A head is a disc of a fixed size on screen,
+# so a closer camera makes the poles, the lanes and the lines along them bigger, not the heads.
+FRAME_CM = 3000.0
 SELECT_FRAMES = 10
 REST = r.ViewportFrac(0.98, 0.97)
 S = {"scene": None}
@@ -88,6 +90,9 @@ SEARCH_STEP_PX = 2
 GLIDE_FRAMES = 14
 MENU_FRAMES = 18
 SHOWN_FRAMES = 20
+# In the video the pointer waits on the ground beside the light it links, this far (window pixels) right of and below
+# the light's head, and comes back there once it is linked.
+BESIDE_LIGHT_PX = (110.0, 90.0)
 
 PHASES_PICTURE = r.picture("phases", "img/junctions/traffic-controller-phases.png", crop="frame")
 
@@ -271,6 +276,13 @@ def unlinked_light_state():
     return state
 
 
+def beside_the_light(rn):
+    """The pointer's place before and after the link: on the ground beside the light not linked, not over its head."""
+    base, head = S["scene"].signals[S["scene"].approaches[UNLINKED_APPROACH]]
+    hx, hy = rn.ed.world_to_window(head)
+    return (hx + BESIDE_LIGHT_PX[0], hy + BESIDE_LIGHT_PX[1])
+
+
 def light_turned_red():
     return LINKED_STATE in unlinked_light_state().upper()
 
@@ -316,7 +328,7 @@ link = [
     r.wait(SELECT_FRAMES),
     r.check(controller_selected, "the controller is no longer selected"),
     r.check(light_not_red, "the west light is linked before Link to"),
-    r.jump(REST),
+    r.jump(beside_the_light),
     r.gizmo(False),
     r.wait(SELECT_FRAMES),
     r.record("link", "window"),
@@ -324,7 +336,7 @@ link = [
     r.wait(MENU_FRAMES),
     r.click(r.Text(LINK_TO), frames=GLIDE_FRAMES),
     r.wait(SHOWN_FRAMES),
-    r.move(REST, frames=GLIDE_FRAMES),
+    r.move(beside_the_light, frames=GLIDE_FRAMES),
     r.wait(SHOWN_FRAMES),
     r.stop(),
     r.check(light_turned_red, "Link to did not link the west light"),
