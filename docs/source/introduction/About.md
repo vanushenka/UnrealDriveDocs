@@ -22,7 +22,7 @@ for traffic, navigation, export and games.
 - **Files**: [MR Network (.mrn)](/io/MRN.md) in and out; [OpenStreetMap](/integrations/OpenStreetMap.md) {{pro}}
   {{experimental}} and [OpenDRIVE](/integrations/OpenDrive.md) {{pro}} import, OpenDRIVE export.
 - **Engine links** {{pro}}: [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md),
-  [Zone Graph](/integrations/ZoneGraph.md), [AI agents over MCP](/integrations/AiAgents.md),
+  [Zone Graph](/integrations/ZoneGraph.md), [AI agents over MCP](/integrations/AiAgents.md) {{experimental}},
   [Eyes](/integrations/Eyes.md).
 - **Roads in a running game**: [Blueprint nodes](/runtime/NetworkBlueprint.md) add roads and build junctions;
   [runtime build](/baking/RuntimeBuild.md) makes their meshes.

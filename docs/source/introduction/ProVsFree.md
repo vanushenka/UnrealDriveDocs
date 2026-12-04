@@ -12,7 +12,7 @@ Free and Pro are one plugin: install one, never both ([Installation](/introducti
 | **Profiles and presets** | [Road, Curb, Mark and Attribute profiles](/profiles/Profiles.md); the **Preset** mode | The [Road Polygon Profile](/profiles/PolygonProfile.md) editor; the sample profiles in `Profiles/Arrows` and `Profiles/Lofting` |
 | **Build and bake** | Live preview, [Bake](/baking/BakeStaticMesh.md), [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), [Triangulation](/baking/Triangulation.md) | -- |
 | **Import and export** | [MR Network (.mrn)](/io/MRN.md) import and export; [FBX](/baking/FbxExport.md) export; [Tile Map Window](/integrations/TileWindow.md) | [OpenStreetMap](/integrations/OpenStreetMap.md) import {{experimental}}; [OpenDRIVE](/integrations/OpenDrive.md) import and export |
-| **Integrations** | -- | [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md) and its sample gallery, [Zone Graph](/integrations/ZoneGraph.md); [AI agents over MCP](/integrations/AiAgents.md), [Eyes](/integrations/Eyes.md) |
+| **Integrations** | -- | [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md) and its sample gallery, [Zone Graph](/integrations/ZoneGraph.md); [AI agents over MCP](/integrations/AiAgents.md) {{experimental}}, [Eyes](/integrations/Eyes.md) |
 | **Runtime and API** | [Road Snapshot](/concepts/RoadSnapshot.md) and its Blueprint queries; the [Network Blueprint library](/runtime/NetworkBlueprint.md): roads and junctions in a running game; [building roads at runtime](/baking/RuntimeBuild.md); the [C++ API](/reference/CPP_API.md) | -- |
 | **Sample levels** | `Komenda` | `BigRoundabout` (uses marks, sidewalks and arrows) |
 

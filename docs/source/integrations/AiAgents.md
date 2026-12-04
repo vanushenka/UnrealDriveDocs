@@ -1,8 +1,9 @@
-# AI Agents over MCP {{pro}}
+# AI Agents over MCP {{pro}} {{experimental}}
 
 ```{note}
 A server inside the editor gives an AI agent (Claude Code, Cursor, VS Code or Codex) MetaRoad's tools over the
-[Model Context Protocol](https://modelcontextprotocol.io) (MCP). You start it from the console.
+[Model Context Protocol](https://modelcontextprotocol.io) (MCP). You start it from the console. Experimental: check what
+the agent changed in the level before you rely on it.
 ```
 
 The agent edits the open level through the same operations the editor's tools use. Each edit is one undo step.

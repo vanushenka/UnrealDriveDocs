@@ -60,7 +60,7 @@ markings, guardrails, bridges — together with a lane graph for traffic and AI.
 - OpenStreetMap import *(Experimental)*: a real area's roads and junctions, from an .osm / .osm.pbf file or an Overpass query. *(Pro)*
 - **MR Network (.mrn)**: the whole network — roads, lanes, junctions, attributes — as one open, readable JSON file, out of the level and back in, in Free too. The specification and schema ship with the plugin, so your own tools and pipelines can read and write it.
 - OpenDRIVE import and export: .xodr road networks (CARLA, esmini, SUMO and others) into the level and back. *(Pro)*
-- AI agents over MCP: Claude Code, Cursor, VS Code or Codex build and check the network in the open editor through MetaRoad's own operations, each edit one undo step, and read top-view pictures in which every pixel names its road and lane. The server runs inside the editor, on your machine only. *(Pro)*
+- AI agents over MCP *(Experimental)*: Claude Code, Cursor, VS Code or Codex build and check the network in the open editor through MetaRoad's own operations, each edit one undo step, and read top-view pictures in which every pixel names its road and lane. The server runs inside the editor, on your machine only. *(Pro)*
 - Real-world map tiles (OpenStreetMap, or a tile server of your own) for georeferenced building.
 - Compatible with the City Sample pack.
 
@@ -121,7 +121,7 @@ Features:
 - Roundabouts, crosswalks, Mark/Sidewalk splines, surface polygons, curb cuts, lofted bridges, landscape deformation (Pro)
 - Bake to StaticMesh/SplineMesh + decals, multi-channel UVs, vertex colors; FBX export
 - PCG: scatter along lanes or the baked surface, mask off the asphalt, road data per point (Pro)
-- MR Network (.mrn) JSON import/export; OpenStreetMap import (Experimental), OpenDRIVE, ZoneGraph, MCP server for AI agents (Pro)
+- MR Network (.mrn) JSON import/export; OpenStreetMap import (Experimental), OpenDRIVE, ZoneGraph, MCP server for AI agents (Experimental) (Pro)
 - C++/Blueprint API to build roads and junctions in-game
 
 Code Modules:

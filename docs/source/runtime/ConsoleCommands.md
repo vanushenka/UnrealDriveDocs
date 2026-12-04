@@ -63,14 +63,14 @@ Counts that are not damage:
 | `meta.road.mr.Derived` | Lists the extra data blocks `Derived=` takes | Editor, game |
 | `meta.road.osm.Import [File=<file>] [Bbox=<south/west/north/east>] [Save]` {{pro}} {{experimental}} | Imports [OpenStreetMap](/integrations/OpenStreetMap.md) roads without the window. `Bbox` is in degrees. A file with a box is cut to it; a box alone is fetched from a server. `Save` saves what the import made | Editor |
 | `meta.road.odr install \| import \| export` {{pro}} | [OpenDRIVE](/integrations/OpenDrive.md): install the converter, import or export a file | Editor |
-| `meta.road.mcp.Start [Port=<n>]`, `.Stop`, `.Status`, `.Config <client>` {{pro}} | Runs the MCP server, the door for [AI agents](/integrations/AiAgents.md), and prints a client's settings | Editor |
+| `meta.road.mcp.Start [Port=<n>]`, `.Stop`, `.Status`, `.Config <client>` {{pro}} {{experimental}} | Runs the MCP server, the door for [AI agents](/integrations/AiAgents.md), and prints a client's settings | Editor |
 | `meta.road.Eyes.py install \| <view> ...` {{pro}} | Installs the [Eyes](/integrations/Eyes.md) once, then draws top-view pictures of the level | Editor |
 
 ## Variables
 
 | Name | What it does | Where it works |
 |---|---|---|
-| `meta.road.mcp.CaptureDir` {{pro}} | The folder the MCP server writes its pictures and long answers into. Default: `Saved/MetaRoad/MCP` | Editor |
+| `meta.road.mcp.CaptureDir` {{pro}} {{experimental}} | The folder the MCP server writes its pictures and long answers into. Default: `Saved/MetaRoad/MCP` | Editor |
 
 ## See also
 
