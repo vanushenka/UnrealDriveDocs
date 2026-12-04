@@ -113,7 +113,7 @@ GLIDE_FRAMES = 8
 CLICK_SETTLE_FRAMES = 4
 MENU_FRAMES = 12
 DRAG_FRAMES = 32
-END_FRAMES = 18
+END_FRAMES = 12
 PLACE = {"scene": None}
 signal_drag = attribute_scenes.key_drag(PLACE, SELECTED, 0.0, SIGNAL_AT_CM, LANE_RIGHT_CM)
 
@@ -163,7 +163,7 @@ place = [
     r.wait(4),
     r.click(west_lane(CLICK_LANE_AT_CM), frames=GLIDE_FRAMES),
     r.wait(CLICK_SETTLE_FRAMES),
-    r.check(attribute_scenes.lane_selected("R1"), "the click did not select the west approach's right lane"),
+    r.check(attribute_scenes.lanes_selected(PLACE, SELECTED, "R1"), "the click did not select the west approach's right lane"),
     r.click(attribute_scenes.pin(SIGNAL), frames=GLIDE_FRAMES + 4),
     r.wait(CLICK_SETTLE_FRAMES + 2),
     r.click(west_lane(0.0), frames=GLIDE_FRAMES + 4),

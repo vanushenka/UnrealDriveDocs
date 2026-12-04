@@ -58,7 +58,11 @@ class AssetEditor:
         """The editor opened as a double-click opens it; its window found as the one window that was not there."""
         def step(rn):
             before = set(window_titles(rn))
-            if not _subsystem().open_editor_for_assets([self.asset()]):
+            asset = self.asset()
+            # Closed again however the board ends: an editor left open holds a Details tab the next board's mode
+            # entry cannot close.
+            rn.restore_at_end(f"close {self.path}", lambda: _subsystem().close_all_editors_for_asset(asset))
+            if not _subsystem().open_editor_for_assets([asset]):
                 raise CaptureError(f"no editor opened for {self.path}")
             for _ in range(OPEN_FRAMES):
                 yield

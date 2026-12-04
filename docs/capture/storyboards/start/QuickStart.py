@@ -37,9 +37,9 @@ NAME = "QuickStart"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 ROAD = "road 1"
 P = mr.PANEL_TAB
-# The three-quarter camera's margin round the one road in the Preview: the road across about 60 % of the viewport, the
-# size it has in the drawing's top view, its near end still in.
-ROAD_MARGIN = 0.9
+# The three-quarter camera's margin round the one road in the Preview: as close as keeps its near end in, near the
+# size it has in the drawing's top view.
+ROAD_MARGIN = 1.0
 # The result with the mode off: the viewport is wider and lower, the road's near end needs more room.
 RESULT_MARGIN = 1.3
 # The Bake panel's Generation Mode that saves nothing: the baked meshes stay unsaved assets.
@@ -50,8 +50,10 @@ MODE_LIST = "Meta Road Mode"
 MODE_ITEM = "Meta Road"
 MODE_ITEM_HINT = "Landscape"
 MENU_FRAMES = 8
-# Document tabs the host may keep open beside the level's from another board: the window picture shows that row.
-OTHER_DOCUMENT_TABS = ("Project Settings",)
+# A document tab the host may keep open behind the level's from another board (the window picture shows that row): a
+# tab behind another is not visible, so it is brought to the front by its id, then closed by its label.
+PROJECT_SETTINGS_ID = "ProjectSettings"
+PROJECT_SETTINGS = "Project Settings"
 # A point on the driving lane right of the road's line (the road runs along x; its first driving lane is 3.75 m wide).
 LANE_AT = r.World(unreal.Vector(0.0, 187.5, 0.0))
 ADD_LANE_TO_RIGHT = "Add Lane to Right"
@@ -73,7 +75,9 @@ r.run([
     r.click(r.Text(qs.CREATE_PALETTE, tab=P)),
     r.wait(mr.SELECT_FRAMES),
     # Step 1: the level editor's mode list open over the mode's panel, the pointer on Meta Road.
-    r.close_tabs(*OTHER_DOCUMENT_TABS),
+    r.open_tab(PROJECT_SETTINGS_ID),
+    r.close_tabs(PROJECT_SETTINGS),
+    r.wait(MENU_FRAMES),
     r.click(r.Text(MODE_LIST)),
     r.wait(MENU_FRAMES),
     r.check(r.text_visible(MODE_ITEM_HINT), "the mode list did not open"),
@@ -91,14 +95,17 @@ r.run([
     r.wait(MENU_FRAMES),
     r.check(lambda: not r.text_visible(MODE_ITEM_HINT)(), "the mode list stayed open"),
     qs.park(),
-    # Steps 2-3: Create > Spline and four clicks; nothing selected as the recording starts, so no gizmo shows.
+    # Steps 2-3: Create > Spline and four clicks; nothing selected as the recording starts. The Draw Spline tool shows a
+    # move gizmo for a moment as it opens, over the empty viewport: hidden for the recording.
     *B.deselect(),
+    r.gizmo(False),
     r.record("draw", "window"),
     r.wait(10),
     *B.begin_road(),
     *B.points(qs.ROAD_1),
     r.wait(20),
     r.stop(),
+    r.gizmo(True),
     # Step 4: the road drawn, the bar with Create New Actor at the bottom of the viewport.
     r.still("accept"),
     co.mark("accept", co.Callout(r.Text(qs.CREATE_NEW_ACTOR), side="above", box=True)),

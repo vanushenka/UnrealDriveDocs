@@ -18,7 +18,8 @@ from docs_capture.ue import CaptureError, Editor
 # The pictures of integrations/AiAgents: the right-click menu of a selected road with Copy Address (Utils), and Editor
 # Preferences > Plugins > MetaRoad MCP. The menu is caught open in a window still (a menu is pasted in at its place)
 # and closed with Escape; the preferences open as a window of their own, its section list is scrolled with the wheel
-# until MetaRoad MCP shows, the window is taken alone and its tab closed.
+# until MetaRoad MCP shows, the window is taken alone and its tab closed. The picture is cut to the Server group's three
+# rows: the section's description above them is a sentence the window's width cuts with an ellipsis.
 
 NAME = "AiAgents"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
@@ -38,6 +39,13 @@ SECTION_LIST_X = 100
 SCROLL_NOTCHES = 3
 MAX_SCROLLS = 40
 SCROLL_FRAMES = 3
+# The cut: the Server group from its header to its last row, right to the end of the Port box (this many window pixels
+# right of the start of the rows' names; the value column starts about 390 px right of them in the window's own size).
+SERVER_GROUP = "Server"
+AUTO_START = "Auto Start"
+LAST_ROW = "Register Tools in Epic's Toolset Registry"
+PORT_BOX_END_RIGHT_OF_NAMES = 510
+SETTINGS_FRAME_PAD = 16
 
 
 def build():
@@ -81,6 +89,14 @@ def scroll_list_to(text, tab):
     return step
 
 
+def port_box_end(rn):
+    """The right end of the Port box, at the height of the first row."""
+    rect = rn.ed.find_text(AUTO_START, PREFERENCES_TITLE, 0)
+    if rect is None:
+        raise CaptureError(f"no row {AUTO_START!r} in {PREFERENCES_TITLE}")
+    return (rect[0] + PORT_BOX_END_RIGHT_OF_NAMES, rect[1] + rect[3] / 2.0)
+
+
 def close_preferences():
     """The preferences' tab, closed when the board ends however it ends: a window left open fails the next board."""
     editor = Editor()
@@ -112,10 +128,12 @@ r.run([
     r.jump((0, 0)),
     r.wait(5),
     r.still("settings", r.Window(PREFERENCES_TITLE)),
+    co.frame("settings", co.Around(r.Text(SERVER_GROUP, tab=PREFERENCES_TITLE), r.Text(LAST_ROW, tab=PREFERENCES_TITLE),
+                                   port_box_end), pad=SETTINGS_FRAME_PAD),
     r.close_tabs(PREFERENCES_TITLE),
     r.wait(10),
     expect_window(PREFERENCES_TITLE, False),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[close_preferences], deliver=[
     r.picture("copy_address", "img/integrations/ai-agents-copy-address.png", crop="viewport"),
-    r.picture("settings", "img/integrations/ai-agents-settings.png", crop="dialog"),
+    r.picture("settings", "img/integrations/ai-agents-settings.png", crop="frame"),
 ])

@@ -17,16 +17,20 @@ from docs_capture.ue import CaptureError
 #
 # The sample level is opened as it is shipped and only looked at: nothing is saved. Its PCG components make their
 # results when the level loads; the board waits for them.
+#
+# The sample is a gallery: each PCG use case on a road of its own, its name written on the ground beside it. The picture
+# frames four neighbouring exhibits, found by those labels, so their roads and what the graphs scatter fill the frame.
+# It is a result: every road actor selected (the Preview builds the meshes of the selected actors) and Game View, so no
+# selection drawing covers them.
 
 NAME = "PCG"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
+S = {"centre": None, "width": None}
 SAMPLE_LEVEL = "/MetaRoad/MetaRoad/Samples/PCG"
 GENERATE_FRAMES = 240         # The level's PCG components generate after the load.
-# The sample is a gallery: each PCG use case on a road of its own, labelled on the ground. The frame takes its "Demo"
-# rows: street lights, roadside trees, kerb litter, roadworks, manholes, puddles. Centre (x, y) and width, cm. The
-# sample's floor is a speckled texture: as a lossless PNG this frame is about 1.5 MB, over a viewport picture's limit.
-DEMO_CENTRE_CM = (15000.0, 1500.0)
-DEMO_WIDTH_CM = 12500.0
+EXHIBITS = ("Street lights", "Roadside trees", "Kerb litter", "Zone furniture")
+FRAME_MARGIN = 1.1            # The frame's width over the exhibits' extent.
+PREVIEW_FRAMES = 90           # The Preview's meshes of every road of the sample, and the graphs' answer to them.
 # The sample's PCG volumes draw as boxes in the editor; they are hidden for the picture by the show flag's console
 # variable, its override taken back at the end.
 SHOW_VOLUMES = "ShowFlag.Volumes"
@@ -72,8 +76,44 @@ def show_volumes(on):
     unreal.SystemLibrary.execute_console_command(world, f"{SHOW_VOLUMES} {2 if on else 0}")
 
 
-def demo():
-    return cameras.three_quarter(unreal.Vector(DEMO_CENTRE_CM[0], DEMO_CENTRE_CM[1], 0.0), DEMO_WIDTH_CM)
+def _roads():
+    return [a for a in _actors().get_all_level_actors() if isinstance(a, unreal.MetaRoad)]
+
+
+def find_exhibits():
+    """The frame of the exhibits named EXHIBITS: each one's label (a text written on the ground) and the road nearest
+    to it. Fails naming the labels the level holds when one is missing."""
+    labels = {}
+    for actor in _actors().get_all_level_actors():
+        for component in actor.get_components_by_class(unreal.TextRenderComponent):
+            labels[str(component.get_editor_property("text")).strip().lower()] = component
+    missing = [name for name in EXHIBITS if name.lower() not in labels]
+    if missing:
+        raise CaptureError(f"no label {missing} in the sample level; its labels: {sorted(labels)}")
+    roads = _roads()
+    xs, ys = [], []
+    for name in EXHIBITS:
+        label = labels[name.lower()]
+        unreal.log(f"[docs_capture] label {name!r}: hidden in game {label.get_editor_property('hidden_in_game')}, "
+                   f"editor only {label.get_editor_property('is_editor_only')}")
+        if label.get_editor_property("hidden_in_game"):
+            label.set_editor_property("hidden_in_game", False)   # Game View shows only what a game draws.
+        at = label.get_world_location()
+        road = min(roads, key=lambda a: (a.get_actor_location() - at).length())
+        origin, extent = road.get_actor_bounds(False)
+        xs += [at.x, origin.x - extent.x, origin.x + extent.x]
+        ys += [at.y, origin.y - extent.y, origin.y + extent.y]
+        unreal.log(f"[docs_capture] exhibit {name!r}: label at ({at.x:.0f}, {at.y:.0f}), road {road.get_actor_label()}")
+    S["centre"] = unreal.Vector((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0, 0.0)
+    S["width"] = max(max(xs) - min(xs), max(ys) - min(ys)) * FRAME_MARGIN
+
+
+def select_roads():
+    _actors().set_selected_level_actors(_roads())
+
+
+def exhibits():
+    return cameras.three_quarter(S["centre"], S["width"])
 
 
 r.run([
@@ -81,11 +121,15 @@ r.run([
     unstepped(open_sample),
     r.wait(GENERATE_FRAMES),
     *mr.enter(),
-    *mr.view(mr.VIEW_PREVIEW),
     r.call(show_volumes, False),
-    r.camera(demo, settle=10),
-    r.wait(30),
+    r.call(find_exhibits),
+    r.camera(exhibits, settle=10),
+    r.call(select_roads),
+    *mr.view(mr.VIEW_PREVIEW),
+    r.selection_outline(False),
+    r.wait(PREVIEW_FRAMES),
     r.still("sample_level"),
+    r.selection_outline(True),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[lambda: show_volumes(True)], deliver=[
     r.picture("sample_level", "img/integrations/pcg-sample-level.png", crop="viewport"),
 ])

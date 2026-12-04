@@ -22,6 +22,7 @@ import docs_capture.callouts
 import profile_windows
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.metaroad, docs_capture.callouts, profile_windows):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+import unreal
 from docs_capture import callouts as co
 from docs_capture import runner as r
 import profile_windows as pw
@@ -33,16 +34,50 @@ ASSET = pw.PROFILES + "/BuildPresets/Default"
 SECTIONS = ("Triangulation", "Drive Surface", "Overlays", "Decals", "Sidewalks", "Curbs", "Marks", "Lofting",
             "Spline Meshes", "Road Snapshot")
 CLICK_FRAMES = 6
+# The header below the last section (the asset's own category). The Details pane keeps each section's expansion from one
+# opening to the next, so a section is clicked only while it is open: its next header stands more than a row below it.
+BELOW_SECTIONS = "Road Build Preset"
+ROW_PX = 27.0
+OPEN_GAP_ROWS = 1.5
 # The picture is the sections' rows, from the first header to Description, wide enough for the Description field.
 LAST_ROW = "Description"
 FRAME_SIZE = (960, 0)
+TEXT_MATCHES = 8
+
+
+def header_below(rn, label, y):
+    """The first text `label` on screen below window row y (the window's own title bar may hold the same words)."""
+    for index in range(TEXT_MATCHES):
+        rect = rn.ed.find_text(label, "", index)
+        if rect is None:
+            return None
+        if rect[1] > y:
+            return rect
+    return None
+
+
+def collapse(index):
+    def step(rn):
+        this = rn.ed.find_text(SECTIONS[index], "")
+        if this is None:
+            return   # Lofting: listed only in Pro
+        following = None
+        for label in SECTIONS[index + 1:] + (BELOW_SECTIONS,):
+            following = header_below(rn, label, this[1])
+            if following is not None:
+                break
+        is_open = following is None or following[1] - this[1] > OPEN_GAP_ROWS * ROW_PX * rn.ed.dpi_scale()
+        unreal.log(f"[docs_capture] section {SECTIONS[index]} at {this}, the next header at {following}: "
+                   f"{'open, clicked' if is_open else 'closed'}")
+        if is_open:
+            yield from r.click(r.Text(SECTIONS[index]))(rn)
+            for _ in range(CLICK_FRAMES):
+                yield
+    return step
 
 
 def collapse_sections(editor):
-    steps = []
-    for section in SECTIONS:
-        steps += [r.when(r.text_visible(section), r.click(r.Text(section))), r.wait(CLICK_FRAMES)]
-    return steps
+    return [collapse(index) for index in range(len(SECTIONS))]
 
 
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/build-preset-details.png", in_editor=collapse_sections,

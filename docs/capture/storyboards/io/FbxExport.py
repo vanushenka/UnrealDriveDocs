@@ -6,7 +6,9 @@ sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
 import docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+import ctypes
 import json
+from ctypes import wintypes
 import unreal
 from docs_capture import scenes
 from docs_capture import metaroad as mr
@@ -16,6 +18,10 @@ from docs_capture.ue import CaptureError
 # The Export FBX window (baking/FbxExport): one actor of the T-junction selected, so Export Selected is enabled; I/O >
 # Export > FBX; every option at its default. The window is one of its own (not modal): it is taken alone and closed by
 # its title bar's close button.
+#
+# The window opens at a fixed size that hides its last group (After Export) under the buttons. It is made taller as a
+# person makes it taller, by the system: its native window is resized, and the editor lays the window out again at the
+# new size.
 
 NAME = "FbxExport"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
@@ -36,6 +42,10 @@ MAX_TILES_OF_A_LABEL = 4
 SETTINGS_CLASS = "/Script/MetaRoadEditor.MetaRoadFbxExportSettings"
 OUTPUT_DIRECTORY = "OutputDirectory"   # By its native name: the class is not exposed to Python by type.
 SHOWN_OUTPUT_DIRECTORY = "C:/Unreal Projects/MyProject/Saved/Export/FBX"      # A label shows at most once in each of the I/O groups.
+# How much taller the window is made (window pixels): its last row, Open Folder After Export, and the margin under it.
+EXTRA_HEIGHT = 80
+RESIZE_FRAMES = 20
+SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x0002, 0x0004, 0x0010
 
 
 def build():
@@ -98,6 +108,49 @@ def expect_window(title, present):
     return step
 
 
+def _native_window(title):
+    """The native handle of this editor's visible window titled exactly `title`."""
+    user32 = ctypes.WinDLL("user32")   # Its own instance: the argument types set here touch no other caller.
+    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    found = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(hwnd, _):
+        process = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(process))
+        if process.value == os.getpid() and user32.IsWindowVisible(hwnd):
+            length = user32.GetWindowTextLengthW(hwnd)
+            text = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, text, length + 1)
+            if text.value == title:
+                found.append(hwnd)
+        return True
+
+    user32.EnumWindows(visit, 0)
+    if len(found) != 1:
+        raise CaptureError(f"{len(found)} native windows titled {title!r} in this editor, not one")
+    return found[0]
+
+
+def make_taller(title, extra):
+    """Resizes the window titled `title` by the system, `extra` pixels taller, its top-left corner kept."""
+    user32 = ctypes.WinDLL("user32")   # Its own instance: the argument types set here touch no other caller.
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                    ctypes.c_int, ctypes.c_uint]
+    hwnd = _native_window(title)
+    rect = wintypes.RECT()
+    if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        raise CaptureError(f"GetWindowRect of {title!r} failed")
+    width, height = rect.right - rect.left, rect.bottom - rect.top
+    if not user32.SetWindowPos(hwnd, None, 0, 0, width, height + extra, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE):
+        raise CaptureError(f"SetWindowPos of {title!r} failed")
+    unreal.log(f"[docs_capture] {title!r} resized from {width} x {height} to {width} x {height + extra}")
+
+
 def close_button(still, title):
     """The close button of the window a still took by its title, from the still's record of the window's rectangle."""
     def at(rn):
@@ -118,6 +171,8 @@ r.run([
     r.click(export_tile(TILE)),
     r.wait(OPEN_FRAMES),
     expect_window(WINDOW_TITLE, True),
+    r.call(make_taller, WINDOW_TITLE, EXTRA_HEIGHT),
+    r.wait(RESIZE_FRAMES),
     r.jump((0, 0)),
     r.wait(5),
     r.still("export_window", r.Window(WINDOW_TITLE)),

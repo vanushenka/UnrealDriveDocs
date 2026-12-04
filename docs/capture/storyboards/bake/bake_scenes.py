@@ -179,10 +179,23 @@ def set_build(copy, section, **fields):
     copy.build.setdefault(section, {}).update(fields)
 
 
+# Lane attribute types a document must describe in its `types` before a lane may carry one: the document's name ->
+# (value struct, descriptor class, interpolation), as the plugin's writer describes them.
+ATTRIBUTE_TYPES = {
+    "CrossSection": ("RoadLaneAttributeCrossSectionValue", "/Script/MetaRoad.RoadLaneAttributeCrossSectionDescriptor",
+                     "interpolated"),
+}
+
+
 def road_attribute(document, road_ids, name, attribute):
     """The lane attribute `name` (as the document holds it: {"keys": [...]}) on the centre line of every section of the
-    roads whose ids are given, as the Attribute sub-mode adds it there. Returns the words a refused field would be
-    named by in the import's warnings."""
+    roads whose ids are given, as the Attribute sub-mode adds it there; its type described in the document. Returns the
+    words a refused field would be named by in the import's warnings."""
+    if name not in ATTRIBUTE_TYPES:
+        raise CaptureError(f"no attribute type {name!r} known here: {sorted(ATTRIBUTE_TYPES)}")
+    struct, descriptor, interpolation = ATTRIBUTE_TYPES[name]
+    document.setdefault("types", {})[name] = {"struct": struct, "interpolation": interpolation, "fields": {},
+                                              "extensions": {"METAROAD": {"class": descriptor}}}
     wanted = set(road_ids)
     found = 0
     for road in document.get("roads", []):

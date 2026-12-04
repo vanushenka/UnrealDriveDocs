@@ -45,11 +45,12 @@ NOTCHES_MAX = 80                         # wheel notches a search may take befor
 SCROLL_FRAMES = 3                        # frames after each notch
 SETTINGS_PANE = (0.6, 0.6)               # a point of the settings pane, as fractions of the tab
 TITLE_BAR = (800.0, 10.0)                # the pointer parked on the main window's title bar for the still
-CATEGORY = "Performance"                 # the category's header
 LAST_ROW = "Visualization Simplify World Per Pixel"
-# The frame reaches from the category's header to the value boxes' right end: window pixels right of the last row's
-# label centre (the 1600 x 900 window's layout: labels in the left column, values in the right).
-VALUE_COLUMN_END_PX = 530.0
+# The frame reaches from the category's header, a row above its first setting, to the value boxes' right end: window
+# pixels from the labels' left edge (the 1600 x 900 window's layout: labels in the left column, values in the right).
+# The header's own text block spans the whole row, so it cannot bound the frame.
+HEADER_ROW_PX = 27.0
+VALUE_COLUMN_END_PX = 615.0
 FRAME_PAD_PX = 16
 
 # -- the levels: a grid of streets crossing, seen from straight above -------------------------------------------------
@@ -119,9 +120,23 @@ def at_defaults():
     return all(abs(found[name] - value) < 0.5 for name, value in DEFAULTS.items())
 
 
+def _label_rect(rn, label):
+    rect = rn.ed.find_text(label, SETTINGS)
+    if rect is None:
+        raise CaptureError(f"no text {label!r} in {SETTINGS}")
+    return rect
+
+
+def category_header(rn):
+    """The category header's left end: a row above the first setting's label."""
+    x, y, _, _ = _label_rect(rn, CATEGORY_ROW)
+    return (x, y - HEADER_ROW_PX)
+
+
 def value_column_end(rn):
-    x, y = r.Text(LAST_ROW, tab=SETTINGS).resolve(rn)
-    return (x + VALUE_COLUMN_END_PX, y)
+    """The last setting's value box, its right end."""
+    x, y, _, h = _label_rect(rn, LAST_ROW)
+    return (x + VALUE_COLUMN_END_PX, y + h)
 
 
 def scroll_until(text, at):
@@ -173,7 +188,7 @@ r.run([
     r.jump(TITLE_BAR),
     r.wait(10),
     r.still("settings"),
-    co.frame("settings", co.Around(r.Text(CATEGORY, tab=SETTINGS), r.Text(LAST_ROW, tab=SETTINGS), value_column_end),
+    co.frame("settings", co.Around(category_header, value_column_end),
              pad=FRAME_PAD_PX),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[close_settings, bs.restore_settings], deliver=[
     r.side_by_side(["lod_off", "lod_on"], "img/bake/performance-levels.png", crop="viewport"),

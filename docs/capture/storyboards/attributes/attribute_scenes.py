@@ -456,11 +456,34 @@ def _selection_logged():
     return addresses
 
 
-def lane_selected(lane):
-    """A predicate for runner.check(): one lane selected, `lane` (R1, R2, L1 ...)."""
+def _hex(guid):
+    """An id as the addresses print it: 32 lower-case hex digits."""
+    import unreal
+    return "".join(c for c in unreal.GuidLibrary.conv_guid_to_string(guid) if c.isalnum()).lower()
+
+
+def _names_lane(address, road_hex, lane_hex):
+    """True when a selection address (printed by ids: r:<road>/#<sub-section>/#<lane>, each id cut to the digits that
+    tell it apart) names this road's lane."""
+    parts = address.split("/")
+    return (len(parts) == 3 and parts[0].startswith("r:") and road_hex.startswith(parts[0][2:])
+            and parts[2].startswith("#") and lane_hex.startswith(parts[2][1:]))
+
+
+def lanes_selected(scene_ref, road, *lanes):
+    """A predicate for runner.check(): the selection is exactly these lanes of the road's first section (R1, R2, L1 ...),
+    told by their ids."""
     def predicate():
+        spline = scene_ref["scene"].road(road)
+        sides = spline.get_lane_sections()[0]
+        wanted = []
+        for lane in lanes:
+            side = sides.get_editor_property("right_side" if lane[0] == "R" else "left_side")
+            stored = side.get_editor_property("sub_sections")[0].get_editor_property("lanes")[int(lane[1:]) - 1]
+            wanted.append(_hex(stored.get_editor_property("lane_id")))
+        road_hex = _hex(spline.get_editor_property("road_id"))
         addresses = _selection_logged()
-        return len(addresses) == 1 and addresses[0].rsplit("/", 1)[-1] == lane
+        return len(addresses) == len(wanted) and all(any(_names_lane(a, road_hex, w) for a in addresses) for w in wanted)
     return predicate
 
 
@@ -506,6 +529,15 @@ def show_in_content_browser(path):
         r.call(lambda: unreal.EditorAssetLibrary.sync_browser_to_objects([path])),
         r.wait(BROWSER_SYNC_FRAMES),
     ]
+
+
+def close_content_browser():
+    """The Content Browser closed when a board ends, so the next board's layout is the one it expects."""
+    from docs_capture.ue import Editor
+    editor = Editor()
+    for label in editor.visible_tabs():
+        if label.startswith(CONTENT_BROWSER_LABEL):
+            editor.close_tab(label)
 
 
 def asset_tile(name):

@@ -3,7 +3,9 @@
 A straight road of one lane each side with its lane lines (solid lines on the centre line and the outer edges); the
 right lane carries a Polygon attribute with two keys: a turn arrow and, further along, a give-way line (GiveWay_Slow:
 the plugin ships no stop-line profile). Preview, top camera on the road's centre line between the stamps.
-The video (a profile dragged from the Content Browser) waits for drag and drop of assets.
+The video: the same road with its lane lines and no stamp; Edit > Attribute, the right lane clicked, then the Road
+Polygon Profile TurnRight_Slow dragged from the Content Browser (docked again below the viewport) onto the lane and
+released: a stamp lands where it is released. The window crop.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -28,6 +30,7 @@ import attribute_scenes
 importlib.reload(attribute_scenes)
 from attribute_scenes import attribute, driving, key, section, sidewalk
 from docs_capture import cameras, scenes
+from docs_capture import metaroad as mr
 from docs_capture import runner as r
 
 NAME = "PolygonAttribute"
@@ -52,10 +55,54 @@ def build():
         section([driving(Mark=line())], [driving(Polygon=polygon, Mark=line())], centre={"Mark": line()})])
 
 
+# -- the video: a Road Polygon Profile dropped on a selected lane --------------------------------------------------------
+
+DROPPED = "TurnRight_Slow"
+LANE_RIGHT_CM = attribute_scenes.LANE_WIDTH_M / 2.0 * CM
+CLICK_AT_CM = 1000.0
+DROP_AT_CM = 2500.0
+TOP_MARGIN = 0.7
+GLIDE_FRAMES = 10
+DRAG_FRAMES = 40
+END_FRAMES = 30
+PLAIN = {"scene": None}
+
+
+def lined_road():
+    scenes.new_stage()
+    line = attribute_scenes.lane_line
+    PLAIN["scene"] = attribute_scenes.straight_road(OUT_DIR, "lined-road.mrn", [
+        section([driving(Mark=line())], [driving(Mark=line())], centre={"Mark": line()})])
+
+
+drag_drop = [
+    r.call(lined_road),
+    *mr.enter(),
+    *mr.select_road(PLAIN, "road"),
+    *mr.open_tile(mr.EDIT_PALETTE, attribute_scenes.ATTRIBUTE_TILE),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    *attribute_scenes.show_in_content_browser(ARROWS + DROPPED),
+    r.camera(cameras.top_of(PLAIN, margin=TOP_MARGIN), settle=10),
+    r.gizmo(False),
+    r.move(r.ViewportFrac(*attribute_scenes.POINTER_REST), frames=6),
+    r.wait(10),
+    r.record("drag-drop", "window"),
+    r.wait(4),
+    r.click(attribute_scenes.on_lane(PLAIN, "road", CLICK_AT_CM, LANE_RIGHT_CM), frames=GLIDE_FRAMES),
+    r.wait(mr.SELECT_FRAMES),
+    r.check(attribute_scenes.lanes_selected(PLAIN, "road", "R1"), "the click did not select the right lane"),
+    *attribute_scenes.drag_asset(DROPPED, attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, LANE_RIGHT_CM), DRAG_FRAMES),
+    r.wait(END_FRAMES),
+    r.stop(),
+]
+
+
 r.run([
     r.window(),
     r.call(build),
     *attribute_scenes.preview_still(S, "stamps", lambda: cameras.top(FOCUS_CM, SUBJECT_WIDTH_CM)),
-], out_dir=OUT_DIR, name=NAME, deliver=[
+    *drag_drop,
+], out_dir=OUT_DIR, name=NAME, on_finish=[attribute_scenes.close_content_browser], deliver=[
     r.picture("stamps", "img/attributes/polygon-stamps.png", crop="viewport"),
+    r.video("drag-drop", "img/attributes/polygon-drag-drop.mp4", crop="window"),
 ])

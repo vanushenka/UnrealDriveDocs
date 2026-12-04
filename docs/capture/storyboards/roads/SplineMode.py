@@ -2,6 +2,9 @@
 
 A T-junction with sidewalks, its side road of three points; Edit > Spline, the side road selected and its middle point
 clicked, as a person does it. Top camera, schematic view, the mode panel and the viewport.
+
+spline-mode-follow: the same T-junction, its main road with a point 15 m west of the T; the main road clicked, that
+point clicked and dragged 5 m north by the move gizmo's arrow: the main road bends and the side road follows.
 """
 
 import importlib
@@ -84,6 +87,76 @@ def point_selected():
     return len(addresses) == 1 and "/P#" in addresses[0]
 
 
+# -- spline-mode-follow: the main road's point nearest the T dragged sideways -------------------------------------------
+
+# The main road with a point of its own beside the T-junction (scene metres); the side road as in the overview.
+FOLLOW_MAIN_POINTS_M = [(-30.0, 0.0), (-15.0, 0.0), (30.0, 0.0)]
+DRAGGED_POINT_M = FOLLOW_MAIN_POINTS_M[1]
+# Where the main road is clicked to select it (scene metres): on its line, away from the junction.
+MAIN_CLICK_M = (-23.0, 0.0)
+# The point dragged this far north (cm; the level's +y runs south).
+DRAG_NORTH_CM = 500.0
+FOLLOW_CENTRE = (-600.0, 0.0, 0.0)
+FOLLOW_FRAME_CM = 4000.0
+GLIDE_FRAMES = 12
+DRAG_FRAMES = 36
+HOLD_FRAMES = 10
+END_FRAMES = 30
+F = {"scene": None}
+
+
+def build_follow():
+    docs_capture.scenes.new_stage()
+    F["scene"] = roads_scenes.t_junction(SIDE_POINTS_M, FOLLOW_MAIN_POINTS_M)
+
+
+def scene_point(point_m):
+    def at(rn):
+        return r.World(roads_scenes.ed.world_point(point_m))
+    return at
+
+
+def main_point_selected():
+    addresses = mr.selection()
+    unreal.log(f"[docs_capture] selection {addresses}")
+    return len(addresses) == 1 and "/P#" in addresses[0]
+
+
+def dragged_target(scene):
+    return roads_scenes.ed.world_point(DRAGGED_POINT_M) + unreal.Vector(0.0, -DRAG_NORTH_CM, 0.0)
+
+
+follow_drag = mr.GizmoDrag({"scene": roads_scenes.PointHandle(F, roads_scenes.ed.world_point(DRAGGED_POINT_M))},
+                           "main", True, "y", dragged_target)
+
+
+follow = [
+    r.call(build_follow),
+    r.camera(*cameras.top(FOLLOW_CENTRE, FOLLOW_FRAME_CM), settle=10),
+    r.click(scene_point(MAIN_CLICK_M)),
+    r.wait(8),
+    *mr.open_spline_mode(),
+    r.click(scene_point(DRAGGED_POINT_M)),
+    r.wait(8),
+    r.check(main_point_selected, "the click did not select the main road's point beside the T"),
+    r.gizmo(True),
+    r.jump(REST),
+    r.wait(6),
+    r.record("follow", "window"),
+    r.wait(6),
+    r.move(follow_drag.grab, frames=GLIDE_FRAMES),
+    r.press(),
+    r.wait(3),
+    r.move(follow_drag.at(1.0), frames=DRAG_FRAMES),
+    r.wait(HOLD_FRAMES),
+    r.release(),
+    r.gizmo(False),
+    r.jump(REST),
+    r.wait(END_FRAMES),
+    r.stop(),
+]
+
+
 r.run([
     r.window(),
     r.call(build),
@@ -104,6 +177,8 @@ r.run([
             co.Callout(tangent_handle, side="right"),
             co.Callout(joined_end, side="right"),
             co.Callout(r.Text("Spline", tab=mr.PANEL_TAB, index=SELECTION_HEADER), side="right")),
+    *follow,
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/spline-mode-overview.png", crop="panel+viewport"),
+    r.video("follow", "img/roads/spline-mode-follow.mp4", crop="panel+viewport"),
 ])

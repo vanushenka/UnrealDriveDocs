@@ -17,19 +17,22 @@ from docs_capture.ue import CaptureError, Editor
 
 # The pictures of integrations/ZoneGraph: the ZoneGraph lanes of a built crossing, and Project Settings > Plugins >
 # MetaRoad Editor, whose first group is Zone Graph, Lane to Zone Graph and its entry expanded by their arrows. Project Settings opens as a
-# tab of the main window, not a window of its own: the picture is the main window with that tab in front. Its section
-# list is scrolled with the wheel until MetaRoad Editor shows; the tab is closed when the board ends.
+# tab of the main window, not a window of its own: the picture is cut from the main window to the section's title and its
+# Zone Graph group. Its section list is scrolled with the wheel until MetaRoad Editor shows; the tab is closed when the
+# board ends.
 #
 # Build > Build ZoneGraph is a menu item, and menus are not driven yet. The board asks the engine for the same build:
 # with ZoneGraph's "Build ZoneGraph While Editing" on, the engine's ZoneGraph builds on its next tick once a ZoneShape
 # is registered, and MetaRoad adds the roads' lanes to that build as it does to the menu's. The ZoneShape stands far off
-# the scene; the setting is put back when the board ends (it is never saved). Show > Navigation is the viewport's show
-# flag, turned on as a person turns it on from the keyboard (P in the level viewport: the graph makes its drawing only
-# when a viewport's own flag is on) and off again at the end, its console variable holding it on meanwhile.
+# the scene; the setting is put back as soon as the graph is built, so nothing builds it again while the picture is
+# taken (it is never saved). Show > Navigation is the viewport's show flag, turned on as a person turns it on from the
+# keyboard (P in the level viewport: the graph makes its drawing only when a viewport's own flag is on) and off again at
+# the end, its console variable holding it on meanwhile.
 #
-# The graph draws its lanes as thin translucent lines at the road's surface, in a blue close to the Preview's driving
-# lanes: over the built roads they barely show. The picture is taken with the crossing's actors hidden in the editor for
-# that one frame: the graph's zone outlines keep the crossing's shape, its lanes and turns read clearly.
+# The lanes lie over the built roads: the result view comes first (the crossing's actors selected so the Preview builds
+# their meshes, Game View so no orange selection drawing covers them), and P is pressed in that view, whose show flags
+# are the ones the graph then reads. In the Schematic the graph's light lines vanish over the blue lane bands; over the
+# Preview's asphalt they read.
 
 NAME = "ZoneGraph"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
@@ -40,7 +43,8 @@ BUILD_FRAMES = 30
 SHOW_NAVIGATION = "ShowFlag.Navigation"
 TOGGLE_NAVIGATION_KEY = "P"                         # The level viewport's Show > Navigation key.
 # The junction and the start of its four arms. The graph's lanes fade with the camera's distance: the frame stays close.
-JUNCTION_WIDTH_CM = 2400.0
+JUNCTION_WIDTH_CM = 2000.0
+LANES_FRAMES = 30             # After Show > Navigation: the graph's drawing is made on its own timer.
 
 SETTINGS_TAB = "ProjectSettings"
 SETTINGS_TITLE = "Project Settings"
@@ -58,6 +62,13 @@ SCROLL_NOTCHES = 3
 MAX_SCROLLS = 40
 SCROLL_FRAMES = 3
 EXPAND_FRAMES = 15
+# The picture is cut to the section's title and its Zone Graph group: from the title "Plugins - MetaRoad Editor" down to
+# the Link Source row, and right to the end of the map entry's dropdowns (the Driving value's combo box and its arrow,
+# this many window pixels right of the value's text). Callouts sit right of their labels, inside the cut.
+SECTION_TITLE = "Plugins - " + SECTION
+MAP_KEY_VALUE = "Driving"
+DROPDOWN_END_RIGHT_OF_VALUE = 170
+SETTINGS_FRAME_PAD = 24
 
 
 def build():
@@ -92,7 +103,13 @@ def build_zone_graph():
     _set_build_while_editing(True)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     S["shape"] = actors.spawn_actor_from_class(_class(SHAPE_CLASS), FAR_OFF)
-    actors.set_selected_level_actors([])
+    # The crossing stays the selection: the Preview shows the meshes of the selected actors.
+    actors.set_selected_level_actors(S["scene"].actors)
+
+
+def stop_building():
+    """The setting as it was once the graph is built: nothing builds it again while the picture is taken."""
+    _set_build_while_editing(S["was"])
 
 
 def zone_graph_built():
@@ -118,10 +135,12 @@ def put_back():
         _set_build_while_editing(S["was"])
 
 
-def hide_roads(hidden):
-    for actor in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
-        if isinstance(actor, unreal.MetaRoad):
-            actor.set_is_temporarily_hidden_in_editor(hidden)
+def dropdown_end(rn):
+    """The right end of the map entry's value dropdowns, at the height of its value."""
+    rect = rn.ed.find_text(MAP_KEY_VALUE, SETTINGS_TITLE, 0)
+    if rect is None:
+        raise CaptureError(f"no value {MAP_KEY_VALUE!r} in {SETTINGS_TITLE}: is Lane to Zone Graph's entry open?")
+    return (rect[0] + DROPDOWN_END_RIGHT_OF_VALUE, rect[1] + rect[3] / 2.0)
 
 
 def expander_of(name):
@@ -171,20 +190,20 @@ r.run([
     r.window(),
     r.call(build),
     *mr.enter(),
-    *mr.view(mr.VIEW_PREVIEW),
-    r.call(build_zone_graph),
-    r.wait(BUILD_FRAMES),
-    r.check(zone_graph_built, "no ZoneGraphData after the build"),
+    r.camera(junction, settle=10),
+    *mr.result_view(S),
     r.focus_viewport(),
     r.tap(TOGGLE_NAVIGATION_KEY),
     r.call(show_navigation, True),
-    r.camera(junction, settle=10),
-    r.call(hide_roads, True),
-    r.wait(20),
+    r.call(build_zone_graph),
+    r.wait(BUILD_FRAMES),
+    r.check(zone_graph_built, "no ZoneGraphData after the build"),
+    r.call(stop_building),
+    r.wait(LANES_FRAMES),
     r.still("lanes"),
-    r.call(hide_roads, False),
     r.focus_viewport(),
     r.tap(TOGGLE_NAVIGATION_KEY),
+    r.selection_outline(True),
     r.wait(5),
     r.open_tab(SETTINGS_TAB),
     r.wait(20),
@@ -198,8 +217,10 @@ r.run([
     r.still("settings"),
     co.mark("settings", *(co.Callout(r.Text(name, tab=SETTINGS_TITLE), side="right")
                           for name in (LANE_TO_ZONE_GRAPH, CALL_BUILD_DONE, LINK_SOURCE))),
+    co.frame("settings", co.Around(r.Text(SECTION_TITLE, tab=SETTINGS_TITLE), r.Text(LINK_SOURCE, tab=SETTINGS_TITLE),
+                                   dropdown_end), pad=SETTINGS_FRAME_PAD),
     r.close_tabs(SETTINGS_TITLE),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[put_back], deliver=[
     r.picture("lanes", "img/integrations/zone-graph-lanes.png", crop="viewport"),
-    r.picture("settings", "img/integrations/zone-graph-settings.png", crop="window"),
+    r.picture("settings", "img/integrations/zone-graph-settings.png", crop="frame"),
 ])

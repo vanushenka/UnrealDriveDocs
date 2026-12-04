@@ -78,7 +78,7 @@ ADD_KEY = "Add Key"
 GLIDE_FRAMES = 10
 MENU_FRAMES = 12
 DRAG_FRAMES = 36
-END_FRAMES = 20
+END_FRAMES = 10
 new_key = attribute_scenes.key_drag(S, "road", ADD_KEY_AT_CM, MOVE_KEY_TO_CM, KEY_RIGHT_CM)
 
 
@@ -101,10 +101,10 @@ add_keys = [
     r.move(r.ViewportFrac(*attribute_scenes.POINTER_REST), frames=6),
     r.wait(10),
     r.record("add-keys", "window"),
-    r.wait(6),
+    r.wait(3),
     r.click(attribute_scenes.on_lane(S, "road", CLICK_LANE_AT_CM, KEY_RIGHT_CM), frames=GLIDE_FRAMES),
     r.wait(mr.SELECT_FRAMES),
-    r.check(attribute_scenes.lane_selected("R2"), "the click did not select the right outer lane"),
+    r.check(attribute_scenes.lanes_selected(S, "road", "R2"), "the click did not select the right outer lane"),
     r.click(speed_pin, frames=GLIDE_FRAMES + 4),
     r.wait(8),
     r.click(attribute_scenes.on_lane(S, "road", ADD_KEY_AT_CM, KEY_RIGHT_CM), button="right", frames=GLIDE_FRAMES + 4),

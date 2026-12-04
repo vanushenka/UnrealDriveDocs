@@ -3,6 +3,9 @@
 A straight two-way road of 40 m, two driving lanes and a sidewalk each side, offset keys at 0 m (R = 0), 20 m (R = 300)
 and 40 m (R = 0) set through the plugin's library; Edit > Offset, the road selected and the key at 20 m clicked, as a
 person does it. Top camera, schematic view, the mode panel and the viewport.
+
+offset-mode-drag-key: the same road with offset keys at 0 m and 40 m only, both R = 0. The road selected, Edit > Offset;
+a right-click on the center lane at 20 m > Add Key, and the new key dragged 3 m to the right by the move gizmo's arrow.
 """
 
 import importlib

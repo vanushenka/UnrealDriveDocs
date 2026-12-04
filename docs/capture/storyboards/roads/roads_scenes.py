@@ -67,6 +67,34 @@ def straight_road(lanes=TWO_LANES_AND_WALK, length_m=ROAD_LENGTH_M):
     return {"road": ed.road(owner, [(-half, 0.0), (half, 0.0)], left=lanes, right=lanes)}
 
 
+def two_roads_joined(lanes=TWO_LANES_AND_WALK, length_m=ROAD_LENGTH_M):
+    """Road A west of the origin and road B east of it, in line along x, each `length_m` long with `lanes` on each side
+    and on an actor of its own (with one selected, the other keeps its zones' colours); A's far end and B's start meet at
+    the origin, joined. Not built yet: the caller adds its keys, then finish(). Roads {"A", "B"}."""
+    a = ed.road(ed.actor("Road A"), [(-length_m, 0.0), (0.0, 0.0)], left=lanes, right=lanes)
+    b = ed.road(ed.actor("Road B"), [(0.0, 0.0), (length_m, 0.0)], left=lanes, right=lanes)
+    ed.done(LIB.create_link(world(), ed.end(a, True), ed.end(b, False)), "road A joined to road B")
+    return {"A": a, "B": b}
+
+
+def nearest_point(road_spline, near):
+    """The road's point nearest the world location `near`: its index and location."""
+    points = [(i, road_spline.get_location_at_spline_point(i, unreal.SplineCoordinateSpace.WORLD))
+              for i in range(road_spline.get_number_of_spline_points())]
+    return min(points, key=lambda each: (each[1] - near).length())
+
+
+class PointHandle:
+    """mr.GizmoDrag's scene for a point of a road: its 'end' is that point, the one nearest `near` (a world location)
+    in the scene `scene_ref` holds, wherever the point stands when the drag measures it."""
+
+    def __init__(self, scene_ref, near):
+        self.scene_ref, self.near = scene_ref, near
+
+    def end_location(self, road, high_s):
+        return nearest_point(self.scene_ref["scene"].road(road), self.near)[1]
+
+
 def station(road_spline, s_cm, right_cm=0.0):
     """The world location at station s (cm along the road) and right_cm to its right, on a straight road along x."""
     start = road_spline.get_location_at_spline_point(0, unreal.SplineCoordinateSpace.WORLD)
@@ -226,11 +254,15 @@ def interchange_open():
     return finish(roads)
 
 
-def t_junction(side_points_m):
-    """A main road west to east, 60 m, one driving lane and a 2 m sidewalk each side; a side road through `side_points_m`
-    from the south, its end just past the main road's reference line, landed at the full width: a T-junction MetaRoad
-    builds. Each road on an actor of its own: with one selected, the other keeps its zones' colours. Roads {"main", "side"}."""
-    main = ed.road(ed.actor("Main road"), [(-30.0, 0.0), (30.0, 0.0)])
+T_MAIN_POINTS_M = [(-30.0, 0.0), (30.0, 0.0)]
+
+
+def t_junction(side_points_m, main_points_m=T_MAIN_POINTS_M):
+    """A main road west to east through `main_points_m` (60 m), one driving lane and a 2 m sidewalk each side; a side
+    road through `side_points_m` from the south, its end just past the main road's reference line, landed at the full
+    width: a T-junction MetaRoad builds. Each road on an actor of its own: with one selected, the other keeps its zones'
+    colours. Roads {"main", "side"}."""
+    main = ed.road(ed.actor("Main road"), main_points_m)
     side = ed.road(ed.actor("Side road"), side_points_m)
     ed.done(LIB.land_end(ed.end(side), main, unreal.BodyCut.FULL_WIDTH), "T-junction")
     return finish({"main": main, "side": side})

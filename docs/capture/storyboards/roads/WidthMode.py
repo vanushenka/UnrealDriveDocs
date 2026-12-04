@@ -3,6 +3,10 @@
 A straight two-way road of 40 m, two driving lanes and a sidewalk each side, lane 1 with width keys 350 cm at 0 m, 450 cm
 at 20 m and 350 cm at 40 m set through the plugin's library; Edit > Width, the road selected, lane 1 clicked on its
 outer edge and then its key at 20 m, as a person does it. Top camera, schematic view, the mode panel and the viewport.
+
+width-mode-drag-followers, width-mode-drag-this-lane-only: road A and road B of 40 m in line, joined end to end, each on
+an actor of its own; lane 1 of road A has a width key at the joint. Road A selected, Edit > Width, the lane and then
+the key clicked, the key dragged 1.5 m outward by the move gizmo's arrow -- the second time with Space held.
 """
 
 import importlib
@@ -77,6 +81,83 @@ def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
 
+# -- the drag videos: road A's width key at its far end, where road B carries the lane on -------------------------------
+
+# Road A's lane 1 has a key at its far end (the joint), the lane's own width.
+JOINT_S = roads_scenes.ROAD_LENGTH_M * roads_scenes.CM
+KEY_WIDTH_CM = roads_scenes.LANE_WIDTH_CM
+# The lane is clicked on its outer edge this far before the key (cm), then the key itself.
+LANE_CLICK_BEFORE_KEY_CM = 800.0
+# The key dragged outward this far (cm).
+DRAG_OUT_CM = 150.0
+# The joint framed this wide (cm): the last metres of road A and the first of road B.
+DRAG_FRAME_CM = 3000.0
+GLIDE_FRAMES = 12
+DRAG_FRAMES = 30
+HOLD_FRAMES = 15
+END_FRAMES = 30
+DRAG_KEY = "SpaceBar"
+D = {"scene": None}
+
+
+def drag_scene():
+    docs_capture.scenes.new_stage()
+    roads = roads_scenes.two_roads_joined()
+    roads_scenes.ed.done(roads_scenes.LIB.set_width_key(roads["A"], SPAN, LANE, JOINT_S, KEY_WIDTH_CM),
+                         "width key at the joint")
+    D["scene"] = roads_scenes.finish(roads)
+
+
+def on_road_a(s_cm, right_cm):
+    def at(rn):
+        return r.World(roads_scenes.station(D["scene"].road("A"), s_cm, right_cm))
+    return at
+
+
+class _KeyHandle:
+    """mr.GizmoDrag's scene for the key: its 'end' is the key's handle on the lane's outer edge, where the gizmo stands."""
+
+    def end_location(self, road, high_s):
+        return roads_scenes.station(D["scene"].road("A"), JOINT_S, KEY_WIDTH_CM)
+
+
+def width_drag(name, this_lane_only):
+    """Road A's lane, then its key at the joint, clicked; the key dragged outward by the gizmo's arrow across the road,
+    with the drag key held from the press to the release when `this_lane_only`."""
+    drag = mr.GizmoDrag({"scene": _KeyHandle()}, "A", True, "y",
+                        lambda scene: roads_scenes.station(D["scene"].road("A"), JOINT_S, KEY_WIDTH_CM + DRAG_OUT_CM))
+    held = [r.key_down(DRAG_KEY)] if this_lane_only else []
+    let_go = [r.wait(3), r.key_up(DRAG_KEY)] if this_lane_only else []
+    return [
+        r.call(drag_scene),
+        r.camera(*cameras.top((0.0, 0.0, 0.0), DRAG_FRAME_CM), settle=10),
+        *mr.select_road(D, "A"),
+        *mr.open_tile(mr.EDIT_PALETTE, WIDTH_TILE),
+        r.click(on_road_a(JOINT_S - LANE_CLICK_BEFORE_KEY_CM, KEY_WIDTH_CM)),
+        r.wait(8),
+        r.click(on_road_a(JOINT_S, KEY_WIDTH_CM)),
+        r.wait(8),
+        r.call(log_selection),
+        r.gizmo(True),
+        r.jump(REST),
+        r.wait(6),
+        r.record(name, "window"),
+        r.wait(6),
+        r.move(drag.grab, frames=GLIDE_FRAMES),
+        r.press(),
+        *held,
+        r.wait(3),
+        r.move(drag.at(1.0), frames=DRAG_FRAMES),
+        r.wait(HOLD_FRAMES),
+        r.release(),
+        *let_go,
+        r.gizmo(False),
+        r.jump(REST),
+        r.wait(END_FRAMES),
+        r.stop(),
+    ]
+
+
 r.run([
     r.window(),
     r.call(build),
@@ -100,6 +181,10 @@ r.run([
             co.Callout(selected_key, side="below"),
             co.Callout(r.Text(OVERLAY_TITLE), side="left"),
             co.Callout(r.Text(SELECTION_TITLE, tab=mr.PANEL_TAB), side="right")),
+    *width_drag("followers", this_lane_only=False),
+    *width_drag("this-lane-only", this_lane_only=True),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/width-mode-overview.png", crop="panel+viewport"),
+    r.video("followers", "img/roads/width-mode-drag-followers.mp4", crop="panel+viewport"),
+    r.video("this-lane-only", "img/roads/width-mode-drag-this-lane-only.mp4", crop="panel+viewport"),
 ])
