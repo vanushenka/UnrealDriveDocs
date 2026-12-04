@@ -1,0 +1,4 @@
+{
+  "check": ["python", "-I", "-X", "utf8", "docs/tools/check_docs.py"],
+  "watch": ["AGENTS.md", "CLAUDE.md", ".claude/**/*.md", "docs/*.md", "docs/capture/README.md"]
+}

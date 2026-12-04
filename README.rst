@@ -1,9 +1,12 @@
-Template for the Read the Docs tutorial
-=======================================
+MetaRoad documentation
+======================
 
-This GitHub template includes fictional Python library
-with some basic Sphinx docs.
+The user documentation of MetaRoad, a plugin for Unreal Engine that builds road networks, junctions and HD maps.
+It is a Sphinx site written in MyST Markdown and published on Read the Docs. The pages are under ``docs/source/``.
 
-Read the tutorial here:
+Build the site locally, from the repository's top::
 
-https://docs.readthedocs.io/en/stable/tutorial/
+    python -m pip install -r docs/requirements.txt
+    python -m sphinx -b html docs/source <output folder>
+
+Writing a page or taking a picture: start with ``AGENTS.md``.

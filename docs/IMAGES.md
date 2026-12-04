@@ -15,6 +15,17 @@ One look for every picture, and every picture retakable by a script. Not publish
 
 A page never gets a picture made by hand in a paint program: if a script cannot make it, it is a placeholder.
 
+Choose from the reader's side: a picture where it replaces a paragraph, a video only for a gesture or a short sequence
+of clicks.
+
+## True pictures
+
+- A picture shows what the product gives after the page's own steps, in a scene a reader can build; a reader who
+  repeats the steps gets the same.
+- A result is never dressed by hand, and a defect is never hidden by a trick (a camera that looks away, a piece edited
+  out or laid by hand). Where the product's result is wrong, the picture stays a placeholder and the defect goes to the
+  owner (`STYLE.md`, "The product as shipped").
+
 ## Files
 
 - `docs/source/img/<section>/<page>-<what-it-shows>.<ext>`, kebab-case: `img/junctions/connect-drag-t.mp4`.
@@ -22,7 +33,6 @@ A page never gets a picture made by hand in a paint program: if a script cannot 
   `io`, `integrations`, `runtime`, `glossary`.
 - The name says what the picture shows. No version numbers, no `new`, no `2`.
 - A PNG of a panel or a dialog stays under 400 KB, a PNG that shows the viewport under 1.6 MB, a video under 1.5 MB.
-- The old flat `img/*` files are removed as their pages are redone.
 
 ## Diagrams and model figures
 
@@ -61,12 +71,14 @@ roads blue `#e3eefc`, junctions green `#e4f6e8`, details violet `#f3edfb`, deriv
   Scenes are small and named: `straight-road`, `two-roads`, `t-junction`, `crossing`, `interchange`.
 - **Two cameras:** `top` (straight down, the main road horizontal) for the schematic and for anything about data;
   `three-quarter` (pitch -35°, the road running away to the right) for a built result. The subject fills 60 % of the frame.
+- **Plain:** no ground grid, no transform gizmo, no axis triad in any viewport capture (how: `docs/capture/README.md`,
+  "Traps met").
 - **Views:** Schematic for editing and the model; Preview for a result.
 - **Crops:** `panel` (the mode panel alone), `panel+viewport` (the default for tools and gestures), `viewport`,
   `window` (the whole editor, only where the page is about the editor's layout), `dialog` (one window), `frame` (a
   group of rows cut from a large window or panel, for settings whose labels would not read otherwise).
-- **Callouts:** a numbered disc in the accent colour, a 2 px accent rectangle round a control. No hand-drawn arrows, no
-  text baked into a screenshot other than these.
+- **Callouts:** only where the reader has things to find on the picture: a numbered disc in the accent colour, a 2 px
+  accent rectangle round a control. No hand-drawn arrows, no text baked into a screenshot other than these.
 
 ## Action videos
 
@@ -75,7 +87,15 @@ roads blue `#e3eefc`, junctions green `#e4f6e8`, details violet `#f3edfb`, deriv
 - A key held during the gesture shows as a key cap in the lower left corner for as long as it is held.
 - The first and the last second stand still, so the loop reads.
 - H.264, `yuv420p`, no audio, fast start. A PNG poster of the last frame beside it.
-- A gif of the same storyboard is made on request, for places that take no video.
+- A page of the site shows motion as a looping video, never a gif. A gif of the same storyboard is made on request,
+  for places outside the site that take no video.
+
+## Maps
+
+- The OpenStreetMap street map may appear in a picture. A picture that shows the map but not its credit carries the
+  caption line "Map: © OpenStreetMap contributors".
+- No satellite imagery in any picture.
+- The text of the Tile Map Window page names no map service.
 
 ## Placeholders
 
@@ -87,7 +107,8 @@ description, why a script could not take it.
 ## The shot list
 
 Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>.json` (the page's file name without
-`.md`). The list is the one source for the placeholder, the storyboard and `IMAGES-TODO.md`. One object a picture:
+`.md`); every picture a page links has its entry. The list is the one source for the placeholder, the storyboard and
+`IMAGES-TODO.md`. One object a picture:
 
 ```json
 [
@@ -111,7 +132,7 @@ Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>
 | `kind` | `diagram`, `model`, `screenshot`, `still`, `video` |
 | `scene` | a demo scene's name, or a short description of a scene that is not there yet; none for a diagram |
 | `camera`, `view`, `crop` | as "Captures from the editor" names them; none for a diagram or a model figure |
-| `shows` | one English sentence: what the reader must see. It is also the picture's alt text |
+| `shows` | one English sentence: what the reader must see. It is also the picture's alt text. For a diagram or a model figure it says exactly what is drawn and labelled |
 | `steps` | for a video or a picture of a state that needs actions: the actions in order, in UI words |
 | `callouts` | optional: the numbered controls a screenshot marks, in order |
 | `ru` | the same in Russian, for the placeholder card and `IMAGES-TODO.md`: what is in the frame and how to take it |
@@ -127,5 +148,7 @@ Whoever writes a page lists its pictures in `docs/capture/shots/<section>/<Page>
 ## Before pictures are handed in
 
 1. Each one has its source at the place the table names, and the source reproduces it.
-2. Each one was looked at: the subject is in the frame, nothing of another session's work or a stray window shows.
+2. Each one was looked at by someone who did not take it, against its shot entry: the subject is in the frame, nothing
+   of another session's work or a stray window shows. `docs/tools/make_sheet.py` puts every picture with its state and
+   description on one sheet for this.
 3. Names, sizes and the palette follow this file.
