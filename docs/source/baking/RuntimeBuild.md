@@ -22,7 +22,7 @@ shows the shortest way to make and build one road, and what a game cannot do.
 1. **Spawn Runtime Road** (category **MetaRoad → Runtime**): a new MetaRoad actor made by the game.
 2. **Add Road Spline**: **Actor** is that actor, **World Points** the road's points. The road has no lanes yet.
 3. **Make Instanced Struct** of **Road Zone Driving** into **Make Road Lane** (**Width Cm**, 350 by default).
-4. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the reference line out.
+4. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out.
 5. **Replace Layout**: the road and its sections.
 6. **Construct Object from Class**: **Meta Road Runtime Build Host**. Keep it in a variable and reuse it.
 7. **Build Road**: **Road** is the actor. The mesh is there when the node returns.
@@ -74,7 +74,7 @@ The actor builds with the default [build settings](/baking/Triangulation.md); ch
 
 Make them with [the Network library](/runtime/NetworkBlueprint.md). Three rules:
 
-- **Nothing rebuilds by itself.** After a node, call **Build Road** on every actor in its result's **Actors To
+- **Nothing rebuilds by itself.** After a node, call **Build Road** on every actor in its result's **Actors to
   Rebuild**, before **Compile Channel** reads the junction.
 - **Remove a road with Remove Road.** A road destroyed directly stays named by its junctions.
 - **Move points with Move Road Points**, or call **Sync Joints Of** after you move them or their actor. Otherwise the
