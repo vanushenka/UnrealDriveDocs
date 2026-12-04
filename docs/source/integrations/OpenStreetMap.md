@@ -23,12 +23,40 @@ Brings a real area's roads and junctions into the level from [OpenStreetMap](htt
 5. Draw the area: {kbd}`Shift` + drag, or **Draw Area** and drag. **Whole File** needs none.
 6. Under **Roads To Import**, tick the kinds of road. Check **Where the Roads Go**.
 7. Read the line above the buttons: what **Import** will do, or why it cannot. Click **Import**.
+8. Look at the result in the level, then [check it](#check-the-result).
 
 ```{figure} /img/io/openstreetmap-window.png
 :alt: The Import OpenStreetMap window on the Area from a Server tab: an area of about 500 × 500 m drawn on the map, the Server row unfolded after Ping, the options on the right, five numbered callouts
 
 1 tabs, 2 the map with the area, 3 **Server** and **Ping**, 4 the options, 5 the status line and **Import**.
 ```
+
+## What the import makes
+
+```{figure} /img/io/openstreetmap-result.png
+:alt: The editor after an import at the Brandenburg Gate: the imported roads drawn as red lines on the map, seen from above, and the Outliner with the import's folder and its road actors, three numbered callouts
+
+1 a road, 2 a junction, 3 the import's folder in the **Outliner**. Map: © OpenStreetMap contributors
+```
+
+- Roads and [junctions](/concepts/Junctions.md) on [MetaRoad actors](/concepts/ActorsAndGrouping.md), in an Outliner
+  folder named after the file, or `OSM <latitude>, <longitude>`.
+- A notice with the counts; the full report in the **Output Log**, lines starting with `MROSM`.
+
+![A built junction of the same import in the Preview: two divided roads meet, their lanes, lane lines and the junction's surface](/img/io/openstreetmap-result-junction.png)
+
+The profile and its lanes follow the tags `highway`, `oneway`, `lanes…`, `width…` and `sidewalk…`. A lane width under
+2.5 m is laid 2.5 m; over 6 m, it is ignored. Not imported: footways, cycleways, paths, areas, buildings, timed turn
+restrictions.
+
+## Check the result
+
+- **Not built junction** (it did not fit, or **Build Junctions** was off): select it in [Junction mode](/editing/JunctionMode.md), click **Build...**.
+- **A shallow slip road** can come out as a junction: redraw it with the [Junction Tool](/create-tools/JunctionTool.md).
+- **Bridges** can sit at road level; the close sides of a divided road can overlap.
+- **A sidewalk on a divided road's median** can remain: delete it.
+- **At the area's edge** roads are cut and junctions lose arms: draw the area a little wider.
+- **NOT CLEAN** in the notice: gaps, refused places or damage, each named in the report.
 
 ## The map
 
@@ -69,25 +97,6 @@ The dashed yellow box is where the roads will lie on the Tile Map Window.
 | **One Undo Step** | on | Turn off for a very large area. |
 
 The defaults come from **Project Settings → Plugins → MetaRoad OSM Import**.
-
-## What the import makes
-
-- Roads and [junctions](/concepts/Junctions.md) on [MetaRoad actors](/concepts/ActorsAndGrouping.md), in an Outliner
-  folder named after the file, or `OSM <latitude>, <longitude>`.
-- A notice with the counts; the full report in the **Output Log**, lines starting with `MROSM`.
-
-The profile and its lanes follow the tags `highway`, `oneway`, `lanes…`, `width…` and `sidewalk…`. A lane width under
-2.5 m is laid 2.5 m; over 6 m, it is ignored. Not imported: footways, cycleways, paths, areas, buildings, timed turn
-restrictions.
-
-## Check the result
-
-- **Not built junction** (it did not fit, or **Build Junctions** was off): select it in [Junction mode](/editing/JunctionMode.md), click **Build...**.
-- **A shallow slip road** can come out as a junction: redraw it with the [Junction Tool](/create-tools/JunctionTool.md).
-- **Bridges** can sit at road level; the close sides of a divided road can overlap.
-- **A sidewalk on a divided road's median** can remain: delete it.
-- **At the area's edge** roads are cut and junctions lose arms: draw the area a little wider.
-- **NOT CLEAN** in the notice: gaps, refused places or damage, each named in the report.
 
 ## Large areas
 

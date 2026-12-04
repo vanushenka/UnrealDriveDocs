@@ -35,5 +35,40 @@
       "The status line and Import"
     ],
     "ru": "Окно Import OpenStreetMap (Experimental) целиком, 1216 x 820, вкладка Area from a Server: на карте нарисована область около 500 x 500 м у Бранденбургских ворот, под картой раскрыт Server с ответом первого сервера после Ping (какой он в день съёмки: answered / busy / no answer), справа настройки, внизу строка статуса и кнопка Import. Пять номеров: вкладки, карта с областью, Server и Ping, настройки (Where the Roads Go ... Junctions), строка статуса с Import. Уровень пустой, с одним Tile Map Window."
+  },
+  {
+    "file": "img/io/openstreetmap-result.png",
+    "kind": "screenshot",
+    "scene": "an empty level with a Tile Map Window (source OSM, Zoom 18, Window Size 6 x 6) at the Brandenburg Gate, Berlin; the area of the window picture (about 500 x 500 m round 52.5163, 13.3777) imported with the window's default options; nothing imported is edited",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "window",
+    "shows": "The editor after Import: the imported roads drawn as red lines on the map in the viewport, seen from above, and the Outliner with the import's folder and its road actors. The import's notice is not in the picture.",
+    "steps": [
+      "Do the steps of the window picture and click Import",
+      "Look at the level from above; open the Outliner"
+    ],
+    "callouts": [
+      "A road",
+      "A junction",
+      "The import's folder in the Outliner"
+    ],
+    "ru": "Редактор сразу после Import: во вьюпорте сверху (вид Schematic) импортированные дороги -- красные линии на карте окна тайлов у Бранденбургских ворот; справа Outliner с папкой импорта и её акторами дорог. Три номера: дорога (Strasse des 17. Juni), перекрёсток (Platz des 18. Maerz), папка импорта в Outliner. Область та же, что на снимке окна (около 500 x 500 м вокруг 52.5163, 13.3777), настройки окна по умолчанию, импортированное не правится. Уведомления с числами на снимке нет: оно в отдельном окне, которое снимок окна не захватывает. Подпись источника карты -- под картинкой на странице."
+  },
+  {
+    "file": "img/io/openstreetmap-result-junction.png",
+    "kind": "still",
+    "scene": "the import of the picture above; the junction where Strasse des 17. Juni meets Ebertstrasse (Platz des 18. Maerz), both divided roads",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "One built junction of the same import in the Preview: two divided roads meet; their lanes, lane lines and the junction's surface. The imported actors are selected (the Preview builds their meshes), without the selection outline; the map tiles hidden (Tiles Visibility off), since they cover the roads in the Preview.",
+    "steps": [
+      "Select the imported actors in the Outliner",
+      "Click Preview in the mode panel",
+      "Turn Tiles Visibility off in Misc > Visibility",
+      "Look at the junction at a slant"
+    ],
+    "ru": "Один построенный перекрёсток того же импорта в виде Preview, наискосок: Strasse des 17. Juni и Ebertstrasse (обе с разделёнными проезжими частями) сходятся на Platz des 18. Maerz; видны полосы, разметка и покрытие перекрёстка. Тротуаров здесь нет: OSM рисует их отдельными путями, а их импорт не берёт. Акторы импорта выделены (Preview строит их меши), обводка выделения скрыта; тайлы карты выключены (Tiles Visibility), потому что в Preview они перекрывают дороги."
   }
 ]
