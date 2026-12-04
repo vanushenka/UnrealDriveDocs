@@ -41,7 +41,14 @@ The **Traffic Controller** category:
 ## Link signals
 
 Select the controller component itself, not only its actor, to see its signals: each a pole, a head and a line along
-its lane, in the color of its state in the previewed phase. Right-click a head there to link it: no sub-mode is needed.
+its lane. Right-click a head there to link it: no sub-mode is needed.
+
+| A head drawn | Means |
+|---|---|
+| In its state's color in the previewed phase, on a thick line | Linked to the selected controller, or to the actor's only controller |
+| Dark blue-gray, on a thin line | Linked to another controller, or maybe to one in a part of the level that is not loaded |
+| Light blue, on a thin line | Not linked |
+
 A signal on a road of another actor shows there only once it is linked: link it from its right-click menu in
 **Edit → Attribute**. Dragging a head does not move it: move signals in [Attribute mode](/editing/AttributeMode.md).
 
@@ -67,7 +74,8 @@ has the same entries.
 
 Links follow the road: a road cut in two by **Split Spline** or a junction build keeps its lights' links, and a light
 on another actor's road is driven too. To copy a controller, copy its actor together with the roads of its lights; a
-controller copied without those roads drives none.
+controller copied without those roads drives none. A road copied alone keeps none: the original keeps its links, and
+the copy's lights come unlinked.
 
 ## Phases
 
@@ -79,7 +87,7 @@ The controller's Details panel holds the phase editor.
 |---|---|
 | **Add** | Adds a phase at the end; its states are copied from the last phase, all **Red** for the first |
 | **Duplicate** | Copies the selected phase |
-| A phase row | Its name, its duration in seconds (10 by default) and a delete button |
+| A phase row | Its name, its duration in seconds (10 by default; 0 passes at once) and a delete button |
 | The selected phase | The viewport shows its states. Not saved; play always starts at the first phase |
 | **Signal States —** *phase* | A row per linked signal, *road · Lane N · S=Xm*: **Off**, **Red**, **Red Yellow**, **Green** or **Yellow**, and an unlink button |
 

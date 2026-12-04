@@ -35,7 +35,7 @@ use them to keep bollards off a wheelchair ramp.
 
 ```{important}
 **Column names have no spaces:** `bOnRamp`, `DistanceToEdge`, `SectionIndex`. Type them exactly in a **Filter Data By
-Attribute** or an expression. Inspect a node to see its columns.
+Attribute** or an expression. [The columns](#the-columns) lists what each node writes.
 ```
 
 ## Choosing the roads once
@@ -49,8 +49,9 @@ Eight nodes have an **Actor Selector** of their own. Set it up on one **Get Road
 
 ![One Get Road Info node driving three road nodes through their From Input pins](/img/integrations/pcg-roads-from-input.png)
 
-To skip roads with no surface, filter `bHasSurface` after **Get Road Info**. Instead of steps 1-3, you can also drive
-the **Actor Selection Tag** pin of all eight nodes from one graph parameter.
+To drive the others with some of the roads, filter the rows of **Get Road Info** first: `bHasSurface`, `bStale`,
+`SubGroup`. Leave its **Attribute Name Prefix** empty: the other nodes read its `ActorReference` column by that name.
+Instead of steps 1-3, you can also drive the **Actor Selection Tag** pin of all eight nodes from one graph parameter.
 
 ```{warning}
 Keep one node on a real selector, at the top: it regenerates the graph when a road is added. Nodes fed **From Input**
@@ -134,13 +135,14 @@ Needs **Use With PCG** on and a built road. Patches follow the road's camber and
 | **Z Offset** | 0.2 cm | Height above the road |
 | **Use Reference Z** / **Reference Z Band** | on / 200 cm | Cut only from the point's own deck: a patch under a bridge stays off it |
 | **Zone Type Filter** | empty | Road zones a patch may be cut from |
-| **Material** | none | The patch's own material |
+| **Material** | none | The patch's own material. Empty gives the engine's default gray, not the asphalt |
 | **Edge Fade Width** / **Fade Channel** | 20 cm / **Red** | Edge fade into a vertex color; 0 turns it off |
 | **Min Fragment Area** (advanced) | 0.01 cm² | Drop smaller slivers |
 
 ```{important}
-Set **Zone Type Filter** to the carriageway's road zones, or patches land on the sidewalk. A patch across a curb keeps
-its carriageway half.
+Set **Zone Type Filter** to the carriageway's road zones, or patches land on the sidewalk. The sample graph
+`PCG_UseCase_RoadPatches_V3` takes **Driving**, **Parking**, **Shoulder**, **Marking**, **Restricted**, **Undirected**,
+**Bus** and **Stop**. A patch across a curb keeps its carriageway half.
 ```
 
 ### Assign Road Patch Variants
@@ -154,6 +156,9 @@ its carriageway half.
 | **Assign Material IDs** | off | Each patch on its variant's material slot |
 | **Collapse Material IDs** | on | Every patch on slot 0; keep on with **Write Vertex Color** |
 | **Seed** | -- | Change it to reshuffle the looks |
+
+With **Connected Components**, two overlapping patches get one look, and a patch across a curb gets two. After **Make
+Road Patch Mesh**, pick **Poly Groups**: one look per patch.
 
 A patch keeps its look when others are added. **Write Vertex Color** overwrites the **Edge Fade Width** fade: use one.
 
@@ -172,6 +177,23 @@ The engine's **Spawn Dynamic Mesh** set up for a mesh lying on a road.
 ```{warning}
 Two spawners fed the same mesh onto the same target actor share one component: the last one wins. Give each its own
 mesh or target actor.
+```
+
+## The columns
+
+A filter must match these names exactly, with the node's **Attribute Name Prefix** in front. Every node that reads roads also
+writes `ActorReference` and `SubGroup`.
+
+```{dropdown} Columns by node
+| Node | Columns |
+|---|---|
+| **Get Road Lane Data** | Per lane: `SplineRef` `SectionIndex` `LaneIndex` `ZoneType` `ZoneStruct` `ZoneTags` `bForward` `bSkipGen` `Label` `StartS` `EndS` `LaneLength` `MeanWidth` `Source` `Seed`. Per point: `SOffset` `Alpha` `ROffset` `Width` `Up` `Fwd` `ZoneTypeAtS` `MaxSpeed` `Height`. With **Export User Tags**, a column per lane tag; a tag named like a column above gets `Tag_` in front |
+| **Get Road Boundary** | `BoundaryIndex` `bIsHole` `ParentIndex` `Area2D` `Perimeter` `Revision` `bStale` `Source` `Seed` |
+| **Get Road Surface** | `Revision` `bStale` `Source` `NumTriangles`. On **Zones**: `MaterialId` `ZoneType` |
+| **Get Road Features** | `FeatureKind` (`Fill`, `Line` or `Hole`) `ComponentRef` `bClosed` `ZoneType` `ZoneStruct` `Area2D` `Perimeter` `Source`. Per point: `SOffset` `Height` |
+| **Get Road Attribute Keys** | `SplineRef` `SectionIndex` `LaneIndex` `Descriptor` `KeyIndex` `SOffset` `KeyAlpha`. With **Export Key Fields**, a column per field of the key |
+| **Get Road Info** | `bHasData` `bStale` `Revision` `NumSplines` `NumLanes` `NumBoundaries` `bHasSurface` `BoundsMin` `BoundsMax` |
+| **Project To Road** | `bFound` `bInsideLane` `bInsideSurface` `SplineRef` `SectionIndex` `LaneIndex` `SOffset` `ROffset` `Alpha` `Width` `ZoneType` `ZoneStruct` `bForward` `Height` `Distance2D` `Fwd` `DistanceToEdge` `bOnRamp` `DistanceToCurbCut`. Filled only where the road keeps its surface (**Use With PCG**): `bOnEmittedSurface` `SurfaceZoneType` `SurfaceNormal` `Slope` |
 ```
 
 ## See also

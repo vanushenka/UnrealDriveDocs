@@ -31,6 +31,9 @@ The three tools share these options:
 A spline shows its points only while it is selected. Click its stripe, fill or outline to select it. Then click a
 point or a segment.
 
+A point linked to a road's point sits on it, and a click there picks the road's point. Click about 12 px beside it to
+pick the detail spline's point.
+
 Right-click a point or a segment:
 
 | Entry | On | What it does |
@@ -60,8 +63,9 @@ A linked point sticks to the road: edit the road, and the point moves with it.
 3. Drop it on one. The nearest one within **Link Snap Radius Pixels** (20 px, Project Settings) turns bold, and the
    point snaps to it. Dropped elsewhere, the point stays unlinked.
 
-Where lane corners meet at one spot, move the cursor toward the lane you mean until its corner turns bold. A corner
-another point already holds is not offered.
+Where lane corners meet at one spot, move the cursor toward the lane you mean until its corner turns bold. Not
+offered: a corner another point of the same spline holds, and the points of this spline or of a spline linked to it.
+{kbd}`Alt`-drag does not link: it copies the point, as on any spline, and the copy is unlinked.
 
 ### Magnetic segments
 

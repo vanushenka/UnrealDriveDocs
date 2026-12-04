@@ -69,7 +69,7 @@ level load, undo or Play: it renders for a while, never shows in the Details pan
 | Node | What it does | Use it in |
 |---|---|---|
 | **Get Or Add Generated Component** | Makes the component on the first call, finds it on every later one. **Out Was Created** says which. | One component for the whole run: made in **BeginGenerateAsset**, fetched in **GenerateAsset**. |
-| **Add Generated Component** | Makes another component at every call. | One component per segment, from **GenerateAsset**, as Spline Mesh does. |
+| **Add Generated Component** | Makes another component at every call. | One component per segment, from **GenerateAsset**, as Spline Mesh does. **Get Or Add Generated Component** cannot: it returns the first segment's. |
 | **Get Default Component** | Finds only; returns nothing if there is none yet. | Asking "is this actor prepared?" |
 | **Spawn Generated Actor** | Spawns an actor of **Actor Class**, attaches it to the target actor and returns it. The transform is relative to the target actor, as **Calc Slice Transform at Spline Offset** gives it. | One actor per segment, as Spline Actor does. |
 

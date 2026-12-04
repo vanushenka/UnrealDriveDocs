@@ -84,6 +84,20 @@ A road can close on itself, its **Looped Road Zone** filling the middle: see
 
 How roads join is a junction's matter: see [Junctions](/concepts/Junctions.md).
 
+## If you know OpenDRIVE
+
+The road follows the ideas of ASAM OpenDRIVE, with the side signs flipped:
+
+| MetaRoad | OpenDRIVE |
+|---|---|
+| Reference line, **S** | Reference line, `s` |
+| **R**, positive to the right | `t`, positive to the left |
+| Lane indexes 1, 2 on the right, -1, -2 on the left | Lane ids 1, 2 on the left, -1, -2 on the right |
+| Section; side section | `<laneSection>`; one with `singleSide` |
+| Offset | `<laneOffset>` |
+
+The [OpenDRIVE import and export](/integrations/OpenDrive.md) {{pro}} convert between them.
+
 ## See also
 
 - [Draw Spline Tool](/create-tools/DrawSplineTool.md)

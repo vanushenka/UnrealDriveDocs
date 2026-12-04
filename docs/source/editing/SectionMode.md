@@ -54,6 +54,15 @@ end it keeps its width. Set its width in [Width Mode](/editing/WidthMode.md).
 :playsinline:
 ```
 
+## Split Spline
+
+The second half is a new road on the same actor. It keeps the road's lanes, sections, offset and settings, such as
+**Sub Group** and the **Landscape** group. Junctions, lights and detail-spline points on it move to it.
+
+**Split Spline** does nothing on a closed road, inside a crossing, where a road joins the road's side, or too close
+to a road end or a section boundary. The Output Log says why. To cut a closed road, clear **Spline** →
+**Closed Loop** in **Details** first.
+
 ## Roads joined to a boundary
 
 A boundary is also where a slip road, a T-junction or a crossing ([Junctions](/concepts/Junctions.md)) joins the

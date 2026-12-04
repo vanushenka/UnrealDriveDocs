@@ -54,7 +54,7 @@ has the same options with a checkbox beside each: tick it to override the value 
 | **Landscape Layer Name** | none | The paint layer written under the spline. None paints nothing |
 | **Landscape Layer Factor** | 1.0 | Width of the paint's fade, as a fraction (0 to 1) of **Landscape Side Falloff**. 0 stops the paint at the flat area's edge |
 | **Landscape Side Falloff** | 1000 cm | How far the terrain eases back to its own shape beside the road |
-| **Landscape Side Offset** | 0 cm | Signed. Positive widens the flat band past the outer lanes; negative narrows it, for example to leave the roadside alone |
+| **Landscape Side Offset** | 0 cm | Signed. Positive widens the flat band past the outer lanes; negative narrows it, for example to leave the roadside alone. Narrowed past half the road's width, the band shrinks to a line along the middle of the road |
 | **Landscape Resolution** | 512 cm | Sampling step along the spline. Lower follows tight curves better and updates slower |
 | **Landscape Offset** | 50 cm | How far below the road surface the terrain sits |
 
