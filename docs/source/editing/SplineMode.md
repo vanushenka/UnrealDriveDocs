@@ -50,7 +50,8 @@ What is joined to the road follows while you drag; one {kbd}`Ctrl+Z` takes it al
 | What is joined to the road | What happens when you move a point |
 |---|---|
 | Another road's end, joined end to end | The joint moves whole: the other road's end goes with yours |
-| A slip road or a T-junction on the road's side | It follows the new shape and keeps its angle to the lane |
+| A slip road, or a road joined to the road's side with nothing built there yet | Its end follows the new shape and keeps its angle to the lane |
+| A built junction on the road's side | The roads inside the junction keep their ends on your road and stretch; the side road stays where it is |
 | A junction at the road's end | The roads inside the junction stretch. To lay them again to the new shape, select the junction in [Junction mode](/editing/JunctionMode.md), click **Change Arms...**, then **Accept** |
 | Your road's end stands on another road's side | It is pinned: the drag is refused and the status line says why. Move the other road, or take the end off in [Junction mode](/editing/JunctionMode.md) |
 

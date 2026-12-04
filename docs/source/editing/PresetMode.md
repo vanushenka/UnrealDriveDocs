@@ -18,7 +18,7 @@ Preset mode tries build settings on the selected roads before they keep them. Pi
 
 The view switches to **Preview** by itself. The panel holds two things:
 
-- **The preset button**, a star and the preset's name (**None Selected** at first). Its menu:
+- **The preset button**, the preset icon and the preset's name (**None Selected** at first). Its menu:
 
   | In the menu | What it does |
   |---|---|

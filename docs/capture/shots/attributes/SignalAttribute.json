@@ -2,7 +2,7 @@
   {
     "file": "img/attributes/signal-attribute-approaches.png",
     "kind": "still",
-    "scene": "crossing (four two-way roads meeting at a built junction; a Signal key on the right lane of each approach, 2 m before the junction; a Meta Traffic Controller on the junction's actor linking all four)",
+    "scene": "crossing (four two-way roads meeting at a built junction; a Signal key on the right lane of each approach, 2 m before the junction; a Meta Traffic Controller on the approaches' actor linking all four)",
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
@@ -11,23 +11,23 @@
       "Select the roads' actor, open Edit > Attribute, click Signal in the tree",
       "Click one approach lane so its signal is drawn bright"
     ],
-    "ru": "Сцена crossing: четыре двусторонние дороги сходятся в построенный перекрёсток. На правой полосе каждого подъезда ключ Signal за 2 м до перекрёстка; компонент Meta Traffic Controller на акторе перекрёстка связан со всеми четырьмя. Edit > Attribute, в дереве выбран Signal. Вид сверху, схема, только вьюпорт: у каждого ключа столб с цветной головой, вдоль полосы линия со стрелкой."
+    "ru": "Сцена crossing: четыре двусторонние дороги сходятся в построенный перекрёсток. На правой полосе каждого подъезда ключ Signal за 2 м до перекрёстка; компонент Meta Traffic Controller на акторе подъездов связан со всеми четырьмя. Edit > Attribute, в дереве выбран Signal. Вид сверху, схема, только вьюпорт: у каждого ключа столб с цветной головой, вдоль полосы линия со стрелкой."
   },
   {
     "file": "img/attributes/signal-attribute-place.mp4",
     "kind": "video",
-    "scene": "crossing (four two-way roads meeting at a built junction; no signals yet; a Meta Traffic Controller on the junction's actor)",
+    "scene": "crossing (four two-way roads meeting at a built junction, each approach on an actor of its own; no signals yet; a Meta Traffic Controller named Crossing, one phase, on the west approach's actor)",
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
     "shows": "A Signal is pinned onto an approach lane, its key dragged to the junction's edge, then linked to the controller; the head turns to its phase colour.",
     "steps": [
-      "Select the roads' actor, open Edit > Attribute, click Signal in the tree",
+      "Select the west approach's actor, open Edit > Attribute, click Signal in the tree",
       "Click the right lane of the west approach, click the Signal row's pin",
       "Drag the new key along the lane to 2 m before the junction",
-      "Right-click the key > Traffic Signal > Link to the controller",
+      "Right-click the key > Traffic Signal > Link to Crossing",
       "Hold the last second on the red head and its line"
     ],
-    "ru": "Сцена crossing без сигналов, на акторе перекрёстка есть Meta Traffic Controller. Edit > Attribute, в дереве Signal. Клик по правой полосе западного подъезда, клик по булавке Signal -- ключ в начале полосы. Ключ тянут вдоль полосы до точки за 2 м до перекрёстка. Правый клик по ключу > раздел Traffic Signal > Link to <контроллер>: голова светофора становится красной. Последняя секунда -- стоп-кадр. Вид сверху, схема, панель слева и вьюпорт."
+    "ru": "Сцена crossing без сигналов, каждый подъезд на своём акторе; на акторе западного подъезда есть Meta Traffic Controller Crossing с одной фазой. Edit > Attribute, в дереве Signal. Клик по правой полосе западного подъезда, клик по булавке Signal -- ключ в начале полосы. Ключ тянут вдоль полосы до точки за 2 м до перекрёстка. Правый клик по ключу > раздел Traffic Signal > Link to Crossing: голова светофора становится красной. Последняя секунда -- стоп-кадр. Вид сверху, схема, панель слева и вьюпорт."
   }
 ]

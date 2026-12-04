@@ -51,7 +51,7 @@ the width at the lane's end, and the lanes that carry on from it follow:
 - the lanes it meets at a joint, on other roads too. There the width changes near the joint and tapers back to the
   lane's own.
 
-While you drag, the lanes that follow are lit cyan, and the drag hint counts them: "Hold to change only this lane --
+While you drag, the outer edges of the lanes that follow turn cyan, and the drag hint counts them: "Hold to change only this lane --
 now 3 lanes on 2 roads follow it". A key in the middle of a lane, with keys on both sides, changes nothing beyond it.
 
 ```{video} /img/roads/width-mode-drag-followers.mp4

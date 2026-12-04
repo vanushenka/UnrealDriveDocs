@@ -25,17 +25,17 @@
   {
     "file": "img/roads/spline-mode-follow.mp4",
     "kind": "video",
-    "scene": "t-junction",
+    "scene": "a main road of two lanes each way with a point 17 m west of where a one-lane slip road joins it from the south-west",
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "A point of the main road is dragged sideways; the road bends and the side road of the T-junction follows it, keeping its angle to the lane.",
+    "shows": "A point of the main road is dragged sideways; the road bends and the slip road's end follows it, still along the lane.",
     "steps": [
       "Click the Edit palette, then the Spline tile",
       "Select the main road",
-      "Drag the main road's point nearest the T-junction about 5 m sideways",
+      "Drag the main road's point nearest the slip road about 5 m sideways with the move gizmo",
       "Release"
     ],
-    "ru": "Режим Edit > Spline, сцена t-junction, камера сверху, вид Schematic, панель слева. Выбрать главную дорогу, взять её точку рядом с Т-образным перекрёстком и протянуть метров на 5 вбок: главная дорога изгибается, боковая дорога едет следом и сохраняет угол к полосе. Отпустить."
+    "ru": "Режим Edit > Spline, камера сверху, вид Schematic, панель слева. Главная дорога по две полосы в каждую сторону, с юго-запада к ней примыкает съезд в одну полосу. Выбрать главную дорогу, взять её точку в 17 м западнее съезда и протянуть гизмо метров на 5 вбок: главная дорога изгибается, конец съезда едет следом и остаётся вдоль полосы. Отпустить."
   }
 ]

@@ -53,7 +53,7 @@ Change where a lane may go, who has priority, the junction's shape and its corne
 
 To see the mesh, select every MetaRoad actor and click **Preview**.
 
-![The edited T-junction in the Preview view from three-quarter view: wide round corners and no left turn out of the third road](/img/start/quick-start-junction-result.png)
+![The edited T-junction in the Preview view from three-quarter view, its corners rounded wider](/img/start/quick-start-junction-result.png)
 
 Steps 4, 5, 6 and 10 are one {kbd}`Ctrl+Z` each.
 

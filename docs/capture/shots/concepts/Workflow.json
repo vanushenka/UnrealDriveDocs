@@ -12,8 +12,8 @@
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
-    "shows": "A T-junction in the Schematic view, seen from above: lanes drawn as lines.",
-    "ru": "Т-образный перекрёсток в виде Schematic, камера сверху, главная дорога горизонтально: розовые линии дорог, края полос линиями, контур перекрёстка. Ничего не выделено. Только вьюпорт."
+    "shows": "A T-junction in the Schematic view, seen from above: its lanes drawn as colored bands.",
+    "ru": "Т-образный перекрёсток в виде Schematic, камера сверху, главная дорога горизонтально: полосы нарисованы цветными лентами со стрелками направления, розовые опорные линии дорог. Ничего не выделено. Только вьюпорт."
   },
   {
     "file": "img/concepts/workflow-preview.png",

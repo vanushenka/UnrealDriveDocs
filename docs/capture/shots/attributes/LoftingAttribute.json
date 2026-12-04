@@ -10,10 +10,10 @@
     "kind": "screenshot",
     "scene": "the sample BridgeSample1 opened by double-click",
     "crop": "window",
-    "shows": "The Lofting Descriptor Editor: the Viewport canvas with a deck and two parapet curves, the Details tab and the Selected Curve tab.",
+    "shows": "The Lofting Descriptor Editor: the Viewport canvas with the bridge's cross-section outline (one closed curve: the deck, its raised edges and three beams under it), the Details tab and the Selected Curve tab.",
     "steps": [
       "Double-click BridgeSample1 in /MetaRoad/MetaRoad/Profiles/Lofting",
-      "Click the deck curve so the Selected Curve tab shows its properties"
+      "Click the outline so the Selected Curve tab shows its properties"
     ],
     "callouts": [
       "The Viewport canvas",
@@ -21,7 +21,7 @@
       "The Details tab",
       "The Selected Curve tab"
     ],
-    "ru": "Окно Lofting Descriptor Editor с образцом BridgeSample1: холст Viewport с кривыми настила и двух парапетов (активная подсвечена), вкладка Details, вкладка Selected Curve со свойствами выбранной кривой. Выноски: холст, кнопка SVG, Details, Selected Curve."
+    "ru": "Окно Lofting Descriptor Editor с образцом BridgeSample1: холст Viewport с контуром сечения моста (одна замкнутая кривая: настил, приподнятые края и три балки под ним), вкладка Details, вкладка Selected Curve со свойствами выбранной кривой. Выноски: холст, кнопка SVG, Details, Selected Curve."
   },
   {
     "file": "img/attributes/lofting-samples.png",

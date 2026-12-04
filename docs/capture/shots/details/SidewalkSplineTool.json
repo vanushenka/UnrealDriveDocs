@@ -6,9 +6,9 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "Four clicks outline an island in the side road's mouth; it closes by itself, fills as raised sidewalk with a curb, and Accept keeps it.",
+    "shows": "Four clicks outline an island in the side road's mouth; it closes by itself and fills as sidewalk (flat in Schematic; the curb and height show in Preview), and Accept keeps it.",
     "steps": ["Select the actor and click Create > Sidewalk", "Click four points round the island", "Click Accept"],
-    "ru": "Четырьмя кликами обводят островок в устье боковой дороги; контур замыкается сам, заполняется приподнятым тротуаром с бордюром; Accept сохраняет его. Вид сверху, схема, панель слева."
+    "ru": "Четырьмя кликами обводят островок в устье боковой дороги; контур замыкается сам, заполняется как тротуар (в Schematic плоская заливка; бордюр и высота видны в Preview); Accept сохраняет его. Вид сверху, схема, панель слева."
   },
   {
     "file": "img/details/sidewalk-spline-curb-cut.png",

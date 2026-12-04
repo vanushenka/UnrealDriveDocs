@@ -4,7 +4,7 @@ Spawns an actor along a lane, one in each [segment](/attributes/GenerateAttribut
 [generated actor](/baking/BakeStaticMesh.md#what-is-written): lamp posts, traffic lights, interactive props, anything
 with its own logic.
 
-![Street lamps spawned at an even spacing along the edge of a road](/img/attributes/spline-actor-lamps.png)
+![Plain lamp posts, a pole with a ball on top, spawned every 10 m along a road's sidewalk](/img/attributes/spline-actor-lamps.png)
 
 ## Where it goes
 

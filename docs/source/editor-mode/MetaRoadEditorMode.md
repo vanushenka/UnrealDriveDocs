@@ -84,10 +84,10 @@ width keys, and you edit it there.
 
 | View | Shows |
 |---|---|
-| **Schematic** | The roads as lanes drawn in lines: the view you edit in. |
+| **Schematic** | The roads as colored lane bands with their direction arrows: the view you edit in. |
 | **Preview** | The road mesh of the selected road actors, built live; no mesh asset is saved. |
 
-![The T-junction in the Schematic view, lanes drawn as lines](/img/editor/editor-mode-schematic.png)
+![The T-junction in the Schematic view, its lanes drawn as colored bands](/img/editor/editor-mode-schematic.png)
 
 ![The same T-junction in the Preview view, the road mesh built](/img/editor/editor-mode-preview.png)
 
@@ -107,6 +107,8 @@ In **Preview**, two icons stand right of the switch:
 ## The viewport
 
 - **Context menu:** right-click a road in an edit mode for the commands of what is under the pointer.
+- **Status line:** a colored line at the bottom left of the viewport. It says what your drag or click does, or why
+  it is refused.
 - **Drag hint:** a line at the bottom of the viewport while you
   [drag a road end](/junctions/ConnectByDragging.md#how-the-screen-answers).
 - **Viewport notice:** a message at the top right about the whole level, with the button that fixes it: **Convert** for

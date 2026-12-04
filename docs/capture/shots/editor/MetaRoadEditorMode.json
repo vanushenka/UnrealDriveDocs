@@ -42,9 +42,9 @@
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
-    "shows": "The T-junction in the Schematic view, lanes drawn as lines.",
+    "shows": "The T-junction in the Schematic view, its lanes drawn as colored bands.",
     "steps": ["Select both road actors", "Click Schematic"],
-    "ru": "Т-образный перекрёсток в виде Schematic: полосы нарисованы линиями. Камера сверху, только вьюпорт, оба актора дорог выбраны."
+    "ru": "Т-образный перекрёсток в виде Schematic: полосы нарисованы цветными лентами со стрелками направления. Камера сверху, только вьюпорт, оба актора дорог выбраны."
   },
   {
     "file": "img/editor/editor-mode-preview.png",

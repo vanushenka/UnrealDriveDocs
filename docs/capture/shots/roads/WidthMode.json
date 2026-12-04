@@ -28,14 +28,14 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "A width key at the end of road A's lane dragged outward: the lane on road B that carries it on is lit cyan, the drag hint counts the lanes that follow, and both lanes widen together at the joint.",
+    "shows": "A width key at the end of road A's lane dragged outward: the outer edge of the lane on road B that carries it on turns cyan, the drag hint counts the lanes that follow, and both lanes widen together at the joint.",
     "steps": [
       "Select road A, open Edit > Width",
       "Click lane 1 of road A, then its width key",
-      "Drag the key outward about 1.5 m; the lane of road B that carries it on lights cyan, the drag hint reads \"Hold to change only this lane -- now N lanes on M roads follow it\" with the counts",
+      "Drag the key outward about 1.5 m; the outer edge of the lane of road B that carries it on turns cyan, the drag hint reads \"Hold to change only this lane -- now N lanes on M roads follow it\" with the counts",
       "Release; hold the last second on the two lanes meeting at one width"
     ],
-    "ru": "Ключ ширины в конце полосы дороги A тянут наружу: полоса дороги B, продолжающая её, подсвечена голубым, подсказка внизу считает полосы, которые следуют; у стыка обе полосы расширяются вместе. Сцена two-roads, дороги соединены встык, у полосы 1 дороги A один ключ. Вид сверху, схема, панель слева."
+    "ru": "Ключ ширины в конце полосы дороги A тянут наружу: внешний край полосы дороги B, продолжающей её, подсвечен голубым, подсказка внизу считает полосы, которые следуют; у стыка обе полосы расширяются вместе. Сцена two-roads, дороги соединены встык, у полосы 1 дороги A один ключ. Вид сверху, схема, панель слева."
   },
   {
     "file": "img/roads/width-mode-drag-this-lane-only.mp4",
@@ -44,13 +44,13 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "The same width key dragged with Space held: nothing is lit, the drag hint reads \"Only this lane changes\", and a width step is left at the joint.",
+    "shows": "The same width key dragged with Space held: no edge is lit, the drag hint reads \"Only this lane changes\", and a width step is left at the joint.",
     "steps": [
       "Select road A, open Edit > Width",
       "Click lane 1 of road A, then its width key",
-      "Hold Space and drag the key outward about 1.5 m; no lane is lit, the drag hint reads \"Only this lane changes\"",
+      "Hold Space and drag the key outward about 1.5 m; no edge is lit, the drag hint reads \"Only this lane changes\"",
       "Release the mouse button, then Space; hold the last second on the step between the two lanes at the joint"
     ],
-    "ru": "Тот же ключ ширины тянут с зажатым Space: ничего не подсвечено, подсказка «Only this lane changes», у стыка остаётся ступенька ширины. Та же сцена, вид сверху, схема, панель слева, в левом нижнем углу клавиша Space, пока зажата."
+    "ru": "Тот же ключ ширины тянут с зажатым Space: ни один край не подсвечен, подсказка «Only this lane changes», у стыка остаётся ступенька ширины. Та же сцена, вид сверху, схема, панель слева, в левом нижнем углу клавиша Space, пока зажата."
   }
 ]

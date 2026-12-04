@@ -3,7 +3,7 @@
 Repeats a component along a lane, one rigid copy in each [segment](/attributes/GenerateAttributes.md): cones, posts,
 bollards, signs, lights.
 
-![Traffic cones repeated at an even spacing along a lane](/img/attributes/spline-component-cones.png)
+![Plain gray cones repeated every 3 m along a lane](/img/attributes/spline-component-cones.png)
 
 ## Where it goes
 

@@ -8,13 +8,13 @@
     "steps": [
       "Event BeginPlay into Spawn Runtime Road (Transform at the origin)",
       "Its Return Value into Add Road Spline's Actor; World Points a Make Array of two vectors, (0,0,0) and (10000,0,0)",
-      "Make Instanced Struct set to Road Zone Driving into Make Road Lane (Width Cm 350)",
+      "Make Road Zone Driving into Make Instanced Struct's Value, its Return Value into Make Road Lane's Zone (Width Cm 350)",
       "The lane twice into each of Make Lane Section's Left Lanes and Right Lanes (Make Array)",
       "Replace Layout: Road from Add Road Spline's Out Road, Sections a Make Array of the section",
       "Construct Object from Class, Class Meta Road Runtime Build Host, into a variable",
       "Build Road on that variable, Road the spawned actor"
     ],
     "callouts": ["Spawn Runtime Road", "Add Road Spline", "Replace Layout", "Build Road"],
-    "ru": "Граф Event Graph в редакторе Blueprint, цепочка от Event BeginPlay слева направо: Spawn Runtime Road -> Add Road Spline (World Points: Make Array из двух векторов (0,0,0) и (10000,0,0)) -> Replace Layout -> Construct Object from Class (Meta Road Runtime Build Host) -> Build Road. Внизу чистые узлы: Make Instanced Struct (Road Zone Driving) -> Make Road Lane (Width Cm 350) -> Make Lane Section (по две полосы слева и справа через Make Array) -> вход Sections узла Replace Layout. В кадре только область графа, все узлы читаемы, провода не перекрещиваются. Выноски: 1 Spawn Runtime Road, 2 Add Road Spline, 3 Replace Layout, 4 Build Road."
+    "ru": "Граф Event Graph в редакторе Blueprint, цепочка от Event BeginPlay слева направо: Spawn Runtime Road -> Add Road Spline (World Points: Make Array из двух векторов (0,0,0) и (10000,0,0)) -> Replace Layout -> Construct Object from Class (класс Meta Road Runtime Build Host; заголовок узла становится Construct Meta Road Runtime Build Host) -> Build Road. Внизу чистые узлы: Make Road Zone Driving -> Make Instanced Struct -> Make Road Lane (Width Cm 350) -> Make Lane Section (по две полосы слева и справа через Make Array) -> вход Sections узла Replace Layout. В кадре только область графа, все узлы читаемы, провода не перекрещиваются. Выноски: 1 Spawn Runtime Road, 2 Add Road Spline, 3 Replace Layout, 4 Build Road."
   }
 ]

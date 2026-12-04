@@ -23,12 +23,12 @@ Put the graph in any Blueprint, for example on **Event BeginPlay**.
 
 1. **Spawn Runtime Road** (category **MetaRoad → Runtime**): a new MetaRoad actor made by the game.
 2. **Add Road Spline**: **Actor** is that actor, **World Points** the road's points. The road has no lanes yet.
-3. **Make Instanced Struct**: pick **Road Zone Driving**, the zone of a driving lane.
+3. **Make Road Zone Driving** into **Make Instanced Struct**: the zone of a driving lane.
 4. **Make Road Lane**: plug the zone in; **Width Cm** is 350 by default.
 5. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out.
 6. **Replace Layout**: **Road** is the road from step 2, **Sections** the section from step 5.
-7. **Construct Object from Class**: pick **Meta Road Runtime Build Host**, the object that builds meshes. Keep it in a
-   variable and reuse it.
+7. **Construct Object from Class**: pick **Meta Road Runtime Build Host**, the object that builds meshes (the node's
+   title then reads **Construct Meta Road Runtime Build Host**). Keep it in a variable and reuse it.
 8. **Build Road**: **Road** is the actor. The mesh is there when the node returns.
 
 Each Network node returns a result. **Done** off means it refused and changed nothing; **Verdict** says why.

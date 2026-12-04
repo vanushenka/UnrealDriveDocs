@@ -29,7 +29,8 @@ Start from the road of [Quick Start: Your First Road](/getting-started/QuickStar
 5. **Pick its end.** Click **Edit → Spline** and click the third road's last point.
 
 6. **Drag it onto the first road's side.** Hold {kbd}`Space` and drag the gizmo onto the middle of the first road. The
-   hint at the bottom of the viewport reads "T-junction", and the junction to be built is outlined in green. Let go of
+   hint at the bottom of the viewport names the junction to be built (here "One-sided T: sidewalks"), and the junction
+   is outlined in green. Let go of
    the mouse, then of {kbd}`Space`.
 
    ```{video} /img/start/quick-start-connect-t.mp4

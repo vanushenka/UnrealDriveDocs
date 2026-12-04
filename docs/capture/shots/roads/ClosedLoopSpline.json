@@ -16,8 +16,8 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "With Loop ticked and Looped Road Zone set to Sidewalk, an island is clicked out on the road in four points and accepted with Add to Selected Actor; the island fills.",
-    "steps": ["Select the road's actor", "Click Create > Spline", "Tick Loop", "Set Looped Road Zone to Sidewalk", "Click four points on the road", "Click Add to Selected Actor"],
-    "ru": "С галкой Loop и зоной Sidewalk в Looped Road Zone на дороге четырьмя щелчками обводится островок и принимается кнопкой Add to Selected Actor; островок заливается. Вид сверху, схема, панель слева."
+    "shows": "With Draw Profile cleared, Loop ticked and Looped Road Zone set to Sidewalk, an island is clicked out on the road in four points and accepted with Add to Selected Actor; the island fills.",
+    "steps": ["Select the road's actor", "Click Create > Spline", "Clear Draw Profile", "Tick Loop", "Set Looped Road Zone to Sidewalk", "Click four points on the road", "Click Add to Selected Actor"],
+    "ru": "С пустым Draw Profile (у островка нет полос), галкой Loop и зоной Sidewalk в Looped Road Zone на дороге четырьмя щелчками обводится островок и принимается кнопкой Add to Selected Actor; островок заливается. Вид сверху, схема, панель слева."
   }
 ]

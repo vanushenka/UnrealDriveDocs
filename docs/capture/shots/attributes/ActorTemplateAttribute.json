@@ -2,15 +2,15 @@
   {
     "file": "img/attributes/spline-actor-lamps.png",
     "kind": "still",
-    "scene": "straight-road; the sample Spline Actor profile with BP_RoadLight on the outer sidewalk lane",
+    "scene": "straight-road with two driving lanes and a sidewalk each side; a Spline Actor profile made for the picture, its Actor a plain lamp (a cylinder pole with a sphere on top, a material of its own) every 10 m, on the right sidewalk, one key",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "Street lamps spawned at an even spacing along the edge of a road.",
+    "shows": "Plain lamp posts, a pole with a ball on top, spawned every 10 m along a road's sidewalk.",
     "steps": [
-      "Select the outer sidewalk lane",
-      "Add the ActorSample profile from the attribute tree"
+      "Select the right sidewalk lane",
+      "Add the lamp's Spline Actor profile from the attribute tree"
     ],
-    "ru": "Прямая дорога, вид три четверти, Preview. Вдоль края дороги на тротуаре на равном шаге стоят фонари (образец ActorSample с BP_RoadLight из Profiles/Actors)."
+    "ru": "Прямая дорога, по две полосы движения и тротуар с каждой стороны, вид три четверти, Preview. На правом тротуаре через каждые 10 м стоят простые фонари: столб-цилиндр с шаром сверху. Профиль Spline Actor и фонарь сделаны для картинки (у образца из плагина отладочный материал)."
   }
 ]

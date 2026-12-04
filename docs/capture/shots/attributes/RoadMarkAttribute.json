@@ -15,7 +15,7 @@
     "scene": "straight-road (one straight two-way road of 40 m, two lanes each side; no Mark on the right lanes)",
     "camera": "top",
     "view": "schematic",
-    "crop": "panel+viewport",
+    "crop": "window",
     "shows": "Two lanes are selected, a Mark Profile is dragged from the Content Browser onto one of them, and both get a Mark key at their start; the mode switches to Attribute.",
     "steps": [
       "Select the road, open Edit > Section",

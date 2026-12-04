@@ -8,7 +8,8 @@ painted on the road such as arrows or a crossing's fill.
 ## Draw one
 
 In the [Draw Spline Tool](/create-tools/DrawSplineTool.md), tick **Loop** and pick a **Looped Road Zone** of
-[kind](/concepts/RoadZones.md#road-zones-per-surface) **RoadZoneDriving** or **RoadZoneSidewalk**. Click the outline point by point and accept. The [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}
+[kind](/concepts/RoadZones.md#road-zones-per-surface) **RoadZoneDriving** or **RoadZoneSidewalk**. Clear **Draw Profile** for a fill without lanes, such as an island: a
+profile lays its lanes round the ring. Click the outline point by point and accept. The [Roundabout Tool](/create-tools/RoundaboutTool.md) {{pro}}
 draws a ring the same way.
 
 ```{video} /img/roads/closed-loop-draw.mp4

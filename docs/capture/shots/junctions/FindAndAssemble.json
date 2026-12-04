@@ -17,9 +17,9 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "In Assemble, the seams where the ramps meet the through roads are Ctrl+clicked one by one, Seams Held counts them, and Make Junction makes one violet junction.",
+    "shows": "In Assemble, the seams where the ramps meet the through roads are Ctrl+clicked one by one, Seams Held counts them, and Make Junction makes one junction, selected (orange outline; violet once deselected).",
     "steps": ["Click Assemble", "Click the first seam where a ramp meets a through road", "Ctrl+click the other such seams", "Click Make Junction (N seams)"],
-    "ru": "Вид Assemble: швы, где съезды встречают сквозные дороги, по одному выделяются Ctrl+щелчком, строка Seams Held их считает, Make Junction делает один фиолетовый перекрёсток. Сцена interchange, ещё не собранная в один перекрёсток. Вид сверху, схема, панель слева."
+    "ru": "Вид Assemble: швы, где съезды встречают сквозные дороги, по одному выделяются Ctrl+щелчком, строка Seams Held их считает, Make Junction делает один перекрёсток, он выбран (оранжевый контур; без выбора фиолетовый). Сцена interchange, ещё не собранная в один перекрёсток. Вид сверху, схема, панель слева."
   },
   {
     "file": "img/junctions/find-assemble-interchange-card.png",

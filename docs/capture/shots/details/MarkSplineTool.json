@@ -13,11 +13,11 @@
   {
     "file": "img/details/mark-spline-features.png",
     "kind": "still",
-    "scene": "crossing, with mark splines: a stripe along a lane edge, a chevron island at a gore, turn arrows stamped on a lane, a closed spline filled with a zone, and a closed spline with Waffle (Box Junction) over the middle",
+    "scene": "crossing, with mark splines: a yellow stripe on the east arm's center line, a chevron island in the west arm's middle, turn arrows stamped on the south arm's northbound lane, a closed spline filled with a zone in the north arm's middle, and a closed spline with Waffle (Box Junction) on the north arm where it leaves the junction",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A mark spline's five features on a junction: a stripe, a chevron island, stamped arrows, a filled island and a box pattern.",
-    "ru": "Пять возможностей сплайна разметки на перекрёстке: линия, шевронный островок, отштампованные стрелки, залитый островок и сетка Waffle (Box Junction) в центре. Вид три четверти, Preview, только вьюпорт."
+    "shows": "A mark spline's five features on the arms of a crossing: a stripe, a chevron island, stamped arrows, a filled island and a box pattern where an arm leaves the junction.",
+    "ru": "Пять возможностей сплайна разметки на перекрёстке: линия, шевронный островок, отштампованные стрелки, залитый островок и сетка Waffle (Box Junction) там, где северная ветка выходит из перекрёстка (не над его серединой). Вид три четверти, Preview, только вьюпорт."
   }
 ]

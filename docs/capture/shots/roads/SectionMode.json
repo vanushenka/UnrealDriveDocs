@@ -27,18 +27,18 @@
   {
     "file": "img/roads/section-mode-split-add-lane.mp4",
     "kind": "video",
-    "scene": "straight-road",
+    "scene": "straight-road (two driving lanes and a sidewalk each side)",
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "A right lane is clicked at the middle of the road and the right side is split there; a lane is then added on the right side of the new section only, widening from zero.",
+    "shows": "The outer right driving lane is clicked at the middle of the road and the right side is split there; a lane is then added on the right side of the new section only, between that lane and the sidewalk, widening from zero.",
     "steps": [
       "Click the Edit palette, then the Section tile",
-      "Click the outer right lane at the middle of the road",
+      "Click the outer right driving lane at the middle of the road",
       "Right-click, choose Split Right section",
-      "Click the outer right lane of the new section",
+      "Click the outer right driving lane of the new section",
       "Right-click, choose Add Lane to Right"
     ],
-    "ru": "Режим Edit > Section, сцена straight-road, камера сверху, вид Schematic, панель слева. Щёлкнуть крайнюю правую полосу посередине дороги, правый клик -> Split Right section; щёлкнуть крайнюю правую полосу новой секции, правый клик -> Add Lane to Right: новая полоса появляется только справа и расширяется от нуля на первых 5 м."
+    "ru": "Режим Edit > Section, сцена straight-road (по две полосы движения и тротуар с каждой стороны), камера сверху, вид Schematic, панель слева. Щёлкнуть крайнюю правую полосу движения (не тротуар) посередине дороги, правый клик -> Split Right section; щёлкнуть крайнюю правую полосу движения новой секции, правый клик -> Add Lane to Right: новая полоса появляется только справа, между ней и тротуаром, и расширяется от нуля на первых 5 м."
   }
 ]

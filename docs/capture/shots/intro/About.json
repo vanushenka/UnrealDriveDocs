@@ -2,16 +2,16 @@
   {
     "file": "img/intro/about-interchange.png",
     "kind": "still",
-    "scene": "interchange",
+    "scene": "a small town network: an avenue of two lanes each way and a street of one lane each way, both with sidewalks, crossing at a built junction with crosswalks and turn arrows; a side street joined to the avenue by a T-junction; a roundabout on the street with a lawn island",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A built interchange in the Preview view, seen at three-quarter angle.",
+    "shows": "A small road network in the Preview view, seen at three-quarter angle: a crossing of an avenue and a street with crosswalks and turn arrows, a T-junction further along the avenue and a roundabout with a lawn island.",
     "steps": [
       "Choose Meta Road in the level editor's mode list",
       "Switch the mode panel to Preview",
       "Deselect everything so no outline or gizmo shows"
     ],
-    "ru": "Построенная развязка (сцена interchange) в виде Preview, камера three-quarter, только вьюпорт: асфальт, разметка, съезды, ничего не выделено, нет гизмо и контуров. Это первая картинка сайта: развязка должна заполнять около 60 % кадра."
+    "ru": "Небольшая дорожная сеть в виде Preview, камера three-quarter, только вьюпорт: перекрёсток проспекта (по две полосы в каждую сторону) и улицы (по одной), оба с тротуарами, с пешеходными переходами и стрелками поворота; дальше по проспекту Т-образный перекрёсток с боковой улицей; на улице кольцо с газоном в центре. Асфальт, разметка, ничего не выделено, нет гизмо и контуров. Это первая картинка сайта: сеть заполняет около 60 % кадра."
   }
 ]

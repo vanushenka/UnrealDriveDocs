@@ -73,8 +73,8 @@
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "The edited T-junction in the Preview view from three-quarter view: wide round corners and no left turn out of the third road.",
+    "shows": "The edited T-junction in the Preview view from three-quarter view, its corners rounded wider.",
     "steps": ["Click Accept", "Ctrl+click every MetaRoad actor in the Outliner", "Click Preview"],
-    "ru": "Отредактированный Т-образный перекрёсток в виде Preview: широкие скруглённые углы, нет левого поворота с боковой дороги. Камера три четверти, только вьюпорт."
+    "ru": "Отредактированный Т-образный перекрёсток в виде Preview: углы скруглены шире (запрет левого поворота на сетке без стрелок не виден). Камера три четверти, только вьюпорт."
   }
 ]

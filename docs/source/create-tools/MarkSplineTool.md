@@ -27,7 +27,7 @@ To make the marking follow the road as you edit it,
 
 ## What one spline can draw
 
-![A mark spline's five features on a junction: a stripe, a chevron island, stamped arrows, a filled island and a box pattern](/img/details/mark-spline-features.png)
+![A mark spline's five features on the arms of a crossing: a stripe, a chevron island, stamped arrows, a filled island and a box pattern where an arm leaves the junction](/img/details/mark-spline-features.png)
 
 | Feature | Group | Needs | Per point |
 |---|---|---|---|

@@ -132,7 +132,7 @@ S and R
 : Where a point is: S is the distance along the reference line, R the distance across it. [Roads](/concepts/RoadModel.md)
 
 Schematic and Preview
-: The two views of the mode: lanes drawn as lines, or the live road mesh. [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md#schematic-and-preview)
+: The two views of the mode: lanes drawn as colored bands, or the live road mesh. [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md#schematic-and-preview)
 
 Seam
 : The line across the lanes where a junction meets one of its roads. [Junctions](/concepts/Junctions.md)

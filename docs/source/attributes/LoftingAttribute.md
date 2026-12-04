@@ -35,7 +35,7 @@ or, with a key's **Override Height** ticked, that height in cm (500 by default).
 Make an [Attribute Profile](/profiles/AttributeProfile.md) with the parent **RoadLaneAttributeLoftingDescriptor**, then
 double-click it to draw its cross-section. It appears in the attribute tree under its own name.
 
-![The Lofting Descriptor Editor: the Viewport canvas with a deck and two parapet curves, the Details tab and the Selected Curve tab](/img/attributes/lofting-editor.png)
+![The Lofting Descriptor Editor: the Viewport canvas with the bridge's cross-section outline, the Details tab and the Selected Curve tab](/img/attributes/lofting-editor.png)
 
 | You want | You do |
 |---|---|

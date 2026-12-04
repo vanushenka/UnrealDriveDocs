@@ -23,10 +23,10 @@ The **Misc** palette holds **Visibility**: what the editor draws, such as map ti
 
 ## Schematic and Preview
 
-**Schematic** draws roads as lines; you edit there. **Preview** shows the built mesh and writes no assets; **Bake**
+**Schematic** draws each lane as a colored band with its direction arrows; you edit there. **Preview** shows the built mesh and writes no assets; **Bake**
 does. More: [Schematic and Preview](/editor-mode/MetaRoadEditorMode.md#schematic-and-preview).
 
-![A T-junction in the Schematic view, seen from above: lanes drawn as lines](/img/concepts/workflow-schematic.png)
+![A T-junction in the Schematic view, seen from above: its lanes drawn as colored bands](/img/concepts/workflow-schematic.png)
 
 ![The same T-junction in the Preview view: the built road surface with its markings](/img/concepts/workflow-preview.png)
 

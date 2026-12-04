@@ -2,15 +2,15 @@
   {
     "file": "img/attributes/spline-component-cones.png",
     "kind": "still",
-    "scene": "straight-road; the sample Spline Component profile with the cone component on a driving lane, Length Of Segment 300",
+    "scene": "straight-road with one lane each side; a Spline Component profile made for the picture, its Component Template the engine's plain cone (a material of its own) every 3 m, on the right lane, one key",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "Traffic cones repeated at an even spacing along a lane.",
+    "shows": "Plain gray cones repeated every 3 m along a lane.",
     "steps": [
-      "Select a driving lane",
-      "Add the ComponentSample profile from the attribute tree"
+      "Select the right lane",
+      "Add the cone's Spline Component profile from the attribute tree"
     ],
-    "ru": "Прямая дорога, вид три четверти, Preview. Вдоль одной полосы на равном шаге стоят дорожные конусы (образец ComponentSample из Profiles/Componets)."
+    "ru": "Прямая дорога, по одной полосе в каждую сторону, вид три четверти, Preview. Вдоль правой полосы через каждые 3 м стоят простые серые конусы. Профиль Spline Component с конусом из движка сделан для картинки (у образца из плагина отладочный материал)."
   }
 ]

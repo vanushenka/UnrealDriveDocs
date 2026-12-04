@@ -11,7 +11,7 @@ Offset mode shifts all lanes of a road sideways off its reference line. What the
 
 ![A road in Offset mode with its offset keys on the center lane and the Offset Key overlay](/img/roads/offset-mode-overview.png)
 
-1. The reference line, pink.
+1. The reference line, gray-violet.
 2. The center lane: the line between the left and right lanes. It has no width.
 3. The offset keys, on the center lane.
 4. The selected key and its tangent handles.

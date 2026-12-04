@@ -6,19 +6,19 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "A road in Offset mode: the pink reference line, the center lane shifted off it, the offset keys on the center lane, a selected key with its tangent handles, and the Offset Key overlay with its S and R fields.",
+    "shows": "A road in Offset mode: the gray-violet reference line, the center lane shifted off it, the offset keys on the center lane, a selected key with its tangent handles, and the Offset Key overlay with its S and R fields.",
     "steps": [
       "Select the road, open Edit > Offset",
       "Click the key at 20 m so it is selected and its tangent handles and the Offset Key overlay show"
     ],
     "callouts": [
-      "The reference line, pink",
+      "The reference line, gray-violet",
       "The center lane, shifted off the reference line",
       "An offset key on the center lane",
       "The selected key and its two tangent handles",
       "The Offset Key overlay with its S and R fields"
     ],
-    "ru": "Дорога в режиме Offset: розовая опорная линия, центральная линия полос, смещённая от неё, ключи смещения на центральной линии, выбранный ключ с ручками касательных, плашка Offset Key с полями S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, по две полосы на сторону; ключи смещения на 0 м (R = 0), 20 м (R = 300) и 40 м (R = 0). Выбрать дорогу, Edit > Offset, кликнуть ключ на 20 м. Вид сверху, схема, панель слева, номера на пяти элементах."
+    "ru": "Дорога в режиме Offset: серо-фиолетовая опорная линия, центральная линия полос, смещённая от неё, ключи смещения на центральной линии, выбранный ключ с ручками касательных, плашка Offset Key с полями S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, по две полосы на сторону; ключи смещения на 0 м (R = 0), 20 м (R = 300) и 40 м (R = 0). Выбрать дорогу, Edit > Offset, кликнуть ключ на 20 м. Вид сверху, схема, панель слева, номера на пяти элементах."
   },
   {
     "file": "img/roads/offset-mode-drag-key.mp4",
@@ -27,13 +27,13 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "An offset key added in the middle of the road and dragged sideways: all lanes shift off the pink reference line, and the Offset Key overlay shows S and R as it moves.",
+    "shows": "An offset key added in the middle of the road and dragged sideways: all lanes shift off the gray-violet reference line, and the Offset Key overlay shows S and R as it moves.",
     "steps": [
       "Select the road, open Edit > Offset",
       "Right-click the center lane at 20 m > Add Key",
       "Drag the new key 3 m to the right; the lanes shift with it and the overlay's R follows",
       "Release; hold the last second on the shifted lanes beside the reference line"
     ],
-    "ru": "В середине дороги добавляют ключ смещения и тянут вбок: все полосы смещаются от розовой опорной линии, плашка Offset Key показывает S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, ключи смещения на 0 и 40 м, R = 0. Правый клик по центральной линии на 20 м > Add Key, тянуть ключ на 3 м вправо. Вид сверху, схема, панель слева."
+    "ru": "В середине дороги добавляют ключ смещения и тянут вбок: все полосы смещаются от серо-фиолетовой опорной линии, плашка Offset Key показывает S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, ключи смещения на 0 и 40 м, R = 0. Правый клик по центральной линии на 20 м > Add Key, тянуть ключ на 3 м вправо. Вид сверху, схема, панель слева."
   }
 ]

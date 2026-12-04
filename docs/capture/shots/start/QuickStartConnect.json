@@ -28,9 +28,9 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "With Space held the third road's end is dragged onto the middle of a road; the hint reads T-junction, the outline is green, and the Junction tool opens on release.",
+    "shows": "With Space held the third road's end is dragged onto the middle of a road; the hint names the junction to be built (One-sided T: sidewalks), the outline is green, and the Junction tool opens on release.",
     "steps": ["Click Edit > Spline", "Click the third road's last point", "Hold Space", "Drag the gizmo onto the middle of the road", "Release the mouse, then Space"],
-    "ru": "С зажатым Space конец третьей дороги тянут на середину дороги: подсказка внизу пишет T-junction, контур перекрёстка зелёный; при отпускании открывается инструмент Junction. Клавиша Space показана в левом нижнем углу. Вид сверху, схема."
+    "ru": "С зажатым Space конец третьей дороги тянут на середину дороги: подсказка внизу называет будущий перекрёсток (One-sided T: sidewalks), контур перекрёстка зелёный; при отпускании открывается инструмент Junction. Клавиша Space показана в левом нижнем углу. Вид сверху, схема."
   },
   {
     "file": "img/start/quick-start-connect-accept.png",

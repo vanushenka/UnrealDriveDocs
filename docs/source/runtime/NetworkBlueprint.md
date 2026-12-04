@@ -16,8 +16,8 @@ Three roads whose ends meet at one point become one junction.
 1. **Road End** for each road: **Road** the road, **High S** on for its far end, off for its start.
 2. **Make Array** of the three, into **Make Junction** as **Ends**. Leave the other pins at their defaults.
 3. Break the result. **Done** off means nothing changed; print **Verdict** to see why.
-4. In a game, call **Build Road** on every actor in **Actors to Rebuild**. Nothing rebuilds a road in a game by itself:
-   see [Runtime Build](/baking/RuntimeBuild.md).
+4. In a game, call **Build Road** of the runtime build host ([Runtime Build](/baking/RuntimeBuild.md)) on every actor in
+   **Actors to Rebuild**. Nothing rebuilds a road in a game by itself.
 
 Two road ends only? **Create Link** joins them as a joint. Ask **Plan Junction** first, with the same pins, to learn
 what **Make Junction** would do without changing anything.

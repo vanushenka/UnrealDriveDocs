@@ -4,7 +4,7 @@
 between them, and the meshes they make. It also keeps the network as data (lanes, junctions, where traffic may go)
 for traffic, navigation, export and games.
 
-![A built interchange in the Preview view, seen at three-quarter angle](/img/intro/about-interchange.png)
+![A small road network in the Preview view: a crossing of an avenue and a street with crosswalks and turn arrows, a T-junction further along the avenue and a roundabout with a lawn island](/img/intro/about-interchange.png)
 
 ## What you can make
 
