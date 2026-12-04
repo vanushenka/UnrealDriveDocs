@@ -54,10 +54,56 @@ CROSS_TO_X_M = ISLAND[CURB_CUT_POINT][0]
 # crossing's end at the island close from three-quarter.
 TOP_CENTRE = (0.0, -9.0)
 TOP_WIDTH_M = 24.0
-# The near view stands on the curb cut itself: the crossing's last stripe and the island's lowered corner.
-CUT_VIEW_BACK_M = 1.0      # the view's centre this far from the island's corner, back along the crossing
+# The near view stands low on the curb cut itself, as a person looks at it from the crossing: the island's corner and
+# its kerb dropping into the ramp on both sides of it.
+CUT_VIEW_BACK_M = 0.0      # the view's centre this far from the island's corner, back along the crossing
 NEAR_CENTRE = (CROSS_TO_X_M - CUT_VIEW_BACK_M, CROSS_Y_M)
-NEAR_WIDTH_M = 4.5
+NEAR_WIDTH_M = 3.6
+NEAR_PITCH = -38.0     # below the horizon: Game View draws nothing past the ground
+NEAR_YAW = -20.0           # Unreal's yaw (its y runs south): looking along the crossing, a little north of east
+CUT_SETTLE_FRAMES = 30
+HELPERS_HIDDEN_MIN = 2     # the island and the crossing
+
+
+def cut_camera():
+    """cameras.three_quarter's framing, lower and nearly along the crossing."""
+    rotation = unreal.Rotator(roll=0.0, pitch=NEAR_PITCH, yaw=NEAR_YAW)
+    forward = rotation.get_forward_vector()
+    distance = cameras._distance(NEAR_WIDTH_M * ds.CM)
+    centre = ds.at(*NEAR_CENTRE)
+    return (unreal.Vector(centre.x - forward.x * distance, centre.y - forward.y * distance,
+                          centre.z - forward.z * distance), rotation)
+
+
+def hide_helpers_in_game():
+    """The island's and the crossing's editor drawings (outline, zone fill, the curb cut's outline, the crossing's centre
+    line) hidden in Game View, as a game leaves them out: the components draw them in game unless told not to, while
+    their built meshes are the road actor's own."""
+    hidden = 0
+    for actor in ds.LEVEL_ROADS["scene"].actors:
+        for cls in (unreal.SidewalkSplineComponent, unreal.CrosswalkComponent):
+            for component in actor.get_components_by_class(cls):
+                component.set_hidden_in_game(True)
+                hidden += 1
+    unreal.log(f"[docs_capture] editor drawings hidden in game: {hidden}")
+    if hidden < HELPERS_HIDDEN_MIN:
+        raise ds.CaptureError(f"{hidden} sidewalk and crosswalk components to hide, not {HELPERS_HIDDEN_MIN}")
+
+
+def cut_result():
+    """The built result with nothing drawn over it: every road actor built and selected (the Preview builds their
+    meshes), the Preview, Game View (mr.result_view), and the island's and the crossing's own drawings hidden in it.
+    Leaving the Meta Road mode is no way: outside it nothing of the roads is drawn."""
+    return [
+        ds.rebuild_scene(ds.LEVEL_ROADS),
+        r.camera(cut_camera, settle=10),
+        *mr.result_view(ds.LEVEL_ROADS),
+        r.call(hide_helpers_in_game),
+        r.move(r.ViewportFrac(0.5, 0.97), frames=4),
+        r.wait(CUT_SETTLE_FRAMES),
+        r.still("curb_cut"),
+        r.selection_outline(True),
+    ]
 
 
 def build():
@@ -112,7 +158,7 @@ r.run([
     *ds.select_none(),
     r.call(curb_cuts),
     *mr.enter(),
-    *ds.built_still(S, "curb_cut", lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)),
+    *cut_result(),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("sidewalk-spline-draw", "img/details/sidewalk-spline-draw.mp4", crop="panel+viewport"),
     r.picture("curb_cut", "img/details/sidewalk-spline-curb-cut.png", crop="viewport"),

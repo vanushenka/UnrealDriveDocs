@@ -51,10 +51,13 @@ MAIN_EDGE_Y_M = -2.0 * ds.LANE_M
 SAMPLE_STEP_M = 0.1
 V_LEG_M = 15.0
 GORE = {}                            # "main", "tip", "slip": the V's three clicks (scene metres), found after the build
-# The view's centre from the V's tip: the main road whole across the frame (its four lanes, 14 m) and the slip road's
-# lane below it, the V in the middle.
-SLIP_VIEW_FROM_TIP = (7.0, 2.75)
-SLIP_VIEW_WIDTH_M = 24.0
+# The view's centre from the V's tip: close on the V (about half the viewport's width), the main road's near lanes
+# above it and the slip road's lane below.
+SLIP_VIEW_FROM_TIP = (7.5, 0.5)
+SLIP_VIEW_WIDTH_M = 18.0
+# After Accept the new mark is selected and the roads of its actor draw in the grey checker: a click on empty ground,
+# south-west of the V's tip, ends the edit and the video ends on every road in its zone colours.
+EMPTY_GROUND_FROM_TIP = (-3.0, -6.0)
 
 # The crossing's five marks (scene metres; the arms are 40 m, lanes 3.5 m, sidewalks 2 m), on the actor of its west arm,
 # each on an arm close to the junction so the three-quarter view takes them all in near its middle.
@@ -135,13 +138,15 @@ r.run([
     r.move(r.ViewportFrac(0.5, 0.9), frames=4),
     r.record("mark-spline-draw", "window"),
     r.click(r.Text(MARK_TILE, tab=mr.PANEL_TAB)),
-    r.wait(12),
+    r.wait(6),
     r.click(ds.checkbox_beside(DRAW_LABEL)),
-    r.wait(8),
-    r.click(gore("main")), r.wait(6), r.click(gore("tip")), r.wait(6), r.click(gore("slip")), r.wait(6),
-    r.wait(15),
+    r.wait(6),
+    r.click(gore("main")), r.wait(4), r.click(gore("tip")), r.wait(4), r.click(gore("slip")), r.wait(4),
+    r.wait(6),
     *ds.accept(),
-    r.wait(20),
+    r.wait(8),
+    r.click(lambda rn: ds.world(GORE["tip"][0] + EMPTY_GROUND_FROM_TIP[0], GORE["tip"][1] + EMPTY_GROUND_FROM_TIP[1])),
+    r.wait(14),
     r.stop(),
     r.check(lambda: len(ds.home(S, "main").get_components_by_class(unreal.MarkSplineComponent)) == 1,
             "Accept left no mark spline"),

@@ -39,9 +39,9 @@ S = {"scene": None}
 FOLDED_GROUPS = ("Meta Road", "Snapshot")
 SETUP_VIEW_WIDTH_CM = 9000.0
 SETUP_VIEW_CENTRE = (0.0, 0.0, 250.0)
-# The viewport between the two panels is nearly square, so the three-quarter camera's 35 degrees would show the sky: the
-# setup looks down steeper.
-SETUP_PITCH, SETUP_YAW = -52.0, -40.0
+# The viewport between the two widened panels is taller than wide, so the three-quarter camera's 35 degrees would show
+# the sky: the setup looks down steeply enough that the viewport's top edge still meets the ground.
+SETUP_PITCH, SETUP_YAW = -60.0, -40.0
 POINTER_REST = (800, 8)                     # the window's title bar
 # The Landscape mode draws its brush where the pointer last crossed the terrain: the pointer leaves the viewport by its
 # far top-left corner, so the brush stands small at the edge of the picture.
@@ -51,6 +51,11 @@ BRUSH_CORNER = r.ViewportFrac(0.01, 0.01)
 PANEL_WIDER_PX = 110
 SPLITTER_RIGHT_OF_PANEL_PX = 3
 PANEL = {"right": None}
+# The Details panel is widened too, by its splitter with the viewport, so the Landscape field's value column shows the
+# set Landscape's name whole; narrowed back before the video.
+DETAILS_WIDER_PX = 170
+SPLITTER_LEFT_OF_DETAILS_PX = 3
+DETAILS = {"left": None}
 
 VIDEO_CENTRE = (0.0, 0.0, 300.0)
 VIDEO_WIDTH_CM = 7000.0
@@ -79,9 +84,10 @@ def _splitter(rn):
 
 
 def widen_panel(rn):
+    """The panel's splitter to PANEL_WIDER_PX right of where it stood before the Details panel was widened (that drag
+    may have taken some of the panel's width, by an amount that varies)."""
     sx, sy = _splitter(rn)
-    PANEL["right"] = sx
-    yield from r.drag((sx, sy), (sx + PANEL_WIDER_PX, sy), frames=12)(rn)
+    yield from r.drag((sx, sy), (PANEL["right"] + PANEL_WIDER_PX, sy), frames=12)(rn)
     for _ in range(landscape_scenes.SETTLE_FRAMES // 3):
         yield
     unreal.log(f"[docs_capture] landscape: panel splitter {sx:.0f} -> {_splitter(rn)[0]:.0f}")
@@ -90,6 +96,28 @@ def widen_panel(rn):
 def narrow_panel(rn):
     sx, sy = _splitter(rn)
     yield from r.drag((sx, sy), (PANEL["right"], sy), frames=12)(rn)
+    for _ in range(landscape_scenes.SETTLE_FRAMES // 3):
+        yield
+
+
+def _details_splitter(rn):
+    x, y, w, h = rn.ed.tab_rect(DETAILS_TAB)
+    return x - SPLITTER_LEFT_OF_DETAILS_PX, y + h / 2.0
+
+
+def widen_details(rn):
+    PANEL["right"] = _splitter(rn)[0]
+    sx, sy = _details_splitter(rn)
+    DETAILS["left"] = sx
+    yield from r.drag((sx, sy), (sx - DETAILS_WIDER_PX, sy), frames=12)(rn)
+    for _ in range(landscape_scenes.SETTLE_FRAMES // 3):
+        yield
+    unreal.log(f"[docs_capture] landscape: details splitter {sx:.0f} -> {_details_splitter(rn)[0]:.0f}")
+
+
+def narrow_details(rn):
+    sx, sy = _details_splitter(rn)
+    yield from r.drag((sx, sy), (DETAILS["left"], sy), frames=12)(rn)
     for _ in range(landscape_scenes.SETTLE_FRAMES // 3):
         yield
 
@@ -148,6 +176,9 @@ r.run([
     r.mode(LANDSCAPE_MODE, settle=landscape_scenes.SETTLE_FRAMES),
     r.close_tabs("Content Browser", "Output Log", "Outliner", "World Partition", "Message Log"),
     *fold(FOLDED_GROUPS),
+    # The Details panel first: a drag of its splitter shares the width it takes among the panels left of it. The
+    # Landscape panel's drag is the last move over the viewport, from its left edge, so the brush stays at the corner.
+    widen_details,
     widen_panel,
     r.check(r.text_visible("Fit Mode", DETAILS_TAB), "the Details panel does not show the street's Landscape group"),
     r.check(r.text_visible(landscape_scenes.ROAD_SPLINES_LAYER), "the Edit Layers list does not show RoadSplines"),
@@ -163,6 +194,7 @@ r.run([
             co.Callout(co.Around(r.Text("Landscape Layer", tab=DETAILS_TAB), r.Text("Rebuild", tab=DETAILS_TAB)),
                        box=True)),
     # The panels put back as they were: the Landscape panel's width, the groups open, the lock off.
+    narrow_details,
     narrow_panel,
     *fold(FOLDED_GROUPS),
     r.click(landscape_scenes.details_lock_button),

@@ -129,8 +129,9 @@ def make_graph():
     build = g.call(f"{HOST}.BuildRoad", (PART_2_X + 506, 440))
     g.connect(store, "then", build, "execute")
     g.connect(store, "Output_Get", build, "self")
-    # The spawned road goes right over steps 1-2, down the gap and under steps 7-8 into Build Road.
-    g.connect_through(spawn, "ReturnValue", ((900, 60), (900, 640), (PART_2_X + 495, 640)), build, "Road")
+    # The spawned road goes right over steps 1-2, down the gap and under steps 7-8 into Build Road: its last turn stands
+    # under SET, far enough left of Build Road that the wire rises into the Road pin from the left, clear of the node.
+    g.connect_through(spawn, "ReturnValue", ((900, 60), (900, 640), (PART_2_X + 435, 640)), build, "Road")
     g.compile()
     editor.path = bp.asset_path(blueprint)
 

@@ -2,7 +2,8 @@
 
 The overview: a T with sidewalks, drawn on with the three tools as a person draws -- a chevron taper in the side road
 (the Mark tool, Draw ticked), a sidewalk island in its mouth, a crossing over the main road -- and turn arrows stamped on
-a lane of the main road (a mark spline laid by the plugin's library); its built meshes, three-quarter. The magnetic segment: a
+the side road's lane beside them (a mark spline laid by the plugin's library); its built meshes, three-quarter, close. The
+magnetic segment: a
 sidewalk island drawn along a straight road's lane edge, its two points on the edge linked to the lane's corners and the
 segment between them made magnetic (members without a script setter: the level goes through an MR Network document),
 then the island clicked so its points and dashes show; Schematic, top.
@@ -52,18 +53,26 @@ SIDEWALK_TYPE = "SidewalkSplineComponent"
 # -- the overview (scene metres: the T's main road along x, its side road from the south) --
 TOP_CENTRE = (0.0, -19.0)   # the view the tools draw in: the mouth, the island and the chevron's tip
 TOP_WIDTH_M = 46.0
-CHEVRON_V = [(-1.2, -21.5), (0.0, -26.0), (1.2, -21.5)]       # a taper south of the island, its tip to the south
-ISLAND = [(0.0, -12.0), (1.4, -16.0), (0.0, -20.0), (-1.4, -16.0)]
-ON_SIDE_ROAD = "side"   # the chevron and the island lie on the side road: drawn on its actor
-CROSS_X_M = 11.0                                              # the crossing over the main road's east arm
+CHEVRON_V = [(-1.0, -17.5), (0.0, -21.0), (1.0, -17.5)]       # a taper south of the island, its tip to the south
+ISLAND = [(0.0, -10.5), (1.0, -13.5), (0.0, -16.5), (-1.0, -13.5)]
+ON_SIDE_ROAD = "side"   # the chevron, the island and the arrows lie on the side road: drawn on its actor
+CROSS_X_M = 8.5                                               # the crossing over the main road's east arm, by the mouth
 CROSS_HALF_M = ds.LANE_M + ds.WALK_M - 0.5
-ARROWS = [(26.0, ds.LANE_M / 2.0), (14.0, ds.LANE_M / 2.0)]   # the westbound lane of the east arm, towards the T
-ARROW = "TurnLeft_Slow"                                       # westbound, turning left into the side road
-ARROW_INTERVAL_CM = 800.0                                     # long arrows: apart, not one smear
-# The overview stands close over the side road's mouth: the island and the chevron near, the crossing and the arrows
-# behind them. The island's kerb is low: from farther away its raised paving reads as flat, an outline on the road.
-OVERVIEW_CENTRE = (1.0, -18.5)
-OVERVIEW_WIDTH_M = 14.0
+# The side road's northbound lane beside the island and the chevron, towards the T: the arrows stand where the lane is
+# still wide beside the narrow island.
+ARROW_X_M = 2.4
+ARROWS = [(ARROW_X_M, -22.0), (ARROW_X_M, -10.0)]
+# Northbound, turning right onto the main road, its head away from the island. Not a _Slow arrow: those are stretched
+# along the lane for a driver's eye and read as flags from above.
+ARROW = "TurnRight"
+ARROW_INTERVAL_CM = 600.0
+# The overview is a compact scene seen from the south-east: the arrows nearest (about 12 m), the chevron and the
+# island beside them, the crossing over the main road behind (17-27 m). The island's kerb is low: from farther away its
+# raised paving reads as flat, an outline on the road.
+OVERVIEW_CENTRE = (3.5, -12.5)
+OVERVIEW_WIDTH_M = 17.0
+OVERVIEW_PITCH = -48.0
+OVERVIEW_YAW = -125.0    # Unreal's yaw (its y runs south): looking north-west, up the side road to the main road
 
 # -- the magnetic segment: a road of 20 m; the island in its south lane, along the lane's outer edge, end to end --
 MAGNETIC_HALF_M = 10.0
@@ -89,7 +98,14 @@ FOLLOW_MIN_CM = 100.0                         # the linked point moves at least 
 
 
 def overview_camera():
-    return cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM)
+    """cameras.three_quarter's framing with its own direction: the library's three-quarter looks north-east, which puts
+    the arrows of the side road under the camera."""
+    rotation = unreal.Rotator(roll=0.0, pitch=OVERVIEW_PITCH, yaw=OVERVIEW_YAW)
+    forward = rotation.get_forward_vector()
+    distance = cameras._distance(OVERVIEW_WIDTH_M * ds.CM)
+    centre = ds.at(*OVERVIEW_CENTRE)
+    return (unreal.Vector(centre.x - forward.x * distance, centre.y - forward.y * distance,
+                          centre.z - forward.z * distance), rotation)
 
 
 def reload_level():
@@ -189,7 +205,7 @@ r.run([
     r.check(lambda: (count(unreal.MarkSplineComponent), count(unreal.SidewalkSplineComponent),
                      count(unreal.CrosswalkComponent)) == (1, 1, 1), "the tools did not draw one of each"),
     *ds.select_none(),
-    ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True),
+    ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True, road=ON_SIDE_ROAD),
     # The same result twice: as drawn, and after the level went through a document and back (a reload). The first is
     # kept beside the run only, to compare: the sidewalk island drawn by the tool showed flat in the Preview (r8).
     *ds.built_still(S, "overview_as_drawn", overview_camera),

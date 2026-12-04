@@ -6,7 +6,9 @@ three-quarter camera.
 The video: the same road with no Mark; Edit > Section, the right inner lane clicked and the right outer lane
 Ctrl+clicked, then the Mark Profile broked_150_3000_4500 dragged from the Content Browser (docked again below the
 viewport) onto the right outer lane and released: the mode turns to Attribute with Mark chosen, a key at the start of
-each lane. The window crop: the drag starts in the Content Browser, outside the mode panel and the viewport.
+each lane. The mode draws a key's square only on the selected lane, and the drop leaves the outer lane selected: its
+square shows first, then the inner lane is clicked and its square shows at its start. The window crop: the drag starts
+in the Content Browser, outside the mode panel and the viewport.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -65,10 +67,13 @@ INNER_RIGHT_CM = 0.5 * attribute_scenes.LANE_WIDTH_M * CM
 OUTER_RIGHT_CM = 1.5 * attribute_scenes.LANE_WIDTH_M * CM
 CLICK_AT_CM = 1000.0
 DROP_AT_CM = 1400.0
-# The top camera close on the right lanes' first 35 m, where the new Mark keys stand at the lanes' start, so their
-# squares and the dashes read (the viewport is short over the Content Browser).
-VIDEO_CENTER_CM = (-1100.0, 1.3 * attribute_scenes.LANE_WIDTH_M * CM, 0.0)
-VIDEO_WIDTH_CM = 2200.0
+# The top camera close on the right lanes' first 25 m, where the new Mark keys stand at the lanes' start, so their
+# squares and the dashes read: centred across on the line between the two right lanes, so they fill the short viewport
+# over the Content Browser from the centre line down, the road's start near the viewport's left edge.
+VIDEO_CENTER_CM = (-900.0, 1.0 * attribute_scenes.LANE_WIDTH_M * CM, 0.0)
+VIDEO_WIDTH_CM = 1600.0
+# How long the outer lane's new key shows before the inner lane is clicked.
+OUTER_KEY_FRAMES = 20
 # After the drop the panel shows the Attribute sub-mode with Mark chosen; its tree, three rows high over the Content
 # Browser, is scrolled one notch down from its column header so the Mark row shows.
 TREE_HEADER = "Type"
@@ -80,8 +85,8 @@ def attribute_tree(rn):
     x, y = r.Text(TREE_HEADER, tab=mr.PANEL_TAB).resolve(rn)
     return (x, y + TREE_BELOW_HEADER_PX)
 GLIDE_FRAMES = 10
-DRAG_FRAMES = 40
-END_FRAMES = 30
+DRAG_FRAMES = 36
+END_FRAMES = 18
 PLAIN = {"scene": None}
 
 
@@ -113,6 +118,9 @@ drop_profile = [
     r.wait(mr.SELECT_FRAMES),
     r.check(attribute_scenes.lanes_selected(PLAIN, "road", "R1", "R2"),"the right inner and outer lanes are not the selection"),
     *attribute_scenes.drag_asset(attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, OUTER_RIGHT_CM), DRAG_FRAMES),
+    r.wait(mr.SELECT_FRAMES),
+    r.wait(OUTER_KEY_FRAMES),
+    r.click(attribute_scenes.on_lane(PLAIN, "road", CLICK_AT_CM, INNER_RIGHT_CM), frames=GLIDE_FRAMES),
     r.wait(mr.SELECT_FRAMES),
     r.wheel(TREE_SCROLL_NOTCHES, attribute_tree),
     r.wait(END_FRAMES),
