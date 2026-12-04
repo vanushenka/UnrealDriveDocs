@@ -203,7 +203,8 @@ END_TARGETS_CENTRE_M = (20.0, -12.0)
 END_TARGETS_FRAME_CM = 5600.0
 HOVER_FRAMES = 12
 # The callouts (scene metres): the east arm's lane arrows at its free end, where the drawn road crosses the straight
-# road (the cross button), the south-east diagonal of the crossing's built outline.
+# road's reference line (the cross button stands just beside it, clear of the disc), the south-east diagonal of the
+# crossing's built outline.
 FREE_END_ARROWS_M = (40.0, -1.75)
 CROSSING_POINT_M = (22.8, -18.0)
 OUTLINE_M = (9.2, -9.2)
