@@ -4,7 +4,7 @@ A straight road of one lane each side with its lane lines (solid lines on the ce
 right lane carries a Polygon attribute with two keys: a turn arrow and, further along, a give-way line (GiveWay_Slow:
 the plugin ships no stop-line profile). Preview, top camera on the road's centre line between the stamps.
 The video: the same road with its lane lines and no stamp; Edit > Attribute, the right lane clicked, then the Road
-Polygon Profile TurnRight_Slow dragged from the Content Browser (docked again below the viewport) onto the lane and
+Polygon Profile ForwardTurnRight_Slow dragged from the Content Browser (docked again below the viewport) onto the lane and
 released: a stamp lands where it is released. The window crop.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -57,7 +57,8 @@ def build():
 
 # -- the video: a Road Polygon Profile dropped on a selected lane --------------------------------------------------------
 
-DROPPED = "TurnRight_Slow"
+# The Content Browser shows the tile of the name typed into its search first: no other arrow's name holds this one.
+DROPPED = "ForwardTurnRight_Slow"
 LANE_RIGHT_CM = attribute_scenes.LANE_WIDTH_M / 2.0 * CM
 CLICK_AT_CM = 1000.0
 DROP_AT_CM = 2500.0

@@ -212,8 +212,8 @@ OUTLINE_M = (9.2, -9.2)
 def build_end_targets():
     docs_capture.scenes.new_stage()
     docs_capture.scenes.crossing()
-    straight = roads_scenes.ed.road(roads_scenes.ed.actor("Straight road"), STRAIGHT_POINTS_M, left=STRAIGHT_LANES,
-                                    right=STRAIGHT_LANES)
+    straight = roads_scenes.road(roads_scenes.ed.actor("Straight road"), STRAIGHT_POINTS_M, left=STRAIGHT_LANES,
+                                 right=STRAIGHT_LANES)
     F["scene"] = roads_scenes.finish({"straight": straight})
 
 

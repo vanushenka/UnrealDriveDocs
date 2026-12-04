@@ -595,21 +595,12 @@ class Runner:
             else:
                 raise CaptureError("no level viewport appeared")
             # One look for every capture: no ground grid and no axis triad, in Schematic, Preview and Game View alike.
-            # (Transition: a host whose helper predates the call says so and keeps them; removed once both hosts have it.)
-            if hasattr(rn.ed.sub, "set_viewport_decorations"):
-                rn.ed.set_viewport_decorations(False)
-            else:
-                unreal.log_warning("[docs_capture] this host's DocsCapture helper is older than set_viewport_decorations:"
-                                   " the grid and the axis triad stay in this run's pictures")
+            rn.ed.set_viewport_decorations(False)
             # A tab an earlier board left open in the main window's tab well (a failed board's Project Settings) would
             # show in a window picture: closed, in front of the level's tab or behind it.
-            if hasattr(rn.ed.sub, "close_tab_by_id"):
-                for tab_id in STRAY_TAB_IDS:
-                    if rn.ed.close_tab_by_id(tab_id):
-                        unreal.log(f"[docs_capture] closed the tab {tab_id} an earlier board left open")
-            else:
-                unreal.log_warning("[docs_capture] this host's DocsCapture helper is older than close_tab_by_id: a tab an"
-                                   " earlier board left open stays")
+            for tab_id in STRAY_TAB_IDS:
+                if rn.ed.close_tab_by_id(tab_id):
+                    unreal.log(f"[docs_capture] closed the tab {tab_id} an earlier board left open")
             for _ in range(WARMUP_FRAMES):
                 yield
         return step

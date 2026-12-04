@@ -527,6 +527,8 @@ SEARCH_BOX_TYPES = ("SAssetSearchBox", "SSearchBox", "SFilterSearchBox")
 # The first tile's column: this far right of the search box's left edge.
 FIRST_TILE_IN_PX = 40.0
 TILE_TYPE_PART = "AssetTileItem"
+# Frames between the click into the search box and the typing.
+SEARCH_FOCUS_FRAMES = 3
 
 
 def content_browser_label(rn):
@@ -573,20 +575,47 @@ def _centre(rect):
     return (x + w / 2.0, y + h / 2.0)
 
 
+def _in_turn(*steps):
+    """Several runner steps as one (runner.when() takes one)."""
+    def step(rn):
+        for inner in steps:
+            yield from inner(rn)
+    return step
+
+
 def show_in_content_browser(path):
     """The Content Browser docked again (mr.enter() closes it), in the asset `path`'s folder, its search box holding the
     asset's name: the asset's tile comes first (a name that others only extend sorts before them)."""
     import unreal
     from docs_capture import runner as r
     name = path.rsplit("/", 1)[-1].split(".")[0]
+    folder = path.rsplit("/", 1)[0]
+
+    def count_text():
+        """The asset view's count once the search holds the name: the folder's assets whose name holds it, one selected."""
+        shown = sum(name.lower() in p.rsplit("/", 1)[-1].split(".")[0].lower()
+                    for p in unreal.EditorAssetLibrary.list_assets(folder, recursive=False))
+        return f"{shown} item{'' if shown == 1 else 's'} (1 selected)"
+
+    def filtered():
+        return r.text_visible(count_text())()
+
+    search = [
+        r.click(lambda rn: _centre(_search_box(rn)), frames=1),
+        r.wait(SEARCH_FOCUS_FRAMES),
+        r.type_text(name),
+        r.wait(BROWSER_SYNC_FRAMES),
+    ]
     return [
         r.open_tab(CONTENT_BROWSER_TAB),
         r.wait(BROWSER_OPEN_FRAMES),
         r.call(lambda: unreal.EditorAssetLibrary.sync_browser_to_objects([path])),
         r.wait(BROWSER_SYNC_FRAMES),
-        r.click(lambda rn: _centre(_search_box(rn)), frames=1),
-        r.type_text(name),
-        r.wait(BROWSER_SYNC_FRAMES),
+        *search,
+        # The first search a fresh Content Browser gets can go unread (seen once): typed again into the cleared box.
+        r.when(lambda: not filtered(), _in_turn(r.log(f"the search for {name} was not taken; typed again"),
+                                                r.tap("Escape"), *search)),
+        r.check(filtered, f"the Content Browser's search did not narrow it to {name}"),
     ]
 
 

@@ -23,8 +23,9 @@ import docs_capture.cameras
 import docs_capture.metaroad
 import docs_capture.callouts
 import roads_scenes
+import roads_modes_scenes
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
-               docs_capture.callouts, roads_scenes):
+               docs_capture.callouts, roads_scenes, roads_modes_scenes):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
 from docs_capture import cameras
 from docs_capture import callouts as co
@@ -87,8 +88,8 @@ SPLIT_RIGHT_ITEM = "Split Right section"
 ADD_LANE_RIGHT_ITEM = "Add Lane to Right"
 # The camera's centre this far south of the road's line (cm): the road stands high in the view, so the menus that open
 # under the pointer on the right lanes stay inside the viewport.
-VIDEO_CENTRE_SOUTH_CM = 1000.0
-VIDEO_FRAME_CM = 3800.0
+VIDEO_CENTRE_SOUTH_CM = 1250.0
+VIDEO_FRAME_CM = 4400.0
 GLIDE_FRAMES = 12
 MENU_FRAMES = 8
 END_FRAMES = 20
@@ -96,7 +97,7 @@ END_FRAMES = 20
 
 def video_scene():
     docs_capture.scenes.new_stage()
-    V["scene"] = roads_scenes.finish(roads_scenes.straight_road())
+    V["scene"] = roads_scenes.finish(roads_modes_scenes.straight_road())
 
 
 def on_video_road(s_cm, right_cm):

@@ -50,9 +50,9 @@ MARK_SETTINGS = "DrawMarkSplineToolProperties"
 SIDEWALK_TYPE = "SidewalkSplineComponent"
 
 # -- the overview (scene metres: the T's main road along x, its side road from the south) --
-TOP_CENTRE = (0.0, -18.0)   # the view the tools draw in: the mouth, the island and the chevron's tip
+TOP_CENTRE = (0.0, -19.0)   # the view the tools draw in: the mouth, the island and the chevron's tip
 TOP_WIDTH_M = 46.0
-CHEVRON_V = [(-1.2, -23.0), (0.0, -31.0), (1.2, -23.0)]       # a taper ending at the island, its tip to the south
+CHEVRON_V = [(-1.2, -24.5), (0.0, -32.0), (1.2, -24.5)]       # a taper south of the island, its tip to the south
 ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
 ON_SIDE_ROAD = "side"   # the chevron and the island lie on the side road: drawn on its actor
 CROSS_X_M = 14.0                                              # the crossing over the main road's east arm

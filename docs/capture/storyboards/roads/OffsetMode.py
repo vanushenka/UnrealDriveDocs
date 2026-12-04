@@ -26,8 +26,9 @@ import docs_capture.cameras
 import docs_capture.metaroad
 import docs_capture.callouts
 import roads_scenes
+import roads_modes_scenes
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
-               docs_capture.callouts, roads_scenes):
+               docs_capture.callouts, roads_scenes, roads_modes_scenes):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
 from docs_capture import cameras
 from docs_capture import callouts as co
@@ -57,7 +58,7 @@ S = {"scene": None}
 
 def build():
     docs_capture.scenes.new_stage()
-    roads = roads_scenes.straight_road()
+    roads = roads_modes_scenes.straight_road()
     for s_cm, offset_cm in OVERVIEW_KEYS:
         roads_scenes.ed.done(roads_scenes.LIB.set_offset_key(roads["road"], s_cm, offset_cm), f"offset key at {s_cm}")
     S["scene"] = roads_scenes.finish(roads)
@@ -103,7 +104,7 @@ V = {"scene": None}
 
 def video_scene():
     docs_capture.scenes.new_stage()
-    roads = roads_scenes.straight_road()
+    roads = roads_modes_scenes.straight_road()
     for s_cm, offset_cm in VIDEO_KEYS:
         roads_scenes.ed.done(roads_scenes.LIB.set_offset_key(roads["road"], s_cm, offset_cm), f"offset key at {s_cm}")
     V["scene"] = roads_scenes.finish(roads)

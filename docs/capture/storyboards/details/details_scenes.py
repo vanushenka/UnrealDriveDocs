@@ -266,6 +266,7 @@ def add_mark(scene_ref, points, profile="solid_150", closed=False, tangents=None
             fill_mark.set_editor_property("profile", mark_profile(members["fill_mark"]))
             fill.set_editor_property("mark", fill_mark)
             mark.set_editor_property("fill_profile", fill)
+            unreal.log(f"[docs_capture] the fill as set: {mark.get_editor_property('fill_profile')}")
     return r.call(make)
 
 

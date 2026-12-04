@@ -41,6 +41,14 @@ def redraw(actors):
             spline.set_visibility(True)
 
 
+def road(owner, points_m, left=ed.TWO_WAY, right=ed.TWO_WAY):
+    """A road as the model documents' helper lays it (editor_scene.road), with the markings of the shipped road profile a
+    person would draw it with (scenes.mark_as_profile); a cross section no shipped profile has stays unmarked."""
+    made = ed.road(owner, points_m, left=left, right=right)
+    scenes.mark_as_profile(made, [(0.0, left, right)])
+    return made
+
+
 def anything_selected():
     return bool(unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_selected_level_actors())
 
@@ -86,15 +94,15 @@ def straight_road(lanes=TWO_LANES_AND_WALK, length_m=ROAD_LENGTH_M):
     {"road": spline}. Not built yet: the caller adds its keys, then finish()."""
     owner = ed.actor("Roads")
     half = length_m / 2.0
-    return {"road": ed.road(owner, [(-half, 0.0), (half, 0.0)], left=lanes, right=lanes)}
+    return {"road": road(owner, [(-half, 0.0), (half, 0.0)], left=lanes, right=lanes)}
 
 
 def two_roads_joined(lanes=TWO_LANES_AND_WALK, length_m=ROAD_LENGTH_M):
     """Road A west of the origin and road B east of it, in line along x, each `length_m` long with `lanes` on each side
     and on an actor of its own (with one selected, the other keeps its zones' colours); A's far end and B's start meet at
     the origin, joined. Not built yet: the caller adds its keys, then finish(). Roads {"A", "B"}."""
-    a = ed.road(ed.actor("Road A"), [(-length_m, 0.0), (0.0, 0.0)], left=lanes, right=lanes)
-    b = ed.road(ed.actor("Road B"), [(0.0, 0.0), (length_m, 0.0)], left=lanes, right=lanes)
+    a = road(ed.actor("Road A"), [(-length_m, 0.0), (0.0, 0.0)], left=lanes, right=lanes)
+    b = road(ed.actor("Road B"), [(0.0, 0.0), (length_m, 0.0)], left=lanes, right=lanes)
     ed.done(LIB.create_link(world(), ed.end(a, True), ed.end(b, False)), "road A joined to road B")
     return {"A": a, "B": b}
 
@@ -132,7 +140,7 @@ def four_ends_round_a_square(arm_m, gap_m):
     far = gap_m + arm_m
     arms = {"west": ((-far, 0.0), (-gap_m, 0.0)), "east": ((far, 0.0), (gap_m, 0.0)),
             "south": ((0.0, -far), (0.0, -gap_m)), "north": ((0.0, far), (0.0, gap_m))}
-    return finish({name: ed.road(owner, list(points)) for name, points in arms.items()})
+    return finish({name: road(owner, list(points)) for name, points in arms.items()})
 
 
 # -- the crossing of model/crossing.mrn with traffic lights -------------------------------------------------------------
@@ -257,8 +265,8 @@ def interchange_open():
     lands on the road it leaves and its end on the road it joins, as slip roads -- eight junctions joined by roads, not
     yet one junction. Roads {"main", "cross", "ramp0".."ramp3"}."""
     owner = ed.actor("Roads")
-    main = ed.road(owner, [(-INTERCHANGE_HALF_M, 0.0, 0.0), (INTERCHANGE_HALF_M, 0.0, 0.0)], left=HIGHWAY, right=HIGHWAY)
-    cross = ed.road(owner, [(0.0, -INTERCHANGE_HALF_M, BRIDGE_M), (0.0, INTERCHANGE_HALF_M, BRIDGE_M)],
+    main = road(owner, [(-INTERCHANGE_HALF_M, 0.0, 0.0), (INTERCHANGE_HALF_M, 0.0, 0.0)], left=HIGHWAY, right=HIGHWAY)
+    cross = road(owner, [(0.0, -INTERCHANGE_HALF_M, BRIDGE_M), (0.0, INTERCHANGE_HALF_M, BRIDGE_M)],
                     left=HIGHWAY, right=HIGHWAY)
     roads = {"main": main, "cross": cross}
     # Ramp 0, south-west: off the eastbound lanes of the ground road (south of its line), onto the southbound lanes of the
@@ -284,7 +292,7 @@ def t_junction(side_points_m, main_points_m=T_MAIN_POINTS_M):
     road through `side_points_m` from the south, its end just past the main road's reference line, landed at the full
     width: a T-junction MetaRoad builds. Each road on an actor of its own: with one selected, the other keeps its zones'
     colours. Roads {"main", "side"}."""
-    main = ed.road(ed.actor("Main road"), main_points_m)
-    side = ed.road(ed.actor("Side road"), side_points_m)
+    main = road(ed.actor("Main road"), main_points_m)
+    side = road(ed.actor("Side road"), side_points_m)
     ed.done(LIB.land_end(ed.end(side), main, unreal.BodyCut.FULL_WIDTH), "T-junction")
     return finish({"main": main, "side": side})

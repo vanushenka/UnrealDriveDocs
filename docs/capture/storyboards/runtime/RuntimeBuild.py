@@ -21,11 +21,13 @@ sys.path.insert(0, os.path.join(CAPTURE_ROOT, "storyboards", "profiles"))
 import docs_capture.ue
 import docs_capture.runner
 import docs_capture.blueprints
-for module in (docs_capture.ue, docs_capture.runner, docs_capture.blueprints):
+import docs_capture.callouts
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.blueprints, docs_capture.callouts):
     importlib.reload(module)   # Re-running in the same editor picks up edits.
 import profile_windows
 importlib.reload(profile_windows)
 from docs_capture import blueprints as bp
+from docs_capture import callouts as co
 from docs_capture import runner as r
 
 NAME = "RuntimeBuild"
@@ -43,6 +45,8 @@ LANE_WIDTH_CM = "350.0"
 # Graph positions: the calls in a row, what feeds them in the rows below.
 ROW, DATA, DATA2 = 0, 260, 460
 FRAMES = 20
+# The shot list's callouts: the four calls, by the titles their nodes draw.
+CALLOUTS = ("Spawn Runtime Road", "Add Road Spline", "Replace Layout", "Build Road")
 
 editor = profile_windows.AssetEditor(None)
 
@@ -111,5 +115,7 @@ r.run([
     r.click(r.Text(EVENT_GRAPH_TAB)), r.wait(FRAMES),
     r.tap("Home"), r.wait(FRAMES),        # The graph's Zoom to Fit: every node in view.
     *profile_windows.editor_still(editor, STILL),
+    co.frame(STILL, r.Tab(EVENT_GRAPH_TAB), pad=0),       # The graph panel alone: the nodes, not the editor round them.
+    co.mark(STILL, *[r.Text(title) for title in CALLOUTS]),
     editor.close(),
-], out_dir=OUT_DIR, name=NAME, deliver=[r.picture(STILL, "img/runtime/runtime-build-blueprint-graph.png", crop="dialog")])
+], out_dir=OUT_DIR, name=NAME, deliver=[r.picture(STILL, "img/runtime/runtime-build-blueprint-graph.png", crop="frame")])

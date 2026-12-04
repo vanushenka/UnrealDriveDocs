@@ -30,6 +30,7 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 ASSET = pw.PROFILES + "/Marks/broked_150_3000_4500"
 
 ROW = "Lane Mark Profiles"
+MEMBER = "Long"                 # a member of the row, on screen while it is open
 ARROW_LEFT_OF_LABEL_PX = 10     # the row's expansion arrow stands just left of its label
 
 
@@ -37,7 +38,11 @@ def expand(editor):
     def arrow(rn):
         x, y, w, h = rn.ed.find_text(ROW)
         return (x - ARROW_LEFT_OF_LABEL_PX, y + h / 2.0)
-    return [r.check(r.text_visible(ROW), f"no {ROW} row"), r.click(arrow), r.wait(10)]
+    # The Details pane keeps a row's expansion from one opening to the next: the arrow is clicked only while the row
+    # is closed (its member Long not on screen).
+    is_open = r.text_visible(MEMBER)
+    return [r.check(r.text_visible(ROW), f"no {ROW} row"), r.when(lambda: not is_open(), r.click(arrow)), r.wait(10),
+            r.check(is_open, f"the {ROW} row did not open")]
 
 
 pw.editor_board(NAME, OUT_DIR, ASSET, "img/profiles/mark-profile-editor.png", in_editor=expand)
