@@ -926,6 +926,32 @@ bool UDocsCaptureSubsystem::CloseTab(const FString& TabLabel)
 	return true;
 }
 
+bool UDocsCaptureSubsystem::CloseTabById(const FName TabId, bool& bOutWasOpen)
+{
+	// A nomad tab (Project Settings) lives in the global tab manager, a level editor tab in the level editor's: a tab in
+	// the background of its stack is found as well as a visible one.
+	TSharedPtr<SDockTab> Tab = FGlobalTabmanager::Get()->FindExistingLiveTab(FTabId(TabId));
+	if (!Tab.IsValid())
+	{
+		const FLevelEditorModule& LevelEditor = FModuleManager::LoadModuleChecked<FLevelEditorModule>(TEXT("LevelEditor"));
+		if (const TSharedPtr<FTabManager> Tabs = LevelEditor.GetLevelEditorTabManager())
+		{
+			Tab = Tabs->FindExistingLiveTab(FTabId(TabId));
+		}
+	}
+	bOutWasOpen = Tab.IsValid();
+	if (!bOutWasOpen)
+	{
+		return true;
+	}
+	if (!Tab->RequestCloseTab())
+	{
+		UE_LOG(LogDocsCapture, Error, TEXT("CloseTabById: tab '%s' refused to close"), *TabId.ToString());
+		return false;
+	}
+	return true;
+}
+
 bool UDocsCaptureSubsystem::OpenTab(const FName TabId, FString& OutLabel)
 {
 	const FLevelEditorModule& LevelEditor = FModuleManager::LoadModuleChecked<FLevelEditorModule>(TEXT("LevelEditor"));

@@ -172,6 +172,13 @@ class Editor:
     def set_game_view(self, on):
         _check(self.sub.set_game_view(on), f"set_game_view({on})")
 
+    def close_tab_by_id(self, tab_id):
+        """Closes the tab of this id, in front of its stack or behind another; True when there was one."""
+        # A bool function with an out parameter gives Python the out value, or None where it returned false.
+        was_open = self.sub.close_tab_by_id(tab_id)
+        _check(was_open is not None, f"close_tab_by_id({tab_id})")
+        return was_open
+
     def set_viewport_decorations(self, shown):
         """The level viewport's ground grid and axis triad; the session puts back what they were when it ends."""
         _check(self.sub.set_viewport_decorations(shown), f"set_viewport_decorations({shown})")

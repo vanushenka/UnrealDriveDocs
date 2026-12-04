@@ -246,6 +246,14 @@ selects nothing. A side is a list of lanes from the reference line outwards in t
 gives a road sections. `land_end(roads, world, road, high_s, on)` lands an end on a road (the end drag's slip road / T /
 crossing); `make_junction(roads, world, [(road, high_s), ...])` builds one junction over ends. A library call that
 refuses fails the board with its verdict. A scene several pages need is moved into `scenes.py` by the tooling's owner.
+
+**A scene's road carries the markings a drawn road carries.** The Draw tool gives a new road the lanes of its Draw
+Profile (by default the shipped `2_Lanes+Borders`), markings included; a lane grammar text has no markings. So
+`lay_road` takes the shipped road profile with the road's number of driving lanes each side (the one with the most
+markings: one lane each way `2_Lanes+Borders`, two each way `4_Lanes+Borders`) and writes its markings onto the road's
+driving lanes and its centre line through the library's `set_attribute_key` (`scenes.mark_as_profile`); the road keeps
+its own zones and widths. A cross section no shipped profile has (and `one_way_street()`'s single lane, whose profile
+`1_Lane` has none) stays unmarked; the log names one that matched nothing.
 The document-based helpers of the first scenes (`import_roads`, `two_way`, `one_way`) still work; their lanes carry no
 sidewalk.
 
@@ -331,6 +339,8 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
   some other window still stands.
 - **The host's layout persists**: tabs closed by one board stay closed in the next run. Do not rely on a tab being
   open; open it by its menu in the board.
+- **One look for every viewport capture.** Every storyboard starts with the viewport's ground grid and its axis triad
+  (lower left) hidden, in Schematic, Preview and Game View alike, and puts them back when it ends; do not show them.
 - **A click selects what is under it**: keep the scene clear of other actors at the point you click (the stage keeps its
   own props far away).
 - **Timing.** One step a frame or less; a still taken in the same frame as the click that changed the panel may show the

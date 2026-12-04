@@ -173,6 +173,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	bool OpenTab(const FName TabId, FString& OutLabel);
 
+	/** Closes the tab of this id (a nomad tab such as ProjectSettings, or a level editor tab) whether it is in front of its
+	 *  stack or behind another; bOutWasOpen says whether there was one. Fails when the tab refuses to close. */
+	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
+	bool CloseTabById(const FName TabId, bool& bOutWasOpen);
+
 	/** The labels of every visible docked tab, one per line. */
 	UFUNCTION(BlueprintCallable, Category = "DocsCapture")
 	FString ListVisibleTabs() const;

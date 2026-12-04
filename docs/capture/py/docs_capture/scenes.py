@@ -11,6 +11,7 @@ import. Each scene function returns a Scene: the imported actors, and the roads 
 
 import json
 import os
+import re
 
 import unreal
 
@@ -245,6 +246,93 @@ def world_point(point):
     return unreal.Vector(point[0] * CM, -point[1] * CM, height * CM)
 
 
+# The road profiles MetaRoad ships, the Draw tool's default (2_Lanes+Borders) among them: a road a person draws carries
+# its profile's markings, and so does a scene's road (mark_as_profile).
+ROAD_PROFILES_DIR = "/MetaRoad/MetaRoad/Profiles/RoadProfiles"
+DRIVING_ZONE = "Driving"
+_ZONE_TYPE = re.compile(r'ZoneType=\(TypeName="(?P<name>[^"]*)"\)')
+_ATTRIBUTE_KIND = re.compile(r"^RoadLaneAttribute(?P<kind>\w+)Descriptor$")
+
+
+def _zone_name(lane_profile):
+    found = _ZONE_TYPE.search(lane_profile.get_editor_property("road_zone").export_text())
+    return found.group("name") if found else ""
+
+
+def _profile_marks(profile):
+    """{signed index: [(kind, fields)]} of a road profile's driving lanes, counted among its driving lanes alone (+1 the
+    first driving lane to the right, -1 the first to the left), and of its centre line (0), each attribute as the network
+    library's SetAttributeKey takes it."""
+    def attributes(held):
+        made = []
+        for attribute in held:
+            descriptor = attribute.get_editor_property("attribute_desctiptor")
+            kind = _ATTRIBUTE_KIND.match(descriptor.get_name() if descriptor else "")
+            if kind is None:
+                raise CaptureError(f"{profile.get_name()}: an attribute of descriptor {descriptor} has no kind name")
+            text = attribute.get_editor_property("attribute_value_template").export_text()
+            made.append((kind.group("kind"), text[text.index("("):]))
+        return made
+    marks = {0: attributes(profile.get_editor_property("center_attributes"))}
+    for side, sign in (("left", -1), ("right", 1)):
+        driving = [lane for lane in profile.get_editor_property(side) if _zone_name(lane) == DRIVING_ZONE]
+        for number, lane in enumerate(driving):
+            marks[sign * (number + 1)] = attributes(lane.get_editor_property("attributes"))
+    return marks
+
+
+def _driving_lanes(lanes):
+    """The signed indices (1 the lane at the reference line) of the driving lanes among a side's lane texts."""
+    return [number + 1 for number, lane in enumerate(lanes) if lane.split(":", 1)[0] == DRIVING_ZONE]
+
+
+def _driving_count(lanes):
+    return len(_driving_lanes(lanes))
+
+
+def _profile_for(left, right):
+    """The shipped road profile with as many driving lanes each side as the lanes (left, right), the one with the most
+    markings where several have; None where none has."""
+    wanted = (_driving_count(left), _driving_count(right))
+    best = None
+    for path in unreal.EditorAssetLibrary.list_assets(ROAD_PROFILES_DIR, recursive=False):
+        profile = unreal.load_asset(path)
+        if not isinstance(profile, unreal.RoadProfile):
+            continue
+        counts = tuple(sum(1 for lane in profile.get_editor_property(side) if _zone_name(lane) == DRIVING_ZONE)
+                       for side in ("left", "right"))
+        if counts != wanted:
+            continue
+        marks = _profile_marks(profile)
+        weight = sum(len(each) for each in marks.values())
+        if best is None or weight > best[0]:
+            best = (weight, profile, marks)
+    return best
+
+
+def mark_as_profile(road, specs):
+    """The markings of the shipped road profile a person would pick for the road's driving lanes, keyed at the start of
+    every span through the network library (SetAttributeKey): the driving lanes, counted from the reference line out,
+    take that profile's driving lanes' attributes, the centre line its centre's. The road keeps its own zones and widths.
+    A cross section no shipped profile has keeps its lanes unmarked, and the log says so."""
+    for span, (start, left, right) in enumerate(specs):
+        found = _profile_for(left, right)
+        if found is None:
+            unreal.log_warning(f"[docs_capture] no shipped road profile has the driving lanes of {left} | {right}: "
+                               "the road is laid without markings")
+            continue
+        _, profile, marks = found
+        # The profile's k-th driving lane of a side marks the road's k-th driving lane of that side.
+        lane_of = {0: 0}
+        lane_of.update({-(k + 1): -index for k, index in enumerate(_driving_lanes(left))})
+        lane_of.update({k + 1: index for k, index in enumerate(_driving_lanes(right))})
+        for key, attributes in marks.items():
+            lane_index = lane_of[key]
+            for kind, fields in attributes:
+                _done(_library().set_attribute_key(road, span, lane_index, kind, start * CM, fields),
+                      f"the {kind} of {profile.get_name()}'s lane {lane_index} on span {span}")
+
+
 def lay_road(owner, points, sides=None, sections=None):
     """A road on `owner` through scene points, straight between them; its lanes `sides` = (left, right), or `sections`
     = [(start m, left, right)]. Returns the road spline."""
@@ -260,6 +348,7 @@ def lay_road(owner, points, sides=None, sections=None):
     layout = [convert.section({"s_cm": start * CM, "left": list(lt), "right": list(rt)}, made, index)
               for index, (start, lt, rt) in enumerate(specs)]
     _done(_library().replace_layout(made, layout), f"the lanes of a road on {owner.get_actor_label()}")
+    mark_as_profile(made, specs)
     # The library's ReplaceLayout writes the lanes without making the road's render state again, so its Schematic keeps
     # drawing the scene proxy made when the road was added, with no lanes: nothing shows until some other edit of the
     # road. Hiding and showing the road makes the proxy again from the lanes it holds now.

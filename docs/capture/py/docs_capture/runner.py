@@ -34,6 +34,8 @@ DEFAULT_FPS = 30
 EDITOR_WINDOW = (1600, 900)
 # Frames the editor gets after a storyboard starts, so the first capture does not show a half-built frame.
 WARMUP_FRAMES = 10
+# Tabs a storyboard opens in the main window's tab well and a failed one may leave there: closed when a storyboard starts.
+STRAY_TAB_IDS = ("ProjectSettings",)
 # Frames to wait for the level viewport to exist (the editor may still be starting under -ExecutePythonScript).
 VIEWPORT_WAIT_FRAMES = 600
 # Frames a click holds its button, as a hand does.
@@ -599,6 +601,15 @@ class Runner:
             else:
                 unreal.log_warning("[docs_capture] this host's DocsCapture helper is older than set_viewport_decorations:"
                                    " the grid and the axis triad stay in this run's pictures")
+            # A tab an earlier board left open in the main window's tab well (a failed board's Project Settings) would
+            # show in a window picture: closed, in front of the level's tab or behind it.
+            if hasattr(rn.ed.sub, "close_tab_by_id"):
+                for tab_id in STRAY_TAB_IDS:
+                    if rn.ed.close_tab_by_id(tab_id):
+                        unreal.log(f"[docs_capture] closed the tab {tab_id} an earlier board left open")
+            else:
+                unreal.log_warning("[docs_capture] this host's DocsCapture helper is older than close_tab_by_id: a tab an"
+                                   " earlier board left open stays")
             for _ in range(WARMUP_FRAMES):
                 yield
         return step

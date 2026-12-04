@@ -73,6 +73,10 @@ GIF_MAX_COLORS = 256
 NAMED_CROPS = ("panel+viewport", "viewport", "panel", "window", "frame")
 # The mode panel of the docs' captures: the docked tab whose content a "panel" crop takes.
 DEFAULT_PANEL_TAB = "Meta Road"
+# The level viewport draws the active viewport's highlight, a 1 px line, along the top edge of the rectangle it reports
+# (the other edges have none). A viewport crop is cut below it; where a crop's top is the panel's, above the viewport,
+# the line is overwritten by the row under it so the panel keeps its margin and the callouts beside its first row.
+VIEWPORT_BORDER_TOP = 1
 # The largest file of a picture (IMAGES.md, "Files"). A PNG that shows the viewport keeps the lit scene's gradients and
 # the textured surfaces in true colour; a PNG of a panel, a dialog or a tab is flat UI. A gif has no limit.
 MAX_PNG_BYTES = 400_000
@@ -117,6 +121,22 @@ def refuse_oversize(outputs):
         sys.exit(OVERSIZE_EXIT)
 
 
+def border_rows(crop, meta):
+    """[(x, y, width, height)] in the capture's pixels of the viewport's highlight line that a crop holds but does not
+    cut away: a "panel+viewport" crop takes its top from the panel, above the viewport's."""
+    if crop != "panel+viewport":
+        return []
+    ox, oy = meta.get("origin_in_window", (0, 0))
+    x, y, w, _ = meta["viewport_rect"]
+    return [(int(x - ox), int(y - oy), int(w), VIEWPORT_BORDER_TOP)]
+
+
+def mend_border(image, rows):
+    """Overwrites each highlight line with the pixels right under it."""
+    for x, y, w, h in rows:
+        image.paste(image.crop((x, y + h, x + w, y + 2 * h)), (x, y))
+
+
 def crop_box(crop, meta, panel_tab):
     """The crop as a box in the capture's pixels: a named crop from the rectangles the capture recorded."""
     if crop is None or not isinstance(crop, str):
@@ -132,7 +152,8 @@ def crop_box(crop, meta, panel_tab):
         return None
     rects = []
     if crop in ("viewport", "panel+viewport"):
-        rects.append(meta["viewport_rect"])
+        x, y, w, h = meta["viewport_rect"]
+        rects.append([x, y + VIEWPORT_BORDER_TOP, w, h - VIEWPORT_BORDER_TOP])
     if crop in ("panel", "panel+viewport"):
         tabs = meta.get("tab_rects", {})
         if panel_tab not in tabs:
@@ -297,6 +318,7 @@ def draw_overlay(image, state, ripples, scale, font, key_badges):
 def finish_frame(path, state, ripples, args, font, callouts=()):
     """Crops and scales one capture and draws its callouts, then the pointer over them."""
     image = Image.open(path).convert("RGBA")
+    mend_border(image, args.border_rows)
     shifted = dict(state)
     offset = (0, 0)
     if args.crop:
@@ -368,8 +390,9 @@ def encode_recording(args):
         document = json.load(handle)
     fps = args.fps or document["fps"]
     font = load_font(BADGE_FONT_SIZE)
+    args.border_rows = border_rows(args.crop, document)
     args.crop = crop_box(args.crop, document, args.panel_tab)
-    states = list(frame_states(document, args.hold_end, args.hold_start))
+    states =list(frame_states(document, args.hold_end, args.hold_start))
     if not states:
         sys.exit(f"{folder}: the recording has no frames")
     seconds = len(states) / fps
@@ -419,7 +442,7 @@ def finish_still(path, args, width):
     if args.no_pointer:
         state["pointer"] = None
     still_args = argparse.Namespace(**{**vars(args), "crop": crop_box(args.crop, state, args.panel_tab),
-                                       "width": width})
+                                       "border_rows": border_rows(args.crop, state), "width": width})
     callouts = [] if args.no_callouts else load_callouts(path, state.get("origin_in_window", (0, 0)))
     return finish_frame(path, state, [], still_args, load_font(BADGE_FONT_SIZE), callouts)
 
