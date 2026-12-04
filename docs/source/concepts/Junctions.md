@@ -18,7 +18,7 @@ The **Junction List** of Junction mode names each one **Joint**, **Slip Road** o
 
 ## What a junction holds
 
-![One crossing from above, with its seam, inside, a movement, a junction's lane arrow, a corner and its traffic control labelled](/img/concepts/junctions-parts.svg)
+![One crossing from above, with its seam, inside, a movement, a junction's lane arrow, a corner and its traffic control labeled](/img/concepts/junctions-parts.svg)
 
 | Part | What it is | Where you edit it |
 |---|---|---|
@@ -31,7 +31,7 @@ The **Junction List** of Junction mode names each one **Joint**, **Slip Road** o
 
 ## Built, assembled, not built
 
-![The same crossing three times from above: built with a green outline, assembled with a violet outline, not built with a grey outline](/img/concepts/junctions-states.svg)
+![The same crossing three times from above: built with a green outline, assembled with a violet outline, not built with a gray outline](/img/concepts/junctions-states.svg)
 
 Junction mode draws each junction's outline in the color of its state, and the junction's card shows it as a badge.
 

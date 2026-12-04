@@ -45,7 +45,7 @@ Defaults: **Project Settings → Plugins → MetaRoad OpenDRIVE → Import**.
 | plan view, elevation | the road spline and its heights, within **Tolerance Cm** |
 | lane sections, widths, borders, lane offset | sections, lane widths, the road's offset |
 | lane `type` | the lane's road zone, by the **Lane Types** table |
-| `roadMark`, `speed` | the [Road Mark](/attributes/RoadMarkAttribute.md) and [Speed](/attributes/SpeedAttribute.md) attributes |
+| `roadMark`, `speed` | the [Mark](/attributes/RoadMarkAttribute.md) and [Speed](/attributes/SpeedAttribute.md) attributes |
 | junctions, connecting roads, lane links | junctions: the connecting roads become the inside, the lane links the allowed movements |
 | signals, controllers | [Signal](/attributes/SignalAttribute.md) keys, the junction's **Traffic Control**, a [Traffic Controller](/traffic/TrafficController.md) |
 
@@ -73,7 +73,7 @@ A file MetaRoad exported comes back as the level it was written from. Import it 
 
 1. Click **I/O → Export → XODR**. The **Export OpenDRIVE** window opens.
 2. Set **Version**.
-3. Click **Export All** and choose the file. **Export Selected** stays grey: OpenDRIVE always writes the whole level.
+3. Click **Export All** and choose the file. **Export Selected** stays gray: OpenDRIVE always writes the whole level.
 
 It writes roads, lanes, markings, speeds, junctions, signals, traffic controllers, and where on Earth they lie when the
 level has a Tile Map Window.

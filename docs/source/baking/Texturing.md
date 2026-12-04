@@ -22,7 +22,7 @@ wins ([Road Zones](/concepts/RoadZones.md#zone-types-project-wide)).
 UV0 and UV1 stretch with the road's width. UV2 does not.
 
 To see a channel, open [Preset Mode](/editing/PresetMode.md) and pick the **UV0_Debug**, **UV1_Debug** or **UV2_Debug**
-[Build Preset](/profiles/BuildPreset.md) from **Apply Preset**.
+[Road Build Preset](/profiles/BuildPreset.md) from **Apply Preset**.
 
 ## UV density
 

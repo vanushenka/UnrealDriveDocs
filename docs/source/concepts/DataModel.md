@@ -25,7 +25,7 @@ that make up the junction itself, such as the turns. They are ordinary roads, on
 
 ```{image} /img/concepts/data-model-t-junction.svg
 :align: center
-:alt: A main road and a side road meeting as a T-junction, labelled road, reference line, section, lane, seam and inside
+:alt: A main road and a side road meeting as a T-junction, labeled road, reference line, section, lane, seam and inside
 ```
 
 ## What MetaRoad works out

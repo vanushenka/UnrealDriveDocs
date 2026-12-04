@@ -54,6 +54,6 @@ Two files of one export never share a name: the second gets `_2`, the next `_3`.
 
 ## See also
 
-- [Baking (Mesh Generation)](/baking/BakeStaticMesh.md)
+- [Bake](/baking/BakeStaticMesh.md)
 - [MR Network (MRN)](/io/MRN.md)
 - [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)

@@ -25,7 +25,7 @@ inside the **Meta Road** mode and outside it.
 
 | Level | What is drawn |
 |---|---|
-| **Full** | Everything: lane fills, lane and section lines, the selected road's direction arrow, crosswalk outlines and center lines, detail spline outlines |
+| **Full** | Everything: lane fills, lane and section lines, the selected road's direction arrow, crosswalk outlines and middle lines, detail spline outlines |
 | **Simplified** | The fills only. Roads and detail splines can still be clicked |
 | **Culled** | Nothing. The road cannot be clicked in the viewport; pick it in the Outliner |
 
@@ -56,7 +56,7 @@ simplify value below its cull value.
 ## Where it applies
 
 - **Road splines**: fills, lane and section lines, the direction arrow.
-- **Crosswalks** {{pro}}: the outline and center line go at **Simplified**; the stripe fill stays until **Culled**.
+- **Crosswalks** {{pro}}: the outline and middle line go at **Simplified**; the stripe fill stays until **Culled**.
 - **Mark** and **Sidewalk** detail splines: the outline goes at **Simplified** only where a fill is drawn in its place,
   so an open mark line keeps its line until **Culled**.
 

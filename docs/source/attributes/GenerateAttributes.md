@@ -46,7 +46,7 @@ Each key says where across the lane the run stands and how it is shaped there.
 | **Offset** | 0, 0 | blended | A shift in cm: X across the road, Y up |
 | **Roll** | 0 | blended | A tilt around the road's direction, in degrees |
 | **Is Reverse** | off | held | Mirrors the piece left to right |
-| **Skip Segment** | off | held | Leaves a gap from this key to the next, such as at a junction mouth |
+| **Skip Segment** | off | held | Leaves a gap from this key to the next, such as across a junction |
 | **Override Left Width**, **Override Right Width** | off; **Left Width**, **Right Width** 500 cm | held | Use **Left Width** / **Right Width** instead of the lane's width on that side, measured from the run |
 
 Samples of **Generate**: `/MetaRoad/MetaRoad/Profiles/Custom`.

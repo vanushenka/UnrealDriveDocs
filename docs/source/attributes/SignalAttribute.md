@@ -15,7 +15,7 @@ A lane, not the center lane. Put one key on each lane the light controls.
 |---|---|---|
 | **Kind** | **Traffic Light** | **Traffic Light**: three lamps, for vehicles. **Pedestrian Light**: two lamps |
 | **ZOffset** | 500 cm | Height of the light's head above the road |
-| **Country**, **Type**, **Sub Type** | empty | The signal's [OpenDRIVE](/concepts/Glossary.md) codes. Empty: they follow **Kind**. Fill them only to match a given code |
+| **Country**, **Type**, **Sub Type** | empty | The signal's [OpenDRIVE](/integrations/OpenDrive.md) codes. Empty: they follow **Kind**. Fill them only to match a given code |
 | **Signal Id** | set by itself | Read-only. The name a controller knows the signal by; a copied signal gets its own |
 
 ## Place and link a signal

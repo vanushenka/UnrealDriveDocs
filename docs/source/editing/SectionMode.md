@@ -11,7 +11,7 @@ Section mode changes a road's lanes: add and delete lanes, and change what each 
 
 ![A road in Section mode with a lane selected](/img/roads/section-mode-overview.png)
 
-1. The center line of each section. Click it to select the section.
+1. The center lane of each section. Click it to select the section.
 2. The handle at a section's start: its boundary.
 3. The selected lane or section, orange.
 4. A line across the road where you clicked: a split goes there.
@@ -26,7 +26,7 @@ Section mode changes a road's lanes: add and delete lanes, and change what each 
 | You want | You do |
 |---|---|
 | Select a lane | Click it. {kbd}`Ctrl`+click adds or removes a lane, also in another section of the same road |
-| Select a section | Click its center line or its handle |
+| Select a section | Click its center lane or its handle |
 | Add a lane | Select a lane, right-click → **Add Lane to Left** or **Add Lane to Right** |
 | Delete lanes | Select them, right-click → **Delete Lane** |
 | Set what a lane is: driving, sidewalk, parking... | **Road Zone** in the Selection panel |
@@ -86,7 +86,7 @@ Its title names what you selected, for example **Lane -1** or **Section 2**.
 | **Section Index** | The section's number (read only) |
 | **Label** | A name for your own use |
 | **Skip Landscape** | The section does not shape the landscape |
-| **Attributes** | Attributes of the center line, such as a road mark |
+| **Attributes** | Attributes of the center lane, such as a road mark |
 
 ## See also
 

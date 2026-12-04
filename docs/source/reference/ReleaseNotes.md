@@ -221,9 +221,9 @@ Opening a 3.x level in 4.0 changes it at once, and no command takes it back. **B
 ### Major
   - **[Junctions](/concepts/Junctions.md) are things of their own** — every place where roads meet, from a joint of two road ends to a slip road, a T-junction, a crossing or an interchange, is one junction kept on a MetaRoad actor, with its seams, its movements and its **Traffic Control**
   - **Junctions are in MetaRoad Free** — the [Junction tool](/create-tools/JunctionTool.md), Junction mode, joining roads by dragging and building a junction's inside. **Roundabout** and **Crosswalk** stay {{pro}}
-  - **[Edit a junction](/editing/JunctionMode.md)** in **Edit → Junction**: its lane arrows, **Traffic Control**, **Shape Options**, **Change Arms...**, **Take into Inside**, **Dissolve**. Each change is one undo step
+  - **[Edit a Junction](/editing/JunctionMode.md)** in **Edit → Junction**: its lane arrows, **Traffic Control**, **Shape Options**, **Change Arms...**, **Take into Inside**, **Dissolve**. Each change is one undo step
   - **[Find Junctions and Assemble](/junctions/FindAndAssemble.md)** — **Find Junctions** suggests junctions among the roads already in a level; **Assemble** makes one of the seams you pick
-  - **[Connect roads by dragging](/junctions/ConnectByDragging.md)** — drop a road end on another road's end, a lane arrow or a section boundary for a joint; hold {kbd}`Space` to drop it on a road's side for a slip road, a T-junction or a crossing. The target's colour tells what letting go does: green, amber, or red with the reason
+  - **[Connect roads by dragging](/junctions/ConnectByDragging.md)** — drop a road end on another road's end, a lane arrow or a section boundary for a joint; hold {kbd}`Space` to drop it on a road's side for a slip road, a T-junction or a crossing. The target's color tells what letting go does: green, amber, or red with the reason
   - **Crossings** — drag a road end across another road with {kbd}`Space` held, or click the cross button where a road you [draw](/create-tools/DrawSplineTool.md#ending-on-another-road) crosses one: both roads are cut and joined by one crossing
   - **Junctions in a running game** — the [Network library](/runtime/NetworkBlueprint.md) (**MetaRoad → Network**) makes roads, joins their ends, builds, rebuilds and dissolves junctions, and sets lane arrows and **Traffic Control**, from Blueprint or C++, with no editor. See [Runtime Build](/baking/RuntimeBuild.md)
   - **[OpenStreetMap import](/integrations/OpenStreetMap.md)** {{pro}} {{experimental}} — a real area's roads and junctions, from an Overpass server or an `.osm` / `.osm.pbf` file, with lane widths, sidewalks and speed limits from OSM's `width`, `sidewalk` and `maxspeed` tags. Some junctions can come out unbuilt or imperfect: check the result
@@ -244,7 +244,7 @@ Opening a 3.x level in 4.0 changes it at once, and no command takes it back. **B
   - **A [traffic controller](/traffic/TrafficController.md) drives lights on roads of other actors**, and a road cut in two keeps its lights' links
   - **Copy and paste carry junctions** — pasted roads bring the junctions they are part of. Deleting a road leaves the roads around it in place
   - **Draw Spline:** every click is one undo step; **Up Vector Mode** is gone
-  - A section boundary dragged toward its neighbour or the road's end **stops short of it**, and the status line says what stands ahead
+  - A section boundary dragged toward its neighbor or the road's end **stops short of it**, and the status line says what stands ahead
   - The lane property **Traffic Priority** is shown as **Decal Priority**: it decides only whose decals win where lanes overlap
   - **[`meta.road.ValidateNetwork`](/runtime/ConsoleCommands.md#check-the-network)** prints what is wrong with the roads and junctions to the Output Log: seams apart, roads gone, width steps at seams, 3.x links not upgraded
 
