@@ -84,11 +84,11 @@ In a game, the PCG nodes {{pro}} and these Blueprint nodes read it:
 | **Set Lane From Surface** | Answer with the lane that paved the spot, not the nearest lane's center. Off by default |
 | **Is Empty**, **Get Num Roads Without Data** | Why **Project** finds nothing: no roads indexed, or roads with no snapshot |
 
-A road built while the game runs gets its own snapshot: see [Building Roads at Runtime](/baking/RuntimeBuild.md).
+A road built while the game runs gets its own snapshot: see [Runtime Build](/baking/RuntimeBuild.md).
 
 ## See also
 
 - [The MetaRoad Workflow](/concepts/Workflow.md)
 - [Actors and Grouping](/concepts/ActorsAndGrouping.md)
 - [PCG](/integrations/PCG.md), [ZoneGraph](/integrations/ZoneGraph.md), [Landscape](/integrations/Landscape.md)
-- [Building Roads at Runtime](/baking/RuntimeBuild.md)
+- [Runtime Build](/baking/RuntimeBuild.md)

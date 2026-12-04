@@ -1,0 +1,35 @@
+[
+  {
+    "file": "img/intro/upgrading-convert-notice.png",
+    "kind": "screenshot",
+    "scene": "two-roads, with the roads on a plain Actor instead of a MetaRoad actor (not there yet)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The viewport notice \"3 roads not on MetaRoad actors -- not joined, not built\" with its Convert button.",
+    "steps": [
+      "Put three road splines on a plain Actor",
+      "Choose Meta Road in the level editor's mode list",
+      "Wait for the notice at the top right of the viewport"
+    ],
+    "callouts": ["Convert"],
+    "ru": "Правый верхний угол вьюпорта: уведомление «3 roads not on MetaRoad actors -- not joined, not built» с кнопкой Convert (кнопка обведена, номер 1). Сцена: три дороги на обычном Actor, не на MetaRoad actor. Обрезать до угла вьюпорта с уведомлением и частью дорог."
+  },
+  {
+    "file": "img/intro/upgrading-find-junctions.png",
+    "kind": "screenshot",
+    "scene": "a level saved by MetaRoad 3.3 with junctions built by the 3.x solver, opened in 4.0 (the Komenda sample as 3.3 saved it; not there yet)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "Find Junctions in a level made in 3.x: suggested junctions dashed orange in the viewport, the panel with Create All.",
+    "steps": [
+      "Open the 3.x level in the 4.0 editor",
+      "Select a MetaRoad actor",
+      "Click Edit, then Junction",
+      "Click Find Junctions"
+    ],
+    "callouts": ["Find Junctions", "Create All N"],
+    "ru": "Уровень, сохранённый в MetaRoad 3.3, открыт в 4.0. Режим Edit → Junction, нажата кнопка Find Junctions: во вьюпорте перекрёстки 3.x обведены оранжевым пунктиром, в панели строка «N suggested junction(s) in the level, dashed orange» и кнопка Create All N. Отметить номерами 1 — Find Junctions, 2 — Create All N. Вид сверху, схема, панель слева."
+  }
+]

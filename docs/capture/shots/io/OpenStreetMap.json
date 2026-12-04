@@ -1,0 +1,38 @@
+[
+  {
+    "file": "img/io/openstreetmap-pick-area.mp4",
+    "kind": "video",
+    "scene": "an empty level with a Tile Map Window; the OSM import window open on the Area from a Server tab",
+    "crop": "dialog",
+    "shows": "In the import window a place is found with Go to, an area is drawn with Shift and a drag, and the status line changes to what Import will do.",
+    "steps": [
+      "Click I/O > Import > OSM",
+      "Click the Area from a Server tab",
+      "Type 52.5163, 13.3777 into Go to and click Find",
+      "Hold Shift and drag a box of about 500 x 500 m on the map",
+      "Release; the status line reads Will import: ..."
+    ],
+    "ru": "Окно импорта OpenStreetMap, вкладка Area from a Server: в поле Go to вводят 52.5163, 13.3777 и жмут Find, карта переезжает; с зажатым Shift протягивают прямоугольник около 500 x 500 м; строка над кнопками меняется на Will import: .... Кроп: окно целиком. Уровень пустой, с одним Tile Map Window."
+  },
+  {
+    "file": "img/io/openstreetmap-window.png",
+    "kind": "screenshot",
+    "scene": "an empty level with a Tile Map Window; the OSM import window open on the Area from a Server tab, an area drawn",
+    "crop": "dialog",
+    "shows": "The Import OpenStreetMap window on the Area from a Server tab with an area drawn on the map, the Server row with Ping, the options on the right and the status line above Import.",
+    "steps": [
+      "Click I/O > Import > OSM",
+      "Click the Area from a Server tab",
+      "Draw an area of about 500 x 500 m with Shift and a drag",
+      "Unfold Server under the map and click Ping; wait for the answers"
+    ],
+    "callouts": [
+      "The tabs Area from a Server, Whole File, Part of a File",
+      "The map with the drawn area",
+      "Server and Ping",
+      "The options: Where the Roads Go, Roads, Junctions, Roads to Import",
+      "The status line and Import"
+    ],
+    "ru": "Окно Import OpenStreetMap (Experimental) целиком, вкладка Area from a Server: на карте нарисована область около 500 x 500 м, под картой раскрыт Server с ответами Ping, справа настройки, внизу строка статуса и кнопка Import. Пять номеров: вкладки, карта с областью, Server и Ping, настройки, строка статуса с Import. Уровень пустой, с одним Tile Map Window."
+  }
+]

@@ -1,36 +1,78 @@
-# Tile Window
+# Tile Map Window
 
-**Tile Window** is an Actor that renders open raster geo-maps (OpenStreetMap tiles, or a tile server of your own) under the level. It can be useful for creating digital twins of real-world territories, and it is where the [OpenStreetMap import](/integrations/OpenStreetMap.md) lays its roads.    
+```{note}
+**Place Actors** panel: search for **Tile Map Window**. Editor only: a packaged game does not have it.
+```
 
-To get started, simply place the **Tile Windows** actor on the stage:   
-![Placing a Tile Window actor into the level](/img/tile-create.gif)  
+A **Tile Map Window** shows a web map under the level, made of map tiles. Use it to draw roads over a real place. Its **Import roads here** button,
+in the **Details** panel, brings in the roads of the area it shows:
+[OpenStreetMap](/integrations/OpenStreetMap.md) {{pro}} {{experimental}}.
 
-## Coordinate system
-Simply set ```Longitude``` and ```Latitude```, and Tile Window will instantly regenerate the window area:  
-![The Tile Window regenerating as Longitude and Latitude change](/img/tile-latlon.gif)  
+![A Tile Map Window under a road, seen from above](/img/io/tile-window-under-road.png)
 
-The ```Use World Coordinate Space``` parameter defines the geo-origin for `Longitude` and `Latitude` in the Unreal Engine world:
-  - If the flag is not set, the geo-origin is taken as position of the **Tile Window** Actor.
-  - If the flag is set, the point (0, 0) of the Unreal Engine world is taken as the origin. In this case, when the position of the **Tile Window** is changing, the area of the **Tile Window** will be automatically recalculated according to the new coordinates. This mode is usually more convenient for recreating large areas of land. In this case, the **Tile Window** acts as a "window" into the real world, and when it is moved, a new area of the map will be automatically re-rendered:  
-  ![The Tile Window re-rendering a new map area as it is moved in world space](/img/tile-world-space.gif)  
+## Steps
 
-## Window size
-To change the size and resolution of the window, use the two parameters  ```Window Size``` and ```Zoom```:  
-![The Window Size and Zoom parameters on the Tile Window actor](/img/tile-size.png)    
-  - ```Zoom``` - Map tile zoom levels determine the level of detail and the number of tiles displayed by dividing the world into a grid of square tiles at each zoom level, more details [here](https://wiki.openstreetmap.org/wiki/Zoom_levels). The optimal zoom level is no less than 18. Rarely do tile sources support zoom levels greater than 22.
-  - ```Window Size``` - determines the number of tiles (horizontally and vertically) to be rendered. Do not specify values that are too large here to avoid video memory overflow:
-  ![A large Window Size rendering many map tiles at once](/img/tile-size2.png)  
+1. Drag a **Tile Map Window** from **Place Actors** into the level.
+2. In the **Details** panel, pick a **Source**.
+3. Set **Longitude** and **Latitude** of the place. The tiles are fetched at once.
+4. Set **Zoom** for the detail and **Window Size** for the area.
 
-## Map data sources
-By default, **Tile Window** offers the OpenStreetMap tiles (`OSM`) and an empty `Custom (XYZ)` slot for a tile server of your own. Use a provider's tiles only as its terms allow: the commercial map providers forbid tracing roads from their imagery, so none of them is preset. OpenStreetMap's own tile server is for interactive viewing, with the credit "© OpenStreetMap contributors" shown. Change the ```Source```:
-![Switching between Google, OSM, and Yandex map sources](/img/tile-source.gif)  
+Fetched tiles are kept on disk, in `<Project>/Saved/TileCache`, and shown again from there.
 
-You can also add your own sources. To do this, go to **Edit -> Project Settings -> Unreal Drive Editor** and add a new source to ```Tile Sources```:  
-![Adding a custom entry to the Tile Sources list in project settings](/img/tile-add-source.png)  
+## Options
 
-The source ```URL``` is an arbitrary URL address in the format ```https://sample.map.source.com/{x}/{y}{z}```, where ```{x}```, ```{y}```, ```{z}``` will be replaced with the x, y, z coordinates of the tiles during rendering.
+| Option | Default | What it does |
+|---|---|---|
+| **Source** | the first of the list | Where the tiles come from (see below). |
+| **Use World Coordinate Space** | off | Off: the window's own position is at **Longitude** and **Latitude**. On: the level's origin is there (below). |
+| **Longitude**, **Latitude** | 30.249716, 59.984076 | The place shown, in degrees. |
+| **World Orign Offset** | 0, 0, 0 | With **Use World Coordinate Space**: the level point, in cm, that stands at **Longitude** and **Latitude**. |
+| **Window Size** | 10 × 10 | Tiles across and down, 1 to 30. |
+| **Zoom** | 18 | The map's zoom level, 1 to 24. Higher shows more detail on smaller tiles. |
+| **Body Height** | 100 cm | The height of the window's collision box. |
+| **Material** | `M_TileMapWindow` | The material the tiles are drawn with. |
+| **UpdateGrid** | button | Lays out and fetches the tiles again. |
+| **Clear Cache** | button | Deletes every tile kept on disk. Each is fetched again the next time it is shown. |
+
+A tile has its true size at its zoom and place, so roads drawn on it keep real distances.
+
+Each tile is a texture. A large **Window Size** at a high **Zoom** takes much video memory: 30 × 30 is 900 tiles.
+
+## World coordinate space
+
+With **Use World Coordinate Space** on, the window is a view onto one map laid under the whole level. Move the window,
+and it shows the part of the map under its new position. Use it to cover a large area piece by piece.
+
+```{video} /img/io/tile-window-world-space.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
+
+## Map sources
+
+Pick a source in **Source**. The list is set in **Project Settings → Plugins → MetaRoad Editor → Tile Map Sources →
+Tile Sources**. Add your own source there, or change one.
+
+| Field | Default | What it does |
+|---|---|---|
+| **URL** | -- | The tile address. `{x}`, `{y}` and `{z}` become the tile's column, row and zoom: `https://tiles.example.com/{z}/{x}/{y}.png`. Empty: no tiles. |
+| **Projection** | **Web Mercator** | The source's projection: **Web Mercator** or **World Mercator**. |
+| **Attribution** | empty | The credit line of the source. |
+| **Max Zoom** | 19 | The largest zoom the source serves. |
+| **Tile Size** | 256 | A tile's size in pixels. |
+| **Registration (m east, north)** | 0, 0 | How far the source's imagery stands off the real place, in metres. |
+
+The window reads **URL** and **Projection**. The OpenStreetMap import's map reads **Attribution**, **Max Zoom** and
+**Tile Size** too. [Eyes](/integrations/Eyes.md) {{pro}} reads all six.
+
+```{important}
+Use a source only as its terms allow. You are responsible for the terms of the source you use.
+```
 
 ## See also
 
-- [Visibility](/misc/Visibility.md) — the **Tiles Visibility** toggle that shows or hides Tile Window renders.
-
+- [Visibility](/misc/Visibility.md): **Tiles Visibility** shows or hides every window's tiles.
+- [OpenStreetMap](/integrations/OpenStreetMap.md)
+- [OpenDRIVE](/integrations/OpenDrive.md)

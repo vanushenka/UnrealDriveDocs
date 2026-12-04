@@ -102,4 +102,4 @@ between them are its inside.
 - [Edit a Junction](/editing/JunctionMode.md) -- the card, lane arrows, Rebuild.
 - [Junction Tool](/create-tools/JunctionTool.md) -- build a junction from road ends.
 - [Connect Roads by Dragging](/junctions/ConnectByDragging.md) -- join a road end to another road.
-- [Upgrading to 4.0](/introduction/Upgrading.md) -- opening a level made in MetaRoad 3.x.
+- [Upgrading from 3.x](/introduction/Upgrading.md) -- opening a level made in MetaRoad 3.x.

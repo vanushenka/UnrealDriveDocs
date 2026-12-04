@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/io/fbx-export-window.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "crop": "dialog",
+    "shows": "The Export FBX window with its Source, Output, Content, FBX Format and After Export options and the Export Selected and Export All buttons.",
+    "steps": [
+      "Open the Meta Road mode",
+      "Select one MetaRoad actor of the T-junction, so Export Selected is enabled",
+      "Click the I/O palette, then Export > FBX",
+      "Leave every option at its default"
+    ],
+    "ru": "Окно Export FBX целиком: группы Source, Output, Content, FBX Format, After Export с настройками по умолчанию, внизу кнопки Export Selected и Export All. Перед снимком открыть режим Meta Road и выделить один MetaRoad-актор сцены t-junction, чтобы Export Selected была активна; открыть через палитру I/O, Export > FBX. Если окно не помещает все группы, развернуть его по высоте."
+  }
+]

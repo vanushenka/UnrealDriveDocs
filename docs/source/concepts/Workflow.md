@@ -37,7 +37,7 @@ Every build, the Preview included, also stores the built road as data on its act
 ## In a game
 
 A packaged game gets the baked meshes and each road's snapshot. You can also make and build roads while the game runs:
-see [Building Roads at Runtime](/baking/RuntimeBuild.md).
+see [Runtime Build](/baking/RuntimeBuild.md).
 
 ## Where to start
 

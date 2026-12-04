@@ -1,0 +1,16 @@
+[
+  {
+    "file": "img/io/mrn-export-window.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "crop": "dialog",
+    "shows": "The Export MR Network window with its Selection, Content and Output options and the Export Selected and Export All buttons.",
+    "steps": [
+      "Open the Meta Road mode",
+      "Select one MetaRoad actor of the T-junction, so Export Selected is enabled",
+      "Click the I/O palette, then Export > MRN",
+      "Leave every option at its default (Content: Standard (table of contents))"
+    ],
+    "ru": "Окно Export MR Network целиком: группы Selection, Content, Output с настройками по умолчанию (Content: Standard (table of contents)), внизу кнопки Export Selected и Export All. Перед снимком выделить один MetaRoad-актор сцены t-junction, чтобы Export Selected была активна; открыть через палитру I/O, Export > MRN."
+  }
+]

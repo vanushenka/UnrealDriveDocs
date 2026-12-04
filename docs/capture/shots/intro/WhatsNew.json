@@ -1,0 +1,8 @@
+[
+  {
+    "file": "img/intro/whats-new-roads-and-junctions.svg",
+    "kind": "diagram",
+    "shows": "Left, 3.x: roads linked end to end, the junction's roads loose among them. Right, 4.0: the same roads, and one junction with its seams and its inside.",
+    "ru": "Диаграмма из двух половин на светлой карточке. Слева подпись «3.x»: четыре дороги-полосы (синие #e3eefc) сходятся к перекрёстку, их концы соединены короткими стрелками «link» попарно, короткие дороги-повороты внутри лежат отдельно, без общей рамки. Справа подпись «4.0»: те же дороги, а перекрёсток обведён одной зелёной рамкой (#e4f6e8) с подписью «Junction»; оранжевые линии швов на концах дорог подписаны «Seam», дороги внутри подписаны «Inside». Не больше шести подписей: 3.x, 4.0, Road link, Junction, Seam, Inside."
+  }
+]
