@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 378" width="980" height="378" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Left, 3.x: roads linked end to end, the junction's roads loose among them. Right, 4.0: the same roads, and one junction with its seams and its inside">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="24" y="24" width="452" height="330" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M78,214 L208,214" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M292,214 L422,214" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M250,102 L250,172" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M250,256 L250,326" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<text x="40" y="54" class="h">3.x</text>
+<text x="40" y="73" class="s">roads linked end to end; the junction's roads</text>
+<text x="40" y="89" class="s">loose among them</text>
+<path d="M208,214 L292,214" stroke="#7fb2e8" stroke-width="16.5" fill="none" opacity="0.85"/>
+<path d="M250,172 L250,256" stroke="#7fb2e8" stroke-width="16.5" fill="none" opacity="0.85"/>
+<path d="M292,221.5 Q257.5,221.5 257.5,256" stroke="#7fb2e8" stroke-width="9" fill="none" opacity="0.85"/>
+<path d="M292,206.5 Q257.5,206.5 257.5,172" stroke="#7fb2e8" stroke-width="9" fill="none" opacity="0.85"/>
+<path d="M208,221.5 Q242.5,221.5 242.5,256" stroke="#7fb2e8" stroke-width="9" fill="none" opacity="0.85"/>
+<path d="M208,206.5 Q242.5,206.5 242.5,172" stroke="#7fb2e8" stroke-width="9" fill="none" opacity="0.85"/>
+<circle cx="208" cy="214" r="5.5" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="292" cy="214" r="5.5" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="250" cy="172" r="5.5" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="250" cy="256" r="5.5" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M297,210 L332,162 L352,162" class="lead"/>
+<circle cx="297" cy="210" r="2.6" fill="#1f2733"/>
+<text x="358" y="167" class="h">Link</text>
+<rect x="504" y="24" width="452" height="330" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M558,214 L688,214" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M772,214 L902,214" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M730,102 L730,172" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<path d="M730,256 L730,326" stroke="#7fb2e8" stroke-width="30" fill="none"/>
+<text x="520" y="54" class="h">4.0</text>
+<text x="520" y="73" class="s">the same roads, and one junction:</text>
+<text x="520" y="89" class="s">its seams and its inside</text>
+<rect x="688" y="172" width="84" height="84" rx="10" fill="#4fae69"/>
+<path d="M688,199 L688,229" stroke="#f08a1c" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M772,199 L772,229" stroke="#f08a1c" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M715,172 L745,172" stroke="#f08a1c" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M715,256 L745,256" stroke="#f08a1c" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M772,206 L812,162 L832,162" class="lead"/>
+<circle cx="772" cy="206" r="2.6" fill="#1f2733"/>
+<text x="838" y="167" class="h">Seam</text>
+<path d="M716,232 L648,284 L628,284" class="lead"/>
+<circle cx="716" cy="232" r="2.6" fill="#1f2733"/>
+<text x="622" y="289" class="h" text-anchor="end">Inside</text>
+</svg>

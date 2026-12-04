@@ -24,15 +24,15 @@
 <path d="M856.73,234.41 L842.73,229.41 L842.73,239.41 Z" fill="#ffffff"/>
 <path d="M842.9,153.15 L856.9,158.15 L856.9,148.15 Z" fill="#ffffff"/>
 <path d="M529.44,153.15 L543.44,158.15 L543.44,148.15 Z" fill="#ffffff"/>
-<text x="693.17" y="157.11" class="n" text-anchor="middle">L1</text>
-<text x="693.17" y="125.18" class="n" text-anchor="middle">L2</text>
-<text x="693.17" y="197.74" class="n" text-anchor="middle">R1</text>
-<text x="693.17" y="238.37" class="n" text-anchor="middle">R2</text>
-<text x="693.17" y="270.3" class="n" text-anchor="middle">R3</text>
-<text x="228.78" y="157.11" class="n" text-anchor="middle">L1</text>
-<text x="228.78" y="125.18" class="n" text-anchor="middle">L2</text>
-<text x="228.78" y="197.74" class="n" text-anchor="middle">R1</text>
-<text x="228.78" y="229.67" class="n" text-anchor="middle">R2</text>
+<text x="693.17" y="157.11" class="n" text-anchor="middle">−1</text>
+<text x="693.17" y="125.18" class="n" text-anchor="middle">−2</text>
+<text x="693.17" y="197.74" class="n" text-anchor="middle">1</text>
+<text x="693.17" y="238.37" class="n" text-anchor="middle">2</text>
+<text x="693.17" y="270.3" class="n" text-anchor="middle">3</text>
+<text x="228.78" y="157.11" class="n" text-anchor="middle">−1</text>
+<text x="228.78" y="125.18" class="n" text-anchor="middle">−2</text>
+<text x="228.78" y="197.74" class="n" text-anchor="middle">1</text>
+<text x="228.78" y="229.67" class="n" text-anchor="middle">2</text>
 </g>
 <path d="M431.95,173.46 L457.95,20.45" class="lead"/>
 <circle cx="431.95" cy="173.46" r="2.6" fill="#1f2733"/>
@@ -44,9 +44,9 @@
 <text x="150.49" y="334.81" class="h" text-anchor="start">Reference line</text>
 <text x="150.49" y="353.81" class="s" text-anchor="start">the road's spline; lanes are</text>
 <text x="150.49" y="369.81" class="s" text-anchor="start">counted outwards from it</text>
-<path d="M771.23,234.41 L745.5,330.01" class="lead"/>
+<path d="M771.23,234.41 L719.5,330.01" class="lead"/>
 <circle cx="771.23" cy="234.41" r="2.6" fill="#1f2733"/>
-<text x="751.5" y="334.81" class="h" text-anchor="start">Lane added</text>
-<text x="751.5" y="353.81" class="s" text-anchor="start">R2 is born at width 0 and widens;</text>
-<text x="751.5" y="369.81" class="s" text-anchor="start">the sidewalk becomes R3</text>
+<text x="725.5" y="334.81" class="h" text-anchor="start">Lane added</text>
+<text x="725.5" y="353.81" class="s" text-anchor="start">lane 2 is born at width 0 and widens;</text>
+<text x="725.5" y="369.81" class="s" text-anchor="start">the sidewalk becomes lane 3</text>
 </svg>

@@ -1,0 +1,14 @@
+{
+  "network": "road-model-s-r.mrn",
+  "frame": {"fit": 3},
+  "width": 980,
+  "out": "../../source/img/concepts/road-model-s-r.svg",
+  "draw": ["lanes", "reference-line", "direction-arrows"],
+  "axes": "r:0a4163f5@38,-6",
+  "labels": [
+    {"target": "r:0a4163f5@18,0", "side": "top", "title": "S",
+     "text": ["the distance along the reference", "line from the road's start"]},
+    {"target": "r:0a4163f5@38,-4.5", "side": "bottom", "title": "R",
+     "text": ["the distance across it,", "positive to the right"]}
+  ]
+}

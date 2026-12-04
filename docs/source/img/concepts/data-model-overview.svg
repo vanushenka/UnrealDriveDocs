@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 244" width="980" height="244" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="A MetaRoad actor holds roads, junctions and surface details; the meshes, the Road Snapshot and the exports are built from them">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="24" y="24" width="660" height="196" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<text x="40" y="54" class="h">MetaRoad actor</text>
+<rect x="40" y="76" width="200" height="128" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="56" y="106" class="h">Roads</text>
+<text x="56" y="125" class="s">Reference line</text>
+<text x="56" y="141" class="s">└ Sections</text>
+<text x="56" y="157" class="s">   └ Lanes</text>
+<text x="56" y="173" class="s">      └ Attributes</text>
+<rect x="254" y="76" width="200" height="128" rx="8" fill="#e4f6e8" stroke="#1f2733" stroke-width="1.4"/>
+<text x="270" y="106" class="h">Junctions</text>
+<text x="270" y="125" class="s">Seams</text>
+<text x="270" y="141" class="s">Inside</text>
+<text x="270" y="157" class="s">Movement table</text>
+<text x="270" y="173" class="s">Traffic control</text>
+<rect x="468" y="76" width="200" height="128" rx="8" fill="#f3edfb" stroke="#1f2733" stroke-width="1.4"/>
+<text x="484" y="106" class="h">Surface details</text>
+<text x="484" y="125" class="s">Marks</text>
+<text x="484" y="141" class="s">Sidewalks</text>
+<text x="484" y="157" class="s">Crosswalks</text>
+<rect x="740" y="76" width="216" height="128" rx="8" fill="#fff6e0" stroke="#1f2733" stroke-width="1.4"/>
+<text x="756" y="106" class="h">Built from it</text>
+<text x="756" y="125" class="s">Preview and baked meshes</text>
+<text x="756" y="141" class="s">Road Snapshot</text>
+<text x="756" y="157" class="s">Exports</text>
+<path d="M688,140 L727,140" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M736,140 L727,144 L727,136 Z" fill="#1f2733"/>
+</svg>

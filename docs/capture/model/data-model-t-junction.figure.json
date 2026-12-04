@@ -1,0 +1,21 @@
+{
+  "network": "t-junction-sections.mrn",
+  "frame": {"box": [-52, -42, 52, 14]},
+  "width": 980,
+  "out": "../../source/img/concepts/data-model-t-junction.svg",
+  "draw": ["lanes", "inside", "lane-lines", "reference-line", "section-boundaries", "seams", "direction-arrows"],
+  "labels": [
+    {"target": [-42, 0], "side": "top", "title": "Reference line",
+     "text": ["the road's own curve"]},
+    {"target": [-25, 5], "side": "top", "title": "Section",
+     "text": ["a stretch with one set of lanes;", "a new one starts at the line"]},
+    {"target": [40, -5.25], "side": "right", "title": "Lane",
+     "text": ["a zone, a width,", "a direction"]},
+    {"target": [0, -32], "side": "left", "title": "Road",
+     "text": ["a reference line", "with lanes on both sides"]},
+    {"target": [5, -11], "side": "right", "title": "Seam",
+     "text": ["where the junction", "meets a road"]},
+    {"target": [-3, -5], "side": "bottom", "title": "Inside",
+     "text": ["the junction's own roads:", "its turns"]}
+  ]
+}

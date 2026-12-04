@@ -1,0 +1,15 @@
+{
+  "network": "road-model-side-section.mrn",
+  "frame": {"fit": 1},
+  "width": 980,
+  "out": "../../source/img/concepts/road-model-side-section.svg",
+  "draw": ["lanes", "lane-lines", "reference-line", "section-boundaries", "lane-numbers", "direction-arrows"],
+  "labels": [
+    {"target": "r:e9721867/1/L1", "side": "top", "title": "Left side unchanged",
+     "text": ["its lanes run on", "with no boundary"]},
+    {"target": "r:e9721867/1/R@lo", "side": "bottom", "title": "Side-section boundary",
+     "text": ["across the right side only"]},
+    {"target": "r:e9721867/1/R2", "side": "bottom", "title": "New right lane",
+     "text": ["a turn lane that starts", "at the boundary"]}
+  ]
+}

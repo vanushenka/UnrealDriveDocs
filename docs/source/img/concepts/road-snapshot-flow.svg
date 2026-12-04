@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 244" width="980" height="244" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="A build writes the Road Snapshot onto the MetaRoad actor; PCG, ZoneGraph, the landscape fit and Blueprint projection read it">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="24" y="58" width="200" height="128" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="40" y="88" class="h">Every build</text>
+<text x="40" y="107" class="s">Preview</text>
+<text x="40" y="123" class="s">Bake</text>
+<text x="40" y="139" class="s">Update</text>
+<rect x="284" y="24" width="330" height="196" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<text x="300" y="54" class="h">MetaRoad actor</text>
+<rect x="300" y="72" width="298" height="132" rx="8" fill="#fff6e0" stroke="#1f2733" stroke-width="1.4"/>
+<text x="316" y="102" class="h">Road Snapshot</text>
+<text x="316" y="121" class="s">lane lines, outer contours,</text>
+<text x="316" y="137" class="s">surface and heights</text>
+<text x="316" y="153" class="s">one for each Sub Group</text>
+<path d="M228,122 L287,122" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M296,122 L287,126 L287,118 Z" fill="#1f2733"/>
+<text x="262" y="112" class="s" text-anchor="middle">writes</text>
+<rect x="674" y="24" width="282" height="196" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<text x="690" y="54" class="h">Read by</text>
+<rect x="690" y="72" width="250" height="26" rx="8" fill="#ffffff" stroke="#5b6470" stroke-width="1.4"/>
+<text x="702" y="89.5" class="k">PCG</text>
+<rect x="690" y="106" width="250" height="26" rx="8" fill="#ffffff" stroke="#5b6470" stroke-width="1.4"/>
+<text x="702" y="123.5" class="k">ZoneGraph</text>
+<rect x="690" y="140" width="250" height="26" rx="8" fill="#ffffff" stroke="#5b6470" stroke-width="1.4"/>
+<text x="702" y="157.5" class="k">Landscape fit</text>
+<rect x="690" y="174" width="250" height="26" rx="8" fill="#ffffff" stroke="#5b6470" stroke-width="1.4"/>
+<text x="702" y="191.5" class="k">Blueprint projection</text>
+<path d="M670,122 L611,122" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M602,122 L611,118 L611,126 Z" fill="#1f2733"/>
+<text x="636" y="112" class="s" text-anchor="middle">read</text>
+</svg>

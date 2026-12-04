@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 184" width="980" height="184" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Five steps in a row: draw or import, connect, shape the lanes, add details, then build, bake and export, each with its tiles">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="24" y="24" width="172" height="136" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="48" cy="49" r="11" fill="#1f2733"/>
+<text x="48" y="53.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">1</text>
+<text x="37" y="86" class="h">Draw or import</text>
+<text x="37" y="105" class="s">Create → Spline</text>
+<text x="37" y="121" class="s">Create → Roundabout</text>
+<text x="37" y="137" class="s">I/O → Import</text>
+<rect x="214" y="24" width="172" height="136" rx="8" fill="#e4f6e8" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="238" cy="49" r="11" fill="#1f2733"/>
+<text x="238" y="53.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">2</text>
+<text x="227" y="86" class="h">Connect</text>
+<text x="227" y="105" class="s">Edit → Spline</text>
+<text x="227" y="121" class="s">Create → Junction</text>
+<text x="227" y="137" class="s">Edit → Junction</text>
+<path d="M198,92 L203,92" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M212,92 L203,96 L203,88 Z" fill="#1f2733"/>
+<rect x="404" y="24" width="172" height="136" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="428" cy="49" r="11" fill="#1f2733"/>
+<text x="428" y="53.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">3</text>
+<text x="417" y="86" class="h">Shape the lanes</text>
+<text x="417" y="105" class="s">Edit → Section</text>
+<text x="417" y="121" class="s">Edit → Offset</text>
+<text x="417" y="137" class="s">Edit → Width</text>
+<path d="M388,92 L393,92" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M402,92 L393,96 L393,88 Z" fill="#1f2733"/>
+<rect x="594" y="24" width="172" height="136" rx="8" fill="#f3edfb" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="618" cy="49" r="11" fill="#1f2733"/>
+<text x="618" y="53.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">4</text>
+<text x="607" y="86" class="h">Add details</text>
+<text x="607" y="105" class="s">Create → Mark, Sidewalk,</text>
+<text x="607" y="121" class="s">Crosswalk</text>
+<text x="607" y="137" class="s">Edit → Attribute</text>
+<path d="M578,92 L583,92" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M592,92 L583,96 L583,88 Z" fill="#1f2733"/>
+<rect x="784" y="24" width="172" height="136" rx="8" fill="#fff6e0" stroke="#1f2733" stroke-width="1.4"/>
+<circle cx="808" cy="49" r="11" fill="#1f2733"/>
+<text x="808" y="53.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">5</text>
+<text x="797" y="86" class="h">Build, bake, export</text>
+<text x="797" y="105" class="s">Edit → Preset</text>
+<text x="797" y="121" class="s">Create → Bake</text>
+<text x="797" y="137" class="s">I/O → Export</text>
+<path d="M768,92 L773,92" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M782,92 L773,96 L773,88 Z" fill="#1f2733"/>
+</svg>

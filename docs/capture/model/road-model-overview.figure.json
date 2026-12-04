@@ -1,0 +1,19 @@
+{
+  "network": "road-model-overview.mrn",
+  "frame": {"fit": 1},
+  "width": 980,
+  "out": "../../source/img/concepts/road-model-overview.svg",
+  "draw": ["lanes", "lane-lines", "reference-line", "section-boundaries", "lane-numbers", "direction-arrows"],
+  "labels": [
+    {"target": "r:0a4163f5/0/L2", "side": "top", "title": "Left lanes",
+     "text": ["−1, −2: counted outwards", "to the left of the line"]},
+    {"target": "r:0a4163f5/1@lo", "side": "top", "title": "Section boundary",
+     "text": ["a new section starts:", "the lanes may change here"]},
+    {"target": "r:0a4163f5@14,0", "side": "bottom", "title": "Reference line",
+     "text": ["the road's curve; with no offset", "it is also the center lane, 0"]},
+    {"target": "r:0a4163f5/0/R2", "side": "bottom", "title": "Right lanes",
+     "text": ["1, 2: counted outwards", "to the right of the line"]},
+    {"target": "r:0a4163f5/1/R3", "side": "bottom", "title": "Lane 3",
+     "text": ["starts at the boundary", "at width 0 and widens"]}
+  ]
+}

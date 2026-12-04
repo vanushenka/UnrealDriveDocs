@@ -1,0 +1,15 @@
+{
+  "network": "road-model-offset.mrn",
+  "frame": {"fit": 1},
+  "width": 980,
+  "out": "../../source/img/concepts/road-model-offset.svg",
+  "draw": ["lanes", "centre-lane", "reference-line", "offset-keys", "direction-arrows"],
+  "labels": [
+    {"target": "r:0a4163f5@10,0", "side": "bottom", "title": "Reference line",
+     "text": ["stays where it is"]},
+    {"target": "r:0a4163f5@66,-3.5", "side": "bottom", "title": "Center lane",
+     "text": ["the line between the left", "and the right lanes"]},
+    {"target": "r:0a4163f5/offset@50", "side": "top", "title": "Offset key",
+     "text": ["R = 350 cm: from here on the", "lanes lie 3.5 m to the right"]}
+  ]
+}

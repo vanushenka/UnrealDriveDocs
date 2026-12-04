@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 248" width="980" height="248" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Stepped keys hold their value until the next key; interpolated keys blend smoothly into the next">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="24" y="24" width="452" height="200" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="40" y="54" class="h">Stepped</text>
+<text x="40" y="73" class="s">the value holds until the next key</text>
+<path d="M64,196 L443,196" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M452,196 L443,200 L443,192 Z" fill="#5b6470"/>
+<path d="M64,196 L64,97" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M64,88 L68,97 L60,97 Z" fill="#5b6470"/>
+<text x="448" y="214" class="s" text-anchor="end">s</text>
+<text x="74" y="96" class="s">value</text>
+<path d="M78,163 H214.04 V116.8 H335.76 V146.2 H436" fill="none" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M78,156.5 L84.5,163 L78,169.5 L71.5,163 Z" fill="#1f2733"/>
+<path d="M214.04,110.3 L220.54,116.8 L214.04,123.3 L207.54,116.8 Z" fill="#1f2733"/>
+<path d="M335.76,139.7 L342.26,146.2 L335.76,152.7 L329.26,146.2 Z" fill="#1f2733"/>
+<rect x="504" y="24" width="452" height="200" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="520" y="54" class="h">Interpolated</text>
+<text x="520" y="73" class="s">the value blends into the next key</text>
+<path d="M544,196 L923,196" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M932,196 L923,200 L923,192 Z" fill="#5b6470"/>
+<path d="M544,196 L544,97" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M544,88 L548,97 L540,97 Z" fill="#5b6470"/>
+<text x="928" y="214" class="s" text-anchor="end">s</text>
+<text x="554" y="96" class="s">value</text>
+<path d="M558,163 C626.02,163 626.02,116.8 694.04,116.8 C754.9,116.8 754.9,146.2 815.76,146.2 H916" fill="none" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M558,156.5 L564.5,163 L558,169.5 L551.5,163 Z" fill="#1f2733"/>
+<path d="M694.04,110.3 L700.54,116.8 L694.04,123.3 L687.54,116.8 Z" fill="#1f2733"/>
+<path d="M815.76,139.7 L822.26,146.2 L815.76,152.7 L809.26,146.2 Z" fill="#1f2733"/>
+</svg>

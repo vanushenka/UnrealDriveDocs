@@ -1,0 +1,12 @@
+{
+  "network": "crossing-states.mrn",
+  "frame": {"box": [-150, -28, 150, 28]},
+  "width": 980,
+  "out": "../../source/img/concepts/junctions-states.svg",
+  "draw": ["lanes", "inside", "lane-lines", "reference-line", "seams", "junction-outlines"],
+  "labels": [
+    {"target": [-100, -9], "side": "bottom", "title": "Built", "text": ["MetaRoad laid the inside"]},
+    {"target": [0, -9], "side": "bottom", "title": "Assembled", "text": ["the inside kept as it stands"]},
+    {"target": [100, -9], "side": "bottom", "title": "Not built", "text": ["nothing inside yet"]}
+  ]
+}

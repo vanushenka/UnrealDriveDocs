@@ -1,0 +1,711 @@
+{
+  "mrn": {
+    "version": "0.1"
+  },
+  "frame": {
+    "unit": "m",
+    "axes": "ENU"
+  },
+  "types": {
+    "RoadZoneDriving": {
+      "struct": "RoadZoneDriving",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "invertUV0": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm"
+      }
+    },
+    "RoadZoneSidewalk": {
+      "struct": "RoadZoneSidewalk",
+      "fields": {
+        "zoneType": "RoadZoneType",
+        "bOverrideMaterial": "bool",
+        "bOverrideDecal": "bool",
+        "bOverridePriority": "bool",
+        "bOverrideUVDensity": "bool",
+        "overrideMaterial": "object:MaterialInterface",
+        "overrideDecal": "object:MaterialInterface",
+        "overridePriority": "int",
+        "overrideUVDensity": "double",
+        "insideCurb": "bool",
+        "outsideCurb": "bool",
+        "beginCurb": "bool",
+        "beginCapCurve": "RuntimeFloatCurve",
+        "endCurb": "bool",
+        "endCapCurve": "RuntimeFloatCurve",
+        "curbProfile": "softObject:RoadCurbProfile",
+        "bOverrideCurbMaterial": "bool",
+        "overrideCurbMaterial": "object:MaterialInterface",
+        "defaultHeight": "double",
+        "isSoftBorder": "bool"
+      },
+      "units": {
+        "overrideUVDensity": "1/cm",
+        "defaultHeight": "cm"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "Street",
+      "derived": {
+        "address": "a:Street"
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "e9721867459e628bd670f0f4ec46bea9",
+      "actor": "Street",
+      "spline": {
+        "points": [
+          {
+            "id": "4fa6fceac303562ecde35eab27e8722e",
+            "p": [0, 0, 0],
+            "in": [80, 0, 0],
+            "out": [80, 0, 0],
+            "type": "curveCustomTangent"
+          },
+          {
+            "id": "04ce9f097aff50187aeb57778c743a05",
+            "p": [80, 0, 0],
+            "in": [80, 0, 0],
+            "out": [80, 0, 0],
+            "type": "curveCustomTangent"
+          }
+        ]
+      },
+      "layout": {
+        "sections": [
+          {
+            "id": "2b95642d7f881e3354e2c71fe1bc64a3",
+            "s": 0,
+            "left": [
+              {
+                "id": "8f2c6ffbc26ba23887d933f2dbcb0df8",
+                "lanes": [
+                  {
+                    "id": "ce5c71f9d57cc07e7eecf9948f62122b",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": false,
+                      "address": "r:e9721867/0/L1",
+                      "spans": [0, 1],
+                      "box": [0, 0, 0, 80, 3.5, 0],
+                      "length": 80,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "inner": [
+                          [0, 0, 0],
+                          [10, 0, 0],
+                          [20, 0, 0],
+                          [30, 0, 0],
+                          [40, 0, 0],
+                          [47.5, 0, 0],
+                          [50, 0, 0],
+                          [55, 0, 0],
+                          [60, 0, 0],
+                          [61.25, 0, 0],
+                          [67.5, 0, 0],
+                          [70, 0, 0],
+                          [73.75, 0, 0],
+                          [80, 0, 0]
+                        ],
+                        "outer": [
+                          [0, 3.5, 0],
+                          [10, 3.5, 0],
+                          [20, 3.5, 0],
+                          [30, 3.5, 0],
+                          [40, 3.5, 0],
+                          [47.5, 3.5, 0],
+                          [50, 3.5, 0],
+                          [55, 3.5, 0],
+                          [60, 3.5, 0],
+                          [61.25, 3.5, 0],
+                          [67.5, 3.5, 0],
+                          [70, 3.5, 0],
+                          [73.75, 3.5, 0],
+                          [80, 3.5, 0]
+                        ],
+                        "width": [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "points": [
+                          [0, 1.75, 0],
+                          [10, 1.75, 0],
+                          [20, 1.75, 0],
+                          [30, 1.75, 0],
+                          [40, 1.75, 0],
+                          [47.5, 1.75, 0],
+                          [50, 1.75, 0],
+                          [55, 1.75, 0],
+                          [60, 1.75, 0],
+                          [61.25, 1.75, 0],
+                          [67.5, 1.75, 0],
+                          [70, 1.75, 0],
+                          [73.75, 1.75, 0],
+                          [80, 1.75, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 3.5,
+                        "end": 3.5,
+                        "min": 3.5,
+                        "max": 3.5
+                      }
+                    }
+                  },
+                  {
+                    "id": "d3a1b526c40f86eaf7eaa1555a884b61",
+                    "zone": {
+                      "type": "RoadZoneSidewalk",
+                      "zoneType": "Sidewalk"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 2
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": false,
+                      "address": "r:e9721867/0/L2",
+                      "spans": [0, 1],
+                      "box": [0, 3.5, 0, 80, 5.5, 0],
+                      "length": 80,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "inner": [
+                          [0, 3.5, 0],
+                          [10, 3.5, 0],
+                          [20, 3.5, 0],
+                          [30, 3.5, 0],
+                          [40, 3.5, 0],
+                          [47.5, 3.5, 0],
+                          [50, 3.5, 0],
+                          [55, 3.5, 0],
+                          [60, 3.5, 0],
+                          [61.25, 3.5, 0],
+                          [67.5, 3.5, 0],
+                          [70, 3.5, 0],
+                          [73.75, 3.5, 0],
+                          [80, 3.5, 0]
+                        ],
+                        "outer": [
+                          [0, 5.5, 0],
+                          [10, 5.5, 0],
+                          [20, 5.5, 0],
+                          [30, 5.5, 0],
+                          [40, 5.5, 0],
+                          [47.5, 5.5, 0],
+                          [50, 5.5, 0],
+                          [55, 5.5, 0],
+                          [60, 5.5, 0],
+                          [61.25, 5.5, 0],
+                          [67.5, 5.5, 0],
+                          [70, 5.5, 0],
+                          [73.75, 5.5, 0],
+                          [80, 5.5, 0]
+                        ],
+                        "width": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "points": [
+                          [0, 4.5, 0],
+                          [10, 4.5, 0],
+                          [20, 4.5, 0],
+                          [30, 4.5, 0],
+                          [40, 4.5, 0],
+                          [47.5, 4.5, 0],
+                          [50, 4.5, 0],
+                          [55, 4.5, 0],
+                          [60, 4.5, 0],
+                          [61.25, 4.5, 0],
+                          [67.5, 4.5, 0],
+                          [70, 4.5, 0],
+                          [73.75, 4.5, 0],
+                          [80, 4.5, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 2,
+                        "end": 2,
+                        "min": 2,
+                        "max": 2
+                      }
+                    }
+                  }
+                ],
+                "derived": {
+                  "sEnd": 80,
+                  "spans": [0, 1]
+                }
+              }
+            ],
+            "right": [
+              {
+                "id": "80108f8f6d8c2d7690b74516287c4f6f",
+                "lanes": [
+                  {
+                    "id": "5054164ca138ad6f245ecda381303c0e",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": true,
+                      "address": "r:e9721867/0/R1",
+                      "spans": [0],
+                      "box": [0, -3.5, 0, 40, 0, 0],
+                      "length": 40,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40],
+                        "inner": [
+                          [0, 0, 0],
+                          [10, 0, 0],
+                          [20, 0, 0],
+                          [30, 0, 0],
+                          [40, 0, 0]
+                        ],
+                        "outer": [
+                          [0, -3.5, 0],
+                          [10, -3.5, 0],
+                          [20, -3.5, 0],
+                          [30, -3.5, 0],
+                          [40, -3.5, 0]
+                        ],
+                        "width": [3.5, 3.5, 3.5, 3.5, 3.5]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40],
+                        "points": [
+                          [0, -1.75, 0],
+                          [10, -1.75, 0],
+                          [20, -1.75, 0],
+                          [30, -1.75, 0],
+                          [40, -1.75, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 3.5,
+                        "end": 3.5,
+                        "min": 3.5,
+                        "max": 3.5
+                      }
+                    }
+                  },
+                  {
+                    "id": "fdca4d35716ef4e3569a4f002227e532",
+                    "zone": {
+                      "type": "RoadZoneSidewalk",
+                      "zoneType": "Sidewalk"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 2
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": true,
+                      "address": "r:e9721867/0/R2",
+                      "spans": [0],
+                      "box": [0, -5.5, 0, 40, -3.5, 0],
+                      "length": 40,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40],
+                        "inner": [
+                          [0, -3.5, 0],
+                          [10, -3.5, 0],
+                          [20, -3.5, 0],
+                          [30, -3.5, 0],
+                          [40, -3.5, 0]
+                        ],
+                        "outer": [
+                          [0, -5.5, 0],
+                          [10, -5.5, 0],
+                          [20, -5.5, 0],
+                          [30, -5.5, 0],
+                          [40, -5.5, 0]
+                        ],
+                        "width": [2, 2, 2, 2, 2]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [0, 10, 20, 30, 40],
+                        "points": [
+                          [0, -4.5, 0],
+                          [10, -4.5, 0],
+                          [20, -4.5, 0],
+                          [30, -4.5, 0],
+                          [40, -4.5, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 2,
+                        "end": 2,
+                        "min": 2,
+                        "max": 2
+                      }
+                    }
+                  }
+                ],
+                "derived": {
+                  "sEnd": 40,
+                  "spans": [0]
+                }
+              },
+              {
+                "id": "cd06c7adb4b46bad829b61b6564baae2",
+                "s": 40,
+                "lanes": [
+                  {
+                    "id": "dd890fa4bc630168c70df989ac5c5a91",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 3.5
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": true,
+                      "address": "r:e9721867/1/R1",
+                      "spans": [1],
+                      "box": [40, -3.5, 0, 80, 0, 0],
+                      "length": 40,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "inner": [
+                          [40, 0, 0],
+                          [47.5, 0, 0],
+                          [50, 0, 0],
+                          [55, 0, 0],
+                          [60, 0, 0],
+                          [61.25, 0, 0],
+                          [67.5, 0, 0],
+                          [70, 0, 0],
+                          [73.75, 0, 0],
+                          [80, 0, 0]
+                        ],
+                        "outer": [
+                          [40, -3.5, 0],
+                          [47.5, -3.5, 0],
+                          [50, -3.5, 0],
+                          [55, -3.5, 0],
+                          [60, -3.5, 0],
+                          [61.25, -3.5, 0],
+                          [67.5, -3.5, 0],
+                          [70, -3.5, 0],
+                          [73.75, -3.5, 0],
+                          [80, -3.5, 0]
+                        ],
+                        "width": [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "points": [
+                          [40, -1.75, 0],
+                          [47.5, -1.75, 0],
+                          [50, -1.75, 0],
+                          [55, -1.75, 0],
+                          [60, -1.75, 0],
+                          [61.25, -1.75, 0],
+                          [67.5, -1.75, 0],
+                          [70, -1.75, 0],
+                          [73.75, -1.75, 0],
+                          [80, -1.75, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 3.5,
+                        "end": 3.5,
+                        "min": 3.5,
+                        "max": 3.5
+                      }
+                    }
+                  },
+                  {
+                    "id": "eb16d04f4c4ffae15b9a7dc643844801",
+                    "zone": {
+                      "type": "RoadZoneDriving",
+                      "zoneType": "Driving"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 0,
+                          "interp": "linear"
+                        },
+                        {
+                          "s": 15,
+                          "value": 3
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": true,
+                      "address": "r:e9721867/1/R2",
+                      "spans": [1],
+                      "box": [40, -6.5, 0, 80, -3.5, 0],
+                      "length": 40,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "inner": [
+                          [40, -3.5, 0],
+                          [47.5, -3.5, 0],
+                          [50, -3.5, 0],
+                          [55, -3.5, 0],
+                          [60, -3.5, 0],
+                          [61.25, -3.5, 0],
+                          [67.5, -3.5, 0],
+                          [70, -3.5, 0],
+                          [73.75, -3.5, 0],
+                          [80, -3.5, 0]
+                        ],
+                        "outer": [
+                          [40, -3.5, 0],
+                          [47.5, -5, 0],
+                          [50, -5.5, 0],
+                          [55, -6.5, 0],
+                          [60, -6.5, 0],
+                          [61.25, -6.5, 0],
+                          [67.5, -6.5, 0],
+                          [70, -6.5, 0],
+                          [73.75, -6.5, 0],
+                          [80, -6.5, 0]
+                        ],
+                        "width": [0, 1.5, 2, 3, 3, 3, 3, 3, 3, 3]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "points": [
+                          [40, -3.5, 0],
+                          [47.5, -4.25, 0],
+                          [50, -4.5, 0],
+                          [55, -5, 0],
+                          [60, -5, 0],
+                          [61.25, -5, 0],
+                          [67.5, -5, 0],
+                          [70, -5, 0],
+                          [73.75, -5, 0],
+                          [80, -5, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 0,
+                        "end": 3,
+                        "min": 0,
+                        "max": 3
+                      }
+                    }
+                  },
+                  {
+                    "id": "640919484b48f9bea5625e3ca1e1c2e8",
+                    "zone": {
+                      "type": "RoadZoneSidewalk",
+                      "zoneType": "Sidewalk"
+                    },
+                    "width": {
+                      "keys": [
+                        {
+                          "s": 0,
+                          "value": 2
+                        }
+                      ]
+                    },
+                    "derived": {
+                      "forward": true,
+                      "address": "r:e9721867/1/R3",
+                      "spans": [1],
+                      "box": [40, -8.5, 0, 80, -3.5, 0],
+                      "length": 40,
+                      "edges": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "inner": [
+                          [40, -3.5, 0],
+                          [47.5, -5, 0],
+                          [50, -5.5, 0],
+                          [55, -6.5, 0],
+                          [60, -6.5, 0],
+                          [61.25, -6.5, 0],
+                          [67.5, -6.5, 0],
+                          [70, -6.5, 0],
+                          [73.75, -6.5, 0],
+                          [80, -6.5, 0]
+                        ],
+                        "outer": [
+                          [40, -5.5, 0],
+                          [47.5, -7, 0],
+                          [50, -7.5, 0],
+                          [55, -8.5, 0],
+                          [60, -8.5, 0],
+                          [61.25, -8.5, 0],
+                          [67.5, -8.5, 0],
+                          [70, -8.5, 0],
+                          [73.75, -8.5, 0],
+                          [80, -8.5, 0]
+                        ],
+                        "width": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+                      },
+                      "centre": {
+                        "sample": 0.05,
+                        "s": [40, 47.5, 50, 55, 60, 61.25, 67.5, 70, 73.75, 80],
+                        "points": [
+                          [40, -4.5, 0],
+                          [47.5, -6, 0],
+                          [50, -6.5, 0],
+                          [55, -7.5, 0],
+                          [60, -7.5, 0],
+                          [61.25, -7.5, 0],
+                          [67.5, -7.5, 0],
+                          [70, -7.5, 0],
+                          [73.75, -7.5, 0],
+                          [80, -7.5, 0]
+                        ]
+                      },
+                      "widths": {
+                        "start": 2,
+                        "end": 2,
+                        "min": 2,
+                        "max": 2
+                      }
+                    }
+                  }
+                ],
+                "derived": {
+                  "sEnd": 80,
+                  "spans": [1]
+                }
+              }
+            ],
+            "derived": {
+              "sEnd": 80,
+              "spans": [0, 1]
+            }
+          }
+        ]
+      },
+      "derived": {
+        "length": 80,
+        "spans": [0, 40, 80],
+        "reparamTable": [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80],
+        "address": "r:e9721867",
+        "box": [0, -8.5, 0, 80, 5.5, 0],
+        "polyline": {
+          "sample": 0.05,
+          "s": [0, 10, 20, 30, 40, 50, 60, 70, 80],
+          "points": [
+            [0, 0, 0],
+            [10, 0, 0],
+            [20, 0, 0],
+            [30, 0, 0],
+            [40, 0, 0],
+            [50, 0, 0],
+            [60, 0, 0],
+            [70, 0, 0],
+            [80, 0, 0]
+          ]
+        },
+        "ends": {
+          "lo": {
+            "point": [0, 0, 0],
+            "heading": 3.141593,
+            "address": "r:e9721867@lo"
+          },
+          "hi": {
+            "point": [80, 0, 0],
+            "heading": 0,
+            "address": "r:e9721867@hi"
+          }
+        }
+      }
+    }
+  ],
+  "derived": {
+    "index": {
+      "counts": {
+        "actors": 1,
+        "roads": 1,
+        "sections": 1,
+        "subSections": 3,
+        "lanes": 7,
+        "attributes": 0,
+        "junctions": 0,
+        "approaches": 0,
+        "pairs": 0,
+        "components": 0
+      },
+      "roads": [
+        {
+          "road": "e9721867459e628bd670f0f4ec46bea9",
+          "length": 80,
+          "box": [0, -8.5, 0, 80, 5.5, 0]
+        }
+      ]
+    },
+    "box": [0, -8.5, 0, 80, 5.5, 0]
+  }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 292" width="980" height="292" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="One lane carrying three attributes, Speed, Mark and a guardrail, each a row of keys along the lane">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="174" y="24" width="782" height="46" rx="8" fill="#e3eefc" stroke="#e3eefc" stroke-width="1.4"/>
+<text x="158" y="52" class="h" text-anchor="end">Speed</text>
+<path d="M194,40.5 L200.5,47 L194,53.5 L187.5,47 Z" fill="#1f2733"/>
+<text x="206" y="51.5" class="k">50 km/h</text>
+<path d="M602.1,40.5 L608.6,47 L602.1,53.5 L595.6,47 Z" fill="#1f2733"/>
+<text x="614.1" y="51.5" class="k">30 km/h</text>
+<rect x="174" y="80" width="782" height="46" rx="8" fill="#e3eefc" stroke="#e3eefc" stroke-width="1.4"/>
+<text x="158" y="108" class="h" text-anchor="end">Mark</text>
+<path d="M194,96.5 L200.5,103 L194,109.5 L187.5,103 Z" fill="#1f2733"/>
+<text x="206" y="107.5" class="k">solid line</text>
+<path d="M453.7,96.5 L460.2,103 L453.7,109.5 L447.2,103 Z" fill="#1f2733"/>
+<text x="465.7" y="107.5" class="k">broken line</text>
+<path d="M787.6,96.5 L794.1,103 L787.6,109.5 L781.1,103 Z" fill="#1f2733"/>
+<text x="799.6" y="107.5" class="k">solid line</text>
+<rect x="174" y="136" width="782" height="46" rx="8" fill="#e3eefc" stroke="#e3eefc" stroke-width="1.4"/>
+<text x="158" y="164" class="h" text-anchor="end">Guardrail</text>
+<path d="M342.4,152.5 L348.9,159 L342.4,165.5 L335.9,159 Z" fill="#1f2733"/>
+<text x="354.4" y="163.5" class="k">rail every 4 m</text>
+<path d="M713.4,152.5 L719.9,159 L713.4,165.5 L706.9,159 Z" fill="#1f2733"/>
+<text x="725.4" y="163.5" class="k">none</text>
+<rect x="174" y="198" width="782" height="40" fill="#7fb2e8"/>
+<path d="M290.04,218 L276.04,213 L276.04,223 Z" fill="#ffffff"/>
+<path d="M549.74,218 L535.74,213 L535.74,223 Z" fill="#ffffff"/>
+<path d="M809.44,218 L795.44,213 L795.44,223 Z" fill="#ffffff"/>
+<text x="158" y="223" class="h" text-anchor="end">Lane</text>
+<path d="M194,258 L370.5,258" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M379.5,258 L370.5,262 L370.5,254 Z" fill="#5b6470"/>
+<text x="389.5" y="262.5" class="s">along the lane: each key at its distance from the lane's start</text>
+</svg>

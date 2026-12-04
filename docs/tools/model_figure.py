@@ -8,12 +8,18 @@ The spec (`<name>.figure.json`, beside its `.mrn`):
       "network": "<name>.mrn",
       "frame": {"box": [west, south, east, north]} | {"fit": <margin m>} | {"at": "<address>", "margin": <m>},
       "width": 980,
-      "draw": ["lanes", "lane-lines", "reference-line", "section-boundaries", "lane-numbers", "direction-arrows",
-               "seams", "inside", "movements", "lane-arrows"],
+      "out": "<the SVG, relative to the spec>",
+      "draw": ["lanes", "lane-lines", "centre-lane", "reference-line", "offset-keys", "section-boundaries", "lane-numbers",
+               "direction-arrows", "seams", "inside", "junction-outlines", "actors", "movements", "lane-arrows"],
       "highlight": ["<address>", ...],
+      "axes": "<a point of a road: r:<road>@<s>,<t>>",
       "labels": [{"target": "<address>" | [east, north], "title": "...", "text": ["...", "..."],
                   "side": "left" | "right" | "top" | "bottom"}]
     }
+
+`axes` draws the road's two axes to a point: S along its reference line from the road's start to the point's station, with
+a mark there, and R from that mark across to the point. Lanes are numbered as the editor and the docs number them: 1, 2, ...
+on the right of the reference line, -1, -2, ... on the left.
 
 Everything about the network -- reading the document, the lanes' edges in metres, section boundaries, seams, the inside's
 roads, movements, addresses -- is the eyes' (`metaroad_eyes`, Python of the MetaRoad plugin, found by `--plugin` or the
@@ -67,18 +73,33 @@ REFERENCE_LINE = '#e8559a'
 SEAM = '#f08a1c'
 INSIDE_FILL = {'built': '#4fae69', 'assembled': '#8a63c9', 'none': '#9aa3ad'}
 INSIDE_WALK_FILL = {'built': '#3f9558', 'assembled': '#7352b0'}     # a sidewalk of the inside, a shade darker
+# The `actors` layer: each MetaRoad actor's lanes in a tint of its own, by the actors' order in the document; its sidewalks
+# a shade darker.
+ACTOR_FILL = ('#7fb2e8', '#f2b35e', '#a98bd9', '#6fbf85', '#e98fb0', '#9aa3ad')
+ACTOR_WALK_SHADE = 0.82
 DIM_OPACITY = 0.35              # what a highlight leaves out
 
 # -- strokes and marks, px at the reference width ------------------------------------------------------------------------------
 LANE_LINE_PX = 1.2
 LANE_LINE_DASH = (9.0, 7.0)
 LANE_LINE_OPACITY = 0.9
+CENTRE_LANE_PX = 2.0
+OFFSET_KEY_RADIUS_PX = 5.0
+OFFSET_KEY_RING_PX = 1.6
+AXIS_PX = 2.2                   # R, and the mark where S ends
+AXIS_BAND_PX = 9.0              # S, a band along the reference line
+AXIS_BAND_OPACITY = 0.6
+AXIS_HEAD_LONG_PX = 11.0
+AXIS_HEAD_WIDE_PX = 9.0
+AXIS_MARK_PX = 16.0             # the mark across the reference line where S ends, from the far side to R's start, doubled
+AXIS_STEP_M = 0.25              # S is drawn through the reference line's points this far apart
 REFERENCE_LINE_PX = 1.6
 BOUNDARY_PX = 1.4
 BOUNDARY_DASH = (5.0, 4.0)
 SEAM_PX = 5.0
 MOVEMENT_PX = 2.2
 HIGHLIGHT_OUTLINE_PX = 2.0
+OUTLINE_PX = 3.0                # a junction's outline in the colour of its state
 FILL_SEAL_PX = 1.0
 DIRECTION_ARROW_LONG_PX = 14.0  # a direction arrow's length along the lane
 DIRECTION_ARROW_WIDE_PX = 10.0
@@ -99,10 +120,12 @@ SEAM_ONLY_KINDS = ('link',)
 # Records whose movements need an inside: one without is a junction not built (a `direct` record joins its roads at seams).
 INSIDE_KINDS = ('junction',)
 # The layers a spec may draw, in the order they are painted.
-LAYERS = ('lanes', 'inside', 'lane-lines', 'reference-line', 'section-boundaries', 'seams', 'movements', 'lane-arrows',
-          'direction-arrows', 'lane-numbers')
+LAYERS = ('lanes', 'inside', 'actors', 'lane-lines', 'centre-lane', 'reference-line', 'offset-keys', 'section-boundaries',
+          'seams', 'junction-outlines', 'movements', 'lane-arrows', 'direction-arrows', 'lane-numbers')
 SPEC_SUFFIX = '.figure.json'
-SPEC_KEYS = {'network', 'frame', 'width', 'draw', 'highlight', 'labels'}
+SPEC_KEYS = {'network', 'frame', 'width', 'out', 'draw', 'highlight', 'axes', 'labels'}
+# A lane's short name in an address (MR Network: side and number) and its sign in the docs' numbering.
+LANE_SIGN = {'R': '', 'L': '−'}
 LABEL_KEYS = {'target', 'title', 'text', 'side'}
 # The movements' `turn` (MR Network: straight, left, right, uTurn) as a lane arrow's branch: points along the travel (u)
 # and to its left (v), in lane-arrow lengths, from the stem's top.
@@ -132,14 +155,15 @@ def eyes_from(plugin):
         if os.path.isdir(path) and path not in sys.path:
             sys.path.insert(0, path)
     import metaroad_eyes.features as features
+    import metaroad_eyes.features_roads as roads
     import metaroad_eyes.frame as frame
     import metaroad_eyes.network as network
     import metaroad_eyes.places as places
     import metaroad_eyes.render_selection as selection
     import metaroad_eyes.spec as spec
     from metaroad_eyes.refusal import InWords
-    return argparse.Namespace(features=features, frame=frame, network=network, places=places, selection=selection,
-                              spec=spec, InWords=InWords)
+    return argparse.Namespace(features=features, roads=roads, frame=frame, network=network, places=places,
+                              selection=selection, spec=spec, InWords=InWords)
 
 
 # -- the spec -------------------------------------------------------------------------------------------------------------------
@@ -221,7 +245,7 @@ class Figure:
         return [self.px(p) for p in points]
 
     def held(self, row):
-        return None if self.highlight is None else self.highlight.holds(row)
+        return None if self.highlight is None or row is None else self.highlight.holds(row)
 
     def add(self, element, row=None):
         """An element; dimmed where a highlight leaves its row out."""
@@ -327,6 +351,69 @@ def draw_lane_lines(fig, source, ctx):
         stroke(fig, [tuple(q) for q in p.outer[:, :2]], WHITE, LANE_LINE_PX, p.row, dash)
 
 
+def draw_centre_lane(fig, source, ctx):
+    """The centre lane, the line between the left and the right lanes (the offset line): the inner edge of the right lane 1,
+    or of the left lane 1 where a span has no right lanes -- as the eyes draw the lane edges."""
+    right = {(p.road.id, p.span.index) for p in source.pieces if p.side == 'right'}
+    for p in source.pieces:
+        if p.road.id in ctx.inside or p.number != 1:
+            continue
+        if p.side == 'right' or (p.road.id, p.span.index) not in right:
+            stroke(fig, [tuple(q) for q in p.inner[:, :2]], WHITE, CENTRE_LANE_PX, p.row, ' stroke-linecap="round"')
+
+
+def draw_offset_keys(fig, source, ctx):
+    """Each key of a road's offset, a ring on the centre lane at the key's station."""
+    for road in source.in_frame:
+        for key in road.geometry().layout.offset.keys:
+            at = fig.px(offset_key_point(source, road, key, ctx.eyes))
+            fig.add('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="%s"/>'
+                    % (num(at[0]), num(at[1]), num(OFFSET_KEY_RADIUS_PX * fig.k), WHITE, INK, num(OFFSET_KEY_RING_PX * fig.k)),
+                    source.road_rows[road.id])
+
+
+def offset_key_point(source, road, key, eyes):
+    """Where a key of the offset stands: its station, its value across (MR Network: the offset is to the left)."""
+    return eyes.roads.point_of(source, road, float(key['s']), float(key['value']))
+
+
+def road_point(source, address, eyes, where):
+    """A point a point address names (`r:<road>@<s>,<t>`, t to the left): (the road, s, t, east and north)."""
+    try:
+        point = source.book.parse(address)
+    except (ValueError, KeyError) as e:
+        raise Refused('%s: %r names nothing in this document: %s' % (where, address, e))
+    if point['kind'] != 'point':
+        raise Refused('%s: %r is no point of a road -- r:<road>@<s>,<t>' % (where, address))
+    road = source.net.road_by_id[point['road']]
+    s, t = float(point['s']), float(point['t'])
+    return road, s, t, eyes.roads.point_of(source, road, s, t)
+
+
+def draw_axes(fig, source, address, eyes):
+    """S along the reference line from the road's start to the point's station -- a see-through band, so the line shows
+    through it -- with a mark across there, and R from the mark to the point: the road's two axes, in the accent colour."""
+    road, s, t, end = road_point(source, address, eyes, 'axes')
+    steps = max(2, int(math.ceil(s / AXIS_STEP_M)) + 1)
+    line = [eyes.roads.point_of(source, road, s * i / (steps - 1), 0.0) for i in range(steps)]
+    long_m, wide_m = AXIS_HEAD_LONG_PX * fig.k / fig.scale, AXIS_HEAD_WIDE_PX * fig.k / fig.scale
+    mark = AXIS_MARK_PX * fig.k / fig.scale / 2
+    origin = line[-1]
+    across = unit(end[0] - origin[0], end[1] - origin[1])
+    along = unit(origin[0] - line[-2][0], origin[1] - line[-2][1])
+    ends = ' stroke-linecap="round"'
+    stroke(fig, line[:-1] + [(origin[0] - along[0] * long_m, origin[1] - along[1] * long_m)], ACCENT, AXIS_BAND_PX, None,
+           ' stroke-linecap="butt" stroke-linejoin="round" opacity="%s"' % num(AXIS_BAND_OPACITY))
+    arrow_head(fig, origin, along, long_m, wide_m * 1.4, ACCENT, None)
+    start = unit(line[1][0] - line[0][0], line[1][1] - line[0][1])
+    stroke(fig, [(line[0][0] - start[1] * mark, line[0][1] + start[0] * mark),
+                 (line[0][0] + start[1] * mark, line[0][1] - start[0] * mark)], ACCENT, AXIS_PX, None, ends)
+    stroke(fig, [(origin[0] - across[0] * mark, origin[1] - across[1] * mark), origin], ACCENT, AXIS_PX, None, ends)
+    stroke(fig, [origin, (end[0] - across[0] * long_m * 0.5, end[1] - across[1] * long_m * 0.5)], ACCENT, AXIS_PX, None,
+           ends)
+    arrow_head(fig, end, across, long_m, wide_m, ACCENT, None)
+
+
 def draw_reference_line(fig, source, ctx):
     """The reference line of every road of the network outside an inside; a decoration's (a painted shape) is not a road's."""
     fs = source.features('centre', '/draw/reference-line')
@@ -346,6 +433,30 @@ def draw_seams(fig, source, ctx):
     fs = source.features('seams', '/draw/seams')
     for f in range(len(fs)):
         stroke(fig, [tuple(q) for q in fs.points[f]], SEAM, SEAM_PX, fs.rows[f], ' stroke-linecap="round"')
+
+
+def draw_junction_outlines(fig, source, ctx):
+    """Each junction's outline (the eyes' outline of where a record is) in the colour of its state, as Junction mode draws
+    it: built, assembled, not built. A seam alone (a joint) has none."""
+    fs = source.features('junctions', '/draw/junction-outlines')
+    for f in range(len(fs)):
+        if fs.props['kind'][f] in INSIDE_KINDS:
+            points = [tuple(q) for q in fs.points[f]]
+            stroke(fig, points + points[:1], INSIDE_FILL[fs.props['interior'][f]], OUTLINE_PX, fs.rows[f],
+                   ' stroke-linejoin="round"')
+
+
+def draw_actors(fig, source, ctx):
+    """Every lane, a junction's inside too, in the tint of its MetaRoad actor (ACTOR_FILL); the lanes layer left out."""
+    actors = sorted({p.road.actor for p in source.pieces})
+    if len(actors) > len(ACTOR_FILL):
+        raise Refused('actors: %d actors in the frame, the layer tints %d' % (len(actors), len(ACTOR_FILL)))
+    for p in source.pieces:
+        zone_fill(p, source)
+        colour = ACTOR_FILL[actors.index(p.road.actor)]
+        if p.zone == 'Sidewalk':
+            colour = '#%02x%02x%02x' % tuple(int(int(colour[i:i + 2], 16) * ACTOR_WALK_SHADE) for i in (1, 3, 5))
+        fill(fig, outline(p), colour, p.row)
 
 
 def through_junctions(source, layer):
@@ -430,7 +541,8 @@ def draw_direction_arrows(fig, source, ctx):
 
 
 def draw_lane_numbers(fig, source, ctx):
-    """Each lane piece's number (R1, L2, ...) at its middle, outside an inside; a lane too narrow on the canvas is refused."""
+    """Each lane piece's number (1, -2, ...: LANE_SIGN) at its middle, outside an inside; a lane too narrow on the canvas is
+    refused."""
     fs = source.features('lane-labels', '/draw/lane-numbers')
     for f in range(len(fs)):
         row = fs.rows[f]
@@ -444,11 +556,18 @@ def draw_lane_numbers(fig, source, ctx):
                                                                 num(LANE_NUMBER_ROOM_PX * fig.k)))
         fig.add('<text x="%s" y="%s" class="n" text-anchor="middle"%s>%s</text>'
                 % (num(anchor[0]), num(anchor[1] + LANE_NUMBER_PX * fig.k * LANE_NUMBER_DROP_EM),
-                   ' fill="%s"' % WHITE if fig.held(row) else '', esc(fs.texts[f])), row)
+                   ' fill="%s"' % WHITE if fig.held(row) else '', esc(signed(fs.texts[f]))), row)
 
 
-DRAW = {'lanes': draw_lanes, 'inside': draw_inside, 'lane-lines': draw_lane_lines, 'reference-line': draw_reference_line,
-        'section-boundaries': draw_section_boundaries, 'seams': draw_seams, 'movements': draw_movements,
+def signed(name):
+    """A lane's short name in an address (R2, L1) as the docs number it (2, -1)."""
+    return LANE_SIGN[name[0]] + name[1:]
+
+
+DRAW = {'lanes': draw_lanes, 'inside': draw_inside, 'lane-lines': draw_lane_lines, 'centre-lane': draw_centre_lane,
+        'reference-line': draw_reference_line, 'offset-keys': draw_offset_keys,
+        'section-boundaries': draw_section_boundaries, 'seams': draw_seams, 'junction-outlines': draw_junction_outlines,
+        'actors': draw_actors, 'movements': draw_movements,
         'lane-arrows': draw_lane_arrows, 'direction-arrows': draw_direction_arrows, 'lane-numbers': draw_lane_numbers}
 
 
@@ -461,14 +580,21 @@ def mean(points):
 def target_point(target, source, eyes, where):
     """The point in metres a label's leader ends on: a point as given; an address by the eyes' features of what it names --
     a road or its reference line at its label's place, a lane on its middle line past its number, a boundary or a seam at
-    its middle, a junction
-    at the middle of its seams, a movement at the middle of its curve."""
+    its middle, a junction at the middle of its seams, a movement at the middle of its curve, a point of a road where it
+    is, a key of a road's offset where it stands."""
     if isinstance(target, list):
         return float(target[0]), float(target[1])
     try:
-        kind = source.book.parse(target)['kind']
+        parsed = source.book.parse(target)
     except (ValueError, KeyError) as e:
         raise Refused('%s: %r names nothing in this document: %s' % (where, target, e))
+    kind = parsed['kind']
+    if kind == 'point':
+        return road_point(source, target, eyes, where)[3]
+    if kind == 'key' and parsed['curve'] == 'offset':
+        road = source.net.road_by_id[parsed['road']]
+        key = [k for k in road.geometry().layout.offset.keys if float(k['s']) == float(parsed['s'])][0]
+        return offset_key_point(source, road, key, eyes)
     held = eyes.selection.Highlight([target], source)
     if held.resolve():
         raise Refused('%s: %r: nothing of it is in this frame' % (where, target))
@@ -487,7 +613,7 @@ def target_point(target, source, eyes, where):
              'approach': ('seams',), 'pair': ('movements', 'links')}.get(kind)
     if types is None:
         raise Refused('%s: %r names a %s -- a label stands on a road, a lane, a reference line, a place, a seam, a junction, '
-                      'a movement or a point' % (where, target, kind))
+                      'a movement, a point of a road, a key of an offset or a point' % (where, target, kind))
     for name in types:
         fs = source.features(name, where)
         for f in range(len(fs)):
@@ -584,6 +710,8 @@ def figure(spec_path, eyes):
                 # A block only the editor writes (the eyes' `missing-block`) is had by writing the level from the editor.
                 hint = ' -- write the level from the editor' if getattr(r, 'code', None) == 'missing-block' else ''
                 raise Refused('%s cannot be drawn from %s: %s%s' % (layer, spec['network'], r.words, hint))
+    if 'axes' in spec:
+        draw_axes(fig, source, spec['axes'], eyes)
 
     # Labels: each side's in the order of their targets, so no two leaders cross.
     out = []
@@ -637,18 +765,24 @@ def figure(spec_path, eyes):
     return '\n'.join(lines) + '\n'
 
 
+def out_of(spec_path):
+    """The SVG a spec writes: its `out`, relative to the spec, else <name>.svg beside it."""
+    given = read_spec(spec_path).get('out')
+    if given:
+        return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(spec_path)), given))
+    if not spec_path.endswith(SPEC_SUFFIX):
+        raise Refused('the spec is named <name>%s, or names its `out`, or --out names the SVG' % SPEC_SUFFIX)
+    return spec_path[:-len(SPEC_SUFFIX)] + '.svg'
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='A model figure of the docs: an MR Network document as an SVG.')
     parser.add_argument('spec', help='<name>.figure.json')
     parser.add_argument('--plugin', default=os.environ.get('METAROAD_PLUGIN'), help='the MetaRoad plugin folder')
-    parser.add_argument('--out', help='the SVG to write (default: <name>.svg beside the spec)')
+    parser.add_argument('--out', help="the SVG to write (default: the spec's `out`, else <name>.svg beside the spec)")
     args = parser.parse_args(argv)
-    out = args.out
-    if out is None and args.spec.endswith(SPEC_SUFFIX):
-        out = args.spec[:-len(SPEC_SUFFIX)] + '.svg'
     try:
-        if out is None:
-            raise Refused('the spec is named <name>%s, or --out names the SVG' % SPEC_SUFFIX)
+        out = args.out or out_of(args.spec)
         eyes = eyes_from(args.plugin)
         try:
             svg = figure(args.spec, eyes)

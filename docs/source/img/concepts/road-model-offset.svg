@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 341.12" width="980" height="341.12" font-family="Segoe UI, system-ui, sans-serif">
+<defs><style>.lead{stroke:#1f2733;stroke-width:1.1;fill:none}.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.n{fill:#1f2733;font-weight:600;font-size:11px}</style><clipPath id="map"><rect x="14" y="98" width="952" height="145.12"/></clipPath></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g clip-path="url(#map)">
+<path d="M25.61,150.24 L98.17,150.24 L170.73,150.24 L243.29,150.24 L315.85,150.24 L352.13,151.99 L388.41,156.59 L460.98,170.56 L533.54,184.53 L569.82,189.13 L606.1,190.88 L693.17,190.88 L780.24,190.88 L867.32,190.88 L954.39,190.88 L954.39,231.51 L867.32,231.51 L780.24,231.51 L693.17,231.51 L606.1,231.51 L569.82,229.77 L533.54,225.16 L460.98,211.2 L388.41,197.23 L352.13,192.62 L315.85,190.88 L243.29,190.88 L170.73,190.88 L98.17,190.88 L25.61,190.88 Z" fill="#7fb2e8" stroke="#7fb2e8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.61,150.24 L98.17,150.24 L170.73,150.24 L243.29,150.24 L315.85,150.24 L352.13,151.99 L388.41,156.59 L460.98,170.56 L533.54,184.53 L569.82,189.13 L606.1,190.88 L693.17,190.88 L780.24,190.88 L867.32,190.88 L954.39,190.88 L954.39,150.24 L867.32,150.24 L780.24,150.24 L693.17,150.24 L606.1,150.24 L569.82,148.5 L533.54,143.89 L460.98,129.93 L388.41,115.96 L352.13,111.36 L315.85,109.61 L243.29,109.61 L170.73,109.61 L98.17,109.61 L25.61,109.61 Z" fill="#7fb2e8" stroke="#7fb2e8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.61,150.24 L98.17,150.24 L170.73,150.24 L243.29,150.24 L315.85,150.24 L352.13,151.99 L388.41,156.59 L460.98,170.56 L533.54,184.53 L569.82,189.13 L606.1,190.88 L693.17,190.88 L780.24,190.88 L867.32,190.88 L954.39,190.88" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+<path d="M25.61,150.24 L98.17,150.24 L170.73,150.24 L243.29,150.24 L315.85,150.24 L388.41,150.24 L460.98,150.24 L533.54,150.24 L606.1,150.24 L693.17,150.24 L780.24,150.24 L867.32,150.24 L954.39,150.24" fill="none" stroke="#e8559a" stroke-width="1.6"/>
+<circle cx="315.85" cy="150.24" r="5" fill="#ffffff" stroke="#1f2733" stroke-width="1.6"/>
+<circle cx="606.1" cy="190.88" r="5" fill="#ffffff" stroke="#1f2733" stroke-width="1.6"/>
+<path d="M219.03,170.56 L205.03,165.56 L205.03,175.56 Z" fill="#ffffff"/>
+<path d="M774.97,211.2 L760.97,206.2 L760.97,216.2 Z" fill="#ffffff"/>
+<path d="M760.97,170.56 L774.97,175.56 L774.97,165.56 Z" fill="#ffffff"/>
+<path d="M205.03,129.93 L219.03,134.93 L219.03,124.93 Z" fill="#ffffff"/>
+</g>
+<path d="M606.1,190.88 L632.1,20.45" class="lead"/>
+<circle cx="606.1" cy="190.88" r="2.6" fill="#1f2733"/>
+<text x="638.1" y="25.25" class="h" text-anchor="start">Offset key</text>
+<text x="638.1" y="44.25" class="s" text-anchor="start">R = 350 cm: from here on the</text>
+<text x="638.1" y="60.25" class="s" text-anchor="start">lanes lie 3.5 m to the right</text>
+<path d="M141.71,150.24 L167.71,283.57" class="lead"/>
+<circle cx="141.71" cy="150.24" r="2.6" fill="#1f2733"/>
+<text x="173.71" y="288.37" class="h" text-anchor="start">Reference line</text>
+<text x="173.71" y="307.37" class="s" text-anchor="start">stays where it is</text>
+<path d="M791.85,190.88 L797.5,283.57" class="lead"/>
+<circle cx="791.85" cy="190.88" r="2.6" fill="#1f2733"/>
+<text x="803.5" y="288.37" class="h" text-anchor="start">Center lane</text>
+<text x="803.5" y="307.37" class="s" text-anchor="start">the line between the left</text>
+<text x="803.5" y="323.37" class="s" text-anchor="start">and the right lanes</text>
+</svg>
