@@ -61,7 +61,7 @@ Each line is the rule in short; its home holds the detail.
 | `docs/source/index.md` | to place a page in the menu |
 | `docs/source/conf.py` | the theme, the badges, the redirects of moved pages, what the site excludes |
 | `docs/tools/placeholder.py` | after a shot list changes: cards for missing pictures, `IMAGES-TODO.md`; `--check` in the gate |
-| `docs/tools/sync_mrn_spec.py` | when the plugin's MR Network specification changed: refreshes `docs/source/spec/mrn/` |
+| `docs/tools/sync_mrn_spec.py` | when the plugin's MR Network specification changed: refreshes `docs/source/spec/mrn/` (`--plugin <folder>` or `METAROAD_PLUGIN`) |
 | `docs/tools/model_figure.py` | to draw a model figure from its `.figure.json` (`docs/capture/model/`) |
 | `docs/tools/make_sheet.py` | before a picture review: one HTML sheet of every picture with its state, written to a folder you name |
 | `docs/tools/pro_badges.py` | `--check` finds an old text marker of Pro / Experimental that should be a badge |

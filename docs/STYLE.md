@@ -97,7 +97,7 @@ Over budget means cut, not split: move detail into a table or drop it.
   another page. The MR Network specification is the one section with pages of its own.
 - A page that moves or is renamed keeps its old address working: a line in `redirects` of `docs/source/conf.py`.
 - The MR Network specification, `docs/source/spec/mrn/`, is a copy of the plugin's own specification made by
-  `docs/tools/sync_mrn_spec.py` (`--check` says whether the copy is stale). It is never edited by hand: a change goes
+  `docs/tools/sync_mrn_spec.py --plugin <folder>` or `METAROAD_PLUGIN` (`--check` says whether the copy is stale). It is never edited by hand: a change goes
   into the plugin's specification, then the tool runs.
 - `docs/source/FAB_STORE_PAGE.md` is the text of the store page, kept here and excluded from the site.
 

@@ -5,13 +5,15 @@
 
 The plugin's specification stays the one source; the pages written here are a
 generated copy. --check writes nothing and exits 1 when the copy is stale.
+The plugin's folder is --plugin, or else the environment variable METAROAD_PLUGIN;
+with neither the tool exits with an error.
 """
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
 
-DEFAULT_PLUGIN = "<the MetaRoad plugin folder>"
 SPEC_REL = "Docs/mrn/MR-Specification.md"
 OUT_REL = "source/spec/mrn"
 GENERATED = ("<!-- Generated from the MetaRoad MR Network specification by "
@@ -215,9 +217,12 @@ def stale_files(out_dir, wanted):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--plugin", default=DEFAULT_PLUGIN)
+    ap.add_argument("--plugin", default=os.environ.get("METAROAD_PLUGIN"),
+                    help="the MetaRoad plugin's folder (default: environment variable METAROAD_PLUGIN)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    if not args.plugin:
+        sys.exit("sync_mrn_spec.py: pass --plugin <the MetaRoad plugin's folder> or set METAROAD_PLUGIN")
     out_dir = Path(__file__).resolve().parent.parent / OUT_REL
     files = build(Path(args.plugin))
     stale = stale_files(out_dir, files) if out_dir.exists() else []
