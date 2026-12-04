@@ -1,7 +1,7 @@
 # What's New in 4.0
 
-In 3.x, roads were linked end to end and a junction was a group of roads. In 4.0, every place where roads meet is a
-junction of its own, kept on a MetaRoad actor, with its seams, movements and traffic control.
+In 3.x, roads were linked end to end and a junction was a group of roads. In 4.0, every place where roads meet is one
+[junction](/concepts/Junctions.md): an object with its own settings, stored on a MetaRoad actor.
 
 ![Left, 3.x: roads linked end to end, the junction's roads loose among them. Right, 4.0: the same roads, and one junction with its seams and its inside](/img/intro/whats-new-roads-and-junctions.svg)
 
@@ -11,9 +11,9 @@ Opening a 3.x project changes its levels. Read [Upgrading from 3.x](/introductio
 
 | Change | Read |
 |---|---|
-| **Junctions are things of their own:** a joint, a slip road, a T-junction, a crossing, an interchange. MetaRoad reads the shape from the roads. Free has them too. | [Junctions](/concepts/Junctions.md) |
+| **Junctions are objects of their own**, of every kind, from two road ends joined to an interchange. MetaRoad finds the kind from the roads. Free has them too. | [Junctions](/concepts/Junctions.md) |
 | **Join roads by dragging** a road end onto another; hold {kbd}`Space` to land on a road's side. | [Connect Roads by Dragging](/junctions/ConnectByDragging.md) |
-| **Junction mode** (**Edit → Junction**): lane arrows (**Forward**, **Left**, **Right**, **Default**), **Traffic Control**, shape, **Dissolve**. | [Edit a Junction](/editing/JunctionMode.md) |
+| **Junction mode** (**Edit → Junction**): set where each lane may go, who has priority and the shape; **Dissolve** removes a junction. | [Edit a Junction](/editing/JunctionMode.md) |
 | **Find Junctions** suggests junctions among roads already in the level; **Assemble** makes one of the seams you pick. | [Find Junctions and Assemble](/junctions/FindAndAssemble.md) |
 | **Draw a road inside a built junction**, such as a U-turn. | [Draw Spline Tool](/create-tools/DrawSplineTool.md#drawing-inside-a-junction) |
 | **The width follows at a joint:** the other road's lane follows your width edit. | [Width Mode](/editing/WidthMode.md) |
@@ -25,24 +25,20 @@ Opening a 3.x project changes its levels. Read [Upgrading from 3.x](/introductio
 | **AI agents** {{pro}} build and check the network; **Eyes** gives them top-view pictures. | [AI Agents](/integrations/AiAgents.md), [Eyes](/integrations/Eyes.md) |
 | **`meta.road.ValidateNetwork`** prints what is wrong with the network to the Output Log. | [Console Commands](/runtime/ConsoleCommands.md) |
 
-MetaRoad 4.0 runs on Unreal Engine 5.6, 5.7 and 5.8 ([Installation](/introduction/Installation.md)).
-
 ## What is gone or renamed
 
 | 3.x | 4.0 |
 |---|---|
 | **Intersection** tile (**Create**) | **Junction** tile (**Create**) |
-| **Solver** tile (**Create**) | Gone: the **Junction** tool, or **Find Junctions** in Junction mode |
+| **Solver** tile (**Create**) | Gone; use the **Junction** tool, or **Find Junctions** in Junction mode |
 | **Bake** palette: **Bake** | **Bake**, the last tile of **Create** |
 | **Bake** palette: **Export** (FBX) | **I/O → Export → FBX** |
-| **Disconnect** (Spline mode, right-click) | **Disconnect this end**, **Disconnect All** (Junction mode, right-click a seam) |
+| **Disconnect** (Spline mode, right-click) | **Disconnect this end**, **Disconnect All** (Junction mode, right-click a [seam](/concepts/Glossary.md)) |
 | Lane property **Traffic Priority** | **Decal Priority** |
 | **Up Vector Mode** (Draw Spline) | Gone |
-| Blueprint types **Road Connection**, **Lane Connection** | The actor's **Junctions** and the Network library's nodes |
-| Blueprint node **Update Magic Transform** | **Sync Joints Of** |
 | Road layout's **Dont Create Lane Connections** | Gone |
 
-Old Blueprint nodes and C++ calls still work in 4.x and warn:
+Blueprint and C++ changes, and the few that no longer work:
 [Upgrading from 3.x](/introduction/Upgrading.md#blueprint-and-c).
 
 ## See also

@@ -4,12 +4,12 @@
 **Edit → Section** in the Meta Road mode, then select a road.
 ```
 
-Section mode changes a road's lanes: you add, delete and retype lanes, and split the road into
-[sections](/concepts/RoadModel.md#sections-and-side-sections) so the lanes change along it, on both sides or on one.
+Section mode changes a road's lanes: add and delete lanes, and change what each lane is. It also splits the road into
+[sections](/concepts/RoadModel.md#sections-and-side-sections), so the lanes can change along it, on both sides or on one.
 
 ## What you see
 
-![A road in Section mode: section center lines, the handle at each section's start, a selected lane in orange, the line across the road where it was clicked, the floating Section box with its S field, and the Selection panel](/img/roads/section-mode-overview.png)
+![A road in Section mode with a lane selected](/img/roads/section-mode-overview.png)
 
 1. The center line of each section. Click it to select the section.
 2. The handle at a section's start: its boundary.
@@ -30,7 +30,7 @@ Section mode changes a road's lanes: you add, delete and retype lanes, and split
 | Add a lane | Select a lane, right-click → **Add Lane to Left** or **Add Lane to Right** |
 | Delete lanes | Select them, right-click → **Delete Lane** |
 | Set what a lane is: driving, sidewalk, parking... | **Road Zone** in the Selection panel |
-| Make a lane run against its side's traffic | Right-click → **Reverse Direction**, or **Direction** → **Invert** |
+| Make a lane run against its side's traffic | Right-click → **Reverse Direction**, or set **Direction** to **Invert** in the Selection panel |
 | Change the lanes from a point on | Click the road where the change goes, right-click → **Split Full Section**; then add or delete lanes in the new section |
 | Change one side only | Click a lane of that side where the change goes, right-click → **Split Left section** or **Split Right section** |
 | Move a boundary | Select the section and drag the gizmo along the road, or type **S**. It stops at the next boundary |
@@ -40,10 +40,12 @@ Section mode changes a road's lanes: you add, delete and retype lanes, and split
 | Save the section's lanes as a profile | Right-click → **Create Profile** |
 
 With several lanes selected, **Delete Lane**, **Reverse Direction** and every field of the Selection panel act on all
-of them; a field where they differ shows **Multiple Values**.
+of them; a field where they differ shows **Multiple Values**. Each edit is one {kbd}`Ctrl+Z`, with everything that
+followed it.
 
-A lane you add takes the width of the lane that carries it on at each end. Where no lane does, it widens from zero over
-its first 5 m. Set its width in [Width Mode](/editing/WidthMode.md).
+A lane you add copies the selected lane's zone, direction and width. At a section boundary or a joined road end, it
+takes the width of the lane that carries it on there; where no lane does, it opens from zero over 5 m. At a free road
+end it keeps its width. Set its width in [Width Mode](/editing/WidthMode.md).
 
 ```{video} /img/roads/section-mode-split-add-lane.mp4
 :autoplay:
@@ -54,7 +56,8 @@ its first 5 m. Set its width in [Width Mode](/editing/WidthMode.md).
 
 ## Roads joined to a boundary
 
-A boundary is also where a slip road, a T-junction or a crossing joins the road's side.
+A boundary is also where a slip road, a T-junction or a crossing ([Junctions](/concepts/Junctions.md)) joins the
+road's side.
 
 - Moving the boundary of a slip road or a T-junction moves that road along with it, as far as the road allows. The
   status line says what stopped it.
@@ -79,22 +82,16 @@ Its title names what you selected, for example **Lane -1** or **Section 2**.
 | Section field | What it is |
 |---|---|
 | **SOffset** | Where the section starts, in centimeters from the road's start |
-| **SOffset End Cached**, **Section Index** | Where it ends, its number (read only) |
+| **SOffset End Cached** | Where the section ends (read only) |
+| **Section Index** | The section's number (read only) |
 | **Label** | A name for your own use |
 | **Skip Landscape** | The section does not shape the landscape |
 | **Attributes** | Attributes of the center line, such as a road mark |
-
-## Keys
-
-| Key | Does |
-|---|---|
-| {kbd}`Ctrl`+click | Add a lane to the selection, or take it out |
-| {kbd}`Ctrl+Z` | Undo the last edit, with everything that followed it |
 
 ## See also
 
 - [Roads](/concepts/RoadModel.md#sections-and-side-sections) -- what sections, side sections and lanes are.
 - [Road Zones and Zone Types](/concepts/RoadZones.md) -- what a lane can be.
 - [Width Mode](/editing/WidthMode.md) -- how wide each lane is along the road.
-- [Connect Roads by Dragging](/junctions/ConnectByDragging.md) -- land a ramp on a section boundary.
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md) -- land a road end on a section boundary.
 - [Road Profile](/profiles/RoadProfile.md) -- lanes saved to draw new roads with.

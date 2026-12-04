@@ -2,12 +2,12 @@
 
 Draw a road, see its mesh, add a lane and bake it. You need an empty level and MetaRoad, Free or Pro.
 
-To look around first, open the sample level `Komenda`, in both editions: [Sample levels](/introduction/Installation.md#sample-levels).
+To look around first, open the sample level `Komenda` (Free and Pro): [Sample levels](/introduction/Installation.md#sample-levels).
 
 ## Steps
 
-1. **Turn the mode on.** Open the level editor's mode list and choose **Meta Road**. The mode panel opens on the left
-   with the **Create** palette.
+1. **Turn the mode on.** Open the level editor's mode list and choose **Meta Road**. The mode panel opens on the left.
+   Its tiles sit in four palettes: **Create**, **Edit**, **I/O** and **Misc**.
 
    ![The level editor's mode list open, Meta Road picked, and the mode panel on the left with the Create palette](/img/start/quick-start-mode-list.png)
 
@@ -22,8 +22,9 @@ To look around first, open the sample level `Komenda`, in both editions: [Sample
    :playsinline:
    ```
 
-4. **Accept.** Click **Create New Actor** in the bar at the bottom of the viewport. The road goes into a new MetaRoad
-   actor and stays selected.
+4. **Keep the road.** Click **Create New Actor** in the bar at the bottom of the viewport. The road goes into a new
+   [MetaRoad actor](/concepts/ActorsAndGrouping.md), the actor that holds roads, and stays selected. The viewport draws
+   its lanes as lines: the **Schematic** view.
 
    ![A drawn road with its lanes in the Schematic view, selected, and the Create New Actor button in the bar at the bottom of the viewport](/img/start/quick-start-accept.png)
 
@@ -32,8 +33,10 @@ To look around first, open the sample level `Komenda`, in both editions: [Sample
 
    ![The same road in the Preview view, its road mesh built](/img/start/quick-start-preview.png)
 
-6. **Add a lane.** Click **Edit → Section** and click a driving lane. Right-click it and choose **Add Lane to Right**. A
-   copy of the lane appears beside it, and the preview follows.
+6. **Open Section mode.** In the **Edit** palette, click **Section**.
+
+7. **Add a lane.** Click a driving lane, then right-click it and choose **Add Lane to Right**. A copy of the lane
+   appears beside it, and the preview follows.
 
    ```{video} /img/start/quick-start-add-lane.mp4
    :autoplay:
@@ -42,16 +45,18 @@ To look around first, open the sample level `Komenda`, in both editions: [Sample
    :playsinline:
    ```
 
-7. **Bake, when you need it.** While you shape roads, **Preview** is enough. Bake when you want the road in Play or in
-   a packaged game: until then it has no mesh outside the mode. Click **Create → Bake**, then **Bake Selected**.
-   [Bake](/baking/BakeStaticMesh.md) has the settings.
+8. **Bake, when you need it.** **Preview** is enough while you shape roads. Bake to get the road in Play or in a
+   packaged game; before that it has no mesh outside the mode. In the **Create** palette, click **Bake**, then
+   **Bake Selected**. [Bake](/baking/BakeStaticMesh.md) has the settings.
 
    ![The Bake panel in the Create palette with its Bake Selected, Bake All, Clear Selected and Clear All buttons](/img/start/quick-start-bake.png)
 
 ## Result
 
 A new actor holds the meshes, named after your MetaRoad actor plus `_Gen`. It is hidden while the **Meta Road** mode is on:
-leave the mode to see it. Save with **File → Save All**: the new mesh assets are not saved by themselves.
+leave the mode to see it.
+
+Save with **File → Save All**: the new mesh assets are not saved by themselves.
 
 ![The baked road in the level from three-quarter view, the Meta Road mode off](/img/start/quick-start-result.png)
 

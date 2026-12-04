@@ -1,5 +1,26 @@
 [
   {
+    "file": "img/roads/offset-mode-overview.png",
+    "kind": "screenshot",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; offset keys at 0 m (R = 0), 20 m (R = 300) and 40 m (R = 0))",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road in Offset mode: the pink reference line, the center lane shifted off it, the offset keys on the center lane, a selected key with its tangent handles, and the Offset Key overlay with its S and R fields.",
+    "steps": [
+      "Select the road, open Edit > Offset",
+      "Click the key at 20 m so it is selected and its tangent handles and the Offset Key overlay show"
+    ],
+    "callouts": [
+      "The reference line, pink",
+      "The center lane, shifted off the reference line",
+      "An offset key on the center lane",
+      "The selected key and its two tangent handles",
+      "The Offset Key overlay with its S and R fields"
+    ],
+    "ru": "Дорога в режиме Offset: розовая опорная линия, центральная линия полос, смещённая от неё, ключи смещения на центральной линии, выбранный ключ с ручками касательных, плашка Offset Key с полями S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, по две полосы на сторону; ключи смещения на 0 м (R = 0), 20 м (R = 300) и 40 м (R = 0). Выбрать дорогу, Edit > Offset, кликнуть ключ на 20 м. Вид сверху, схема, панель слева, номера на пяти элементах."
+  },
+  {
     "file": "img/roads/offset-mode-drag-key.mp4",
     "kind": "video",
     "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; offset keys at 0 m and 40 m, both R = 0)",

@@ -1,53 +1,29 @@
 # Pro vs Free
 
-MetaRoad ships in two editions. **Pro** has everything **Free** has, plus the rows marked "--" under Free.
-Junctions are in both.
+MetaRoad ships in two editions. **Pro** has everything **Free** has, and the features in the right column.
+Free and Pro are one plugin: install one, never both ([Installation](/introduction/Installation.md)).
 
-```{important}
-Free and Pro are the same plugin, `MetaRoad`: an engine holds one of them at a time. See
-[Installation](/introduction/Installation.md).
-```
-
-| Feature | Free | Pro |
+| | Free and Pro | Pro adds |
 |---|---|---|
-| **Roads** | | |
-| [Draw Spline](/create-tools/DrawSplineTool.md); the **Spline**, **Section**, **Offset**, **Width** edit modes | Yes | Yes |
-| [Roundabout](/create-tools/RoundaboutTool.md) tool | -- | Yes |
-| **Junctions** | | |
-| [Connect roads by dragging](/junctions/ConnectByDragging.md), the [Junction tool](/create-tools/JunctionTool.md), the [Junction mode](/editing/JunctionMode.md) | Yes | Yes |
-| [Find Junctions and Assemble](/junctions/FindAndAssemble.md) | Yes | Yes |
-| [Traffic Controller](/traffic/TrafficController.md) | Yes | Yes |
-| **Surface details** | | |
-| [Mark](/create-tools/MarkSplineTool.md), [Sidewalk](/create-tools/SidewalkSplineTool.md) and [Crosswalk](/create-tools/DrawCrosswalkTool.md) tools, with their viewport editing and their meshes | -- | Yes |
-| **Attributes** | | |
-| [Attribute mode](/editing/AttributeMode.md) and every attribute not named below | Yes | Yes |
-| [Curb Cut](/attributes/CurbCutAttribute.md), [Polygon](/attributes/PolygonAttribute.md), [Lofting](/attributes/LoftingAttribute.md), [Landscape](/attributes/LandscapeAttribute.md) attributes | -- | Yes |
-| **Profiles and presets** | | |
-| [Road, Curb, Mark and Attribute profiles](/profiles/Profiles.md); the **Preset** mode | Yes | Yes |
-| The [Road Polygon Profile](/profiles/PolygonProfile.md) editor; the sample profiles in `Profiles/Arrows` and `Profiles/Lofting` | -- | Yes |
-| **Build and bake** | | |
-| Live preview, [Bake](/baking/BakeStaticMesh.md), [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), [Triangulation](/baking/Triangulation.md) | Yes | Yes |
-| **Import and export** | | |
-| [MR Network (.mrn)](/io/MRN.md) import and export; [FBX](/baking/FbxExport.md) export | Yes | Yes |
-| [Tile Map Window](/integrations/TileWindow.md) | Yes | Yes |
-| [OpenStreetMap](/integrations/OpenStreetMap.md) import {{experimental}} | -- | Yes |
-| [OpenDRIVE](/integrations/OpenDrive.md) import and export | -- | Yes |
-| **Integrations** | | |
-| [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md) and its sample gallery, [Zone Graph](/integrations/ZoneGraph.md) | -- | Yes |
-| [AI agents over MCP](/integrations/AiAgents.md), [Eyes](/integrations/Eyes.md) | -- | Yes |
-| **Runtime and API** | | |
-| [Road Snapshot](/concepts/RoadSnapshot.md) and its Blueprint queries | Yes | Yes |
-| [Network Blueprint library](/runtime/NetworkBlueprint.md): roads and junctions in a running game | Yes | Yes |
-| [Building roads at runtime](/baking/RuntimeBuild.md); the [C++ API](/reference/CPP_API.md) | Yes | Yes |
-| **Sample levels** | | |
-| `Komenda` | Yes | Yes |
-| `BigRoundabout` (uses marks, sidewalks and arrows) | -- | Yes |
+| **Roads** | [Draw Spline](/create-tools/DrawSplineTool.md); the **Spline**, **Section**, **Offset**, **Width** edit modes | The [Roundabout](/create-tools/RoundaboutTool.md) tool |
+| **Junctions** | [Connect roads by dragging](/junctions/ConnectByDragging.md), the [Junction tool](/create-tools/JunctionTool.md), the [Junction mode](/editing/JunctionMode.md), [Find Junctions and Assemble](/junctions/FindAndAssemble.md), the [Traffic Controller](/traffic/TrafficController.md) | -- |
+| **Surface details** | -- | The [Mark](/create-tools/MarkSplineTool.md), [Sidewalk](/create-tools/SidewalkSplineTool.md) and [Crosswalk](/create-tools/DrawCrosswalkTool.md) tools, with their viewport editing and their meshes |
+| **Attributes** | [Attribute mode](/editing/AttributeMode.md) and every attribute not named on the right | The [Curb Cut](/attributes/CurbCutAttribute.md), [Polygon](/attributes/PolygonAttribute.md), [Lofting](/attributes/LoftingAttribute.md) and [Landscape](/attributes/LandscapeAttribute.md) attributes |
+| **Profiles and presets** | [Road, Curb, Mark and Attribute profiles](/profiles/Profiles.md); the **Preset** mode | The [Road Polygon Profile](/profiles/PolygonProfile.md) editor; the sample profiles in `Profiles/Arrows` and `Profiles/Lofting` |
+| **Build and bake** | Live preview, [Bake](/baking/BakeStaticMesh.md), [Overlays](/baking/Overlays.md), [Decals](/baking/Decals.md), [Triangulation](/baking/Triangulation.md) | -- |
+| **Import and export** | [MR Network (.mrn)](/io/MRN.md) import and export; [FBX](/baking/FbxExport.md) export; [Tile Map Window](/integrations/TileWindow.md) | [OpenStreetMap](/integrations/OpenStreetMap.md) import {{experimental}}; [OpenDRIVE](/integrations/OpenDrive.md) import and export |
+| **Integrations** | -- | [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md) and its sample gallery, [Zone Graph](/integrations/ZoneGraph.md); [AI agents over MCP](/integrations/AiAgents.md), [Eyes](/integrations/Eyes.md) |
+| **Runtime and API** | [Road Snapshot](/concepts/RoadSnapshot.md) and its Blueprint queries; the [Network Blueprint library](/runtime/NetworkBlueprint.md): roads and junctions in a running game; [building roads at runtime](/baking/RuntimeBuild.md); the [C++ API](/reference/CPP_API.md) | -- |
+| **Sample levels** | `Komenda` | `BigRoundabout` (uses marks, sidewalks and arrows) |
 
 ## A Pro level opened in Free
 
-Free has no marks, sidewalk islands, crosswalks, or Curb Cut, Polygon, Lofting and Landscape attributes. A level that
-uses them opens in Free without them. If you save it in Free, they are gone from the level. An `.mrn` file read in Free keeps its Pro
-attributes and writes them back on the next export.
+```{important}
+A level that uses Pro features (marks, sidewalk islands, crosswalks, the four Pro attributes) opens in Free without
+them. If you save it in Free, they are gone from the level.
+```
+
+An `.mrn` file read in Free keeps its Pro attributes and writes them back on the next export.
 
 ## See also
 

@@ -5,11 +5,11 @@
 ```
 
 Width mode sets how wide each lane is along the road. A lane's width is a curve of keys: between keys it changes
-smoothly. Widths are in centimetres.
+smoothly. Widths are in centimeters.
 
 ## What you see
 
-![A road in Width mode: every lane's outer edge drawn, the selected lane's width keys on its edge, a selected key with its tangent handles, the Width Key overlay with its S and Width fields, and the Selection panel](/img/roads/width-mode-overview.png)
+![A road in Width mode with a lane's width keys and the Width Key overlay](/img/roads/width-mode-overview.png)
 
 1. Each lane's outer edge. The selected lane's edge is brighter.
 2. The width keys of the selected lane, on its outer edge.
@@ -30,7 +30,7 @@ smoothly. Widths are in centimetres.
 | Carry a lane's width along the roads joined to it | Right-click the lane → **Width Along Route** |
 | Lanes, sections, a profile | The menu's **Road Section** and **Road Lane** commands: [Section Mode](/editing/SectionMode.md) |
 
-Keys let go of at one place become one key. A whole drag is one undo step.
+Two keys dropped at the same place merge into one. A whole drag, or a command, is one {kbd}`Ctrl+Z`.
 
 ## The Selection panel
 
@@ -40,12 +40,12 @@ With a key selected the panel is titled **Width Key** and its number.
 |---|---|
 | **Tangent Mode** | How the curve leaves the key: auto, user, broken or linear tangents, weighted or not |
 | **SOffset** | The key's place, cm from the start of the lane's section |
-| **Value** | The lane's width at the key, cm |
+| **Value** | The lane's width at the key |
 
 ## Width where roads join
 
-A lane that ends at a joint carries on into a lane of the next road. When you drag a key that changes the width at the
-lane's end, the lanes that carry on from it follow:
+A lane that ends at a [joint](/concepts/Glossary.md) carries on into a lane of the next road. Drag a key that changes
+the width at the lane's end, and the lanes that carry on from it follow:
 
 - the same lane in the next section of this road;
 - the lanes it meets at a joint, on other roads too. There the width changes near the joint and tapers back to the
@@ -62,7 +62,7 @@ now 3 lanes on 2 roads follow it". A key in the middle of a lane, with keys on b
 ```
 
 Hold {kbd}`Space` during the drag to change only this lane. Nothing is lit and the hint reads "Only this lane changes".
-The joint is then left with a width step: Junction mode draws its seam red.
+The joint is then left with a width step: [Junction mode](/editing/JunctionMode.md) draws it red.
 
 ```{video} /img/roads/width-mode-drag-this-lane-only.mp4
 :autoplay:
@@ -75,10 +75,10 @@ A width you type in the overlay or the **Selection** panel always carries to the
 
 Two more things you meet at a joint:
 
-- **Snap.** A key at a lane's end snaps onto the edge of the lane across the joint when it comes within the snap radius
-  (**Link Snap Radius Pixels**, 20 screen pixels, Project Settings → Plugins → **MetaRoad Editor**).
-- **A key held by the other road.** Where a road ends on a cut in another road's side, the width at the cut is the
-  host lane's. The same holds at the arm of a built junction. Dragging that key moves the lane's next key in from it;
+- **Snap.** A key at a lane's end snaps onto the edge of the lane across the joint within the snap radius
+  ([**Link Snap Radius Pixels**](/junctions/ConnectByDragging.md#options)).
+- **A key held by the other road.** Where a road ends on another road's side, the width there is the other road's
+  lane width. The same holds at the arm of a built junction. Dragging that key moves the lane's next key in from it;
   the status line says so: "the width at the cut is the host lane's -- dragging the key 1200 cm in".
 
 A lane that a drag would leave with no width is not changed; the status line names it.
@@ -89,19 +89,12 @@ A lane that a drag would leave with no width is not changed; the status line nam
 |---|---|---|
 | **Fit Lanes Width** | Right-click a road in Spline, Section, Offset or Width mode → **Utils** | The lanes at both ends of the road take the widths of the lanes they meet there, tapering back to their own |
 | **Level width here** | Junction mode, right-click a seam → section **Width at this Approach** | The same for this seam's lanes only. The heading adds the step, for example "-- a step of 50.00 cm" |
-| **Width Along Route** | Width mode, right-click a lane → **Width** | The lane's width goes out of both its ends along the roads joined end to end, as if they were one road. It goes no further than the first junction or cut |
-
-## Keys
-
-| Key | What it does |
-|---|---|
-| {kbd}`Space` (held while you drag a key) | Change only this lane; nothing follows |
-| {kbd}`Ctrl+Z` | Undo the last drag or command whole |
+| **Width Along Route** | Width mode, right-click a lane | The lane's width carries on from both its ends along the roads joined end to end, as if they were one road. It stops at the first junction or cut |
 
 ## See also
 
-- [Lanes](/concepts/RoadModel.md#lanes): what a lane is.
-- [Section Mode](/editing/SectionMode.md): add and remove lanes and sections.
-- [Offset Mode](/editing/OffsetMode.md): shift all lanes sideways.
-- [Edit a Junction](/editing/JunctionMode.md): seams and their width steps.
-- [Junctions](/concepts/Junctions.md): joints, cuts and built junctions.
+- [Roads](/concepts/RoadModel.md#lanes) -- what a lane is.
+- [Section Mode](/editing/SectionMode.md) -- add and remove lanes and sections.
+- [Offset Mode](/editing/OffsetMode.md) -- shift all lanes sideways.
+- [Edit a Junction](/editing/JunctionMode.md) -- seams and their width steps.
+- [Junctions](/concepts/Junctions.md) -- joints, cuts and built junctions.

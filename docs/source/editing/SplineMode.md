@@ -6,17 +6,17 @@ in the level and its points show.
 ```
 
 Spline mode reshapes a road: you move, add and delete the points of its [reference line](/concepts/RoadModel.md#the-reference-line)
-and bend it with tangent handles. Junctions and roads joined to it follow as you drag.
+and bend it with tangent handles.
 
 ## What you see
 
-![A road selected in Spline mode: its pink reference line, the points, a selected point with its tangent handles, an end joined to another road marked green, and the Selection panel with the point's fields](/img/roads/spline-mode-overview.png)
+![A road selected in Spline mode, with its points and tangent handles](/img/roads/spline-mode-overview.png)
 
 1. The reference line, pink.
 2. The points. A selected point is orange.
 3. The tangent handles of the selected point.
-4. A road end joined to a junction: green when every road of the junction is there, grey when one of them is not
-   loaded, red when the junction is damaged, for example a road of it is missing.
+4. A road end joined to a junction. Green: all its roads are there. Gray: one of them is not loaded. Red: the junction
+   is damaged, for example a road of it is missing.
 5. The Selection panel: the selected point's numbers.
 
 ## You want / you do
@@ -31,14 +31,14 @@ and bend it with tangent handles. Junctions and roads joined to it follow as you
 | Delete a point | Select it, {kbd}`Delete` |
 | Change how the curve leaves a point | Right-click → **Spline Point Type** → **CurveAuto**, **CurveUser**, **CurveAutoClamped**, **Linear**, **Arc** (a circular arc to the next point, up to 180°), **Broken** |
 | Put a point on the ground, another road's point or an actor | Right-click → **Snap/Align** → **Snap to Floor**, **Snap to Nearest Spline Point**, **Snap to Actor** |
-| Make the lanes meet their neighbours' widths at both ends | Right-click → **Fit Lanes Width** |
+| Make the lanes meet their neighbors' widths at both ends | Right-click → **Fit Lanes Width** |
 | Move the road to another MetaRoad actor | Right-click → **Attach To** |
 | Hide the road while you work | Right-click → **Hide**; **Unhide All** shows every hidden road again |
 | Join a road on a plain actor to the network | Right-click → **Convert to MetaRoad Actor** |
 
 ## What follows a road
 
-Every frame of a drag goes to the network. You see the result while you drag; one {kbd}`Ctrl+Z` takes it back.
+What is joined to the road follows while you drag; one {kbd}`Ctrl+Z` takes it all back.
 
 ```{video} /img/roads/spline-mode-follow.mp4
 :autoplay:
@@ -51,10 +51,10 @@ Every frame of a drag goes to the network. You see the result while you drag; on
 |---|---|
 | Another road's end, joined end to end | The joint moves whole: the other road's end goes with yours |
 | A slip road or a T-junction on the road's side | It follows the new shape and keeps its angle to the lane |
-| A junction at the road's end | The roads inside it stretch with the seam. To lay it again to the new shape, open it in [Junction mode](/editing/JunctionMode.md) with **Change Arms...** and click **Accept** |
+| A junction at the road's end | The roads inside the junction stretch. To lay them again to the new shape, select the junction in [Junction mode](/editing/JunctionMode.md), click **Change Arms...**, then **Accept** |
 | Your road's end stands on another road's side | It is pinned: the drag is refused and the status line says why. Move the other road, or take the end off in [Junction mode](/editing/JunctionMode.md) |
 
-Moving the whole actor carries what is joined to its roads the same way.
+Moving the whole actor moves the junctions and roads joined to it the same way.
 
 ## Road ends
 
