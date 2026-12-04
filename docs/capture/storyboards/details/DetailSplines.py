@@ -2,7 +2,7 @@
 
 The overview: a T with sidewalks, drawn on with the three tools as a person draws -- a chevron taper in the side road
 (the Mark tool, Draw ticked), a sidewalk island in its mouth, a crossing over the main road -- and turn arrows stamped on
-a lane of the main road (a mark spline laid by the plugin's library); Preview, three-quarter. The magnetic segment: a
+a lane of the main road (a mark spline laid by the plugin's library); its built meshes, three-quarter. The magnetic segment: a
 sidewalk island drawn along a straight road's lane edge, its two points on the edge linked to the lane's corners and the
 segment between them made magnetic (members without a script setter: the level goes through an MR Network document),
 then the island clicked so its points and dashes show; Schematic, top.
@@ -73,6 +73,55 @@ MAGNETIC_FROM = 0                            # the segment leaving this point fo
 ISLAND_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
 MAGNETIC_VIEW_WIDTH_M = 24.0
 
+# -- the link: the same road; an island in its south lane whose east point stops short of the road's end; that point
+# dragged east onto the lane's outer corner, then the road's east end dragged north, the linked point following it --
+LINK_ISLAND = [(-6.0, EDGE_Y_M), (6.5, EDGE_Y_M), (4.5, INNER_Y_M), (-4.0, INNER_Y_M)]
+LINK_POINT = 1                                # the island's point dragged onto the corner
+LINK_CORNER = (MAGNETIC_HALF_M, EDGE_Y_M)     # the south lane's outer corner at the road's east (high-S) end
+LINK_FILL = (0.0, (EDGE_Y_M + INNER_Y_M) / 2.0)
+ROAD_SHIFT_M = 2.5                            # how far the road's east end moves north
+LINK_VIEW_CENTRE = (1.0, -0.5)
+LINK_VIEW_WIDTH_M = 26.0
+FOLLOW_MIN_CM = 100.0                         # the linked point moves at least this much with the road's end
+
+
+def link_point_location():
+    components = ds.home(S, "main").get_components_by_class(unreal.SidewalkSplineComponent)
+    if len(components) != 1:
+        raise ds.CaptureError(f"the road actor holds {len(components)} sidewalk splines, not one")
+    return components[0].get_location_at_spline_point(LINK_POINT, unreal.SplineCoordinateSpace.WORLD)
+
+
+class LinkPoint:
+    """GizmoDrag's scene for the island's point: its 'end' is the point, wherever it stands."""
+    def end_location(self, road, high_s):
+        return link_point_location()
+
+
+POINT_REF = {"scene": LinkPoint()}
+point_drag = mr.GizmoDrag(POINT_REF, "point", True, "x", lambda scene: ds.at(*LINK_CORNER))
+road_drag = mr.GizmoDrag(S, "main", True, "y",
+                         lambda scene: ds.at(MAGNETIC_HALF_M, ROAD_SHIFT_M))
+FOLLOW = {}
+
+
+def remember_point():
+    FOLLOW["before"] = link_point_location()
+    unreal.log(f"[docs_capture] the island's point before the road moved: {FOLLOW['before']}, "
+               f"selection {mr.selection()}")
+
+
+def point_followed():
+    moved = (link_point_location() - FOLLOW["before"]).length()
+    unreal.log(f"[docs_capture] the linked point moved {moved:.0f} cm with the road's end")
+    return moved >= FOLLOW_MIN_CM
+
+
+def one_selected():
+    found = mr.selection()
+    unreal.log(f"[docs_capture] selection {found}")
+    return len(found) == 1
+
 
 def build(scene_function, *args):
     def make():
@@ -111,7 +160,6 @@ r.run([
     # -- the overview --
     build(scenes.t_junction),
     *mr.enter(),
-    r.gizmo(False),
     r.camera(lambda: cameras.top(ds.at(*TOP_CENTRE), TOP_WIDTH_M * ds.CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *tool(MARK_TILE),
@@ -128,13 +176,7 @@ r.run([
                      count(unreal.CrosswalkComponent)) == (1, 1, 1), "the tools did not draw one of each"),
     *ds.select_none(),
     ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True),
-    ds.rebuild_scene(S),
-    *mr.result_view(S),
-    r.camera(lambda: cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM), settle=10),
-    r.move(r.ViewportFrac(0.5, 0.97), frames=4),
-    r.still("overview"),
-    r.selection_outline(True),
-    *mr.view(mr.VIEW_SCHEMATIC),
+    *ds.built_still(S, "overview", lambda: cameras.three_quarter(ds.at(*OVERVIEW_CENTRE), OVERVIEW_WIDTH_M * ds.CM)),
     # -- the magnetic segment --
     build(ds.straight_road, MAGNETIC_HALF_M),
     *mr.enter(),
@@ -152,7 +194,41 @@ r.run([
     r.move(r.ViewportFrac(0.5, 0.95), frames=4),
     r.wait(6),
     r.still("magnetic"),
+    # -- the link (a video) --
+    build(ds.straight_road, MAGNETIC_HALF_M),
+    *mr.enter(),
+    r.camera(lambda: cameras.top(ds.at(*LINK_VIEW_CENTRE), LINK_VIEW_WIDTH_M * ds.CM), settle=10),
+    *tool(SIDEWALK_TILE),
+    *ds.clicks(LINK_ISLAND),
+    *ds.accept(),
+    *ds.select_none(),
+    *mr.open_spline_mode(),
+    r.click(ds.world(*LINK_FILL)),
+    r.wait(10),
+    r.check(one_selected, "the click on the island's fill did not select the island alone"),
+    r.move(r.ViewportFrac(0.5, 0.9), frames=4),
+    r.wait(6),
+    r.record("detail-splines-link", "window"),
+    r.click(ds.world(*LINK_ISLAND[LINK_POINT])),
+    r.wait(6),
+    r.move(point_drag.grab, frames=10), r.press(), r.wait(3),
+    r.move(point_drag.at(0.85), frames=30),
+    r.move(point_drag.at(1.0), frames=10, ease="out"),
+    r.wait(14),                  # held over the corner: the nearest target turns bold
+    r.release(),
+    r.wait(12),
+    r.call(remember_point),
+    *mr.select_road(S, "main"),
+    *mr.click_end(S, "main", True),
+    r.move(road_drag.grab, frames=10), r.press(), r.wait(3),
+    r.move(road_drag.at(1.0), frames=30, ease="out"),
+    r.wait(6),
+    r.release(),
+    r.wait(18),
+    r.stop(),
+    r.check(point_followed, "the island's point did not follow the road's end: it was not linked"),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/details/detail-splines-overview.png", crop="viewport"),
     r.picture("magnetic", "img/details/detail-splines-magnetic.png", crop="viewport"),
+    r.video("detail-splines-link", "img/details/detail-splines-link.mp4", crop="panel+viewport"),
 ])

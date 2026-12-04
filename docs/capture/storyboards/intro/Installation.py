@@ -3,7 +3,7 @@
 An empty new level, as a project has before its first road, in the default Selection Mode: the mode list of the level
 editor's toolbar opened by a click, the pointer resting on Meta Road so it is highlighted.
 
-  img/intro/installation-mode-list.png   the whole window with the mode list open, its callouts on the list's button and
+  img/intro/installation-mode-list.png   the toolbar's corner with the mode list open, its callouts on the list's button and
                                          on the Meta Road entry
   img/intro/installation-plugins.png     the Plugins window (Edit > Plugins) filtered to MetaRoad, its callouts on the
                                          search field and the plugin's tick box
@@ -61,6 +61,14 @@ PLUGINS_FILTER_FRAMES = 60
 # empty part right of the typed name, where its disc stands; the plugin's tick box, its disc on its left.
 SEARCH_DISC_FROM_TITLE = (-220, -62)
 TICK_FROM_TITLE = (-113, 31)
+# The Plugins picture, from the same corner: the search field's left part down to the plugin row's links.
+PLUGINS_FRAME_FROM_TITLE = ((-345, -80), (310, 70))
+# The mode list picture: the toolbar's mode button with its disc on the left, down to the list's last entry and across
+# its shortcut column; the disc's room left of the button (window pixels).
+LAST_SHORTCUT = "SHIFT+9"
+BUTTON_DISC_ROOM_PX = 40
+# The Meta Road entry's disc stands right of the list: room for it past the shortcut column (window pixels).
+ENTRY_DISC_ROOM_PX = 40
 
 S = {"button": None}
 
@@ -96,6 +104,16 @@ def from_plugin_title(dx, dy):
     return at
 
 
+def left_of_button_disc(rn):
+    x, y = button_corner(True)(rn)
+    return (x - BUTTON_DISC_ROOM_PX, y)
+
+
+def right_of_entry_disc(rn):
+    x, y, width, height = rn.ed.find_text(LAST_SHORTCUT)
+    return (x + width + ENTRY_DISC_ROOM_PX, y)
+
+
 def button_centre(rn):
     x, y, width, height = S["button"]
     return (x + width / 2.0, y + height / 2.0)
@@ -118,6 +136,7 @@ r.run([
     co.mark("mode_list",
             co.Callout(co.Around(button_corner(True), button_corner(False)), box=True, side="left"),
             co.Callout(r.Text(META_ROAD_ENTRY), side="right")),
+    co.frame("mode_list", co.Around(left_of_button_disc, r.Text(META_ROAD_ENTRY), right_of_entry_disc)),
     r.tap("Escape"),
     r.wait(MENU_FRAMES),
     r.click(r.Text(EDIT_MENU)),
@@ -132,9 +151,11 @@ r.run([
     co.mark("plugins",
             co.Callout(from_plugin_title(*SEARCH_DISC_FROM_TITLE), offset=(0, 0)),
             co.Callout(from_plugin_title(*TICK_FROM_TITLE))),
+    co.frame("plugins", co.Around(from_plugin_title(*PLUGINS_FRAME_FROM_TITLE[0]),
+                                  from_plugin_title(*PLUGINS_FRAME_FROM_TITLE[1]))),
     r.close_tabs(PLUGINS_WINDOW),
     r.wait(MENU_FRAMES),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
-    r.picture("mode_list", "img/intro/installation-mode-list.png", crop="window", pointer=True),
-    r.picture("plugins", "img/intro/installation-plugins.png", crop="dialog"),
+    r.picture("mode_list", "img/intro/installation-mode-list.png", crop="frame", pointer=True),
+    r.picture("plugins", "img/intro/installation-plugins.png", crop="frame"),
 ])

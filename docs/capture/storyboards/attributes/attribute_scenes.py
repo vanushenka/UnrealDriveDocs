@@ -52,93 +52,122 @@ def blueprint_type(folder, name):
 # -- Spline Component / Spline Actor profiles of the engine's basic shapes ----------------------------------------------
 #
 # The plugin's sample profiles draw their meshes with its UV debug material. A picture of "an object repeated along a
-# lane" uses the engine's own basic shapes instead, with their own material, which every project has: a profile made
-# here, in memory, as a user makes one as a Blueprint (a subclass of Spline Component or Spline Actor whose template
-# is set). Nothing is saved.
+# lane" uses the engine's own basic shapes instead, with their own material, which every project has: profiles made here
+# as a user makes them, as Blueprints (a Blueprint of Spline Component or Spline Actor whose template is set), in a
+# folder of the project that is never saved. A class made in Python would not do: the build lists the profiles it
+# places among the native classes and the Blueprint assets of the asset registry, and a Python class is neither.
 ENGINE_SHAPES = "/Engine/BasicShapes/"
 CONE_MESH = asset(ENGINE_SHAPES, "Cone")
 CYLINDER_MESH = asset(ENGINE_SHAPES, "Cylinder")
-# A post: the engine's cylinder (1 m across, 1 m high) made 12 cm across and 2.5 m high.
-POST_SCALE = (0.12, 0.12, 2.5)
-# A cone: the engine's cone (1 m across, 1 m high) made 40 cm across and 60 cm high.
-CONE_SCALE = (0.4, 0.4, 0.6)
-# Their spacing along the lane (the profile's Length Of Segment): cones every 3 m, posts every 10 m.
+SPHERE_MESH = asset(ENGINE_SHAPES, "Sphere")
+TEMP_FOLDER = "/Game/DocsCaptureTemp"
+# The engine's shapes are 1 m across and 1 m high, their pivot at their middle.
+SHAPE_HALF_HEIGHT_CM = 50.0
+# A generated component is placed with the key's Scale across and up and 1 along the lane, whatever its template's
+# scale: the cone keeps the engine's size (1 m), lifted by the key's Offset so it stands on the lane.
+CONE_LIFT_CM = SHAPE_HALF_HEIGHT_CM
+# A lamp: a pole of the engine's cylinder 12 cm across and 4 m high, a sphere of 45 cm on top.
+POLE_SCALE = (0.12, 0.12, 4.0)
+POLE_HEIGHT_CM = 400.0
+LAMP_HEAD_SCALE = (0.45, 0.45, 0.45)
+# Their spacing along the lane (the profile's Length Of Segment): cones every 3 m, lamps every 10 m.
 CONE_SPACING_CM = 300.0
-POST_SPACING_CM = 1000.0
+LAMP_SPACING_CM = 1000.0
 GENERATE_VALUE = "RoadLaneAttributeGenerateValue"
-_SHAPE_CLASSES = "_docs_capture_shape_profiles"   # kept on the unreal module: a board's reload must not define twice
+CONES = "Cones"
+LAMPS = "Lamps"
+# The Blueprints, by name: (parent class name in unreal, what they hold).
+CONE_COMPONENT = "DocsCaptureCone"
+LAMP_ACTOR = "DocsCaptureLamp"
+PROFILE_BLUEPRINTS = {CONES: "DocsCaptureConeRow", LAMPS: "DocsCaptureLampRow"}
+
+
+def _class_path(name):
+    return f"{TEMP_FOLDER}/{name}.{name}_C"
+
+
+def _blueprint(name, parent):
+    """A Blueprint of `parent` under TEMP_FOLDER, made in memory and compiled (the one there when a board made it
+    before); returns (blueprint, generated class)."""
+    import unreal
+    blueprint = unreal.find_object(None, f"{TEMP_FOLDER}/{name}.{name}")
+    if blueprint is None:
+        factory = unreal.BlueprintFactory()
+        factory.set_editor_property("parent_class", parent)
+        blueprint = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, TEMP_FOLDER, unreal.Blueprint, factory)
+        if blueprint is None:
+            raise RuntimeError(f"no Blueprint {name} of {parent.static_class().get_name()} made in {TEMP_FOLDER}")
+        _fill(name, blueprint)
+        unreal.BlueprintEditorLibrary.compile_blueprint(blueprint)
+    generated = unreal.load_class(None, _class_path(name))
+    if generated is None:
+        raise RuntimeError(f"the Blueprint {name} has no generated class {_class_path(name)}")
+    return blueprint, generated
+
+
+def _mesh(path):
+    import unreal
+    mesh = unreal.load_asset(path)
+    if mesh is None:
+        raise RuntimeError(f"no engine basic shape {path}")
+    return mesh
+
+
+def _fill(name, blueprint):
+    """The lamp's components, added to its Blueprint as the Components panel adds them (before it compiles)."""
+    import unreal
+    if name != LAMP_ACTOR:
+        return
+    subobjects = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+    root = subobjects.k2_gather_subobject_data_for_blueprint(blueprint)[0]
+    for mesh, scale, height in ((CYLINDER_MESH, POLE_SCALE, POLE_HEIGHT_CM / 2.0),
+                                (SPHERE_MESH, LAMP_HEAD_SCALE, POLE_HEIGHT_CM)):
+        handle, failure = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(
+            parent_handle=root, new_class=unreal.StaticMeshComponent, blueprint_context=blueprint))
+        if not unreal.SubobjectDataBlueprintFunctionLibrary.is_handle_valid(handle):
+            raise RuntimeError(f"no component added to {name}: {failure}")
+        component = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(
+            unreal.SubobjectDataBlueprintFunctionLibrary.get_data(handle))
+        component.set_editor_property("static_mesh", _mesh(mesh))
+        component.set_editor_property("relative_scale3d", unreal.Vector(*scale))
+        component.set_editor_property("relative_location", unreal.Vector(0.0, 0.0, height))
 
 
 def _shape_profiles():
-    """The in-memory profiles {name: descriptor class}, made once per editor session."""
+    """The profiles {name: descriptor class}: Blueprints made in memory, their defaults set on their class objects."""
     import unreal
-    made = getattr(unreal, _SHAPE_CLASSES, None)
-    if made is not None:
-        return made
-
-    cone = unreal.load_asset(CONE_MESH)
-    cylinder = unreal.load_asset(CYLINDER_MESH)
-    if cone is None or cylinder is None:
-        raise RuntimeError(f"no engine basic shape {CONE_MESH} / {CYLINDER_MESH}")
-
-    def shaped(template, mesh, scale):
-        template.set_editor_property("static_mesh", mesh)
-        template.set_editor_property("relative_scale3d", unreal.Vector(*scale))
-
-    # Every object of a class made here sets its fields as it is made (_post_init): the class default object and the
-    # objects the build makes alike.
-    @unreal.uclass()
-    class DocsCaptureConeComponent(unreal.StaticMeshComponent):
-        def _post_init(self):
-            shaped(self, cone, CONE_SCALE)
-
-    @unreal.uclass()
-    class DocsCaptureConeRow(unreal.RoadLaneAttributeComponentTemplateDescriptor):
-        def _post_init(self):
-            self.set_editor_property("component_template", DocsCaptureConeComponent)
-            self.set_editor_property("length_of_segment", CONE_SPACING_CM)
-
-    @unreal.uclass()
-    class DocsCapturePost(unreal.StaticMeshActor):
-        def _post_init(self):
-            shaped(self.static_mesh_component, cylinder, POST_SCALE)
-
-    @unreal.uclass()
-    class DocsCapturePostRow(unreal.RoadLaneAttributeActorTemplateDescriptor):
-        def _post_init(self):
-            self.set_editor_property("actor", DocsCapturePost)
-            self.set_editor_property("length_of_segment", POST_SPACING_CM)
-
-    for cls in (DocsCaptureConeComponent, DocsCaptureConeRow, DocsCapturePost, DocsCapturePostRow):
-        unreal.get_default_object(cls)._post_init()
-    made = {"Cones": DocsCaptureConeRow, "Posts": DocsCapturePostRow}
-    setattr(unreal, _SHAPE_CLASSES, made)
-    return made
+    _, cone = _blueprint(CONE_COMPONENT, unreal.StaticMeshComponent)
+    unreal.get_default_object(cone).set_editor_property("static_mesh", _mesh(CONE_MESH))
+    _, lamp = _blueprint(LAMP_ACTOR, unreal.Actor)
+    _, cones = _blueprint(PROFILE_BLUEPRINTS[CONES], unreal.RoadLaneAttributeComponentTemplateDescriptor)
+    row = unreal.get_default_object(cones)
+    row.set_editor_property("component_template", cone)
+    row.set_editor_property("length_of_segment", CONE_SPACING_CM)
+    _, lamps = _blueprint(PROFILE_BLUEPRINTS[LAMPS], unreal.RoadLaneAttributeActorTemplateDescriptor)
+    row = unreal.get_default_object(lamps)
+    row.set_editor_property("actor", lamp)
+    row.set_editor_property("length_of_segment", LAMP_SPACING_CM)
+    return {CONES: cones, LAMPS: lamps}
 
 
 def shape_profile_type(name):
-    """The document type of an engine-shape profile, "Cones" or "Posts": (name, (value struct, class path, interp.))."""
-    return name, (GENERATE_VALUE, _shape_profiles()[name].static_class().get_path_name(), "step")
+    """The document type of an engine-shape profile, CONES or LAMPS: (name, (value struct, class path, interp.))."""
+    _shape_profiles()
+    return name, (GENERATE_VALUE, _class_path(PROFILE_BLUEPRINTS[name]), "step")
 
 
 def check_shapes_placed(name, mesh_path):
     """Fails, saying what it found, unless the Preview placed meshes of `mesh_path` for the profile `name`."""
     import unreal
-    cls = _shape_profiles()[name]
-    path = cls.static_class().get_path_name()
-    loaded = unreal.load_class(None, path)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    placed, shapes = 0, 0
+    placed = 0
     for component in unreal.ObjectIterator(unreal.StaticMeshComponent):
         if component.get_world() != world:
             continue
-        if "DocsCapture" in component.get_class().get_name() or "DocsCapture" in component.get_owner().get_class().get_name():
-            shapes += 1
         mesh = component.get_editor_property("static_mesh")
         if mesh is not None and mesh.get_path_name() == mesh_path:
             placed += 1
-    said = (f"{name}: {placed} mesh(es) of {mesh_path}, {shapes} component(s) of the profile's classes; the profile "
-            f"{path} loads: {loaded is not None}")
+    said = f"{name}: {placed} mesh(es) of {mesh_path} in the level; the profile {_class_path(PROFILE_BLUEPRINTS[name])}"
     unreal.log(f"[docs_capture] {said}")
     if placed == 0:
         raise RuntimeError(said)
@@ -187,6 +216,16 @@ def sidewalk(width=SIDEWALK_WIDTH_M, **attributes):
     if attributes:
         lane["attributes"] = attributes
     return lane
+
+
+# The lane lines of a plain street: a solid line on the centre line and at each driving lane's outer edge (a Mark key
+# stands at the lane's outer edge).
+LANE_LINE = "solid_150"
+
+
+def lane_line():
+    """A Mark attribute drawing a solid lane line from the start of its lane (or centre line) on."""
+    return attribute(key(0, refs={"profile": asset(MARKS, LANE_LINE)}))
 
 
 def section(left, right, centre=None, s=0):
@@ -354,6 +393,142 @@ def selected_speed_key(scene_ref, out_dir, still_name, margin=TOP_MARGIN):
         r.move(r.ViewportFrac(*POINTER_REST), frames=6),
         r.wait(20),
         r.still(still_name),
+    ]
+
+
+# -- gestures on lanes and keys ----------------------------------------------------------------------------------------
+
+# The pin column's middle stands this far (window pixels) in from the mode panel's left edge.
+PIN_COLUMN_PX = 17.0
+# Where a key may stand after a drag, against where it was carried (m): the drag snaps to the spline's nearest point.
+KEY_STATION_TOLERANCE_M = 0.5
+
+
+def lane_location(scene_ref, road, station_cm, right_cm, up_cm=0.0):
+    """A world location on a road: `station_cm` along its spline, `right_cm` to its right, `up_cm` above it."""
+    import unreal
+    spline = scene_ref["scene"].road(road)
+    space = unreal.SplineCoordinateSpace.WORLD
+    at = spline.get_location_at_distance_along_spline(station_cm, space)
+    right = spline.get_right_vector_at_distance_along_spline(station_cm, space)
+    return at + right * right_cm + unreal.Vector(0.0, 0.0, up_cm)
+
+
+def on_lane(scene_ref, road, station_cm, right_cm, up_cm=0.0):
+    """A runner position: the point lane_location() names, projected through the viewport camera."""
+    from docs_capture import runner as r
+    return lambda rn: r.World(lane_location(scene_ref, road, station_cm, right_cm, up_cm))
+
+
+def pin(name):
+    """A runner position: the pin of the attribute tree's row `name`."""
+    from docs_capture import metaroad as mr
+    from docs_capture import runner as r
+
+    def at(rn):
+        return (rn.ed.tab_rect(mr.PANEL_TAB)[0] + PIN_COLUMN_PX, r.Text(name, tab=mr.PANEL_TAB).resolve(rn)[1])
+    return at
+
+
+class _KeyAnchor:
+    """mr.GizmoDrag's scene for a key: its 'end' is the key's anchor on the lane, where the move gizmo stands."""
+
+    def __init__(self, scene_ref, road, station_cm, right_cm):
+        self.scene_ref, self.road, self.station_cm, self.right_cm = scene_ref, road, station_cm, right_cm
+
+    def end_location(self, road, high_s):
+        return lane_location(self.scene_ref, self.road, self.station_cm, self.right_cm)
+
+
+def key_drag(scene_ref, road, from_cm, to_cm, right_cm):
+    """The selected key of a lane `right_cm` right of a road running along +x carried by the gizmo's x arrow from the
+    station `from_cm` to `to_cm`."""
+    from docs_capture import metaroad as mr
+    return mr.GizmoDrag({"scene": _KeyAnchor(scene_ref, road, from_cm, right_cm)}, road, True, "x",
+                        lambda _: lane_location(scene_ref, road, to_cm, right_cm))
+
+
+def _selection_logged():
+    from docs_capture import metaroad as mr
+    import unreal
+    addresses = mr.selection()
+    unreal.log(f"[docs_capture] selection is {addresses}")
+    return addresses
+
+
+def lane_selected(lane):
+    """A predicate for runner.check(): one lane selected, `lane` (R1, R2, L1 ...)."""
+    def predicate():
+        addresses = _selection_logged()
+        return len(addresses) == 1 and addresses[0].rsplit("/", 1)[-1] == lane
+    return predicate
+
+
+def key_selected_near(name, station_m):
+    """A predicate for runner.check(): one key of the attribute `name` selected, standing at about `station_m` on the
+    road."""
+    def predicate():
+        addresses = _selection_logged()
+        if len(addresses) != 1 or "/" + name + "@" not in addresses[0]:
+            return False
+        return abs(float(addresses[0].rsplit("@", 1)[1]) - station_m) <= KEY_STATION_TOLERANCE_M
+    return predicate
+
+
+# -- an asset dragged from the Content Browser ---------------------------------------------------------------------------
+
+CONTENT_BROWSER_TAB = "ContentBrowserTab1"
+CONTENT_BROWSER_LABEL = "Content Browser"
+# Frames the Content Browser gets to open, and to show the folder of an asset it is synced to.
+BROWSER_OPEN_FRAMES = 20
+BROWSER_SYNC_FRAMES = 30
+# The first move of a drag: further than Slate's drag trigger distance (5 px), so the drag begins.
+DRAG_START_PX = 24.0
+DRAG_START_FRAMES = 4
+
+
+def content_browser_label(rn):
+    from docs_capture.ue import CaptureError
+    labels = [label for label in rn.ed.visible_tabs() if label.startswith(CONTENT_BROWSER_LABEL)]
+    if len(labels) != 1:
+        raise CaptureError(f"{len(labels)} Content Browser tabs visible: {rn.ed.visible_tabs()}")
+    return labels[0]
+
+
+def show_in_content_browser(path):
+    """The Content Browser docked again (mr.enter() closes it) and showing the asset `path` (its folder, the asset
+    selected)."""
+    import unreal
+    from docs_capture import runner as r
+    return [
+        r.open_tab(CONTENT_BROWSER_TAB),
+        r.wait(BROWSER_OPEN_FRAMES),
+        r.call(lambda: unreal.EditorAssetLibrary.sync_browser_to_objects([path])),
+        r.wait(BROWSER_SYNC_FRAMES),
+    ]
+
+
+def asset_tile(name):
+    """A runner position: the label of the asset `name`'s tile in the Content Browser."""
+    from docs_capture import runner as r
+    return lambda rn: r.Text(name, tab=content_browser_label(rn)).resolve(rn)
+
+
+def drag_asset(name, to, frames):
+    """The asset `name` pressed in the Content Browser, carried to the position `to` and released there."""
+    from docs_capture import runner as r
+
+    def started(rn):
+        x, y = asset_tile(name)(rn)
+        return (x, y - DRAG_START_PX)
+    return [
+        r.move(asset_tile(name), frames=12),
+        r.press(),
+        r.wait(3),
+        r.move(started, frames=DRAG_START_FRAMES),
+        r.move(to, frames=frames),
+        r.wait(6),
+        r.release(),
     ]
 
 

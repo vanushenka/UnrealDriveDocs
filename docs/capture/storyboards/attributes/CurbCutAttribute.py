@@ -1,7 +1,8 @@
 """The pictures of attributes/CurbCutAttribute.md (shot list: docs/capture/shots/attributes/CurbCutAttribute.json).
 
 A straight road of one driving lane and one sidewalk each side; the right sidewalk carries a Curb Cut key at 20 m,
-default values. Preview, three-quarter camera on the cut.
+default values. Preview, a low camera on the road looking square at the cut, so its two ramps and its flat bottom
+fill the frame.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -33,9 +34,11 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 
 CM = 100.0
-# The camera looks at the right sidewalk at the key (the road's middle is at 20 m).
+# The camera looks at the right sidewalk at the key (the road's middle is at 20 m), from the road, square to it: the
+# cut's two ramps and its flat bottom across the frame.
 FOCUS_CM = (0.0, (attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM, 0.0)
-SUBJECT_WIDTH_CM = 700.0
+SUBJECT_WIDTH_CM = 600.0
+FROM_ROAD_SQUARE_YAW = 90.0
 
 
 def build():
@@ -47,7 +50,7 @@ def build():
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM)),
+    *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, yaw=FROM_ROAD_SQUARE_YAW)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("ramp", "img/attributes/curb-cut-attribute-ramp.png", crop="viewport"),
 ])

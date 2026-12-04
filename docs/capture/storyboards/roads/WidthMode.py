@@ -40,8 +40,14 @@ LANE = 1
 OVERVIEW_KEYS = [(0.0, 350.0), (2000.0, 450.0), (4000.0, 350.0)]
 SELECTED_KEY = 1
 # The road (40 m along x round the origin) framed this wide (cm).
-FRAME_CM = 5200.0
+FRAME_CM = 3700.0
 REST = r.ViewportFrac(0.98, 0.97)
+# The callouts (station cm, cm right of the reference line): the outer edge of lane -1 (unselected), the first width
+# key of lane 1 on its outer edge; the overlay's and the Selection panel's titles.
+UNSELECTED_EDGE_AT = (1000.0, -roads_scenes.LANE_WIDTH_CM)
+FIRST_KEY_AT = OVERVIEW_KEYS[0]
+OVERLAY_TITLE = "Width Key"
+SELECTION_TITLE = "Width Key 1"
 S = {"scene": None}
 
 
@@ -61,6 +67,12 @@ def selected_key(rn):
     return r.World(roads_scenes.station(S["scene"].road("road"), s_cm, width_cm))
 
 
+def on_road(place):
+    def at(rn):
+        return r.World(roads_scenes.station(S["scene"].road("road"), *place))
+    return at
+
+
 def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
@@ -71,9 +83,6 @@ r.run([
     *mr.enter(),
     r.camera(*cameras.top((0.0, 0.0, 0.0), FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
-    r.jump(REST),
-    r.wait(10),
-    r.still("scene"),
     *mr.select_road(S, "road"),
     *mr.open_tile(mr.EDIT_PALETTE, WIDTH_TILE),
     r.click(selected_key),
@@ -85,6 +94,12 @@ r.run([
     r.jump(REST),
     r.wait(6),
     r.still("overview"),
+    co.mark("overview",
+            co.Callout(on_road(UNSELECTED_EDGE_AT), side="above"),
+            co.Callout(on_road(FIRST_KEY_AT), side="left"),
+            co.Callout(selected_key, side="below"),
+            co.Callout(r.Text(OVERLAY_TITLE), side="left"),
+            co.Callout(r.Text(SELECTION_TITLE, tab=mr.PANEL_TAB), side="right")),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/width-mode-overview.png", crop="panel+viewport"),
 ])

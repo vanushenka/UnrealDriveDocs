@@ -4,7 +4,7 @@ The video: a slip road leaving a road of two lanes each way, the actor selected;
 Profile, three clicks -- on the main road's edge, at the gore, on the slip road's edge -- and Accept (top camera,
 Schematic, the mode panel and the viewport). The still: a crossing with sidewalks and five mark splines -- a stripe
 along a lane edge, a chevron island (drawn with the tool), turn arrows stamped on a lane, a closed spline filled with a
-zone, a closed spline with a Waffle (Box Junction) pattern over the middle -- in Preview from three-quarter.
+zone, a closed spline with a Waffle (Box Junction) pattern over the middle -- the built meshes from three-quarter.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -111,7 +111,6 @@ r.run([
     # -- the video --
     build(ds.slip_road),
     *mr.enter(),
-    r.gizmo(False),
     r.call(find_gore),
     r.camera(lambda: cameras.top(ds.at(GORE["tip"][0] + SLIP_VIEW_FROM_TIP[0], GORE["tip"][1] + SLIP_VIEW_FROM_TIP[1]),
                                  SLIP_VIEW_WIDTH_M * ds.CM), settle=10),
@@ -147,12 +146,7 @@ r.run([
     ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True, road=MARK_HOME),
     ds.add_mark(S, ISLAND, closed=True, looped_zone=ISLAND_ZONE, inlay=True, road=MARK_HOME),
     ds.add_mark(S, BOX, profile="solid_150_y", closed=True, fill_mark="solid_100_y", road=MARK_HOME),
-    ds.rebuild_scene(S),
-    *mr.result_view(S),
-    r.camera(lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM), settle=10),
-    r.move(r.ViewportFrac(0.5, 0.97), frames=4),
-    r.still("features"),
-    r.selection_outline(True),
+    *ds.built_still(S, "features", lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("mark-spline-draw", "img/details/mark-spline-draw.mp4", crop="panel+viewport"),
     r.picture("features", "img/details/mark-spline-features.png", crop="viewport"),

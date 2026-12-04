@@ -37,8 +37,9 @@ NAME = "QuickStart"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 ROAD = "road 1"
 P = mr.PANEL_TAB
-# The three-quarter camera's margin round the one road: a long road needs more than the T to keep its near end.
-ROAD_MARGIN = 1.05
+# The three-quarter camera's margin round the one road in the Preview: the road across about 60 % of the viewport, the
+# size it has in the drawing's top view, its near end still in.
+ROAD_MARGIN = 0.9
 # The result with the mode off: the viewport is wider and lower, the road's near end needs more room.
 RESULT_MARGIN = 1.3
 # The Bake panel's Generation Mode that saves nothing: the baked meshes stay unsaved assets.
@@ -49,6 +50,8 @@ MODE_LIST = "Meta Road Mode"
 MODE_ITEM = "Meta Road"
 MODE_ITEM_HINT = "Landscape"
 MENU_FRAMES = 8
+# Document tabs the host may keep open beside the level's from another board: the window picture shows that row.
+OTHER_DOCUMENT_TABS = ("Project Settings",)
 # A point on the driving lane right of the road's line (the road runs along x; its first driving lane is 3.75 m wide).
 LANE_AT = r.World(unreal.Vector(0.0, 187.5, 0.0))
 ADD_LANE_TO_RIGHT = "Add Lane to Right"
@@ -70,6 +73,7 @@ r.run([
     r.click(r.Text(qs.CREATE_PALETTE, tab=P)),
     r.wait(mr.SELECT_FRAMES),
     # Step 1: the level editor's mode list open over the mode's panel, the pointer on Meta Road.
+    r.close_tabs(*OTHER_DOCUMENT_TABS),
     r.click(r.Text(MODE_LIST)),
     r.wait(MENU_FRAMES),
     r.check(r.text_visible(MODE_ITEM_HINT), "the mode list did not open"),
@@ -87,7 +91,8 @@ r.run([
     r.wait(MENU_FRAMES),
     r.check(lambda: not r.text_visible(MODE_ITEM_HINT)(), "the mode list stayed open"),
     qs.park(),
-    # Steps 2-3: Create > Spline and four clicks.
+    # Steps 2-3: Create > Spline and four clicks; nothing selected as the recording starts, so no gizmo shows.
+    *B.deselect(),
     r.record("draw", "window"),
     r.wait(10),
     *B.begin_road(),

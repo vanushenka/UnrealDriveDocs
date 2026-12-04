@@ -23,6 +23,8 @@ CLOSE_FRAMES = 10
 MENU_FRAMES = 15
 CONTENT_BROWSER_TAB = "ContentBrowserTab1"
 CONTENT_BROWSER_LABEL = "Content Browser"
+# A tab an earlier board on the host left open beside the level's (the host's layout persists): closed for a window still.
+STRAY_TABS = ("Project Settings",)
 # An empty spot of the Content Browser's asset view: right of its folder tree, below its toolbar, left enough that the
 # menu and its submenu open inside the window (fractions of the tab).
 EMPTY_SPOT = (0.45, 0.6)
@@ -105,14 +107,25 @@ def _content_browser_rect(rn):
     return rn.ed.tab_rect(labels[0])
 
 
+def close_stray_tabs():
+    def step(rn):
+        unreal.log(f"[docs_capture] tabs before closing the stray ones: {rn.ed.visible_tabs()}")
+        for label in STRAY_TABS:
+            if label in rn.ed.visible_tabs():
+                rn.ed.close_tab(label)
+        for _ in range(CLOSE_FRAMES):
+            yield
+    return step
+
+
 def open_content_browser():
     """An empty level (nothing of an earlier board behind the menu), the Content Browser docked again (the boards close
     it), its path logged."""
     def log_path():
         unreal.log(f"[docs_capture] the Content Browser shows "
                    f"{unreal.EditorUtilityLibrary.get_current_content_browser_path()}")
-    return [r.call(scenes.new_stage), *mr.enter(), *mr.open_spline_mode(), r.open_tab(CONTENT_BROWSER_TAB), r.wait(20),
-            r.call(log_path)]
+    return [r.call(scenes.new_stage), *mr.enter(), *mr.open_spline_mode(), close_stray_tabs(),
+            r.open_tab(CONTENT_BROWSER_TAB), r.wait(20), r.call(log_path)]
 
 
 def empty_spot(rn):
@@ -146,14 +159,19 @@ def open_meta_road_menu(category):
 EDITOR_STILL = "editor"
 
 
-def editor_board(name, out_dir, path, file, in_editor=None, callouts=None):
+def editor_board(name, out_dir, path, file, in_editor=None, callouts=None, frame=None, frame_size=None):
     """The board of one shipped profile's editor: open it, `in_editor(editor)` steps (expand, click), its window
-    alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop."""
+    alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop, or, where the
+    subject is a few rows of the large window, cut to `frame` (a place: a control or co.Around(first row, last row)),
+    grown to `frame_size` (window pixels) to keep the rows' values in."""
     from docs_capture import callouts as co
     editor = AssetEditor(path)
     steps = [r.window(), *mr.enter(), editor.open(), *(in_editor(editor) if in_editor else []),
              *editor_still(editor, EDITOR_STILL)]
+    if frame:
+        steps.append(co.frame(EDITOR_STILL, frame, min_size=frame_size))
     if callouts:
         steps.append(co.mark(EDITOR_STILL, *callouts(editor)))
     steps.append(editor.close())
-    r.run(steps, out_dir=out_dir, name=name, deliver=[r.picture(EDITOR_STILL, file, crop="dialog")])
+    crop = "frame" if frame else "dialog"
+    r.run(steps, out_dir=out_dir, name=name, deliver=[r.picture(EDITOR_STILL, file, crop=crop)])

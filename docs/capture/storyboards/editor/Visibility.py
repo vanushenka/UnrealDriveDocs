@@ -1,6 +1,6 @@
 """The picture of misc/Visibility.md (shot list: docs/capture/shots/editor/Visibility.json).
 
-  img/editor/visibility-panel.png   the mode panel with Misc > Visibility open, over the built T-junction
+  img/editor/visibility-panel.png   the mode panel with Misc > Visibility open, cut below its last option
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -18,8 +18,11 @@ import docs_capture.runner
 import docs_capture.scenes
 import docs_capture.cameras
 import docs_capture.metaroad
-for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
+import docs_capture.callouts
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
+               docs_capture.callouts):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+from docs_capture import callouts as co
 from docs_capture import cameras, scenes
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
@@ -31,6 +34,10 @@ VISIBILITY_TILE = "Visibility"
 # Labels the page names: the panel is checked to show them before the still.
 PAGE_LABELS = ("Tiles Visibility", "Road Always Visible", "Draw Boundaries", "Show Wireframe", "Unhide All Splines")
 PANEL_FRAMES = 10
+# The picture ends below the panel's last option: the panel from its palette row down to Show Wireframe, kept inside the
+# panel by this inset (window pixels), with the same margin round it.
+LAST_OPTION = "Show Wireframe"
+PANEL_INSET_PX = 8
 
 S = {"scene": None}
 
@@ -47,6 +54,17 @@ def log_missing_labels():
     unreal.log_warning(f"[docs_capture] Visibility panel: labels not on screen: {missing}")
 
 
+def panel_top_left(rn):
+    x, y, width, height = rn.ed.tab_rect(mr.PANEL_TAB)
+    return (x + PANEL_INSET_PX, y + PANEL_INSET_PX)
+
+
+def panel_right_below_last_option(rn):
+    x, y, width, height = rn.ed.tab_rect(mr.PANEL_TAB)
+    ox, oy, ow, oh = rn.ed.find_text(LAST_OPTION, mr.PANEL_TAB)
+    return (x + width - PANEL_INSET_PX, oy + oh)
+
+
 r.run([
     r.window(),
     r.call(build),
@@ -58,6 +76,7 @@ r.run([
     r.check(r.text_visible(VISIBILITY_TILE, mr.PANEL_TAB), "the mode panel shows no Visibility tile"),
     r.call(log_missing_labels),
     r.still("visibility"),
+    co.frame("visibility", co.Around(panel_top_left, panel_right_below_last_option), pad=PANEL_INSET_PX),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
-    r.picture("visibility", "img/editor/visibility-panel.png", crop="panel"),
+    r.picture("visibility", "img/editor/visibility-panel.png", crop="frame"),
 ])

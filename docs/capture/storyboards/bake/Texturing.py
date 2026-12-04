@@ -1,6 +1,7 @@
-"""Texturing (baking/Texturing.md): two Preview stills from above -- three T-junctions under the shipped build presets
-UV0_Debug, UV1_Debug and UV2_Debug (west to east), and a crossing whose driving surface shows the rut mask (the
-vertex color's red channel) in the plugin's debug vertex-color material.
+"""Texturing (baking/Texturing.md): Preview stills from above -- three T-junctions under the shipped build presets
+UV0_Debug, UV1_Debug and UV2_Debug (west to east), each still close on the same stretch of its side street, joined
+left to right; and a crossing whose driving surface shows the rut mask (the vertex color's red channel) in the plugin's
+debug vertex-color material.
 Every copy is a MetaRoad actor of its own, so each takes its own preset.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -35,12 +36,17 @@ UV_PRESETS = ("UV0_Debug", "UV1_Debug", "UV2_Debug")
 UV_HALF_M = 12.0            # the main street's half length
 UV_SIDE_M = 25.0            # the side street's length
 UV_SPACING_M = 28.0         # between the copies' centres: a 4 m gap between the main streets
-UV_CENTRE_M = (0.0, -10.0)  # the view's centre: the three junctions and most of their side streets
+# Each still: the side street's lanes and sidewalks across, a stretch below the junction's mouth, close enough that
+# the debug texture's grid reads.
+UV_STRETCH_M = (0.0, -15.0)   # the stretch's centre, from the copy's centre
+UV_VIEW_M = 13.0              # the view's width: the street's 11 m and a little ground
 
 
-def uv_camera():
-    view_m = UV_SPACING_M * len(UV_PRESETS)
-    return cameras.top(bs.world_point(UV_CENTRE_M), view_m * bs.CM * cameras.SUBJECT_FILL)
+def uv_camera(index):
+    def framing():
+        east = UV_SPACING_M * (index - 1) + UV_STRETCH_M[0]
+        return cameras.top(bs.world_point((east, UV_STRETCH_M[1])), UV_VIEW_M * bs.CM * cameras.SUBJECT_FILL)
+    return framing
 
 
 def build_uv():
@@ -76,9 +82,15 @@ def build_rut():
 
 r.run([
     r.window(),
-    *bs.preview_still(S, "uv", build_uv, uv_camera),
+    *bs.preview_still(S, "uv0", build_uv, uv_camera(0)),
+    r.camera(uv_camera(1), settle=10),
+    r.wait(bs.PREVIEW_FRAMES),
+    r.still("uv1"),
+    r.camera(uv_camera(2), settle=10),
+    r.wait(bs.PREVIEW_FRAMES),
+    r.still("uv2"),
     *bs.preview_still(S, "rut", build_rut, rut_camera),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[bs.restore_settings], deliver=[
-    r.picture("uv", "img/bake/texturing-uv-channels.png", crop="viewport"),
+    r.side_by_side(["uv0", "uv1", "uv2"], "img/bake/texturing-uv-channels.png", crop="viewport"),
     r.picture("rut", "img/bake/texturing-rut-mask.png", crop="viewport"),
 ])

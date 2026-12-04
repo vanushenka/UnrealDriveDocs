@@ -53,7 +53,9 @@ CENTRE = (0.0, 0.0, 0.0)
 # The ramps and the first metres of the through roads (cm): a lane about 50 pixels wide.
 FRAME_CM = 7800.0
 GLIDE_FRAMES = 10
-SETTLE_FRAMES = 3
+# The eight seams of the make video are clicked quicker, so the video stays within its eight seconds.
+SEAM_GLIDE_FRAMES = 6
+SETTLE_FRAMES = 2
 SHOWN_FRAMES = 15
 BUILT_FRAMES = 24
 REST = r.ViewportFrac(0.98, 0.97)
@@ -116,10 +118,10 @@ make = opening() + [
     r.record("make", "window"),
     r.click(r.Text(ASSEMBLE, tab=P), frames=GLIDE_FRAMES),
     r.wait(SETTLE_FRAMES),
-    r.click(seam(*SEAMS[0]), frames=GLIDE_FRAMES),
+    r.click(seam(*SEAMS[0]), frames=SEAM_GLIDE_FRAMES),
     r.wait(SETTLE_FRAMES),
     r.key_down("LeftControl"),
-    *[step for place in SEAMS[1:] for step in (r.click(seam(*place), frames=GLIDE_FRAMES), r.wait(SETTLE_FRAMES))],
+    *[step for place in SEAMS[1:] for step in (r.click(seam(*place), frames=SEAM_GLIDE_FRAMES), r.wait(SETTLE_FRAMES))],
     r.key_up("LeftControl"),
     r.wait(SHOWN_FRAMES),
     r.click(r.Text(MAKE_JUNCTION, tab=P), frames=GLIDE_FRAMES),

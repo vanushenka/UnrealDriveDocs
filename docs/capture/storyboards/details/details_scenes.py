@@ -114,6 +114,16 @@ def select_actor(scene_ref, road="main"):
     return [r.call(select), r.wait(mr.SELECT_FRAMES)]
 
 
+def select_road(scene_ref, road):
+    """A road clicked, as a person selects it: its actor is the one the detail tools draw on, and the road keeps its zone
+    colours (an actor's roads that are not selected draw in a dark checker)."""
+    def actor_selected():
+        selected = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_selected_level_actors()
+        unreal.log(f"[docs_capture] actors selected after the click on road {road}: {[a.get_name() for a in selected]}")
+        return list(selected) == [home(scene_ref, road)]
+    return [*mr.select_road(scene_ref, road), r.check(actor_selected, f"the click on road {road} did not select its actor")]
+
+
 def select_none():
     def select():
         unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([])
@@ -121,8 +131,9 @@ def select_none():
 
 
 def accept():
-    """The tool's Accept, checked on screen first."""
-    return [r.check(r.text_visible("Accept"), "the tool shows no Accept"), r.click(r.Text("Accept")), r.wait(10)]
+    """The tool's Accept, checked on screen first (the widgets under it logged)."""
+    return [r.check(r.text_visible("Accept"), "the tool shows no Accept"), r.describe(r.Text("Accept")),
+            r.click(r.Text("Accept")), r.wait(10)]
 
 
 def clicks(points, wait=4):
@@ -248,6 +259,35 @@ def add_mark(scene_ref, points, profile="solid_150", closed=False, tangents=None
             fill.set_editor_property("mark", fill_mark)
             mark.set_editor_property("fill_profile", fill)
     return r.call(make)
+
+
+BUILT_SETTLE_FRAMES = 30
+
+
+class _LevelRoads:
+    """Every road actor of the level: a junction's build moves a far half of a road into an actor the scene never
+    named, and a picture of the result shows them all."""
+    @property
+    def actors(self):
+        actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+        return [actor for actor in actors if isinstance(actor, unreal.MetaRoad)]
+
+
+LEVEL_ROADS = {"scene": _LevelRoads()}
+
+
+def built_still(scene_ref, name, camera):
+    """A still of the result as MetaRoad builds it: every road actor built and selected, the Preview, no selection
+    outline (mr.result_view); the outline back after the still. The Meta Road mode is on."""
+    return [
+        rebuild_scene(LEVEL_ROADS),
+        r.camera(camera, settle=10),
+        *mr.result_view(LEVEL_ROADS),
+        r.move(r.ViewportFrac(0.5, 0.97), frames=4),
+        r.wait(BUILT_SETTLE_FRAMES),
+        r.still(name),
+        r.selection_outline(True),
+    ]
 
 
 def rebuild_scene(scene_ref):

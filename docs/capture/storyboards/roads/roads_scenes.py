@@ -229,9 +229,8 @@ def interchange_open():
 def t_junction(side_points_m):
     """A main road west to east, 60 m, one driving lane and a 2 m sidewalk each side; a side road through `side_points_m`
     from the south, its end just past the main road's reference line, landed at the full width: a T-junction MetaRoad
-    builds. Roads {"main", "side"}."""
-    owner = ed.actor("Roads")
-    main = ed.road(owner, [(-30.0, 0.0), (30.0, 0.0)])
-    side = ed.road(owner, side_points_m)
+    builds. Each road on an actor of its own: with one selected, the other keeps its zones' colours. Roads {"main", "side"}."""
+    main = ed.road(ed.actor("Main road"), [(-30.0, 0.0), (30.0, 0.0)])
+    side = ed.road(ed.actor("Side road"), side_points_m)
     ed.done(LIB.land_end(ed.end(side), main, unreal.BodyCut.FULL_WIDTH), "T-junction")
     return finish({"main": main, "side": side})

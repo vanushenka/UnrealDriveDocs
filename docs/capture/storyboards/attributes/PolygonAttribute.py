@@ -1,7 +1,8 @@
 """The pictures of attributes/PolygonAttribute.md (shot list: docs/capture/shots/attributes/PolygonAttribute.json).
 
-A straight road of one lane each side; the right lane carries a Polygon attribute with two keys: a turn arrow and,
-further along, a give-way line (GiveWay_Slow: the plugin ships no stop-line profile). Preview, top camera on the stretch.
+A straight road of one lane each side with its lane lines (solid lines on the centre line and the outer edges); the
+right lane carries a Polygon attribute with two keys: a turn arrow and, further along, a give-way line (GiveWay_Slow:
+the plugin ships no stop-line profile). Preview, top camera on the road's centre line between the stamps.
 The video (a profile dragged from the Content Browser) waits for drag and drop of assets.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -38,16 +39,17 @@ ARROWS = attribute_scenes.PROFILES + "Arrows/"
 ARROW = attribute_scenes.asset(ARROWS, "TurnRight_Slow")
 LINE = attribute_scenes.asset(ARROWS, "GiveWay_Slow")
 ARROW_AT_M, LINE_AT_M = 20.0, 33.0
-# The camera looks straight down at the right lane between the two stamps (the road's middle is at 20 m).
-FOCUS_CM = ((ARROW_AT_M + LINE_AT_M) / 2.0 * CM - 20.0 * CM, attribute_scenes.LANE_WIDTH_M / 2.0 * CM, 0.0)
+# The camera looks straight down at the road's centre line between the two stamps (the road's middle is at 20 m).
+FOCUS_CM = ((ARROW_AT_M + LINE_AT_M) / 2.0 * CM - 20.0 * CM, 0.0, 0.0)
 SUBJECT_WIDTH_CM = 1300.0
 
 
 def build():
     scenes.new_stage()
     polygon = attribute(key(ARROW_AT_M, refs={"profile": ARROW}), key(LINE_AT_M, refs={"profile": LINE}))
+    line = attribute_scenes.lane_line
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "polygon.mrn", [
-        section([driving()], [driving(Polygon=polygon)])])
+        section([driving(Mark=line())], [driving(Polygon=polygon, Mark=line())], centre={"Mark": line()})])
 
 
 r.run([

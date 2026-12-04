@@ -1,5 +1,7 @@
-"""Decals (baking/Decals.md): a Preview still of a crossing with the decal layer on -- the Driving zone type's decal
-material, the plugin's tire track, set on the actor's Override Materials -- at the three-quarter camera.
+"""Decals (baking/Decals.md): two Preview stills of the centre of a crossing joined side by side, the decal layer off
+(no decal material) and on -- the Driving zone type's decal material, the plugin's tire track, set on the actor's
+Override Materials: the asphalt has dark streaks of its own, the pair tells the tracks from them.
+Each is a copy of its own, framed the same way.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
 
@@ -28,20 +30,36 @@ NAME = "Decals"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 TIRE_TRACK = "/MetaRoad/MetaRoad/Materials/MI_TireTrack"
-# The junction and the near half of its arms fill the view.
-DECAL_VIEW_MARGIN = 0.7
+# The copies stand this far apart along x: a still of one shows nothing of the other.
+SPACING_M = 120.0
+COPIES = (("No Decals", -SPACING_M / 2.0, None), ("Decals", SPACING_M / 2.0, TIRE_TRACK))
+# The junction's centre and the start of its arms fill the view.
+VIEW_M = 22.0
+
+
+def camera_at(east_m):
+    def framing():
+        return cameras.three_quarter(bs.world_point((east_m, 0.0)), VIEW_M * bs.CM)
+    return framing
 
 
 def build():
     scenes.new_stage()
-    copy = bs.crossing("Decals")
-    bs.set_build(copy, bs.TRIANGULATION, overrideMaterials=bs.zone_materials([bs.ZONE_DRIVING], decal=TIRE_TRACK))
-    S["scene"] = bs.realize([copy], OUT_DIR, "decals")
+    copies = []
+    for label, east, decal in COPIES:
+        copy = bs.crossing(label, at=(east, 0.0))
+        if decal is not None:
+            bs.set_build(copy, bs.TRIANGULATION, overrideMaterials=bs.zone_materials([bs.ZONE_DRIVING], decal=decal))
+        copies.append(copy)
+    S["scene"] = bs.realize(copies, OUT_DIR, "decals")
 
 
 r.run([
     r.window(),
-    *bs.preview_still(S, "decals", build, cameras.three_quarter_of(S, margin=DECAL_VIEW_MARGIN)),
+    *bs.preview_still(S, "decals_off", build, camera_at(COPIES[0][1])),
+    r.camera(camera_at(COPIES[1][1]), settle=10),
+    r.wait(bs.PREVIEW_FRAMES),
+    r.still("decals_on"),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[bs.restore_settings], deliver=[
-    r.picture("decals", "img/bake/decals-junction.png", crop="viewport"),
+    r.side_by_side(["decals_off", "decals_on"], "img/bake/decals-junction.png", crop="viewport"),
 ])

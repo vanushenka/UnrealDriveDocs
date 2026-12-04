@@ -1,8 +1,8 @@
 """The pictures of create-tools/SidewalkSplineTool.md (shot list: docs/capture/shots/details/SidewalkSplineTool.json).
 
-A T with sidewalks, its actor selected. The video: Create > Sidewalk, four clicks round an island in the side road's
+A T with sidewalks, its side road clicked (its actor selected). The video: Create > Sidewalk, four clicks round an island in the side road's
 mouth, Accept (top camera, Schematic, the mode panel and the viewport). The still: a crossing dragged from the side
-road's west kerb to the island, Curb Cut set on the island's point the crossing meets, seen in Preview from three-quarter.
+road's west kerb to the island, Curb Cut set on the island's point the crossing meets, its built meshes from three-quarter.
 A point's Curb Cut has no script setter: the level goes through an MR Network document (details_scenes.write_level).
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -46,6 +46,7 @@ SIDEWALK_TYPE = "SidewalkSplineComponent"
 ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
 # The crossing: over the side road's west lane, from its kerb to the island's west corner, the point it meets.
 CURB_CUT_POINT = 3
+ISLAND_ROAD = "side"     # the road clicked before the tool: the island goes on its actor
 CROSS_Y_M = ISLAND[CURB_CUT_POINT][1]
 CROSS_FROM_X_M = -ds.LANE_M
 CROSS_TO_X_M = ISLAND[CURB_CUT_POINT][0]
@@ -62,7 +63,7 @@ def build():
 
 
 def islands():
-    return len(ds.home(S, "main").get_components_by_class(unreal.SidewalkSplineComponent))
+    return len(ds.home(S, ISLAND_ROAD).get_components_by_class(unreal.SidewalkSplineComponent))
 
 
 def curb_cuts():
@@ -81,9 +82,10 @@ r.run([
     r.call(build),
     *mr.enter(),
     r.gizmo(False),
-    r.camera(lambda: cameras.top(ds.at(*TOP_CENTRE), TOP_WIDTH_M * ds.CM), settle=10),
-    *ds.select_actor(S),
     *mr.view(mr.VIEW_SCHEMATIC),
+    r.camera(cameras.top_of(S), settle=10),           # the whole side road, its middle where the click selects it
+    *ds.select_road(S, ISLAND_ROAD),
+    r.camera(lambda: cameras.top(ds.at(*TOP_CENTRE), TOP_WIDTH_M * ds.CM), settle=10),
     r.click(r.Text(CREATE_PALETTE, tab=mr.PANEL_TAB)),
     r.wait(mr.SELECT_FRAMES),
     r.move(r.ViewportFrac(0.5, 0.9), frames=4),
@@ -106,11 +108,7 @@ r.run([
     *ds.select_none(),
     r.call(curb_cuts),
     *mr.enter(),
-    *mr.result_view(S),
-    r.camera(lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM), settle=10),
-    r.move(r.ViewportFrac(0.5, 0.97), frames=4),
-    r.still("curb_cut"),
-    r.selection_outline(True),
+    *ds.built_still(S, "curb_cut", lambda: cameras.three_quarter(ds.at(*NEAR_CENTRE), NEAR_WIDTH_M * ds.CM)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("sidewalk-spline-draw", "img/details/sidewalk-spline-draw.mp4", crop="panel+viewport"),
     r.picture("curb_cut", "img/details/sidewalk-spline-curb-cut.png", crop="viewport"),

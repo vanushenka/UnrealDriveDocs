@@ -10,8 +10,9 @@ of the selected actors).
   img/concepts/road-zones-curb.png       a road on a raised deck: a sidewalk with its default curbs on the far side, a
                                          driving lane with Outside Curb ticked on the near side, the same DefaultCurb
 
-Not taken here: img/concepts/road-zones-project-settings.png -- Project Settings is a window of its own (the `dialog`
-crop is not ready).
+  img/concepts/road-zones-project-settings.png   Edit > Project Settings at Plugins > MetaRoad, Road Zone Types and its
+                                         Driving entry expanded, three callouts. Project Settings opens as a tab of the
+                                         main window, not a window of its own: the picture is a frame round those rows.
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -32,10 +33,12 @@ import docs_capture.runner
 import docs_capture.scenes
 import docs_capture.cameras
 import docs_capture.metaroad
+import docs_capture.callouts
 import editor_scene
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
-               editor_scene):
+               docs_capture.callouts, editor_scene):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+from docs_capture import callouts as co
 from docs_capture import cameras, scenes
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
@@ -67,6 +70,31 @@ DECK_VIEW_WIDTH_CM = 7.0 * CM
 DRIVING_WITH_OUTSIDE_CURB = '/Script/MetaRoad.RoadZoneDriving(ZoneType=(TypeName="Driving"),bOutsideCurb=True)'
 
 PREVIEW_BUILD_FRAMES = 120
+
+# Project Settings: its section list scrolled with the wheel until the MetaRoad section shows, then the zone map and its
+# Driving entry expanded by their arrows.
+SETTINGS_TAB_ID = "ProjectSettings"
+PS = "Project Settings"
+SETTINGS_SECTION = "MetaRoad"
+ZONE_TYPES = "Road Zone Types"
+FIRST_ZONE = "Driving"
+MESH_MATERIAL = "Mesh Material"
+MATERIAL_PRIORITY = "Material Priority"
+# What a closed entry of the zone map reads beside its name: shown only while the map is open.
+ENTRY_SUMMARY = "7 members"
+# A point on the section list (window pixels), where the wheel scrolls it; notches a wheel step, steps at most.
+SECTION_LIST_AT = (180, 500)
+WHEEL_NOTCHES = 3
+WHEEL_STEPS = 80
+WHEEL_FRAMES = 3
+# From a property row's name (window pixels at scale 1): its expansion arrow left of the name; the map's first entry's
+# arrow one row below the map's name, indented one step.
+ARROW_FROM_NAME = (-12, 0)
+FIRST_ENTRY_ARROW_FROM_NAME = (4, 34)
+SETTINGS_FRAMES = 30
+# The picture takes the rows from Road Zone Types down to Material Priority, and the value column as far as this from
+# the map's name (window pixels): the material pickers and the map's add / clear buttons.
+VALUES_RIGHT_FROM_NAME = (760, 0)
 
 S = {"scene": None}
 
@@ -123,6 +151,32 @@ def preview_still(name, centre, width):
     ]
 
 
+def scroll_to_section(rn):
+    """The section list to its top, then down until the MetaRoad section shows."""
+    x, y = SECTION_LIST_AT
+    for _ in range(WHEEL_STEPS):
+        rn.ed.wheel(x, y, WHEEL_NOTCHES)
+    for _ in range(WHEEL_FRAMES):
+        yield
+    for _ in range(WHEEL_STEPS):
+        if rn.ed.find_text(SETTINGS_SECTION, PS) is not None:
+            return
+        rn.ed.wheel(x, y, -WHEEL_NOTCHES)
+        for _ in range(WHEEL_FRAMES):
+            yield
+    raise CaptureError(f"the Project Settings list shows no {SETTINGS_SECTION!r} section")
+
+
+def from_name(text, offset):
+    def at(rn):
+        found = rn.ed.find_text(text, PS)
+        if found is None:
+            raise CaptureError(f"no {text!r} in {PS}")
+        x, y, width, height = found
+        return (x + offset[0], y + height / 2.0 + offset[1])
+    return at
+
+
 r.run([
     r.window(),
     r.call(build_street),
@@ -131,7 +185,31 @@ r.run([
     r.call(build_deck),
     *mr.enter(),
     *preview_still("curb", DECK_CENTRE, DECK_VIEW_WIDTH_CM),
+    r.open_tab(SETTINGS_TAB_ID),
+    r.wait(SETTINGS_FRAMES),
+    scroll_to_section,
+    r.click(r.Text(SETTINGS_SECTION, tab=PS)),
+    r.wait(SETTINGS_FRAMES),
+    # The editor keeps the rows' expansion from one opening of the settings to the next: each arrow is clicked only
+    # when its row is closed.
+    r.when(lambda: not r.text_visible(ENTRY_SUMMARY, PS)(), r.click(from_name(ZONE_TYPES, ARROW_FROM_NAME))),
+    r.wait(SETTINGS_FRAMES),
+    r.when(lambda: not r.text_visible(MESH_MATERIAL, PS)(),
+           r.click(from_name(ZONE_TYPES, FIRST_ENTRY_ARROW_FROM_NAME))),
+    r.wait(SETTINGS_FRAMES),
+    r.jump((SECTION_LIST_AT[0], SECTION_LIST_AT[1])),   # the pointer off the rows: no hover, no tooltip
+    r.wait(SETTINGS_FRAMES),
+    r.check(r.text_visible(MESH_MATERIAL, PS), "the Driving zone type is not expanded"),
+    r.still("project_settings"),
+    co.mark("project_settings",
+            co.Callout(r.Text(ZONE_TYPES, tab=PS), side="right"),
+            co.Callout(r.Text(MESH_MATERIAL, tab=PS), side="right"),
+            co.Callout(r.Text(MATERIAL_PRIORITY, tab=PS), side="right")),
+    co.frame("project_settings", co.Around(r.Text(ZONE_TYPES, tab=PS), r.Text(MATERIAL_PRIORITY, tab=PS),
+                                           from_name(ZONE_TYPES, VALUES_RIGHT_FROM_NAME))),
+    r.close_tabs(PS),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/concepts/road-zones-overview.png", crop="viewport"),
     r.picture("curb", "img/concepts/road-zones-curb.png", crop="viewport"),
+    r.picture("project_settings", "img/concepts/road-zones-project-settings.png", crop="frame"),
 ])

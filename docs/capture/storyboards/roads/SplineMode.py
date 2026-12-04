@@ -33,14 +33,15 @@ from docs_capture import runner as r
 NAME = "SplineMode"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 # The side road from the south: its middle point well off the middle of its length, where a click selects the road.
-SIDE_POINTS_M = [(0.0, -36.0), (0.0, -26.0), (0.0, 2.0)]
+SIDE_POINTS_M = [(0.0, -22.0), (0.0, -15.0), (0.0, 2.0)]
 MIDDLE_POINT = 1
-# The framing: the T and a margin round it.
-FRAME_MARGIN = 0.85
+# The framing: the side road and the junction's edge, with a margin round them.
+FRAME_MARGIN = 1.1
+FRAMED_ROADS = ["side"]
 # Where the pointer rests while a still is taken: a corner of the viewport, over nothing.
 REST = r.ViewportFrac(0.98, 0.97)
 # Where the reference line is marked: this far along the side road from its first point (cm), between its first two.
-REFERENCE_LINE_AT_CM = 450.0
+REFERENCE_LINE_AT_CM = 350.0
 TANGENT_HANDLE_SHARE = 0.5
 SELECTION_HEADER = 1     # the second text "Spline" in the panel: the Selection panel's title (the first is the tile)
 S = {"scene": None}
@@ -87,7 +88,7 @@ r.run([
     r.window(),
     r.call(build),
     *mr.enter(),
-    r.camera(cameras.top_of(S, margin=FRAME_MARGIN), settle=10),
+    r.camera(cameras.top_of(S, margin=FRAME_MARGIN, roads=FRAMED_ROADS), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "side"),
     *mr.open_spline_mode(),

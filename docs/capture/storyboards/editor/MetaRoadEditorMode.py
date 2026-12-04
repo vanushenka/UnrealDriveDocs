@@ -7,9 +7,10 @@ Top camera.
   img/editor/editor-mode-schematic.png      the T up close in Schematic, nothing selected (Schematic draws every road)
   img/editor/editor-mode-preview.png        the same frame in Preview, the road actors selected (Preview builds the mesh
                                             of the selected actors) with no selection outline
-  img/editor/editor-mode-window.png         the whole editor: Edit > Spline, the side road's free end selected, with
-                                            its six callouts (the hint line is the one a selected end shows)
-  img/editor/editor-mode-accept-cancel.png  the viewport while Create > Junction runs, its Accept / Cancel bar marked
+  img/editor/editor-mode-window.png         the whole editor: Edit > Spline, the side road's free end held mid-drag
+                                            towards the main street, with its six callouts (the last on the drag's hint)
+  img/editor/editor-mode-accept-cancel.png  the bottom of the viewport while Create > Junction runs: its Accept / Cancel
+                                            bar marked, the side road above it
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -58,12 +59,20 @@ CREATE_PALETTE = "Create"
 STRAY_TAB = "Project Settings"
 MAIN_ACTOR = "Main Street"
 SIDE_ACTOR = "Side Street"
-# The hint line a selected road end shows at the bottom of the viewport.
-END_HINT = "Hold to draw a road from a lane"
+# The hint line the viewport shows while a road end is dragged: what releasing it there does with Space held.
+DRAG_HINT = "Hold to join into another road: slip road, T-junction or crossing"
+# The side road's free end is held mid-drag this share of the way towards the main street.
+DRAG_SHARE = 0.5
+DRAG_FRAMES = 30
 # How far above a tile's label its icon reaches (window pixels): the tiles' box takes the icons in.
 TILE_ICON_PX = 24
 # The Accept / Cancel buttons reach this far round their labels: their box takes the whole buttons in.
 BAR_BUTTON_PAD_PX = 10
+# The Accept / Cancel picture: the bar and the T above it, at the window's own pixels -- from this fraction of the
+# viewport's height down to the bar, this wide. The camera stands north of the T so the T sits just above the bar.
+BAR_FRAME_TOP = 0.4
+BAR_FRAME_WIDTH_PX = 720
+BAR_CENTRE = unreal.Vector(0.0, -3.5 * CM, 0.0)
 
 S = {"scene": None}
 
@@ -118,6 +127,27 @@ def click_free_end():
                     "the click did not select the side road's free end alone")]
 
 
+def towards_main(scene):
+    end = scene.end_location("side", S["side_free_high"])
+    return unreal.Vector(end.x, end.y * (1.0 - DRAG_SHARE), end.z)
+
+
+class FreeEndDrag(mr.GizmoDrag):
+    """The side road's free end, known once the scene is built."""
+
+    def _measure(self, rn):
+        self.high_s = S["side_free_high"]
+        super()._measure(rn)
+
+
+drag = FreeEndDrag(S, "side", None, "y", towards_main)
+
+
+def rebuild():
+    """The dragged end's road built again: the next still shows no out-of-date notice."""
+    scenes._rebuild(S["scene"].actors)
+
+
 def first_tile_icon(rn):
     """A point on the first tile's icon, above its label: the tiles' box reaches up to the icons."""
     x, y, width, height = rn.ed.find_text(mr.SPLINE_TILE, P, 0)
@@ -147,10 +177,13 @@ r.run([
     *mr.select_road(S, "side"),
     *mr.open_spline_mode(),
     *click_free_end(),
-    r.jump(r.ViewportFrac(0.9, 0.1)),       # the pointer off the panel's tiles: no tooltip
+    r.move(drag.grab, frames=14),
+    r.press(),
+    r.wait(4),
+    r.move(drag.at(1.0), frames=DRAG_FRAMES),
     r.wait(PANEL_FRAMES),
-    r.check(r.text_visible(END_HINT), "the viewport shows no hint line for the selected end"),
-    r.still("window"),
+    r.check(r.text_visible(DRAG_HINT), "the viewport shows no hint line while the end is dragged"),
+    r.still("window", gizmo=True),
     co.mark("window",
             co.Callout(r.Tab(P), side="above"),
             co.Callout(co.Around(r.Text(CREATE_PALETTE, tab=P), r.Text("Misc", tab=P)), box=True),
@@ -158,8 +191,12 @@ r.run([
                        box=True, side="right"),
             co.Callout(co.Around(r.Text(mr.VIEW_SCHEMATIC, tab=P), r.Text(mr.VIEW_PREVIEW, tab=P)), box=True),
             co.Callout(r.Text("Select Spline Points", tab=P), side="right"),
-            co.Callout(r.Text(END_HINT), side="above")),
+            co.Callout(r.Text(DRAG_HINT), side="above")),
+    r.release(),
+    r.wait(PANEL_FRAMES),
+    r.call(rebuild),
     r.call(deselect),
+    r.camera(*cameras.top(BAR_CENTRE, WIDE_WIDTH_CM), settle=10),
     *mr.open_tile(CREATE_PALETTE, mr.JUNCTION_TILE),
     r.jump(r.ViewportFrac(0.9, 0.1)),
     r.wait(PANEL_FRAMES),
@@ -168,9 +205,11 @@ r.run([
     co.mark("accept_cancel",
             co.Callout(co.Around(r.Text(mr.ACCEPT_BUTTON), r.Text("Cancel")), box=True, side="above",
                        pad=BAR_BUTTON_PAD_PX)),
+    co.frame("accept_cancel", co.Around(r.Text(mr.ACCEPT_BUTTON), r.Text("Cancel"), r.ViewportFrac(0.5, BAR_FRAME_TOP)),
+             min_size=(BAR_FRAME_WIDTH_PX, 0)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("schematic", "img/editor/editor-mode-schematic.png", crop="viewport"),
     r.picture("preview", "img/editor/editor-mode-preview.png", crop="viewport"),
     r.picture("window", "img/editor/editor-mode-window.png", crop="window"),
-    r.picture("accept_cancel", "img/editor/editor-mode-accept-cancel.png", crop="viewport"),
+    r.picture("accept_cancel", "img/editor/editor-mode-accept-cancel.png", crop="frame"),
 ])

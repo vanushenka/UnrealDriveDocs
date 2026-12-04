@@ -37,16 +37,16 @@ SHAPE_OPTIONS = "Shape Options"
 # The crossing's centre (its four arms end at the origin) and the width framed round it (cm): the outline,
 # the seams and the lane arrows with the first metres of every arm.
 CENTRE = (0.0, 0.0, 0.0)
-FRAME_CM = 4600.0
+FRAME_CM = 3300.0
 REST = r.ViewportFrac(0.98, 0.97)
 # A group of the card opens by the arrow left of its title: this many window pixels left of the title's text.
 EXPANDER_LEFT_PX = 12.0
 SHAPE_OPTIONS_FIRST_ROW = "Straight Roads"
 P = mr.PANEL_TAB
-# The callouts in the viewport (world cm): a corner of the selected junction's outline, a seam where the east arm
-# meets the junction, a lane arrow on the west arm's entering lane before it.
-OUTLINE_AT = (920.0, -920.0, 0.0)
-SEAM_AT = (1380.0, -350.0, 0.0)
+# The callouts in the viewport (world cm): the north-west diagonal of the selected junction's outline, the north end of
+# the seam where the east arm meets the junction, a lane arrow on the west arm's entering lane before it.
+OUTLINE_AT = (-920.0, -920.0, 0.0)
+SEAM_AT = (1300.0, -560.0, 0.0)
 LANE_ARROW_AT = (-1510.0, 175.0, 0.0)
 # Where the arrow is clicked (world cm): on its picture, a little behind its tip.
 LANE_ARROW_CLICK_AT = (-1560.0, 175.0, 0.0)
@@ -108,11 +108,11 @@ card = [
     r.still("card"),
     co.mark("card",
             co.Callout(co.Around(r.Text("Select", tab=P), r.Text("Find Junctions", tab=P)), box=True, side="above"),
-            co.Callout(r.Text("Built", tab=P), side="left"),
+            co.Callout(r.Text("Built", tab=P), side="right"),
             co.Callout(co.Around(r.Text("Traffic Control", tab=P), r.Text("Dissolve", tab=P),
                                  r.Text("Technical Details", tab=P)), box=True, side="right"),
-            co.Callout(world(OUTLINE_AT), side="right"),
-            co.Callout(world(SEAM_AT), side="right"),
+            co.Callout(world(OUTLINE_AT), side="left"),
+            co.Callout(world(SEAM_AT), side="above"),
             co.Callout(world(LANE_ARROW_AT), side="below")),
 ]
 

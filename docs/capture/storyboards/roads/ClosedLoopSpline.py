@@ -31,14 +31,14 @@ from docs_capture import runner as r
 NAME = "ClosedLoopSpline"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 # The loops, in metres of the scene (x east, y north; the road runs along x, its first right lane south of the line).
-ISLAND_M = [(-15.0, -0.8), (-6.0, -0.8), (-6.0, 0.8), (-15.0, 0.8)]
+ISLAND_M = [(-13.0, -0.8), (-5.0, -0.8), (-5.0, 0.8), (-13.0, 0.8)]
 CROSSING_M = [(-2.0, -7.0), (2.0, -7.0), (2.0, 7.0), (-2.0, 7.0)]
-ARROW_M = [(6.0, -1.5), (9.5, -1.5), (9.5, -0.9), (12.0, -1.75), (9.5, -2.6), (9.5, -2.0), (6.0, -2.0)]
+ARROW_M = [(4.5, -1.5), (8.0, -1.5), (8.0, -0.9), (10.5, -1.75), (8.0, -2.6), (8.0, -2.0), (4.5, -2.0)]
 # The fills' materials: the plugin's own -- a restricted area's for the crossing, a road marking's white for the arrow.
 CROSSING_ZONE = "Driving@/MetaRoad/MetaRoad/Materials/MI_Restricted.MI_Restricted"
 ARROW_ZONE = "Driving@/MetaRoad/MetaRoad/Materials/M_Mark.M_Mark"
-CENTRE = (-1.0 * roads_scenes.CM, 0.0, 0.0)
-FRAME_CM = 3400.0
+CENTRE = (-1.25 * roads_scenes.CM, 0.0, 0.0)
+FRAME_CM = 2500.0
 REST = r.ViewportFrac(0.98, 0.97)
 S = {"scene": None}
 

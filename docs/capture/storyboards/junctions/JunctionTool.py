@@ -1,7 +1,7 @@
 """The pictures of create-tools/JunctionTool.md (shot list: docs/capture/shots/junctions/JunctionTool.json).
 
 junction-tool-accept: four two-way roads with sidewalks whose ends stop round an empty square; Create > Junction, the
-four road ends clicked one by one, Accept. Top camera, schematic view, the mode panel and the viewport.
+four road ends clicked one by one, Accept, a click on empty ground. Top camera, schematic view, the mode panel and the viewport.
 """
 
 import importlib
@@ -38,9 +38,10 @@ GAP_M = 12.0
 ORDER = ("west", "south", "east", "north")
 CENTRE = (0.0, 0.0, 0.0)
 FRAME_CM = 5600.0
-GLIDE_FRAMES = 10
+GLIDE_FRAMES = 8
 SETTLE_FRAMES = 3
-BUILT_FRAMES = 24
+BUILT_FRAMES = 12
+SHOWN_FRAMES = 20
 REST = r.ViewportFrac(0.98, 0.97)
 S = {"scene": None}
 counts = {}
@@ -79,6 +80,9 @@ accept += [
     r.wait(SETTLE_FRAMES),
     r.click(r.Text(ACCEPT), frames=GLIDE_FRAMES),
     r.wait(BUILT_FRAMES),
+    # A click on empty ground: the new crossing drawn in its zones' colours, as it stands once nothing is selected.
+    r.click(REST, frames=GLIDE_FRAMES),
+    r.wait(SHOWN_FRAMES),
     r.stop(),
     r.check(junction_made, "Accept made no junction"),
 ]

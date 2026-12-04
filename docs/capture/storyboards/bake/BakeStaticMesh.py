@@ -2,7 +2,8 @@
 buttons, with the road actor of a built T-junction selected; then Bake Selected, and the editor with the Outliner
 showing the MetaRoad actor and its generated actor, and the Details of the generated actor with its mesh components.
 The bake writes its meshes into new packages that nothing saves (Generation Mode: do not autosave); the per-user
-subfolder of their path is switched off for the board, so no user name stands in an asset path.
+subfolder of their path is switched off for the board, so no user name stands in an asset path. The scene is the docs'
+model crossing (streets with sidewalks and marks).
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
 
@@ -58,9 +59,19 @@ OUTLINER_ROADS = co.Rect(1285, 277, 36, 15)
 OUTLINER_ROADS_GEN = co.Rect(1285, 297, 66, 15)
 
 
+# The stage's own actors (ground, sun, exposure) go into a folder of the Outliner, so its rows are the roads'.
+STAGE_FOLDER = "Stage"
+STAGE_ACTORS = ("DocsGround", "DocsSun", "DocsExposure")
+
+
 def build():
+    """The docs' model crossing: streets with sidewalks and their lane marks, the junction in an actor of its own, so the
+    bake makes a mesh per layer."""
     scenes.new_stage()
-    S["scene"] = scenes.t_junction()
+    for actor in _actors().get_all_level_actors():
+        if actor.get_actor_label() in STAGE_ACTORS:
+            actor.set_folder_path(STAGE_FOLDER)
+    S["scene"] = scenes.import_model("crossing")
 
 
 def _actors():

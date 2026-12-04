@@ -4,7 +4,9 @@ The panel screenshot: a straight two-lane road whose right outer lane carries Sp
 mode, Speed clicked in the tree and the key at 20 m selected, so the tree, the pin, the key, its overlay and the
 Selection panel all show. Top camera, Schematic, the mode panel and the viewport, five numbered callouts.
 
-The video (Speed pinned, a key added by right-click, dragged along the lane) waits for right-click menus.
+The video: the same road without attributes; Speed clicked in the tree, the right outer lane clicked and Speed pinned
+(a key at the lane's start), a right-click on the lane at 20 m > Add Key, and the new key carried by the move gizmo to
+30 m, the overlay's S following. The gizmo is shown only while the key is moved.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -30,6 +32,7 @@ for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_c
 import attribute_scenes
 importlib.reload(attribute_scenes)
 from docs_capture import callouts as co
+from docs_capture import cameras, scenes
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
 
@@ -42,8 +45,6 @@ CM = 100.0
 KEY_AT_CM = 2000.0
 # The right outer lane's middle: one lane and a half right of the reference line.
 KEY_RIGHT_CM = 1.5 * attribute_scenes.LANE_WIDTH_M * CM
-# The pin column's middle stands this far (window pixels) in from the mode panel's left edge.
-PIN_COLUMN_PX = 17.0
 # The road a little larger than in the Speed page's picture: room for the callouts, and less of the gridded ground.
 TOP_MARGIN = 0.7
 # The tree's search box stands this far (window pixels) above the middle of the column header.
@@ -59,17 +60,73 @@ def selected_key(rn):
     return r.World(at + right * KEY_RIGHT_CM)
 
 
-def pin_column_x(rn):
-    return rn.ed.tab_rect(P)[0] + PIN_COLUMN_PX
-
-
-def speed_pin(rn):
-    return (pin_column_x(rn), r.Text(attribute_scenes.SPEED, tab=P).resolve(rn)[1])
+speed_pin = attribute_scenes.pin(attribute_scenes.SPEED)
 
 
 def tree_top_left(rn):
     """The search box's top left: the tree's box takes in the search box and the pin column."""
-    return (pin_column_x(rn) - PIN_COLUMN_PX / 2.0, r.Text("Type", tab=P).resolve(rn)[1] - SEARCH_ABOVE_HEADER_PX)
+    return (speed_pin(rn)[0] - attribute_scenes.PIN_COLUMN_PX / 2.0,
+            r.Text("Type", tab=P).resolve(rn)[1] - SEARCH_ABOVE_HEADER_PX)
+
+
+# -- the video: Speed pinned, a key added by right-click and moved ------------------------------------------------------
+
+CLICK_LANE_AT_CM = 1000.0
+ADD_KEY_AT_CM = 2000.0
+MOVE_KEY_TO_CM = 3000.0
+ADD_KEY = "Add Key"
+GLIDE_FRAMES = 10
+MENU_FRAMES = 12
+DRAG_FRAMES = 36
+END_FRAMES = 20
+new_key = attribute_scenes.key_drag(S, "road", ADD_KEY_AT_CM, MOVE_KEY_TO_CM, KEY_RIGHT_CM)
+
+
+def plain_road():
+    scenes.new_stage()
+    lanes = lambda: [attribute_scenes.driving(), attribute_scenes.driving()]
+    S["scene"] = attribute_scenes.straight_road(OUT_DIR, "plain-road.mrn", [attribute_scenes.section(lanes(), lanes())])
+
+
+add_keys = [
+    r.call(plain_road),
+    *mr.enter(),
+    r.camera(cameras.top_of(S, margin=TOP_MARGIN), settle=10),
+    *mr.select_road(S, "road"),
+    *mr.open_tile(mr.EDIT_PALETTE, attribute_scenes.ATTRIBUTE_TILE),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    r.click(r.Text(attribute_scenes.SPEED, tab=P)),
+    r.wait(mr.SELECT_FRAMES),
+    r.gizmo(False),
+    r.move(r.ViewportFrac(*attribute_scenes.POINTER_REST), frames=6),
+    r.wait(10),
+    r.record("add-keys", "window"),
+    r.wait(6),
+    r.click(attribute_scenes.on_lane(S, "road", CLICK_LANE_AT_CM, KEY_RIGHT_CM), frames=GLIDE_FRAMES),
+    r.wait(mr.SELECT_FRAMES),
+    r.check(attribute_scenes.lane_selected("R2"), "the click did not select the right outer lane"),
+    r.click(speed_pin, frames=GLIDE_FRAMES + 4),
+    r.wait(8),
+    r.click(attribute_scenes.on_lane(S, "road", ADD_KEY_AT_CM, KEY_RIGHT_CM), button="right", frames=GLIDE_FRAMES + 4),
+    r.wait(MENU_FRAMES),
+    r.check(r.text_visible(ADD_KEY), "the lane's right-click menu has no " + ADD_KEY),
+    r.click(r.Text(ADD_KEY), frames=GLIDE_FRAMES),
+    r.wait(8),
+    r.check(attribute_scenes.key_selected_near(attribute_scenes.SPEED, ADD_KEY_AT_CM / CM),
+            "Add Key did not select a Speed key at 20 m"),
+    r.gizmo(True),
+    r.move(new_key.grab, frames=GLIDE_FRAMES),
+    r.press(),
+    r.wait(3),
+    r.move(new_key.at(1.0), frames=DRAG_FRAMES),
+    r.wait(3),
+    r.release(),
+    r.gizmo(False),
+    r.wait(END_FRAMES),
+    r.stop(),
+    r.check(attribute_scenes.key_selected_near(attribute_scenes.SPEED, MOVE_KEY_TO_CM / CM),
+            "the dragged Speed key does not stand at 30 m"),
+]
 
 
 r.run([
@@ -82,6 +139,8 @@ r.run([
             co.Callout(selected_key, side="above"),
             co.Callout(r.Text("Speed Key"), side="left"),
             co.Callout(co.Around(r.Text("SOffset", tab=P), r.Text("Max Speed", tab=P)), box=True, side="right")),
+    *add_keys,
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("panel", "img/attributes/attribute-mode-panel.png", crop="panel+viewport"),
+    r.video("add-keys", "img/attributes/attribute-mode-add-keys.mp4", crop="panel+viewport"),
 ])

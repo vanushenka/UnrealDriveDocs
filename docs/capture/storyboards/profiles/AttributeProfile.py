@@ -36,7 +36,7 @@ CATEGORY = "Meta Road"
 ENTRY = "Attribute Profile"
 DIALOG = "Pick Parent Class"
 CANCEL = "Cancel"
-DIALOG_FRAMES = 30
+DIALOG_FRAMES = 120          # the class tree fills after the window opens
 
 
 def expect_dialog(open_):

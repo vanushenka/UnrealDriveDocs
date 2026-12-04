@@ -1,8 +1,9 @@
 """The pictures of attributes/ActorTemplateAttribute.md (shot list: docs/capture/shots/attributes/ActorTemplateAttribute.json).
 
-A straight road of two driving lanes and a sidewalk each side; a Spline Actor profile spawning a plain post (the
-engine's cylinder with its own material, every 10 m) on the right sidewalk, one key. Preview, three-quarter camera.
-The plugin's sample lamp is a cube with a debug material, so the picture shows posts rather than lamps.
+A straight road of two driving lanes and a sidewalk each side; a Spline Actor profile spawning a lamp (a pole of the
+engine's cylinder and a sphere on top, with their own material, every 10 m) on the right sidewalk, one key. Preview,
+three-quarter camera. The plugin's sample lamp is a cube with a debug material, so the profile and the lamp are
+Blueprints made in memory (never saved).
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -33,12 +34,13 @@ NAME = "ActorTemplateAttribute"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 
-# A Spline Actor profile spawning a plain post of the engine's cylinder, made in memory (the plugin's sample lamp is a
-# cube drawn with a debug material).
-POSTS = "Posts"
+# A Spline Actor profile spawning a lamp of the engine's cylinder and sphere, a Blueprint made in memory (the plugin's
+# sample lamp is a cube drawn with a debug material).
+LAMPS = attribute_scenes.LAMPS
 CM = 100.0
-# The right sidewalk's middle, 10 m either side of the road's middle in the frame.
-FOCUS_CM = (0.0, (2.0 * attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM, 0.0)
+# The right sidewalk's middle at half the lamps' height, 10 m either side of the road's middle in the frame.
+FOCUS_CM = (0.0, (2.0 * attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM,
+            attribute_scenes.POLE_HEIGHT_CM / 2.0)
 SUBJECT_WIDTH_CM = 2400.0
 ROAD_LENGTH_M = 60.0
 
@@ -46,15 +48,15 @@ ROAD_LENGTH_M = 60.0
 def build():
     scenes.new_stage()
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "lamps.mrn", [
-        section([driving(), driving(), sidewalk()], [driving(), driving(), sidewalk(**{POSTS: attribute(key(0))})])],
-        length=ROAD_LENGTH_M, extra_types=[attribute_scenes.shape_profile_type(POSTS)])
+        section([driving(), driving(), sidewalk()], [driving(), driving(), sidewalk(**{LAMPS: attribute(key(0))})])],
+        length=ROAD_LENGTH_M, extra_types=[attribute_scenes.shape_profile_type(LAMPS)])
 
 
 r.run([
     r.window(),
     r.call(build),
     *attribute_scenes.preview_still(S, "lamps", lambda: cameras.three_quarter(FOCUS_CM, SUBJECT_WIDTH_CM),
-                                    checks=[r.call(attribute_scenes.check_shapes_placed, POSTS, attribute_scenes.CYLINDER_MESH)]),
+                                    checks=[r.call(attribute_scenes.check_shapes_placed, LAMPS, attribute_scenes.CYLINDER_MESH)]),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("lamps", "img/attributes/spline-actor-lamps.png", crop="viewport"),
 ])

@@ -179,6 +179,22 @@ def set_build(copy, section, **fields):
     copy.build.setdefault(section, {}).update(fields)
 
 
+def road_attribute(document, road_ids, name, attribute):
+    """The lane attribute `name` (as the document holds it: {"keys": [...]}) on the centre line of every section of the
+    roads whose ids are given, as the Attribute sub-mode adds it there. Returns the words a refused field would be
+    named by in the import's warnings."""
+    wanted = set(road_ids)
+    found = 0
+    for road in document.get("roads", []):
+        if road["id"] in wanted:
+            for section in road["layout"]["sections"]:
+                section.setdefault("attributes", {})[name] = attribute
+            found += 1
+    if found != len(wanted):
+        raise CaptureError(f"the document holds {found} of the roads {sorted(wanted)} given the attribute {name}")
+    return (name,) + tuple(field for key in attribute["keys"] for field in key.get("value", {}))
+
+
 def material(path):
     """A material reference as the document writes it: the object path."""
     name = path.rsplit("/", 1)[1]
@@ -226,10 +242,11 @@ def load(path):
     return asset
 
 
-def realize(copies, out_dir, name):
-    """The level written as `<out_dir>/<name>.mrn`, each copy's build settings set on its actors there, read back into a
-    new stage (scenes.new_stage) and built. Returns the scenes.Scene: every actor read, the roads named
-    <copy label>/<road>."""
+def realize(copies, out_dir, name, edit=None):
+    """The level written as `<out_dir>/<name>.mrn`, each copy's build settings set on its actors there, `edit(document,
+    road ids by <copy label>/<road>)` given the document to change what else the editor's panels would set (a lane
+    attribute, say), read back into a new stage (scenes.new_stage) and built. Returns the scenes.Scene: every actor
+    read, the roads named <copy label>/<road>."""
     import json
     import os
     path = os.path.join(out_dir, name + ".mrn").replace("\\", "/")
@@ -257,9 +274,12 @@ def realize(copies, out_dir, name):
     missing = sorted(set(settings) - given)
     if missing:
         raise CaptureError(f"the document has no actor {missing}; it has {[a['id'] for a in document.get('actors', [])]}")
+    ids = {f"{c.label}/{road}": scenes._road_id(spline) for c in copies for road, spline in c.roads.items()}
+    edited_words = ()
+    if edit is not None:
+        edited_words = tuple(edit(document, ids) or ())
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(document, handle, indent=1)
-    ids = {f"{c.label}/{road}": scenes._road_id(spline) for c in copies for road, spline in c.roads.items()}
     scenes.new_stage()
     world = _world()
     read, summary, warnings, actors = unreal.MetaRoadBlueprintLibrary.import_mrn_file(world, path)
@@ -268,7 +288,8 @@ def realize(copies, out_dir, name):
     unreal.log(f"[docs_capture] {name}: {summary}")
     for warning in warnings:
         unreal.log_warning(f"[docs_capture] {name}: {warning}")
-    words = ("buildSettings", "propertySets") + tuple(f for b in settings.values() for s in b.values() for f in s)
+    words = (("buildSettings", "propertySets") + tuple(f for b in settings.values() for s in b.values() for f in s)
+             + edited_words)
     refused = [w for w in warnings if any(word in w for word in words)]
     if refused:
         raise CaptureError(f"build settings not read as written: {refused}")

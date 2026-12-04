@@ -113,8 +113,8 @@ t_junction = [
     r.key_up(SPACE),
     r.wait(30),
     r.stop(),
-    r.check(r.text_visible(mr.ACCEPT_BUTTON, mr.PANEL_TAB), "the Junction tool did not open with Accept"),
-    r.click(r.Text(mr.ACCEPT_BUTTON, tab=mr.PANEL_TAB)),
+    r.check(r.text_visible(mr.ACCEPT_BUTTON), "the Junction tool did not open with Accept"),
+    r.click(r.Text(mr.ACCEPT_BUTTON)),
     r.wait(10),
 ]
 
@@ -149,10 +149,10 @@ crossing = [
     r.release(),
     r.wait(8),
     r.key_up(SPACE),
-    r.wait(30),
+    r.wait(16),                 # Shorter than the others: the video's limit is 8 s with the encoder's final hold.
     r.stop(),
-    r.check(r.text_visible(mr.ACCEPT_BUTTON, mr.PANEL_TAB), "the Junction tool did not open with Accept"),
-    r.click(r.Text(mr.ACCEPT_BUTTON, tab=mr.PANEL_TAB)),
+    r.check(r.text_visible(mr.ACCEPT_BUTTON), "the Junction tool did not open with Accept"),
+    r.click(r.Text(mr.ACCEPT_BUTTON)),
     r.wait(10),
 ]
 
@@ -183,8 +183,8 @@ slip = [
     r.key_up(SPACE),
     r.wait(30),
     r.stop(),
-    r.check(r.text_visible(mr.ACCEPT_BUTTON, mr.PANEL_TAB), "the Junction tool did not open with Accept"),
-    r.click(r.Text(mr.ACCEPT_BUTTON, tab=mr.PANEL_TAB)),
+    r.check(r.text_visible(mr.ACCEPT_BUTTON), "the Junction tool did not open with Accept"),
+    r.click(r.Text(mr.ACCEPT_BUTTON)),
     r.wait(10),
 ]
 
@@ -212,7 +212,7 @@ targets = [
     r.wait(4),
     r.key_up(SPACE),
     r.wait(10),
-    r.click(r.Text(mr.ACCEPT_BUTTON, tab=mr.PANEL_TAB)),
+    r.click(r.Text(mr.ACCEPT_BUTTON)),
     r.wait(20),
     r.check(joined, "the T-junction was not made"),
     *mr.select_road(S, "C"),

@@ -1,8 +1,8 @@
 """The pictures of attributes/ComponentTemplateAttribute.md (shot list: docs/capture/shots/attributes/ComponentTemplateAttribute.json).
 
 A straight road of one lane each side; a Spline Component profile placing the engine's cone (with its own material,
-every 3 m) on the right lane, one key. Preview, three-quarter camera. The plugin's sample cone draws with a debug
-material, so the profile is made in memory from the engine's basic shape.
+every 3 m) on the right lane, one key lifting it onto the lane. Preview, three-quarter camera. The plugin's sample cone
+draws with a debug material, so the profile is a Blueprint made in memory (never saved) of the engine's basic shape.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -33,8 +33,9 @@ NAME = "ComponentTemplateAttribute"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 
-# A Spline Component profile of the engine's cone, made in memory (the plugin's sample draws with a debug material).
-CONES = "Cones"
+# A Spline Component profile of the engine's cone, a Blueprint made in memory (the plugin's sample draws with a debug
+# material).
+CONES = attribute_scenes.CONES
 ROAD_LENGTH_M = 40.0
 CM = 100.0
 # The middle of the right lane, a few cones on either side of it.
@@ -45,7 +46,7 @@ SUBJECT_WIDTH_CM = 1200.0
 def build():
     scenes.new_stage()
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "cones.mrn", [
-        section([driving()], [driving(**{CONES: attribute(key(0))})])], length=ROAD_LENGTH_M,
+        section([driving()], [driving(**{CONES: attribute(key(0, offset=[0.0, attribute_scenes.CONE_LIFT_CM]))})])], length=ROAD_LENGTH_M,
         extra_types=[attribute_scenes.shape_profile_type(CONES)])
 
 

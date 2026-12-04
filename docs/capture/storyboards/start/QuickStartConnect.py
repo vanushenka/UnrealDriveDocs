@@ -1,10 +1,9 @@
 """The pictures of getting-started/QuickStartConnect.md (shot list: docs/capture/shots/start/QuickStartConnect.json).
 
-The road of Quick Start: Your First Road drawn again, a second road drawn by clicks a few metres past its end, then the
-two ends joined and a third road brought onto the first road's side as a T. The join and the T are made through the
-Blueprint library, as the drags of the page would make them: a drag of the move gizmo under the top camera cannot be
-played yet, so the two videos of the drags are not taken here. The Junction tool over the T is opened by Change Arms...
-on its card. Top camera, schematic view; the result from three-quarter view in the Preview view.
+The road of Quick Start: Your First Road drawn again, a second road drawn by clicks a few metres past its end; its end
+picked and dragged by the move gizmo onto the first road's end (recorded); a third road drawn towards the first road's
+side, its end picked and dragged with Space held onto the first road's line (recorded), and the Junction tool that
+opens on release accepted. Top camera, schematic view; the result from three-quarter view in the Preview view.
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -12,6 +11,8 @@ Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else 
 import importlib
 import os
 import sys
+
+import unreal
 
 CAPTURE_ROOT = os.environ.get("DOCS_CAPTURE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
@@ -29,6 +30,7 @@ for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_c
                docs_capture.callouts, quick_start_scenes):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
 from docs_capture import callouts as co
+from docs_capture import cameras
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
 import quick_start_scenes as qs
@@ -38,8 +40,36 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 FIRST, SECOND, THIRD = "road 1", "road 2", "road 3"
 
 P = mr.PANEL_TAB
+SPACE = "SpaceBar"
 
 B = qs.Board()
+counts = {}
+
+
+def remember_junctions():
+    counts["junctions"] = mr.junction_count(B.S)
+
+
+def joined():
+    return mr.junction_count(B.S) == counts["junctions"] + 1
+
+
+def first_road_line(scene):
+    """Where the third road's line meets the first road's line."""
+    end = scene.end_location(THIRD, True)
+    return unreal.Vector(end.x, scene.end_location(FIRST, True).y, end.z)
+
+
+# The second road's first end onto the first road's last end, by the gizmo's x arrow; the third road's last end onto
+# the first road's line, by its y arrow.
+ends_drag = mr.GizmoDrag(B.S, SECOND, False, "x", lambda scene: scene.end_location(FIRST, True))
+t_drag = mr.GizmoDrag(B.S, THIRD, True, "y", first_road_line)
+
+
+def start_drag(drag, first_fraction, frames):
+    """Glide to the gizmo's arrow, press, and carry the end part of the way."""
+    return [r.move(drag.grab, frames=14), r.press(), r.wait(4), r.move(drag.at(first_fraction), frames=frames)]
+
 
 r.run([
     r.window(),
@@ -53,17 +83,45 @@ r.run([
     *B.draw(SECOND, qs.ROAD_2),
     *mr.open_tile(qs.EDIT_PALETTE, qs.SPLINE_TILE),
     *B.fresh(),
+    # The two roads framed close, nothing selected: both in their zones' colours, no hint of a selected road.
+    *B.deselect(),
+    r.camera(cameras.top_of(B.S, roads=[FIRST, SECOND]), settle=10),
     qs.park(),
     qs.wait_seconds(qs.TOAST_SECONDS),
     r.still("second-road"),
-    # Steps 2-3: the second road's end joined to the first road's end.
-    *B.join_ends(SECOND, False, FIRST, True),
-    # Steps 4-6: a third road towards the first road's side, landed on it as a T.
+    # Steps 2-3: the second road selected again, its end picked and dragged onto the first road's end (recorded).
+    *B.select_road(SECOND),
+    qs.park(),
+    r.call(remember_junctions),
+    r.record("ends", "window"),
+    *mr.click_end(B.S, SECOND, False),
+    *start_drag(ends_drag, 0.8, 40),
+    r.move(ends_drag.at(1.0), frames=16, ease="out"),
+    r.wait(24),                 # Held over the bar until it turns green.
+    r.release(),
+    r.wait(24),
+    r.stop(),
+    r.check(joined, "the second road's end was not joined to the first road's"),
+    # Steps 4-6: a third road towards the first road's side; its end picked and dragged with Space onto the first
+    # road's line (recorded).
+    B.top(qs.TOP_THREE_ROADS),
     *B.draw(THIRD, qs.ROAD_3),
-    *B.land_t(THIRD, FIRST),
-    # Step 7: the Junction tool over the T, Accept and Cancel at the bottom of the viewport.
-    *B.select_junction(FIRST),
-    *B.open_junction_tool(),
+    *mr.open_spline_mode(),
+    qs.park(),
+    r.record("t", "window"),
+    *mr.click_end(B.S, THIRD, True),
+    *start_drag(t_drag, 0.35, 20),
+    r.key_down(SPACE),
+    r.wait(10),
+    r.move(t_drag.at(1.0), frames=30, ease="out"),
+    r.wait(24),                 # The hint reads "T-junction", the junction to be outlined in green.
+    r.release(),
+    r.wait(8),
+    r.key_up(SPACE),
+    r.wait(30),
+    r.stop(),
+    # Step 7: the Junction tool opened by the release over the T, Accept and Cancel at the bottom of the viewport.
+    r.check(r.text_visible(qs.ACCEPT), "the Junction tool did not open with Accept in the viewport's bar"),
     B.top(qs.TOP_T),
     *B.fresh(),
     qs.park(),
@@ -82,6 +140,8 @@ r.run([
     *mr.view(mr.VIEW_SCHEMATIC),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("second-road", "img/start/quick-start-connect-second-road.png"),
+    r.video("ends", "img/start/quick-start-connect-ends.mp4"),
+    r.video("t", "img/start/quick-start-connect-t.mp4"),
     r.picture("accept", "img/start/quick-start-connect-accept.png"),
     r.picture("result", "img/start/quick-start-connect-result.png", crop="viewport"),
 ])

@@ -36,18 +36,18 @@ CM = 100.0
 # The camera looks at the right sidewalk between the two keys (15 m and 25 m along: 5 m either side of the middle).
 FOCUS_CM = (0.0, (attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM, 0.0)
 SUBJECT_WIDTH_CM = 1200.0
-# Sidewalk Height only moves the vertices the mesh has, and a straight sidewalk has them only where its edge bends:
-# at its ends and at width keys. Width keys of the same width at the two height keys give it vertices there, so the
-# ramp runs between the keys.
+# Sidewalk Height adds no vertices to the mesh: it is read at the vertices the sidewalk's edges already have, and an
+# edge breaks where a lane inside it has a width key. Width keys of the same width on the right driving lane at the two
+# height keys give the kerb line vertices there, so the ramp runs between the keys.
 HEIGHT_KEYS_M = (15, 25)
 
 
 def build():
     scenes.new_stage()
     height = attribute(key(HEIGHT_KEYS_M[0], height=15), key(HEIGHT_KEYS_M[1], height=0))
-    width = {"keys": [{"s": s, "value": attribute_scenes.SIDEWALK_WIDTH_M} for s in (0,) + HEIGHT_KEYS_M]}
+    width = {"keys": [{"s": s, "value": attribute_scenes.LANE_WIDTH_M} for s in (0,) + HEIGHT_KEYS_M]}
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "sidewalk-height.mrn", [
-        section([driving(), sidewalk()], [driving(), sidewalk(width, SidewalkHeight=height)])])
+        section([driving(), sidewalk()], [driving(width), sidewalk(SidewalkHeight=height)])])
 
 
 r.run([

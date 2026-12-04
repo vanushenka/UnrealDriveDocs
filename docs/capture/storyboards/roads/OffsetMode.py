@@ -38,8 +38,14 @@ OFFSET_TILE = "Offset"
 OVERVIEW_KEYS = [(0.0, 0.0), (2000.0, 300.0), (4000.0, 0.0)]
 SELECTED_KEY = 1
 # The road (40 m along x round the origin) framed this wide (cm).
-FRAME_CM = 5200.0
+FRAME_CM = 3700.0
 REST = r.ViewportFrac(0.98, 0.97)
+# The callouts (station cm, cm right of the reference line): the reference line, the centre lane where it has left
+# the line, the first key; the overlay's title.
+REFERENCE_LINE_AT = (1000.0, 0.0)
+CENTRE_LANE_AT = (3000.0, 150.0)
+FIRST_KEY_AT = OVERVIEW_KEYS[0]
+OVERLAY_TITLE = "Offset Key"
 S = {"scene": None}
 
 
@@ -56,6 +62,12 @@ def selected_key(rn):
     return r.World(roads_scenes.station(S["scene"].road("road"), s_cm, offset_cm))
 
 
+def on_road(place):
+    def at(rn):
+        return r.World(roads_scenes.station(S["scene"].road("road"), *place))
+    return at
+
+
 def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
@@ -66,17 +78,24 @@ r.run([
     *mr.enter(),
     r.camera(*cameras.top((0.0, 0.0, 0.0), FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
-    r.jump(REST),
-    r.wait(10),
-    r.still("scene"),
     *mr.select_road(S, "road"),
     *mr.open_tile(mr.EDIT_PALETTE, OFFSET_TILE),
+    # The first click selects the road's centre lane, the second its key there, as in the Width sub-mode.
+    r.click(selected_key),
+    r.wait(8),
+    r.call(log_selection),
     r.click(selected_key),
     r.wait(8),
     r.call(log_selection),
     r.jump(REST),
     r.wait(6),
     r.still("overview"),
+    co.mark("overview",
+            co.Callout(on_road(REFERENCE_LINE_AT), side="above"),
+            co.Callout(on_road(CENTRE_LANE_AT), side="below"),
+            co.Callout(on_road(FIRST_KEY_AT), side="left"),
+            co.Callout(selected_key, side="below"),
+            co.Callout(r.Text(OVERLAY_TITLE), side="left")),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/offset-mode-overview.png", crop="panel+viewport"),
 ])
