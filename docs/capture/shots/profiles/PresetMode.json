@@ -1,0 +1,25 @@
+[
+  {
+    "file": "img/profiles/preset-mode.png",
+    "kind": "screenshot",
+    "scene": "two-roads, both road actors selected",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "panel+viewport",
+    "shows": "Preset mode: the preset button and the build settings in the panel, the roads in Preview, the Apply bar at the bottom of the viewport.",
+    "steps": ["Select both road actors", "Click Edit > Preset"],
+    "callouts": ["The preset button", "The build settings' search box", "The Apply bar"],
+    "ru": "Режим Preset: выбраны обе дороги, вид Preview включился сам. Слева в панели кнопка пресета (звезда и None Selected) и настройки сборки со строкой поиска, внизу вьюпорта полоса Apply. Выноски: кнопка пресета, поиск по настройкам, полоса Apply. Вид три четверти."
+  },
+  {
+    "file": "img/profiles/preset-mode-apply.mp4",
+    "kind": "video",
+    "scene": "straight-road, its road actor selected",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "panel+viewport",
+    "shows": "In Preset mode the preset UV0_Debug is picked from the preset button, the road in Preview changes to the debug texture, then Apply is clicked.",
+    "steps": ["Select the road actor", "Click Edit > Preset", "Click the preset button", "Type UV0 and pick UV0_Debug", "Click Apply"],
+    "ru": "Режим Preset: в кнопке пресета набирают UV0 и выбирают UV0_Debug, дорога в Preview меняет вид на отладочную текстуру, затем нажимают Apply внизу вьюпорта. Вид три четверти, панель слева."
+  }
+]

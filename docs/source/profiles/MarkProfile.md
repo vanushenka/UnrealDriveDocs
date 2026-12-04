@@ -1,53 +1,32 @@
 # Mark Profile
 
-A **Mark Profile** (`URoadMarkProfile`) defines a single **road-marking strip** — its type, dimensions, and color — for
-**driving** lanes (`RoadLaneDriving`). The [Road Mark Attribute](/attributes/RoadMarkAttribute.md) then paints the strip
-along a lane.
+A Mark Profile describes a painted line: its width, its dashes and its color. The
+[Mark attribute](/attributes/RoadMarkAttribute.md) paints it along a lane.
 
-![A Mark Profile](/img/preset-mark.png)
+![The Mark Profile editor: a broken line in the preview, its Width, Long and Gap in Details](/img/profiles/mark-profile-editor.png)
 
-Create one from the Content Browser (**right-click → Meta Road → Mark Profile**); **double-click** it to open the Mark
-Profile editor.
-
-## The Mark Profile editor
-
-- **Preview viewport** — a live preview of the marking strip as you edit it.
-- **Details panel** — the marking definition.
-
-![The Mark Profile editor previewing a marking strip](/img/mark-editor.png)
-
-Changes update the preview immediately.
+Make one in the Content Browser (right-click → **Meta Road** → **Mark Profile**). Double-click it to open its editor.
 
 ## Properties
 
-The marking definition (`FRoadLaneMarkProfile`) controls the strip's appearance:
+`Lane Mark Profiles` sets the kind of line: **Road Lane Mark Profile Solid**, **Road Lane Mark Profile Broken** or
+**Road Lane Mark Profile Double**. Each kind has its own fields:
 
-| Property | Description |
-|----------|-------------|
-| `Type` | Marking style: `None`, `Solid`, `Broken`, `Double Solid`, `Double Broken`, `Solid Broken`, `Broken Solid`, `Custom`. |
-| `Dimensions` | Strip width, and for broken marks the dash length and gap. |
-| `Color / Material` | Color and material applied to the strip. |
+| Kind | Property | Default | What it does |
+|---|---|---|---|
+| Solid, Broken | `Width` | 15 cm | The line's width |
+| Broken | `Long`, `Gap` | 300 cm, 450 cm | A dash and the gap after it. The build fits whole dashes to the line's length |
+| Double | `Left`, `Right` | -- | The two lines, each a kind of its own |
+| Double | `Gap` | 400 cm | From the center of one line to the center of the other |
+| Solid, Broken | `Vertex Color` | white | The color written into the line's mesh |
+| Solid, Broken | `Default Material` | -- | The line's material. A Mark key can override it |
+| All | `Type` | `Solid`, `Broken`, `None` by kind | A label for your own systems: traffic, export. It changes nothing in the mesh |
 
-```{note}
-`Type` is **metadata**, not geometry. The strip's appearance comes from the dimensions and material below it;
-`Type` labels what kind of marking it is, so your own systems — traffic generation, HD-map export, lane-change
-rules — can read it. Changing it does not change what is baked.
+```{tip}
+Set `Type` to what the line means. A wrong `Type` looks right and reads wrong.
 ```
-
-```{note}
-**Renamed in 3.2.0.** The `Broked` spellings became `Broken`: `Broked → Broken`, `Double Broked → Double Broken`,
-`Solid Broked → Solid Broken`, `Broked Solid → Broken Solid`. Existing assets are redirected automatically and
-keep their value; only the label in the dropdown changed. The asset **file names** in the shipped library still
-use the old spelling, and are left alone deliberately so existing references keep resolving.
-```
-
-## How it's used
-
-- Referenced by the `Profile` of a [Road Mark Attribute](/attributes/RoadMarkAttribute.md) key.
-- Can be **[dragged from the Content Browser onto a road lane](/profiles/Profiles.md#drag-and-drop)** to set that lane's
-  road-mark attribute directly.
 
 ## See also
 
-- [Profiles](/profiles/Profiles.md) — all Meta Road profile assets.
-- [Road Mark Attribute](/attributes/RoadMarkAttribute.md) — paints a Mark Profile along a lane.
+- [Mark Attribute](/attributes/RoadMarkAttribute.md): paint a profile on a lane, or drop one onto it.
+- [Profiles](/profiles/Profiles.md): the Mark Profiles MetaRoad ships.

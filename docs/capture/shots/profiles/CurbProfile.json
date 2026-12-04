@@ -1,0 +1,11 @@
+[
+  {
+    "file": "img/profiles/curb-profile-details.png",
+    "kind": "screenshot",
+    "scene": "none: the shipped Curb Profile DefaultCurb opened in its Details window",
+    "crop": "dialog",
+    "shows": "A Curb Profile open in its Details window: the CurbCurve drawn in the curve editor, Width and Default Material below.",
+    "steps": ["Double-click the Curb Profile DefaultCurb", "Expand Curb Curve so its curve editor shows"],
+    "ru": "Штатный Curb Profile DefaultCurb открыт в окне Details: раскрыт Curb Curve, в редакторе кривой виден силуэт бордюра; ниже поля Width и Default Material. Кадр: окно целиком."
+  }
+]

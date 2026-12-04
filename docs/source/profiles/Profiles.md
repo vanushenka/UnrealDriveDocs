@@ -1,53 +1,49 @@
 # Profiles
 
-**Profiles** are reusable MetaRoad **assets** — you create them in the **Content Browser** under the **Meta Road**
-category and reference them from roads, attributes, and tools. Create one from the right-click **Add → Meta Road** menu:
+A profile is an asset that holds a piece of road you reuse: a lane layout, a curb's shape, a painted line. Make one in
+the Content Browser: right-click → **Meta Road**, then pick its kind.
 
-![Creating a Meta Road profile from the Content Browser Add menu](/img/create-preset.png)
+![The Content Browser's right-click menu open at Meta Road, listing the six MetaRoad asset kinds](/img/profiles/profiles-add-menu.png)
 
-A set of default profiles ships at **/MetaRoad/DefaultPreset**; keep it unchanged for backward compatibility:
+## The kinds
 
-![The default profiles at /MetaRoad/DefaultPreset](/img/default-preset.png)
+| Asset | Holds | Used by |
+|---|---|---|
+| [Road Profile](/profiles/RoadProfile.md) | A road's lanes: widths, zones, directions, attributes | [Draw Spline](/create-tools/DrawSplineTool.md), [Roundabout](/create-tools/RoundaboutTool.md), a drop onto a road |
+| [Curb Profile](/profiles/CurbProfile.md) | A curb's cross-section and material | A [road zone](/concepts/RoadZones.md#curb-any-surface) |
+| [Mark Profile](/profiles/MarkProfile.md) | A painted line: width, dashes, color | The [Mark attribute](/attributes/RoadMarkAttribute.md) |
+| [Attribute Profile](/profiles/AttributeProfile.md) | A kind of attribute you make from a parent | The [attribute tree](/editing/AttributeMode.md) |
+| [Road Polygon Profile](/profiles/PolygonProfile.md) {{pro}} | Flat shapes: arrows, stop lines, islands | The [Polygon attribute](/attributes/PolygonAttribute.md), the [Mark Spline](/create-tools/MarkSplineTool.md) |
+| [Road Build Preset](/profiles/BuildPreset.md) | A road's build settings | [Preset mode](/editing/PresetMode.md) |
 
-## Profile types
+Double-click a profile to open it. Road, Mark and Road Polygon Profiles open in an editor with a preview. Curb
+Profiles and Road Build Presets open in a Details window, Attribute Profiles in the Blueprint editor.
 
-| Profile asset | Defines |
-|---------------|---------|
-| [Road Profile](/profiles/RoadProfile.md) | The lane layout a new road starts with |
-| [Curb Profile](/profiles/CurbProfile.md) | Curb material + geometry for sidewalk lanes |
-| [Mark Profile](/profiles/MarkProfile.md) | A road-marking strip (type, size, color) |
-| [Attribute Profile](/profiles/AttributeProfile.md) | A custom lane-attribute type (Generate / Spline Mesh / Component / Actor / Lofting {{pro}}) |
-| [Polygon Profile](/profiles/PolygonProfile.md) {{pro}} | Reusable 2D polygon shapes for lane overlays |
+## The profiles MetaRoad ships
 
-Most profiles open a **dedicated editor** when you double-click them — described on each profile's page. Many can also be
-applied to a road lane by **[dragging them from the Content Browser onto the road](#drag-and-drop)**.
+They are in the plugin's content, `/MetaRoad/MetaRoad/Profiles`. Turn on **Show Plugin Content** in the Content
+Browser's settings to see them.
 
-Not a content profile, but a related Meta Road asset: the **[Build Preset](/profiles/BuildPreset.md)** — a saved bundle
-of a road's *build settings* (see [Preset Mode](/editing/PresetMode.md)).
+| Folder | Holds |
+|---|---|
+| `RoadProfiles` | Seven Road Profiles, from `1_Lane` to `4_Lanes+Borders`. Draw Spline starts with `2_Lanes+Borders` |
+| `Marks` | Mark Profiles for solid, broken and double lines. Broken ones are spelled `broked` |
+| `Curbs` | `DefaultCurb` |
+| `BuildPresets` | `Default` and three UV debug presets |
+| `SplineMeshes`, `Componets`, `Actors`, `Custom` | Sample Attribute Profiles |
+| `Arrows`, `Lofting` {{pro}} | Road arrows; bridges and a tunnel |
 
-## Drag and drop
-
-You can apply many profile assets to a road **directly from the Content Browser** — drag the asset into the viewport and
-drop it onto a road. Instead of spawning a new actor (the usual Unreal behavior), MetaRoad adds the corresponding
-attribute to the **currently selected road lane**:
-
-| Dragged asset | Result on drop |
-|---------------|----------------|
-| **Mark Profile** (`URoadMarkProfile`) | Sets the lane's [Road Mark](/attributes/RoadMarkAttribute.md) attribute (**replaces** the existing one) |
-| **Polygon Profile** (`URoadPolygonProfile`) {{pro}} | Adds a [Polygon](/attributes/PolygonAttribute.md) attribute **key** at the point nearest the cursor |
-| **Attribute Profile** (any `URoadLaneAttributeDescriptor` blueprint) | Adds that [attribute](/concepts/Attributes.md) to the lane |
-
-```{note}
-Select the target road (and be in a lane-editing context) before dropping. Any **other** asset dropped on the level
-behaves normally — this special handling only applies to MetaRoad profile/attribute assets.
+```{important}
+Copy a shipped profile into your project before you change it. A plugin update replaces the plugin's content, and
+your changes with it.
 ```
+
+## Drop a profile onto a road
+
+Drag a profile from the Content Browser into the viewport. A Road Profile dropped on any road gives the whole road its
+lanes. A Mark, Attribute or Road Polygon Profile {{pro}} goes onto a lane you selected in Section or Attribute mode:
+see [Attribute Mode](/editing/AttributeMode.md#drop-an-asset-on-a-lane).
 
 ## See also
 
-- [Road Profile](/profiles/RoadProfile.md) — the lane layout a new road starts with.
-- [Curb Profile](/profiles/CurbProfile.md) — curb cross-section for sidewalk lanes.
-- [Mark Profile](/profiles/MarkProfile.md) — a road-marking strip.
-- [Attribute Profile](/profiles/AttributeProfile.md) — register a custom lane-attribute type.
-- [Polygon Profile](/profiles/PolygonProfile.md) {{pro}} — reusable 2D polygon shapes for lane overlays.
-- [Build Preset](/profiles/BuildPreset.md) — a saved bundle of a road's build settings.
-- [Attributes](/concepts/Attributes.md) — how lane attributes work.
+- [Section Mode](/editing/SectionMode.md): save a section's lanes as a Road Profile.

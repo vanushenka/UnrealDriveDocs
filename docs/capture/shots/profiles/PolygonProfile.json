@@ -1,0 +1,20 @@
+[
+  {
+    "file": "img/profiles/polygon-profile-editor.png",
+    "kind": "screenshot",
+    "scene": "none: the shipped Road Polygon Profile TurnRight from /MetaRoad/MetaRoad/Profiles/Arrows opened in its editor (Pro)",
+    "crop": "dialog",
+    "shows": "The Road Polygon Profile editor: a turn arrow drawn on the 2D canvas, one shape active and the others dimmed, Details on the right.",
+    "steps": ["Double-click the Road Polygon Profile TurnRight", "Click the arrow's fill to make it active"],
+    "ru": "Редактор Road Polygon Profile со штатной стрелкой TurnRight: на 2D-холсте стрелка с заливкой, активная фигура подсвечена, остальные приглушены; справа Details (Road Zone, Texture, Surface Mode, Chord Tolerance). Кадр: окно редактора целиком. Только Pro."
+  },
+  {
+    "file": "img/profiles/polygon-profile-add-hole.mp4",
+    "kind": "video",
+    "scene": "none: a new Road Polygon Profile with one square polygon, opened in its editor (Pro)",
+    "crop": "dialog",
+    "shows": "A right-click on a polygon's fill, Add Hole in Polygon 0, and a square hole appears; one of its points is dragged and the fill stays open there.",
+    "steps": ["Right-click inside the polygon's fill", "Click Add Hole in Polygon 0", "Drag one point of the new hole outward"],
+    "ru": "Правый щелчок по заливке квадратного полигона → Add Hole in Polygon 0: появляется квадратное отверстие; одну его точку оттаскивают наружу, отверстие меняет форму, заливка в нём пустая. Окно редактора Road Polygon Profile, только Pro."
+  }
+]

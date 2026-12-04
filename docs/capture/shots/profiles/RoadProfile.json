@@ -1,0 +1,12 @@
+[
+  {
+    "file": "img/profiles/road-profile-editor.png",
+    "kind": "screenshot",
+    "scene": "none: the shipped Road Profile 2_Lanes+Borders opened in its editor, view Edit",
+    "crop": "dialog",
+    "shows": "The Road Profile editor: a lane selected in the preview, its properties in Details, the Edit / Preview switch in the toolbar.",
+    "steps": ["Double-click the Road Profile 2_Lanes+Borders", "Set the toolbar view to Edit", "Click the first right lane"],
+    "callouts": ["The Edit / Preview switch", "The selected lane", "The lane's properties in Details"],
+    "ru": "Редактор Road Profile для штатного профиля 2_Lanes+Borders, вид Edit: в превью выбрана первая правая полоса, справа в Details её свойства (Width, Road Zone, Attributes, Direction). Выноски: переключатель Edit / Preview на тулбаре, выбранная полоса, свойства полосы. Кадр: окно редактора целиком."
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "file": "img/profiles/build-preset-details.png",
+    "kind": "screenshot",
+    "scene": "none: the shipped Road Build Preset Default from /MetaRoad/MetaRoad/Profiles/BuildPresets opened",
+    "crop": "dialog",
+    "shows": "A Road Build Preset open in its Details window: the Settings sections, Display Name and Description.",
+    "steps": ["Double-click the Road Build Preset Default", "Expand Settings so its section headers show"],
+    "ru": "Штатный Road Build Preset Default открыт в окне Details: раскрыт Settings с заголовками разделов (Triangulation, Drive Surface, Decals и т. д.), ниже Display Name и Description. Кадр: окно целиком."
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "file": "img/profiles/mark-profile-editor.png",
+    "kind": "screenshot",
+    "scene": "none: a shipped broken Mark Profile from /MetaRoad/MetaRoad/Profiles/Marks opened in its editor",
+    "crop": "dialog",
+    "shows": "The Mark Profile editor: a broken line in the preview, its Width, Long and Gap in Details.",
+    "steps": ["Double-click a broken Mark Profile", "Expand Lane Mark Profiles in Details"],
+    "ru": "Редактор Mark Profile со штатным прерывистым профилем: в превью прерывистая линия, справа в Details раскрыт Lane Mark Profiles с полями Width, Long, Gap, Vertex Color, Default Material. Кадр: окно редактора целиком."
+  }
+]

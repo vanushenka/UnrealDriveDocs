@@ -1,51 +1,41 @@
 # Build Preset
 
-A **Build Preset** is a reusable **Road Build Preset** asset (`URoadBuildPreset`) in the Content Browser. It stores a
-complete copy of a road's **mesh-build settings** — the same `UMetaRoadBuildSettings` a road actor carries
-([triangulation parameters](/baking/Triangulation.md) plus one property set per mesh layer: surface, decals,
-sidewalks, curbs, marks, spline meshes, …) — together with a **Display Name** and **Description**. You apply it to
-roads from [Preset Mode](/editing/PresetMode.md).
+A Road Build Preset holds a road's build settings, so many roads can be built the same way:
+[triangulation](/baking/Triangulation.md), surface, decals, sidewalks, curbs, marks, spline meshes and the
+[snapshot](/concepts/RoadSnapshot.md). You apply one in [Preset mode](/editing/PresetMode.md).
 
-![The Road Build Preset asset editor with its Settings, Display Name, and Description](/img/edit-preset.png)
+![A Road Build Preset open in its Details window: the Settings sections, Display Name and Description](/img/profiles/build-preset-details.png)
 
-```{note}
-A Build Preset bundles **how a road bakes**. It is *not* one of the content [Profiles](/profiles/Profiles.md)
-(`Road` / `Curb` / `Mark` / `Attribute` / `Polygon`), which describe road **content**. Four ship with the plugin —
-`Default` and the three [UV debug](/baking/Texturing.md#the-three-uv-channels) presets — and you create your own alongside
-them.
-```
+## Make one
 
-| Field | Meaning |
-|-------|---------|
-| **Settings** | The embedded build settings ([triangulation](/baking/Triangulation.md) + per-layer property sets) — the payload applied to a road. Surface density and the edge profile are part of it, so a preset can carry a whole mesh-resolution policy |
-| **Display Name** | User-facing name shown in the Preset combo |
-| **Description** | Free-text notes about the preset |
+| From | You do |
+|---|---|
+| A road you have set up | In [Preset mode](/editing/PresetMode.md), click the preset button → **Save As New**, and pick where to save it |
+| Nothing | In the Content Browser, right-click → **Meta Road** → **Road Build Preset**. It starts with the default settings |
 
-## Creating a Build Preset
+**Save to Selected** overwrites the preset you last picked or saved with the current settings. Both take the settings of
+the first selected road. They change the asset only: save it to keep the change.
 
-Right-click in the Content Browser → **Meta Road → Road Build Preset**. The asset is created with the default property
-sets and the blue **Meta Road** asset color; double-click it to fill in the settings, name, and description.
+Double-click a preset to edit it in a Details window.
 
-![Creating a Road Build Preset from the Content Browser Meta Road menu](/img/create-build-preset.png)
+## Properties
 
-You can also **capture a preset from a road** you have already set up — from the
-[Preset panel](/editing/PresetMode.md#the-preset-panel), choose **Save As New** (a new asset) or **Save to Selected**
-(overwrite an existing preset). Both capture the **primary (first) selected** actor's build settings.
+| Property | Default | What it does |
+|---|---|---|
+| `Settings` | the default build settings | What a road takes when you apply the preset |
+| `Display Name` | -- | Your notes |
+| `Description` | -- | Your notes |
 
-![The Preset combo's Manage section — Save As New and Save to Selected](/img/preset-combo.png)
+The preset button lists presets by their asset name, not by `Display Name`. Name the asset for what it does.
 
-## Editing and updating
+MetaRoad ships four in `/MetaRoad/MetaRoad/Profiles/BuildPresets`: `Default`, and `UV0_Debug`, `UV1_Debug`,
+`UV2_Debug`, which show the [UV channels](/baking/Texturing.md#the-three-uv-channels).
 
-- **Edit the asset** — double-click it to change its **Settings**, **Display Name**, and **Description** in the standard
-  asset editor.
-- **Update from a road** — from the [Preset panel](/editing/PresetMode.md#the-preset-panel), select the preset, adjust
-  the build settings, and **Save to Selected**.
-
-Saving or updating a preset changes the **asset**, not any road actor — save it (**Ctrl+S** / **Save All**) to keep the
-change.
+Build presets an older MetaRoad kept as engine tool presets become Road Build Presets with
+**Migrate Legacy Build Presets**: see [Upgrading](/introduction/Upgrading.md#check-what-may-look-different).
 
 ## See also
 
-- [Preset Mode](/editing/PresetMode.md) — apply and stage build settings on road actors with a live preview.
-- [Triangulation](/baking/Triangulation.md) — what the settings a preset carries actually do.
-- [Baking](/baking/BakeStaticMesh.md) — the build settings a preset carries are what the bake reads.
+- [Preset Mode](/editing/PresetMode.md): try a preset on roads and apply it.
+- [Triangulation](/baking/Triangulation.md): what the settings do.
+- [Profiles](/profiles/Profiles.md): the other assets.

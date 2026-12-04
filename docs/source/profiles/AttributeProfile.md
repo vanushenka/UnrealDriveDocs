@@ -1,32 +1,30 @@
 # Attribute Profile
 
-An **Attribute Profile** is the Content-Browser asset that registers a **custom lane attribute** (a
-`URoadLaneAttributeDescriptor` Blueprint). Once created, the new attribute type appears automatically in
-[Attribute Mode](/editing/AttributeMode.md) — no changes to the core plugin.
+An Attribute Profile is a kind of [attribute](/concepts/Attributes.md) you make yourself: a Blueprint made from a parent
+attribute class. It appears in the [attribute tree](/editing/AttributeMode.md) under its own name, with no change to
+the plugin.
 
-![Creating an Attribute Profile](/img/preset-attributes.png)
+![The Pick Parent Class window of a new Attribute Profile, listing Spline Mesh, Spline Component, Spline Actor, Lofting and Generate](/img/profiles/attribute-profile-pick-parent.png)
 
-## Creating one
+## Make one
 
-From the Content Browser: **right-click → Meta Road → Attribute Profile**, then choose the **base class** the profile
-derives from:
+1. In the Content Browser, right-click → **Meta Road** → **Attribute Profile**.
+2. In **Pick Parent Class**, pick the parent. The usual ones:
 
-![Choosing the base class of a new Attribute Profile](/img/entry-type.png)
+   | Parent | A profile of it |
+   |---|---|
+   | [Spline Mesh](/attributes/SplineMeshAttribute.md) | Bends a static mesh along the lane |
+   | [Spline Component](/attributes/ComponentTemplateAttribute.md) | Repeats a component along the lane |
+   | [Spline Actor](/attributes/ActorTemplateAttribute.md) | Repeats an actor along the lane |
+   | [Lofting](/attributes/LoftingAttribute.md) {{pro}} | Sweeps a cross-section into a surface |
+   | [Generate](/attributes/GenerateBlueprintAPI.md) | Builds any geometry in its **GenerateAsset** event |
 
-The base classes are the **[Generate Attributes](/attributes/GenerateAttributes.md#types)** family — Spline Mesh,
-Component Template, Actor Template, or Lofting {{pro}}. Pick the one that matches what you want to place along the lane
-(each has its own page under **Attribute Types** with the full field reference), or subclass the
-**[Generate](/attributes/GenerateBlueprintAPI.md)** base directly to emit custom geometry from
-`GenerateAsset()`.
+3. Open the profile and set what it places: the mesh, the component or the actor.
 
-## How it's used
-
-The new attribute type appears automatically in the [Attribute Mode](/editing/AttributeMode.md) attribute tree — add it
-to a lane and place keys like any other attribute. You can also **drag the profile asset from the Content Browser onto a
-road lane** to add it directly (see [Profiles → Drag and drop](/profiles/Profiles.md#drag-and-drop)).
+Drop the profile onto a selected lane to add it there: see
+[Attribute Mode](/editing/AttributeMode.md#drop-an-asset-on-a-lane).
 
 ## See also
 
-- [Attributes](/concepts/Attributes.md) — what attributes are and the full type catalog.
-- [Generate Attributes](/attributes/GenerateAttributes.md) — the base-class family this profile derives from.
-- [Attribute Mode](/editing/AttributeMode.md) — add and edit attributes on a lane.
+- [Attributes](/concepts/Attributes.md): every kind, and the parents.
+- [Generate Attributes](/attributes/GenerateAttributes.md): how these place geometry on the road.
