@@ -25,5 +25,20 @@
     ],
     "callouts": ["Done and Verdict", "Build Road"],
     "ru": "Правая половина того же графа BP_MakeJunction, шаги 3-4: Break Road Network Operation Result на выходе Make Junction; Branch по Done: ветка False -> Print String с Verdict; ветка True -> For Each Loop по Actors To Rebuild -> Build Road (Target — переменная Build Host, Road — Array Element). Выноски: 3 рамка вокруг Done и Verdict, 4 Build Road."
+  },
+  {
+    "file": "img/runtime/network-blueprint-make-junction-result.png",
+    "kind": "still",
+    "scene": "three streets of 40 m whose ends meet at one point (Road A from the west, Road B to the east, Road C to the south); BP_MakeJunction placed in the level with Road A, B, C and a Build Host set, its BeginPlay graph run in the editor",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "frame",
+    "shows": "The three streets after the graph ran in the editor: one T-junction built where their ends met.",
+    "steps": [
+      "Place BP_MakeJunction in the level; set Road A, Road B, Road C and Build Host",
+      "Run its BeginPlay graph",
+      "Leave the Meta Road mode"
+    ],
+    "ru": "Результат графа со страницы: три улицы, концы которых сходились в одной точке, после Make Junction и Build Road стали Т-образным перекрёстком (асфальт, разметка, тротуары). Режим Meta Road выключен, вид Game View, камера три четверти, кадр обрезан вокруг улиц."
   }
 ]

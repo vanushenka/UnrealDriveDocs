@@ -27,6 +27,8 @@ Outside the Meta Road mode, the level viewport draws only the roads you selected
 Turn on **Road Always Visible** to keep the whole network on screen while you use other Unreal tools, such as placing
 props or painting landscape. It works in the level viewport only.
 
+![The same T-junction with the Meta Road mode off and nothing selected: on the left Road Always Visible off, no road drawn; on the right on, every road drawn](/img/editor/visibility-road-always-visible.png)
+
 ```{tip}
 **Road Always Visible** does not stop roads from disappearing at a distance. If they vanish as you zoom out, see
 [Performance](/misc/Performance.md): its thresholds are in **Project Settings → Plugins → MetaRoad Editor → Performance**.

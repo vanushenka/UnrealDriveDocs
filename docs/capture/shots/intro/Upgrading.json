@@ -31,5 +31,21 @@
     ],
     "callouts": ["Find Junctions", "Create All N"],
     "ru": "Пример старого города, сохранённый в MetaRoad 3.3, открыт в 4.0, на простой серой земле (земля, небо и тайлы карты уровня скрыты). Выбран один MetaRoad actor, режим Edit → Junction, нажата кнопка Find Junctions: во вьюпорте крупно одно предложение: оранжевая пунктирная рамка там, где дорога выбранного actor (полосы в цвете) встречает дорогу другого actor (серую), в панели строка «20 suggested junction(s) in the level, dashed orange» и кнопка Create All 20 — счёт и Create All охватывают весь уровень. Отметить номерами 1 — Find Junctions, 2 — Create All N. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/intro/upgrading-create-all.png",
+    "kind": "screenshot",
+    "scene": "the same as upgrading-find-junctions.png: the old town sample level as MetaRoad 3.3 saved it, opened in 4.0, plain gray ground, the same MetaRoad actor selected and the same camera",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The same spot after Create All: the dashed suggestion is now a junction with its seams drawn, and the panel lists the selected actor's junctions.",
+    "steps": [
+      "Open the 3.x level in the 4.0 editor",
+      "Select exactly one MetaRoad actor",
+      "Click Edit, then Junction, then Find Junctions",
+      "Click Create All N"
+    ],
+    "ru": "То же место, что на upgrading-find-junctions.png (пример старого города из MetaRoad 3.3 на простой серой земле, тот же выбранный MetaRoad actor, та же камера), после нажатия Create All N: оранжевой пунктирной рамки больше нет, на её месте перекрёсток — швы нарисованы сплошными линиями; в панели список перекрёстков выбранного actor и карточка выбранного перекрёстка. Вид сверху, схема, панель слева, без выносок."
   }
 ]

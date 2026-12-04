@@ -40,6 +40,8 @@ Opening a 3.x level in the 4.0 editor changes it at once: its road links become 
    confirm them one by one
    ([Find Junctions and Assemble](/junctions/FindAndAssemble.md)).
 
+   ![The same spot after Create All: the dashed suggestion is now a junction with its seams drawn, and the panel lists the selected actor's junctions](/img/intro/upgrading-create-all.png)
+
 8. **Check the network.** Type `meta.road.ValidateNetwork` in the console. The Output Log gets one `MRVALIDATE` line
    per count, then a line for each damaged place. `linksWithoutRecord` (road links that did not become junctions) above
    0 almost always means a cell is still not loaded: go back to step 3.

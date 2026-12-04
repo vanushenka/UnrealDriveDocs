@@ -3,6 +3,8 @@
   img/intro/upgrading-find-junctions.png   a level saved by MetaRoad 3.3 opened in 4.0: Edit > Junction, Find Junctions,
                                            the 3.x junctions dashed orange, the panel with Create All N (callouts on
                                            Find Junctions and Create All N)
+  img/intro/upgrading-create-all.png       the same spot after Create All N: the suggestion made a junction, its seams
+                                           drawn, the panel listing the selected actor's junctions
   img/intro/upgrading-convert-notice.png   the viewport with the notice "3 roads not on MetaRoad actors" and Convert
                                            (its callout on Convert)
 
@@ -227,6 +229,17 @@ def lay_ground():
                        unreal.Vector(centre.x, centre.y, lowest + scenes.GROUND_BELOW_ROADS_CM))
 
 
+def level_road_actors():
+    return [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+            if isinstance(a, unreal.MetaRoad)]
+
+
+def count_junctions(when):
+    owners = level_road_actors()
+    count = sum(len(owner.get_editor_property("junctions")) for owner in owners)
+    unreal.log(f"[docs_capture] {OLD_LEVEL} {when}: {count} junction records on {len(owners)} MetaRoad actors")
+
+
 def find_create_all():
     """The panel's Create All button reads the number of suggestions: found and kept for the callout."""
     for count in range(1, MOST_SUGGESTIONS + 1):
@@ -262,6 +275,20 @@ find_junctions = [
             co.Callout(OLD["create_all"], box=True, side="right")),
 ]
 
+# The same spot after Create All N: every suggestion of the level made a junction. The same camera, selection and view:
+# the dashed suggestion is now a junction's seams, the panel lists the selected actor's junctions. (Its Preview from this
+# close shows only asphalt, no sign of the junction.)
+created = [
+    r.call(count_junctions, "before Create All"),
+    r.click(OLD["create_all"]),
+    r.wait(FOUND_FRAMES),
+    r.check(lambda: not r.text_visible(OLD["create_all"].text, P)(), "the panel still offers Create All N"),
+    r.call(count_junctions, "after Create All"),
+    r.jump(REST),
+    r.wait(FOUND_FRAMES),
+    r.still("created"),
+]
+
 
 def build():
     scenes.new_stage()
@@ -278,6 +305,7 @@ def build():
 r.run([
     r.window(),
     *find_junctions,
+    *created,
     r.call(build),
     *mr.enter(),
     r.camera(*cameras.top(VIEW_CENTRE, VIEW_WIDTH_CM), settle=10),
@@ -296,4 +324,5 @@ r.run([
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("found", "img/intro/upgrading-find-junctions.png", crop="panel+viewport"),
     r.picture("convert_notice", "img/intro/upgrading-convert-notice.png", crop="frame"),
+    r.picture("created", "img/intro/upgrading-create-all.png", crop="panel+viewport"),
 ])

@@ -1,6 +1,9 @@
 """The picture of misc/Visibility.md (shot list: docs/capture/shots/editor/Visibility.json).
 
   img/editor/visibility-panel.png   the mode panel with Misc > Visibility open, cut below its last option
+  img/editor/visibility-road-always-visible.png
+                                    the same T-junction with the mode off and nothing selected, side by side: Road
+                                    Always Visible off (no road drawn), then on (every road drawn)
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -38,6 +41,9 @@ PANEL_FRAMES = 10
 # panel by this inset (window pixels), with the same margin round it.
 LAST_OPTION = "Show Wireframe"
 PANEL_INSET_PX = 8
+# The pair's camera over the roads, set again once the viewport took the panel's width: the roads' lines, which the top
+# camera centres, leave the main street's north sidewalk at the top edge in a tighter view.
+ALWAYS_VISIBLE_MARGIN = 1.0
 
 S = {"scene": None}
 
@@ -77,6 +83,17 @@ r.run([
     r.call(log_missing_labels),
     r.still("visibility"),
     co.frame("visibility", co.Around(panel_top_left, panel_right_below_last_option), pad=PANEL_INSET_PX),
+    # Outside the mode, nothing selected: the roads drawn only with Road Always Visible on.
+    r.leave_mode(mr.MODE_ID, settle=20),
+    r.camera(cameras.top_of(S, margin=ALWAYS_VISIBLE_MARGIN), settle=10),   # the viewport took the panel's width
+    r.check(lambda: not mr.selection(), "a road is selected"),
+    mr.road_always_visible(False),
+    r.wait(PANEL_FRAMES),
+    r.still("always_off"),
+    mr.road_always_visible(True),
+    r.wait(PANEL_FRAMES),
+    r.still("always_on"),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("visibility", "img/editor/visibility-panel.png", crop="frame"),
+    r.side_by_side(["always_off", "always_on"], "img/editor/visibility-road-always-visible.png", crop="viewport"),
 ])

@@ -37,6 +37,7 @@ SELECT_FRAMES = 6
 VISIBILITY_SETTINGS = "/Script/MetaRoadEditor.MetaRoadVisibilitySettings"
 DRAW_BOUNDARIES = "bDrawBoundaries"
 TILES_VISIBILITY = "bTilesVisibility"
+ROAD_ALWAYS_VISIBLE = "bRoadAlwaysVisible"
 
 
 def selection():
@@ -69,6 +70,11 @@ def draw_boundaries(shown):
 def tiles_visibility(shown):
     """The Visibility panel's Tiles Visibility: the map tiles a level's tile window draws under its roads."""
     return _visibility_switch(TILES_VISIBILITY, shown)
+
+
+def road_always_visible(shown):
+    """The Visibility panel's Road Always Visible: outside the mode, every road drawn, not only the selected ones."""
+    return _visibility_switch(ROAD_ALWAYS_VISIBLE, shown)
 
 
 def enter():

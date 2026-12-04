@@ -22,6 +22,8 @@ Three roads whose ends meet at one point become one junction.
 4. In a game, call **Build Road** of the runtime build host ([Runtime Build](/baking/RuntimeBuild.md)) on every actor in
    **Actors To Rebuild**, in a **For Each Loop**. Nothing rebuilds a road in a game by itself.
 
+![The three streets after the graph ran in the editor: one T-junction built where their ends met](/img/runtime/network-blueprint-make-junction-result.png)
+
 Two road ends only? **Create Link** joins them as a joint. Ask **Plan Junction** first, with the same pins, to learn
 what **Make Junction** would do without changing anything.
 

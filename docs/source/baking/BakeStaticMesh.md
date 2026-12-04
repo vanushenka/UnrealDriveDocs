@@ -28,6 +28,8 @@ static mesh assets in the Content Browser and one generated actor per MetaRoad a
 When the bake completes, the **Meta Road** mode closes, so you see the baked meshes. Generated actors are hidden while
 the mode is on.
 
+![The baked road in the level from three-quarter view, the Meta Road mode off](/img/start/quick-start-result.png)
+
 ## What is written
 
 | What | Where |

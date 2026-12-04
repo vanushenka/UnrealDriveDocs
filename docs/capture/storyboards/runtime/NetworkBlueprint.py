@@ -9,6 +9,11 @@ readable at the page width; a picture each, the graph panel alone, its discs num
 go back left or round a node run through reroute nodes; the wires between the parts cross the gap between them, which
 neither picture shows.
 
+The outcome: three streets whose ends meet at one point (Road A's far end, the starts of Road B and Road C), an instance
+of the same Blueprint in the level with its road variables on them and a Meta Road Runtime Build Host in its Build Host
+variable, its BeginPlay graph run in the editor's world. The picture is the level with the Meta Road mode off, as the
+graph's Build Road left it: one T-junction built where the ends met.
+
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
 
@@ -27,13 +32,20 @@ import docs_capture.ue
 import docs_capture.runner
 import docs_capture.blueprints
 import docs_capture.callouts
-for module in (docs_capture.ue, docs_capture.runner, docs_capture.blueprints, docs_capture.callouts):
+import docs_capture.scenes
+import docs_capture.cameras
+import docs_capture.metaroad
+for module in (docs_capture.ue, docs_capture.runner, docs_capture.blueprints, docs_capture.callouts,
+               docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
     importlib.reload(module)   # Re-running in the same editor picks up edits.
 import profile_windows
 importlib.reload(profile_windows)
 from docs_capture import blueprints as bp
 from docs_capture import callouts as co
+from docs_capture import cameras, scenes
+from docs_capture import metaroad as mr
 from docs_capture import runner as r
+from docs_capture.ue import CaptureError
 
 NAME = "NetworkBlueprint"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
@@ -72,6 +84,23 @@ PART_CENTRES = ((400, 320), (1356, 270))
 # The callouts by the titles their nodes draw, numbered with the page's steps: Done and Verdict, the broken result's
 # two pins, in one box.
 RESULT_PINS = ("Done", "Verdict")
+# The outcome: each street this long (m), their ends at the origin -- Road A from the west, Road B to the east, Road C to
+# the south.
+OUTCOME = "network-blueprint-make-junction-result"
+STREET_M = 40.0
+STREETS = (("RoadA", [(-STREET_M, 0.0), (0.0, 0.0)]),
+           ("RoadB", [(0.0, 0.0), (STREET_M, 0.0)]),
+           ("RoadC", [(0.0, 0.0), (0.0, -STREET_M)]))
+# The picture is cut round the streets: their far corners (a street is 5.5 m each side of its line: a lane and a
+# sidewalk), with this margin (window pixels).
+STREET_HALF_M = 5.5
+STREET_CORNERS = [(-STREET_M, side) for side in (-STREET_HALF_M, STREET_HALF_M)] \
+    + [(STREET_M, side) for side in (-STREET_HALF_M, STREET_HALF_M)] \
+    + [(side, -STREET_M) for side in (-STREET_HALF_M, STREET_HALF_M)]
+OUTCOME_PAD_PX = 48
+BEGIN_PLAY = "ReceiveBeginPlay"
+BUILT_FRAMES = 30
+S = {"scene": None}
 
 editor = profile_windows.AssetEditor(None)
 state = {}
@@ -126,6 +155,35 @@ def make_graph():
     editor.path = bp.asset_path(blueprint)
 
 
+def lay_streets():
+    scenes.new_stage()
+    S["scene"] = scenes.lay_roads([(name, points, scenes.street()) for name, points in STREETS])
+
+
+def run_graph():
+    """The Blueprint placed in the level as a person places it, its variables set as on the page (the three roads, a
+    build host), and its BeginPlay graph run."""
+    blueprint = state["graph"].blueprint
+    for name in [name for name, _ in STREETS] + [HOST_VARIABLE]:
+        unreal.BlueprintEditorLibrary.set_blueprint_variable_instance_editable(blueprint, unreal.Name(name), True)
+    if not unreal.BlueprintEditorLibrary.compile_blueprint(blueprint):
+        raise CaptureError(f"{blueprint.get_name()} did not compile with its variables editable on the instance")
+    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    placed = actors.spawn_actor_from_class(unreal.BlueprintEditorLibrary.generated_class(blueprint),
+                                           unreal.Vector(0.0, 0.0, 0.0))
+    for name, _ in STREETS:
+        placed.set_editor_property(name, S["scene"].road(name))
+    placed.set_editor_property(HOST_VARIABLE, unreal.new_object(unreal.MetaRoadRuntimeBuildHost, placed))
+    placed.call_method(BEGIN_PLAY)
+    actors.set_selected_level_actors([])
+
+
+def junctions_in_level():
+    return sum(len(actor.get_editor_property("junctions"))
+               for actor in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+               if isinstance(actor, unreal.MetaRoad))
+
+
 def panel_corner(rn):
     """An empty spot of the graph panel near its lower right corner."""
     x, y, width, height = rn.ed.tab_rect(graph_tab.label)
@@ -153,7 +211,21 @@ r.run([
     *picture_of(0, r.Text("Road End"), r.Text("Make Junction"), first=1),
     *picture_of(1, co.Callout(co.Around(*[r.Text(pin) for pin in RESULT_PINS]), box=True), r.Text("Build Road"), first=3),
     editor.close(),
+    r.call(lay_streets),
+    *mr.enter(),                                # the docked tabs and floating windows closed
+    r.leave_mode(mr.MODE_ID, settle=20),        # the level as a game shows it: no Preview, no schematic
+    r.check(lambda: junctions_in_level() == 0, "the streets stand joined before the graph ran"),
+    r.call(run_graph),
+    r.wait(BUILT_FRAMES),
+    r.check(lambda: junctions_in_level() == 1, "the graph made no junction (its Verdict is in the log)"),
+    r.camera(cameras.three_quarter_of(S), settle=10),
+    r.selection_outline(False),
+    r.still(OUTCOME),
+    co.frame(OUTCOME, co.Around(*[r.World(scenes.world_point(corner)) for corner in STREET_CORNERS]),
+             pad=OUTCOME_PAD_PX),
+    r.selection_outline(True),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture(STILLS[0], "img/runtime/network-blueprint-make-junction-graph.png", crop="frame"),
     r.picture(STILLS[1], "img/runtime/network-blueprint-make-junction-graph-2.png", crop="frame"),
+    r.picture(OUTCOME, "img/runtime/network-blueprint-make-junction-result.png", crop="frame"),
 ])

@@ -9,5 +9,16 @@
     "shows": "The Visibility panel with its options under Meta Road and Debug.",
     "steps": ["Choose Meta Road in the level editor's mode list", "Click the Misc palette, then the Visibility tile"],
     "ru": "Только панель режима: палитра Misc, плитка Visibility, видны группы Meta Road (Tiles Visibility, Road Always Visible) и Debug (Draw Boundaries, Show Wireframe), все параметры по умолчанию."
+  },
+  {
+    "file": "img/editor/visibility-road-always-visible.png",
+    "kind": "still",
+    "scene": "t-junction; two stills with the same camera side by side, the Meta Road mode off and nothing selected: Road Always Visible off, then on",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The same T-junction with the Meta Road mode off and nothing selected: on the left Road Always Visible off, no road drawn; on the right on, every road drawn.",
+    "steps": ["Leave the Meta Road mode, nothing selected", "Turn Road Always Visible off, then on (Misc > Visibility)"],
+    "ru": "Две половины с одной и той же камерой сверху, режим Meta Road выключен, ничего не выбрано: слева Road Always Visible выключен — во вьюпорте только серая земля, ни одной дороги; справа включён — нарисован весь Т-образный перекрёсток в цветах зон (полосы синие, тротуары зелёные). Только вьюпорт."
   }
 ]
