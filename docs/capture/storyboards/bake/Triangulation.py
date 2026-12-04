@@ -1,6 +1,5 @@
-"""Triangulation (baking/Triangulation.md): four Preview stills of an actor's Triangulation settings --
-the three Surface Density Modes in wireframe, a gutter made by Edge Profile, Use Max Z against Use Min Z where a street
-crosses over another, and Smooth off against on at a crossing whose streets meet at different slopes.
+"""Triangulation (baking/Triangulation.md): two Preview stills of an actor's Triangulation settings -- the three
+Surface Density Modes in wireframe, and Use Max Z against Use Min Z where a street crosses over another.
 Every copy is a MetaRoad actor of its own, so each takes its own settings. Then the Road Build Settings window, opened
 by Build Settings Edit... in a street actor's Details, with Triangulation on top.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -23,7 +22,6 @@ import bake_scenes
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
                bake_scenes):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
-import unreal
 from docs_capture import cameras, scenes
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
@@ -56,29 +54,6 @@ def build_density():
     S["scene"] = bs.realize(copies, OUT_DIR, "density")
 
 
-# -- Edge Profile: a street with sidewalks, a deep gutter at both curbs, seen low along the road ------------------------
-GUTTER_ROAD_M = 30.0
-GUTTER_DEPTH_CM = 50.0      # the Cross Section attribute's Depth slider's end: the gutter reads at a distance
-GUTTER_FALLOFF_CM = 150.0
-# South-west of the street's west end, looking at it along the three-quarter view: the cut end of the mesh shows the
-# section, the street runs away to the right. As steep as keeps the horizon (the stage has no sky) out of the view.
-GUTTER_TARGET_M = (-GUTTER_ROAD_M + 2.0, 0.0, 0.0)
-GUTTER_DISTANCE_M = 4.0     # close on the cut end: the street fills most of the view's width
-GUTTER_PITCH_DEG = -34.0
-
-
-def build_gutter():
-    scenes.new_stage()
-    copy = bs.street("Gutter", (-GUTTER_ROAD_M, 0.0), (GUTTER_ROAD_M, 0.0))
-    bs.cross_section(copy.roads["road"], GUTTER_DEPTH_CM, GUTTER_FALLOFF_CM)
-    bs.set_build(copy, bs.TRIANGULATION, surfaceDensityMode="refined", edgeProfile=True, edgeDensity=True)
-    S["scene"] = bs.realize([copy], OUT_DIR, "gutter")
-
-
-def gutter_camera():
-    return bs.look_at(GUTTER_TARGET_M, GUTTER_DISTANCE_M, GUTTER_PITCH_DEG, cameras.THREE_QUARTER_YAW)
-
-
 # -- Overlap Strategy: a street crossing over another 1.5 m higher, Use Max Z (left) and Use Min Z (right) ---------------
 OVER_HALF_M = 12.0
 OVER_HEIGHT_M = 1.5         # above Overlap Blend Height (60 cm): the two surfaces are not averaged
@@ -100,35 +75,6 @@ def build_overlap():
     S["scene"] = bs.realize(copies, OUT_DIR, "overlap")
 
 
-# -- Smooth: a crossing whose streets meet at different slopes, Smooth off (left) and on (right), under a low sun -------
-SMOOTH_ARM_M = 12.0
-SMOOTH_GRADE = 0.06         # the north-south street rises 6 cm a metre northwards from its south end; the east-west
-                            # one stands level at the junction's height: nothing dips under the stage's ground
-SMOOTH_SPACING_M = 37.0     # as OVER_SPACING_M: the arms reach 17 m along the camera's right
-LOW_SUN_PITCH_DEG = -28.0
-# The east-west street's cross section falls into a gutter at its curbs, the north-south one's stays flat: the two
-# meet the junction with different cross slopes, which leave creases at its joints unless smoothed.
-SLOPED_ARMS = ("west", "east")
-SMOOTH_GUTTER_DEPTH_CM = 30.0
-LOW_SUN_YAW_DEG = -60.0
-
-
-def build_smooth():
-    scenes.new_stage()
-    copies = []
-    switches = (False, True)   # Smooth, left to right in the view
-    for index, smooth in enumerate(switches):
-        copy = bs.crossing(f"Smooth {'On' if smooth else 'Off'}", at=bs.beside(index, len(switches), SMOOTH_SPACING_M),
-                           arm_m=SMOOTH_ARM_M,
-                           height=lambda e, n: (n + SMOOTH_ARM_M) * SMOOTH_GRADE)
-        for arm in SLOPED_ARMS:
-            bs.cross_section(copy.roads[arm], SMOOTH_GUTTER_DEPTH_CM, GUTTER_FALLOFF_CM)
-        bs.set_build(copy, bs.TRIANGULATION, smooth=smooth, edgeProfile=True)
-        copies.append(copy)
-    S["scene"] = bs.realize(copies, OUT_DIR, "smooth")
-    bs.sun(LOW_SUN_PITCH_DEG, LOW_SUN_YAW_DEG)
-
-
 # -- the Road Build Settings window: Details > Meta Road > Build Settings Edit... on a street's actor --------------------
 DETAILS_TAB_ID = "LevelEditorSelectionDetails"
 DETAILS = "Details"
@@ -145,9 +91,7 @@ def build_street():
 r.run([
     r.window(),
     *bs.preview_still(S, "density", build_density, density_camera, wireframe=True),
-    *bs.preview_still(S, "gutter", build_gutter, gutter_camera),
     *bs.preview_still(S, "overlap", build_overlap, cameras.three_quarter_of(S, margin=1.0)),
-    *bs.preview_still(S, "smooth", build_smooth, cameras.three_quarter_of(S, margin=1.0)),
     r.call(build_street),
     *mr.enter(),
     r.open_tab(DETAILS_TAB_ID),
@@ -158,7 +102,5 @@ r.run([
 ], out_dir=OUT_DIR, name=NAME, on_finish=[bs.restore_settings], deliver=[
     r.picture("build_settings", "img/bake/triangulation-build-settings.png", crop="dialog"),
     r.picture("density", "img/bake/triangulation-density-modes.png", crop="viewport"),
-    r.picture("gutter", "img/bake/triangulation-edge-profile.png", crop="viewport"),
     r.picture("overlap", "img/bake/triangulation-overlap-strategy.png", crop="viewport"),
-    r.picture("smooth", "img/bake/triangulation-smooth.png", crop="viewport"),
 ])

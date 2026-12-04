@@ -63,16 +63,6 @@ def beside(index, count, spacing_m):
     return (along * right_east, along * right_north)
 
 
-def look_at(target_m, distance_m, pitch_deg, yaw_deg):
-    """A camera `distance_m` back from a scene point along its view, at this pitch and Unreal yaw: (location, rotation)."""
-    pitch, yaw = math.radians(pitch_deg), math.radians(yaw_deg)
-    target = world_point(target_m)
-    forward = (math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), math.sin(pitch))
-    eye = unreal.Vector(target.x - forward[0] * distance_m * CM, target.y - forward[1] * distance_m * CM,
-                        target.z - forward[2] * distance_m * CM)
-    return eye, unreal.Rotator(roll=0.0, pitch=pitch_deg, yaw=yaw_deg)
-
-
 def lay_road(owner, points, sides, at=(0.0, 0.0)):
     """A road on `owner` through scene points, straight between them, its lanes (left, right) in the plugin's lane
     grammar. Returns the road spline."""
@@ -112,15 +102,13 @@ def make_junction(roads, world, ends):
     done(lib.make_junction(world, places, False, True, True, MAKE_JUNCTION_RADIUS_CM), "make junction")
 
 
-def crossing(label, at=(0.0, 0.0), arm_m=ROAD_LENGTH_M, height=None, sidewalk=True):
+def crossing(label, at=(0.0, 0.0), arm_m=ROAD_LENGTH_M, sidewalk=True):
     """A built crossing: four streets ending at the copy's centre from the west, east, south and north, one junction
-    MetaRoad builds over their ends. `height(east, north)` gives a road point's height in metres."""
+    MetaRoad builds over their ends."""
     arms = {"west": (-1, 0), "east": (1, 0), "south": (0, -1), "north": (0, 1)}
-    lift = height or (lambda east, north: 0.0)
     roads = []
     for name, (x, y) in arms.items():
-        far = (x * arm_m, y * arm_m)
-        roads.append((name, [(far[0], far[1], lift(*far)), (0.0, 0.0, lift(0.0, 0.0))], scenes.street(sidewalk=sidewalk)))
+        roads.append((name, [(x * arm_m, y * arm_m), (0.0, 0.0)], scenes.street(sidewalk=sidewalk)))
     return lay_copy(label, roads, at,
                     join=lambda made, world: make_junction(made, world, [(name, True) for name in arms]))
 
@@ -140,24 +128,6 @@ def t_junction(label, at=(0.0, 0.0), half_m=ROAD_LENGTH_M, side_m=ROAD_LENGTH_M)
 def street(label, start, end, at=(0.0, 0.0), sidewalk=True):
     """One straight street from start to end ((east, north[, up]) metres) on an actor of its own."""
     return lay_copy(label, [("road", [start, end], scenes.street(sidewalk=sidewalk))], at)
-
-
-# The kind names a cross-section attribute may go by in the library (SetAttributeKey's Kind), tried in order.
-CROSS_SECTION_KINDS = ("CrossSection", "Cross Section", "RoadLaneAttributeCrossSection")
-
-
-def cross_section(road, depth_cm, falloff_cm):
-    """A Cross Section attribute key at the road's start on its centre line (span 0, lane 0): the gutter's depth and
-    width."""
-    fields = f"(Profile=(Depth={depth_cm},FalloffWidth={falloff_cm}))"
-    verdicts = []
-    for kind in CROSS_SECTION_KINDS:
-        result = _lib().set_attribute_key(road, 0, 0, kind, 0.0, fields)
-        verdicts.append(f"{kind}: {result.get_editor_property('verdict')}")
-        if result.get_editor_property("done"):
-            unreal.log(f"[docs_capture] {verdicts[-1]}")
-            return
-    raise CaptureError("no cross-section key: " + " | ".join(verdicts))
 
 
 def crosswalk(actor, start, end, surface_mode):
@@ -336,15 +306,6 @@ def preview_still(scene_ref, name, build, camera, wireframe=False, before=()):
         *before,
         r.still(name),
     ]
-
-
-def sun(pitch, yaw):
-    """Turns the stage's sun (scenes.new_stage): a low sun shows the relief of a surface."""
-    for actor in _actors().get_all_level_actors():
-        if actor.get_actor_label() == "DocsSun":
-            actor.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw), False)
-            return
-    raise CaptureError("the stage has no DocsSun")
 
 
 # What a street spans beyond its reference line: a lane and a sidewalk each side (m).
