@@ -29,8 +29,9 @@ from landscape_scenes import DETAILS_TAB, LANDSCAPE_MODE, ROAD
 # landscape-follow-road.mp4: in the Meta Road mode the street's middle point is selected and dragged with the move
 # gizmo, first up, then sideways (north, away from the camera), in the Preview; the terrain under the street follows.
 #
-# landscape-paint.png is not taken: a paint layer needs a Landscape Layer Info object, which only the engine's dialog
-# makes, and it saves an asset into the project.
+# landscape-paint.png: the Landscape's material swapped for one with two paint layers, their target layers and layer
+# infos made in Landscape Mode > Paint (landscape_scenes.paint_layer_steps), Gravel named in the street's Landscape Layer
+# Name; the still in the Preview with the video's camera. The terrain material and no layer are put back before the video.
 
 NAME = "Landscape"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
@@ -167,8 +168,25 @@ r.run([
     r.click(landscape_scenes.details_lock_button),
     r.leave_mode(LANDSCAPE_MODE),
 
-    # The video: the middle point dragged up, then sideways.
+    # The paint still: the paint layers, Gravel on the street's verge, the Preview; then the meadow again for the video.
+    *landscape_scenes.paint_layer_steps(),
     *mr.enter(),
+    r.call(lambda: landscape_scenes.paint_on(S["scene"])),
+    r.wait(landscape_scenes.LANDSCAPE_UPDATE_FRAMES),
+    r.call(lambda: landscape_scenes.log_verge_weights(S["scene"])),
+    r.check(lambda: landscape_scenes.verge_weight(S["scene"]) >= landscape_scenes.MIN_VERGE_WEIGHT,
+            "the street's verge carries no Gravel paint"),
+    r.camera(*cameras.three_quarter(VIDEO_CENTRE, VIDEO_WIDTH_CM), settle=20),
+    *mr.result_view(S),
+    r.move(POINTER_REST, frames=6),
+    r.wait(landscape_scenes.SETTLE_FRAMES),
+    r.still("paint"),
+    r.selection_outline(True),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    r.call(lambda: landscape_scenes.paint_off(S["scene"])),
+    r.wait(landscape_scenes.LANDSCAPE_UPDATE_FRAMES),
+
+    # The video: the middle point dragged up, then sideways.
     r.camera(*cameras.three_quarter(VIDEO_CENTRE, VIDEO_WIDTH_CM), settle=20),
     *mr.select_road(S, ROAD),
     *mr.open_spline_mode(),
@@ -184,4 +202,5 @@ r.run([
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("setup", "img/integrations/landscape-setup.png", crop="window"),
     r.video("follow-road", "img/integrations/landscape-follow-road.mp4", crop="viewport"),
+    r.picture("paint", "img/integrations/landscape-paint.png", crop="viewport"),
 ])

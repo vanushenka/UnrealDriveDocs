@@ -321,6 +321,200 @@ def landscape_scene_steps(scene_ref, lay):
     ]
 
 
+# -- the paint layers ----------------------------------------------------------------------------------------------------
+# A Landscape material with two paint layers, Grass and Gravel: the ground is the meadow of the other pictures where
+# neither is painted, a fresher green where Grass is, a sandy gravel where Gravel is. Its layers get their target layers
+# and Landscape Layer Info objects as a person gives them, in Landscape Mode > Paint > Target Layers: the button that
+# creates the layers from the material, then Auto-Fill with "Create new assets in the default folder". The street's
+# actor names Gravel in Landscape Layer Name: its verge is painted with gravel, fading into the meadow over the side
+# falloff. Nothing is saved: the material lives in memory, the layer infos in unsaved packages of the project.
+
+PAINT_MATERIAL = "M_DocsCaptureLandscapePaint"
+GRASS_LAYER = "Grass"
+GRAVEL_LAYER = "Gravel"
+PAINT_LAYERS = (GRASS_LAYER, GRAVEL_LAYER)
+TRANSIENT_PACKAGE = "/Engine/Transient"
+GRASS_COLOR = unreal.LinearColor(0.10, 0.22, 0.06, 1.0)
+GRAVEL_COLOR = unreal.LinearColor(0.33, 0.25, 0.15, 1.0)     # sandy gravel, apart from the grey road and green meadow
+PAINT_ROUGHNESS = 0.9
+NODE_STEP_X, NODE_STEP_Y = 250, 150        # the material graph's layout, only for a person who opens it
+ROAD_LAYER_NAME = "landscape_layer_name"
+LAYER_INFO_CLASS = ("/Script/Landscape", "LandscapeLayerInfoObject")
+PAINT_PALETTE = "Paint"
+MANAGE_PALETTE = "Manage"
+# The Layers row's count, as the panel words it for 0, 1 and 2 layers.
+TARGET_LAYERS_COUNTS = ("0 Target Layers", "1 Target Layer", "2 Target Layers")
+# The buttons right of that count, in order: create a layer, create the layers from the material, Auto-Fill. A disabled
+# button is not found there: the second is the material's while the layers are not made yet (Auto-Fill disabled), the
+# last is Auto-Fill once they are (the material's disabled).
+FROM_MATERIAL_BUTTON, AUTO_FILL_BUTTON = 1, -1
+AUTO_FILL_TITLE = "Auto-Fill Target Layer Assets"
+CREATE_NEW_ASSETS = "Create new assets in the default folder if none are found."
+CHECKBOX_LEFT_OF_TEXT_PX = 10
+ALL_LAYERS_BUTTON = "All Layers"
+# Where the verge's paint is read (metres north of the street's centre line, at its middle): under the street, 1 m past
+# the sidewalk, further out into the side falloff, and well beyond it.
+VERGE_PROBE_NORTH_M = (0.0, 6.5, 9.0, 12.0, 30.0)
+VERGE_PROBE_M = 6.5
+MIN_VERGE_WEIGHT = 0.5
+
+
+def paint_material():
+    """The two-layer Landscape material, made once in memory."""
+    material = unreal.find_object(None, f"{TRANSIENT_PACKAGE}.{PAINT_MATERIAL}")
+    if material is not None:
+        return material
+    material = unreal.new_object(unreal.Material, name=PAINT_MATERIAL)
+    edit = unreal.MaterialEditingLibrary
+
+    def node(cls, column, row):
+        return edit.create_material_expression(material, cls, -NODE_STEP_X * column, NODE_STEP_Y * row)
+
+    def color(value, column, row):
+        made = node(unreal.MaterialExpressionConstant3Vector, column, row)
+        made.set_editor_property("constant", value)
+        return made
+
+    def layer(name, column, row):
+        made = node(unreal.MaterialExpressionLandscapeLayerSample, column, row)
+        made.set_editor_property("parameter_name", name)
+        return made
+
+    def lerp(a, b, alpha, column, row):
+        made = node(unreal.MaterialExpressionLinearInterpolate, column, row)
+        edit.connect_material_expressions(a, "", made, "A")
+        edit.connect_material_expressions(b, "", made, "B")
+        edit.connect_material_expressions(alpha, "", made, "Alpha")
+        return made
+
+    grass = lerp(color(TERRAIN_COLOR, 3, 0), color(GRASS_COLOR, 3, 1), layer(GRASS_LAYER, 3, 2), 2, 0)
+    ground = lerp(grass, color(GRAVEL_COLOR, 2, 2), layer(GRAVEL_LAYER, 2, 3), 1, 0)
+    edit.connect_material_property(ground, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    roughness = node(unreal.MaterialExpressionConstant, 1, 2)
+    roughness.set_editor_property("r", PAINT_ROUGHNESS)
+    edit.connect_material_property(roughness, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    edit.recompile_material(material)
+    log(f"paint material {material.get_path_name()} with layers {list(PAINT_LAYERS)}")
+    return material
+
+
+def layer_info(layer_name):
+    """The Landscape Layer Info object of a paint layer, as the Auto-Fill made it."""
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    found = [data.get_asset() for data in registry.get_assets_by_class(unreal.TopLevelAssetPath(*LAYER_INFO_CLASS))]
+    found = [info for info in found if info is not None and str(info.get_editor_property("layer_name")) == layer_name]
+    if not found:
+        raise CaptureError(f"no Landscape Layer Info object of the layer {layer_name}")
+    return found[-1]
+
+
+def _buttons_right_of(rn, rect, step=4):
+    """The centres of the buttons right of a text's rectangle on its row, left to right."""
+    x, y, w, h = rect
+    row = y + h / 2.0
+    centres = []
+    for px in range(int(x + w), int(x + w) + 400, step):
+        for line in _widgets(rn, px, row):
+            if _widget_type(line) == "SButton":
+                bx, by, bw, bh = _parse_rect(line)
+                centre = (bx + bw / 2.0, by + bh / 2.0)
+                if bx >= x + w - 1 and centre not in centres:
+                    centres.append(centre)
+    return centres
+
+
+def target_layers_button(index):
+    """A button of the Paint panel's Layers row, by its place right of the target layers' count."""
+    def at(rn):
+        for count in TARGET_LAYERS_COUNTS:
+            rect = rn.ed.find_text(count, LANDSCAPE_TAB)
+            if rect is not None:
+                buttons = _buttons_right_of(rn, rect)
+                if len(buttons) <= max(index, 0):
+                    raise CaptureError(f"the Target Layers row has {len(buttons)} buttons, wanted the {index}th")
+                log(f"Target Layers button {index} at {buttons[index]} ({count})")
+                return buttons[index]
+        raise CaptureError("the Target Layers count is not on screen")
+    return at
+
+
+def create_new_assets_checkbox(rn):
+    rect = rn.ed.find_text(CREATE_NEW_ASSETS)
+    if rect is None:
+        raise CaptureError("the Auto-Fill dialog shows no 'Create new assets' option")
+    x, y, w, h = rect
+    return x - CHECKBOX_LEFT_OF_TEXT_PX, y + h / 2.0
+
+
+def report_paint_layers():
+    for name in PAINT_LAYERS:
+        info = layer_info(name)
+        log(f"layer info {info.get_path_name()} (layer {info.get_editor_property('layer_name')})")
+
+
+def paint_layer_steps():
+    """The paint material on the Landscape; in Landscape Mode > Paint its target layers made from the material and their
+    layer infos by Auto-Fill; the mode left on its Manage palette, as the other pictures find it."""
+    return [
+        r.call(lambda: landscape().set_editor_property("landscape_material", paint_material())),
+        r.wait(SETTLE_FRAMES),
+        r.mode(LANDSCAPE_MODE, settle=SETTLE_FRAMES),
+        r.click(r.Text(PAINT_PALETTE, tab=LANDSCAPE_TAB)),
+        r.wait(SETTLE_FRAMES),
+        r.click(target_layers_button(FROM_MATERIAL_BUTTON)),
+        r.wait(SETTLE_FRAMES),
+        r.click(target_layers_button(AUTO_FILL_BUTTON), opens_window=True),
+        r.wait(SETTLE_FRAMES),
+        r.still("_auto_fill", r.Window(AUTO_FILL_TITLE)),
+        r.click(create_new_assets_checkbox),
+        r.wait(SETTLE_FRAMES // 3),
+        r.click(r.Text(ALL_LAYERS_BUTTON)),
+        r.wait(SETTLE_FRAMES),
+        r.call(report_paint_layers),
+        r.click(r.Text(MANAGE_PALETTE, tab=LANDSCAPE_TAB)),
+        r.wait(SETTLE_FRAMES // 3),
+        r.leave_mode(LANDSCAPE_MODE),
+    ]
+
+
+def verge_weight(scene, north_m=VERGE_PROBE_M):
+    """The Gravel weight of the ground north of the street's middle point, at north_m metres from its centre line."""
+    land = landscape()
+    info = layer_info(GRAVEL_LAYER)
+    middle = middle_point(scene)
+    at = unreal.Vector(middle.x, middle.y - north_m * scenes.CM, middle.z)
+    return max(component.editor_get_paint_layer_weight_at_location(at, info)
+               for component in land.get_components_by_class(unreal.LandscapeComponent))
+
+
+def log_verge_weights(scene):
+    log("Gravel weight north of the street's middle: " + ", ".join(
+        f"{north:g} m {verge_weight(scene, north):.2f}" for north in VERGE_PROBE_NORTH_M))
+
+
+def _update_landscape(scene):
+    for road in scene.roads.values():
+        road.update_landscape()
+
+
+def paint_on(scene):
+    """Gravel named on the street's actor (the paint layers made before), the terrain redrawn."""
+    for actor in scene.actors:
+        actor.set_editor_property(ROAD_LAYER_NAME, GRAVEL_LAYER)
+    scenes._rebuild(scene.actors)     # the edit marks the actor out of date: built again, as after any edit
+    _update_landscape(scene)
+    log(f"{ROAD_LAYER_NAME} {GRAVEL_LAYER} on {[a.get_actor_label() for a in scene.actors]}")
+
+
+def paint_off(scene):
+    """Back to the meadow of the other pictures: no layer named on the street's actor, the terrain material."""
+    for actor in scene.actors:
+        actor.set_editor_property(ROAD_LAYER_NAME, "None")
+    scenes._rebuild(scene.actors)
+    _update_landscape(scene)
+    landscape().set_editor_property("landscape_material", terrain_material())
+
+
 # -- the Details panel held on the MetaRoad actor ------------------------------------------------------------------------
 # The Landscape mode lets only Landscape actors be selected, and selects its Landscape when it starts. The Details panel
 # is therefore locked on the MetaRoad actor (its padlock) before the mode starts, as a person keeps both in view.
