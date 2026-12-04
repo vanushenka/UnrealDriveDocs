@@ -24,7 +24,8 @@ To look around first, open the sample level `Komenda` (Free and Pro): [Sample le
 
 4. **Keep the road.** Click **Create New Actor** in the bar at the bottom of the viewport. The road goes into a new
    [MetaRoad actor](/concepts/ActorsAndGrouping.md), the actor that holds roads, and stays selected. The viewport draws
-   its lanes as lines: the **Schematic** view.
+   its lanes as lines: the **Schematic** view. A warning sign with a number at the viewport's top right says, when you
+   click it, that the road's [stored data](/concepts/RoadSnapshot.md) is out of date: **Preview** or its **Rebuild** updates it.
 
    ![A drawn road with its lanes in the Schematic view, selected, and the Create New Actor button in the bar at the bottom of the viewport](/img/start/quick-start-accept.png)
 

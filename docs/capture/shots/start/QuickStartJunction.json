@@ -4,10 +4,10 @@
     "kind": "screenshot",
     "scene": "t-junction",
     "crop": "panel",
-    "shows": "The Junction mode panel: the View row with Select, and the Junction List with the T-junction's row.",
+    "shows": "The Junction mode panel: the View row with Select, and the Junction List with two rows: the T-junction's, reading Junction · 5 arms · 3 inside, and the joint's.",
     "steps": ["Click the road the side road joins", "Click Edit > Junction"],
     "callouts": ["View: Select", "Junction List", "The T-junction's row"],
-    "ru": "Панель режима Junction: строка View с выбранным Select и список Junction List со строкой Т-образного перекрёстка. Только панель."
+    "ru": "Панель режима Junction: строка View с выбранным Select и список Junction List из двух строк: строка Т-образного перекрёстка (Junction · 5 arms · 3 inside) и строка стыка двух дорог. Только панель."
   },
   {
     "file": "img/start/quick-start-junction-selected.png",
@@ -29,7 +29,7 @@
     "view": "schematic",
     "crop": "panel+viewport",
     "shows": "The side road's lane arrow is clicked and Left unticked in the Traffic Direction menu; the left turn goes and the arrow turns yellow.",
-    "steps": ["Click the arrow on the side road's lane", "Untick Left in Traffic Direction", "Click outside the menu"],
+    "steps": ["Click the arrow on the side road's lane", "Untick Left in Traffic Direction", "Press Esc to close the menu"],
     "ru": "Щелчок по стрелке полосы боковой дороги, в меню Traffic Direction снимается Left: левый поворот исчезает, стрелка становится жёлтой. Вид сверху, схема."
   },
   {

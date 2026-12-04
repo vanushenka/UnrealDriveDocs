@@ -2,11 +2,11 @@
   {
     "file": "img/bake/decals-junction.png",
     "kind": "still",
-    "scene": "crossing, the Driving zone type given a rut decal material",
+    "scene": "crossing, the Driving zone type given a rut decal material; two copies side by side, the left one with the Decals layer's Build unticked",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A junction with the decal layer on: tire tracks follow each lane and cross where the roads cross.",
-    "ru": "Перекрёсток с включённым слоем Decals: у типа Driving задан Decal Material с колеёй; следы шин идут по каждой полосе и пересекаются там, где пересекаются дороги."
+    "shows": "The same junction side by side: on the left the decal layer off, plain asphalt; on the right on, tire tracks follow each lane and cross where the roads cross.",
+    "ru": "Один и тот же перекрёсток дважды, рядом: слева слой Decals выключен (чистый асфальт), справа включён — у типа Driving задан Decal Material с колеёй, следы шин идут по каждой полосе и пересекаются там, где пересекаются дороги."
   }
 ]

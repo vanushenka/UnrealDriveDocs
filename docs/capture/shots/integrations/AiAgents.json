@@ -3,10 +3,10 @@
     "file": "img/integrations/ai-agents-settings.png",
     "kind": "screenshot",
     "scene": "any level",
-    "crop": "dialog",
-    "shows": "Editor Preferences, Plugins, MetaRoad MCP: Auto Start off, Port 8010, Register Tools in Epic's Toolset Registry off.",
+    "crop": "frame",
+    "shows": "The Server group of MetaRoad MCP in Editor Preferences: Auto Start off, Port 8010, Register Tools in Epic's Toolset Registry off.",
     "steps": ["Edit → Editor Preferences", "Plugins → MetaRoad MCP"],
-    "ru": "Окно Editor Preferences, раздел Plugins → MetaRoad MCP, группа Server: Auto Start выключен, Port 8010, Register Tools in Epic's Toolset Registry выключен."
+    "ru": "Группа Server раздела Plugins → MetaRoad MCP в Editor Preferences: Auto Start выключен, Port 8010, Register Tools in Epic's Toolset Registry выключен. Кадр — заголовок группы и её три строки."
   },
   {
     "file": "img/integrations/ai-agents-copy-address.png",

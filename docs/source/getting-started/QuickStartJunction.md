@@ -10,7 +10,7 @@ Change where a lane may go, who has priority, the junction's shape and its corne
 2. **Open Junction mode.** In the **Edit** palette, click **Junction**. The panel lists the junctions stored on that
    road's actor.
 
-   ![The Junction mode panel: the View row with Select, and the Junction List with the T-junction's row](/img/start/quick-start-junction-list.png)
+   ![The Junction mode panel: the View row with Select, and the Junction List with two rows: the T-junction's, reading Junction · 5 arms · 3 inside, and the joint's](/img/start/quick-start-junction-list.png)
 
 3. **Select the junction.** Click its outline in the viewport, or its row in the **Junction List**. Its card, the
    panel's settings for this junction, opens, and lane arrows appear on the lanes that come into it. If the row is
@@ -39,7 +39,7 @@ Change where a lane may go, who has priority, the junction's shape and its corne
    ![The T-junction rebuilt with shorter stubs, the Shape Options group open on the card](/img/start/quick-start-junction-stubs.png)
 
 7. **Open the Junction tool.** Click **Change Arms...** on the card. The [Junction tool](/create-tools/JunctionTool.md)
-   opens on the junction.
+   opens on the junction. Its options show the stub length as **Forward Indent Cm**.
 
 8. **Pick own corners.** In the tool's options, set **Corners** to **Own**.
 

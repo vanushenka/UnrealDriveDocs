@@ -14,13 +14,13 @@
   {
     "file": "img/bake/bake-static-mesh-outliner.png",
     "kind": "screenshot",
-    "scene": "t-junction",
+    "scene": "crossing, its Driving zone type given a decal material",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "window",
-    "shows": "The Outliner with a MetaRoad actor and its generated actor, the Details panel showing the generated actor's one mesh component, SM_RoadSurface_0.",
+    "shows": "The Outliner with a MetaRoad actor and its generated actor, the Details panel listing the generated actor's mesh components: SM_RoadSurface_0 and SM_RoadDecals_0 to SM_RoadDecals_2.",
     "steps": ["Select the road actor", "Click Bake Selected and wait for Bake complete", "Select the actor named <label>_Gen in the Outliner"],
     "callouts": ["The MetaRoad actor", "Its <label>_Gen actor", "Its mesh component SM_RoadSurface_0"],
-    "ru": "После запекания: в Outliner видны дорожный актор и рядом актор <имя>_Gen; он выбран, в Details его единственный компонент-меш SM_RoadSurface_0 (остальным слоям здесь нечего строить). Режим Meta Road закрыт (он закрывается сам после запекания), в вьюпорте видны запечённые меши."
+    "ru": "После запекания: в Outliner видны дорожный актор и рядом актор <имя>_Gen; он выбран, в Details его компоненты-меши: SM_RoadSurface_0, SM_RoadDecals_0, SM_RoadDecals_1, SM_RoadDecals_2 (дерево компонентов растянуто, чтобы они были видны). Режим Meta Road закрыт (он закрывается сам после запекания), в вьюпорте видны запечённые меши."
   }
 ]

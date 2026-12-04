@@ -82,7 +82,7 @@ A road with its own pattern steps against every road it touches; the build warns
 | **Overlap Radius** | 500 cm | How far the winning height ramps into the surface around it. `0` is a step |
 | **Overlap Blend Height** | 60 cm | Surfaces closer in height are averaged into one, as at a junction. `0` switches it off |
 
-![A road crossing over another, built with Use Max Z and with Use Min Z](/img/bake/triangulation-overlap-strategy.png)
+![A road crossing over another, side by side: on the left Use Max Z ramps the lower road up to the upper one; on the right Use Min Z dips the upper road down to the lower one](/img/bake/triangulation-overlap-strategy.png)
 
 | **Snap to Ground** adds | Default |
 |---|---|
@@ -102,12 +102,10 @@ Terrain: [Landscape](/integrations/Landscape.md).
 
 | Property | Default | What it does |
 |---|---|---|
-| **Smooth** | on | Smooths the height where roads meet. Needs two roads or more in one actor and sub group |
+| **Smooth** | on | Evens out the height inside the surface where roads of one actor and sub group meet; road edges keep their height. Needs two roads or more there and **Surface Density Mode** other than **None**. A junction's inside on an actor of its own is not smoothed against its arms |
 | **Smoothness** | 0.5 | Larger is smoother |
 | **Smooth Seams Only** | off | Smooth only near the joints: for roads that climb or dip |
 | **Smooth Seam Radius** | 1000 cm | How far from a joint smoothing reaches |
-
-![A junction with Smooth off and on, the creases at the joints gone](/img/bake/triangulation-smooth.png)
 
 ## Output and materials
 

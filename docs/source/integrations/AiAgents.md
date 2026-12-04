@@ -18,7 +18,7 @@ meta.road.mcp.Start
 The Output Log answers `MRMCP server on http://127.0.0.1:8010/mcp, N tools`. `meta.road.mcp.Stop` stops it;
 `meta.road.mcp.Status` says where it listens.
 
-![Editor Preferences, Plugins, MetaRoad MCP: Auto Start off, Port 8010, Register Tools in Epic's Toolset Registry off](/img/integrations/ai-agents-settings.png)
+![The Server group of MetaRoad MCP in Editor Preferences: Auto Start off, Port 8010, Register Tools in Epic's Toolset Registry off](/img/integrations/ai-agents-settings.png)
 
 **Editor Preferences → Plugins → MetaRoad MCP**, your own settings, not saved with the project:
 

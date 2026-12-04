@@ -12,7 +12,7 @@ Zone types live in **Project Settings > Plugins > MetaRoad > Road Zone Types**. 
 **Sidewalk**, **Shoulder**, **Border**, **Stop**, **Median**, **Undirected**, **Parking**, **Biking**, **Restricted**,
 **Marking**, **Tram**, **Rail** and **Bus**. Add your own with the **+** of the list.
 
-![Project Settings open at MetaRoad, the Road Zone Types list expanded with the Driving type opened](/img/concepts/road-zones-project-settings.png)
+![The Road Zone Types rows of Project Settings, the Driving type opened: its materials and Material Priority](/img/concepts/road-zones-project-settings.png)
 
 | Property | Default | What it does |
 |---|---|---|

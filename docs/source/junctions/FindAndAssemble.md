@@ -37,7 +37,7 @@ with a free end, or a road with no driving lane.
 :playsinline:
 ```
 
-1. Click **Assemble**. The viewport shows only the seams and the junctions' outlines.
+1. Click **Assemble**. The roads are drawn dimmed, and the seams show as white lines.
 2. Click a seam on the edge of the junction you want.
 3. {kbd}`Ctrl`+click or {kbd}`Shift`+click the other seams around it. The same click on a held seam lets it go;
    **Seams Held** counts them. Hold the seams on its edge, not on the roads beyond: all they close in becomes the inside.

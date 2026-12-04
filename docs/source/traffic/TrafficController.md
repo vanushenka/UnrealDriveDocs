@@ -21,7 +21,7 @@ on the junction's card, and a controller that links its lights.
 
 ## Add a controller
 
-1. Select the MetaRoad actor that holds the junction, or the actor of a road its lights stand on.
+1. Select the actor of a road the lights stand on, or the MetaRoad actor that holds the junction.
 2. In **Details**, click **Add** → **Meta Traffic Controller**.
 
 A signal can link only to controllers on its road's actor or on the actors of that road's junctions.
@@ -41,7 +41,8 @@ The **Traffic Controller** category:
 ## Link signals
 
 Select the controller component itself, not only its actor, to see its signals: each a pole, a head and a line along
-its lane, in the color of its state in the previewed phase. Dragging a head does not move it: move signals in
+its lane, in the color of its state in the previewed phase. A signal on a road of another actor shows only once it is
+linked: link it from its right-click menu in **Edit → Attribute**. Dragging a head does not move it: move signals in
 [Attribute mode](/editing/AttributeMode.md).
 
 ```{video} /img/junctions/traffic-controller-link.mp4

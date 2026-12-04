@@ -6,9 +6,9 @@
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "Find Junctions is clicked, a suggestion is drawn dashed orange, a click turns it yellow and Create Junction makes it a violet junction.",
+    "shows": "Find Junctions is clicked, a suggestion is drawn dashed orange, a click turns it yellow and Create Junction makes it a junction, a thin violet outline, while the panel goes back to the suggestions left.",
     "steps": ["Select the MetaRoad actor", "Click Junction in the Edit palette", "Click Find Junctions", "Click the dashed suggestion", "Click Create Junction"],
-    "ru": "Режим Junction, кнопка Find Junctions: предложенный перекрёсток рисуется оранжевым пунктиром, щелчок делает его жёлтым, Create Junction превращает его в фиолетовый перекрёсток. Сцена interchange, где съезды соединены с дорогами, но это ещё не один перекрёсток. Вид сверху, схема, панель слева."
+    "ru": "Режим Junction, кнопка Find Junctions: предложенный перекрёсток рисуется оранжевым пунктиром, щелчок делает его жёлтым, Create Junction делает его перекрёстком с тонким фиолетовым контуром, а панель возвращается к оставшимся предложениям. Сцена interchange, где съезды соединены с дорогами, но это ещё не один перекрёсток. Вид сверху, схема, панель слева."
   },
   {
     "file": "img/junctions/find-assemble-make.mp4",

@@ -2,13 +2,13 @@
   {
     "file": "img/integrations/zone-graph-lanes.png",
     "kind": "still",
-    "scene": "crossing, its roads hidden so the lanes show",
+    "scene": "crossing, built",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "The ZoneGraph lanes of a built crossing, its roads hidden: one lane per driving lane, with turning lanes through the junction.",
-    "steps": ["Build the roads (Preview)", "Build → Build ZoneGraph", "In the viewport, Show → Navigation on", "Hide the roads"],
-    "ru": "Построенный перекрёсток (crossing) в виде Preview, камера три четверти. Сначала Build → Build ZoneGraph, затем в окне вьюпорта Show → Navigation, дороги скрыты: видны только линии ZoneGraph, по одной на каждую полосу движения, и поворотные линии через перекрёсток."
+    "shows": "The ZoneGraph lanes drawn over a built crossing: one lane per driving lane, with turning lanes through the junction.",
+    "steps": ["Build the roads (Preview)", "Build → Build ZoneGraph", "In the viewport, Show → Navigation on"],
+    "ru": "Построенный перекрёсток (crossing) в виде Preview, камера три четверти. Сначала Build → Build ZoneGraph, затем в окне вьюпорта Show → Navigation: поверх построенных дорог видны линии ZoneGraph, по одной на каждую полосу движения, и поворотные линии через перекрёсток."
   },
   {
     "file": "img/integrations/zone-graph-settings.png",

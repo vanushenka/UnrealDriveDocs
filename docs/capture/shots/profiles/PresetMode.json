@@ -19,7 +19,7 @@
     "view": "preview",
     "crop": "panel+viewport",
     "shows": "In Preset mode the preset UV0_Debug is picked from the preset button, the road in Preview changes to the debug texture, then Apply is clicked.",
-    "steps": ["Select the road actor", "Click Edit > Preset", "Click the preset button", "Type UV0 and pick UV0_Debug", "Click Apply"],
-    "ru": "Режим Preset: в кнопке пресета набирают UV0 и выбирают UV0_Debug, дорога в Preview меняет вид на отладочную текстуру, затем нажимают Apply внизу вьюпорта. Вид три четверти, панель слева."
+    "steps": ["Select the road actor", "Click Edit > Preset", "Click the preset button", "Click UV0_Debug in the list", "Click Apply"],
+    "ru": "Режим Preset: щелчок по кнопке пресета открывает список, в нём щёлкают UV0_Debug, дорога в Preview меняет вид на отладочную текстуру, затем нажимают Apply внизу вьюпорта. Вид три четверти, панель слева."
   }
 ]

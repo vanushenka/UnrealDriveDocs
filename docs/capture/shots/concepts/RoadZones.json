@@ -15,11 +15,11 @@
     "scene": "none: the project's default settings",
     "camera": "none",
     "view": "none",
-    "crop": "dialog",
+    "crop": "frame",
     "steps": ["Open Edit > Project Settings", "Choose Plugins > MetaRoad", "Expand Road Zone Types", "Expand the Driving entry"],
     "callouts": ["Road Zone Types", "the Driving entry's Mesh Material", "Material Priority"],
-    "shows": "Project Settings open at MetaRoad, the Road Zone Types list expanded with the Driving type opened.",
-    "ru": "Окно Project Settings, раздел Plugins > MetaRoad: список Road Zone Types раскрыт, запись Driving раскрыта (Mesh Material, Decal Material, Material Priority, Editor Color, UV Density). Выноски: 1 — Road Zone Types, 2 — Mesh Material у Driving, 3 — Material Priority. Кадр — одно окно."
+    "shows": "The rows of Road Zone Types in Project Settings > Plugins > MetaRoad, the Driving type opened: its materials, Description and Material Priority.",
+    "ru": "Строки Road Zone Types из Project Settings, раздел Plugins > MetaRoad: список раскрыт, запись Driving раскрыта (Editor Color, Editor Material, Mesh Material, Decal Material, Description, Material Priority, UVDensity). Выноски: 1 — Road Zone Types, 2 — Mesh Material у Driving, 3 — Material Priority. Кадр — группа строк вкладки Project Settings."
   },
   {
     "file": "img/concepts/road-zones-curb.png",

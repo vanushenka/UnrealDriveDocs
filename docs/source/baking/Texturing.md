@@ -17,7 +17,7 @@ wins ([Road Zones](/concepts/RoadZones.md#zone-types-project-wide)).
 | **UV1** | once across the whole road | patches, repairs, puddles |
 | **UV2** | at one real-world size | asphalt, dirt, detail that must keep its size |
 
-![Three copies of a junction, left to right under the UV0_Debug, UV1_Debug and UV2_Debug build presets](/img/bake/texturing-uv-channels.png)
+![The mouth of a junction close up, three times side by side: left to right under the UV0_Debug, UV1_Debug and UV2_Debug build presets](/img/bake/texturing-uv-channels.png)
 
 UV0 and UV1 stretch with the road's width. UV2 does not.
 

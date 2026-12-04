@@ -3,10 +3,10 @@
     "file": "img/profiles/profiles-add-menu.png",
     "kind": "screenshot",
     "scene": "any level; the Content Browser open at an empty project folder",
-    "crop": "dialog",
+    "crop": "window",
     "shows": "The Content Browser's right-click menu open at Meta Road, listing the six MetaRoad asset kinds.",
     "steps": ["Right-click an empty spot in the Content Browser", "Hover Meta Road"],
     "callouts": ["Meta Road"],
-    "ru": "Контекстное меню Content Browser (правый щелчок по пустому месту), раскрыто подменю Meta Road: шесть видов ассетов MetaRoad (Road Profile, Curb Profile, Mark Profile, Attribute Profile, Road Polygon Profile, Road Build Preset). Кадр: только меню и кусок Content Browser."
+    "ru": "Контекстное меню Content Browser (правый щелчок по пустому месту), раскрыто подменю Meta Road: шесть видов ассетов MetaRoad (Road Profile, Curb Profile, Mark Profile, Attribute Profile, Road Polygon Profile, Road Build Preset). Кадр: всё окно редактора, меню поверх него."
   }
 ]

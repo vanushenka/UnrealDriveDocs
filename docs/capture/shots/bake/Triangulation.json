@@ -36,17 +36,7 @@
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A road crossing over another, built with Use Max Z and with Use Min Z.",
+    "shows": "A road crossing over another, side by side: on the left Use Max Z ramps the lower road up to the upper one; on the right Use Min Z dips the upper road down to the lower one.",
     "ru": "Две копии пересечения дороги поверх другой с перепадом высоты: слева Overlap Strategy = Use Max Z (нижняя дорога поднята к верхней с плавным пандусом), справа Use Min Z (верхняя опущена к нижней)."
-  },
-  {
-    "file": "img/bake/triangulation-smooth.png",
-    "kind": "still",
-    "scene": "crossing with roads of slightly different cross-slopes, two copies, Smooth off and on",
-    "camera": "three-quarter",
-    "view": "preview",
-    "crop": "viewport",
-    "shows": "A junction with Smooth off and on, the creases at the joints gone.",
-    "ru": "Две копии перекрёстка под скользящим светом: слева Smooth выключен (видны складки на стыках дорог), справа включён (складок нет)."
   }
 ]

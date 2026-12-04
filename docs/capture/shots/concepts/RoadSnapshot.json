@@ -10,7 +10,7 @@
     "kind": "screenshot",
     "scene": "straight-road",
     "view": "schematic",
-    "crop": "dialog",
+    "crop": "frame",
     "shows": "The Snapshot category of a MetaRoad actor: the Status row reading Out of date, and the Update button.",
     "steps": ["Select the MetaRoad actor in the Outliner", "Move a spline point of its road", "Scroll the Details panel to the Snapshot category"],
     "callouts": ["Status row", "Update button"],

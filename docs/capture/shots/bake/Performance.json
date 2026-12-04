@@ -6,15 +6,15 @@
     "camera": "top",
     "view": "schematic",
     "crop": "viewport",
-    "shows": "The same network from far away: at full detail with every lane line, and simplified to fills only.",
+    "shows": "The same network from far away, side by side: on the left at full detail with every lane line, on the right simplified to fills only.",
     "ru": "Большая сеть дорог издалека, вид сверху, схема: слева Enable View LOD выключен (видны все линии полос), справа включён и масштаб выше Visualization Simplify World Per Pixel (остались только заливки)."
   },
   {
     "file": "img/bake/performance-settings.png",
     "kind": "screenshot",
-    "crop": "window",
-    "shows": "The Project Settings tab at MetaRoad Editor, its Performance category.",
+    "crop": "frame",
+    "shows": "The Performance category of Project Settings at MetaRoad Editor, its five settings at their defaults.",
     "steps": ["Edit, Project Settings", "Plugins, MetaRoad Editor", "Scroll to Performance"],
-    "ru": "Вкладка Project Settings в главном окне редактора, раздел Plugins > MetaRoad Editor, видна категория Performance с пятью настройками по умолчанию."
+    "ru": "Категория Performance раздела Plugins > MetaRoad Editor во вкладке Project Settings: пять настроек по умолчанию. Кадр — группа строк от заголовка категории до столбца значений."
   }
 ]

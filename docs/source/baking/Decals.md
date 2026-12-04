@@ -3,7 +3,7 @@
 The **Decals** layer is a thin copy of the road surface, lifted just above it. It carries ruts, tire tracks and wear,
 painted with each zone type's **Decal Material**. It is a mesh of its own: the road surface does not change.
 
-![A junction with the decal layer on: tire tracks follow each lane and cross where the roads cross](/img/bake/decals-junction.png)
+![The same junction side by side: on the left the decal layer off, plain asphalt; on the right on, tire tracks follow each lane and cross where the roads cross](/img/bake/decals-junction.png)
 
 The settings are the **Decals** section of the actor's
 [build settings](/baking/Triangulation.md#where-to-find-these-settings).

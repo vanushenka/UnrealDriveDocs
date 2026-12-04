@@ -6,8 +6,8 @@
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "The PCG sample level: rows of short sample roads, each labeled with its graph, such as Street lights, Roadside trees and Zone furniture.",
-    "ru": "Пример-уровень плагина Samples/PCG после генерации графов: ряды коротких дорог-примеров, у каждой подпись её графа (Street lights, Roadside trees, Zone furniture и другие). Камера три четверти, Preview."
+    "shows": "The PCG sample level in the Preview view: rows of short sample roads, each labeled with its graph, Street lights, Kerb litter and Zone furniture in front, Roadside trees behind.",
+    "ru": "Пример-уровень плагина Samples/PCG после генерации графов: ряды коротких дорог-примеров, у каждой подпись её графа; впереди Street lights, Kerb litter, Zone furniture, за ними Roadside trees, Manholes, Roadworks, Slope debug. Камера три четверти, Preview."
   },
   {
     "file": "img/integrations/pcg-roads-from-input.png",

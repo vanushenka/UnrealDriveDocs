@@ -4,7 +4,7 @@ MetaRoad fills Unreal's [ZoneGraph](https://dev.epicgames.com/community/learning
 with the lanes of your roads and junctions. MassAI traffic and crowds then follow them; no hand-placed ZoneShapes are
 needed.
 
-![The ZoneGraph lanes of a built crossing, its roads hidden: one lane per driving lane, with turning lanes through the junction](/img/integrations/zone-graph-lanes.png)
+![The ZoneGraph lanes drawn over a built crossing: one lane per driving lane, with turning lanes through the junction](/img/integrations/zone-graph-lanes.png)
 
 ## Build the graph
 

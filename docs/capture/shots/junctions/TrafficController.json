@@ -2,12 +2,12 @@
   {
     "file": "img/junctions/traffic-controller-preview.png",
     "kind": "still",
-    "scene": "crossing with a Signal key (traffic light) on the last metres of every entering lane and a Meta Traffic Controller on the junction's actor, all four signals linked, two phases (north-south green, east-west green); not a demo scene yet",
+    "scene": "crossing with a Signal key (traffic light) on the last metres of every entering lane and a Meta Traffic Controller on the approach roads' actor, all four signals linked, two phases (north-south green, east-west green); not a demo scene yet",
     "camera": "three-quarter",
     "view": "schematic",
     "crop": "viewport",
     "shows": "A crossing with a selected Traffic Controller: the signal heads in the colours of the previewed phase, a line along each controlled lane.",
-    "steps": ["Select the junction's actor", "Select the Meta Traffic Controller component in the Details components tree", "Select the first phase in the Phases list"],
+    "steps": ["Select the approach roads' actor", "Select the Meta Traffic Controller component in the Details components tree", "Select the first phase in the Phases list"],
     "ru": "Перекрёсток со светофорами (ключи Signal на въезжающих полосах), выбран компонент Meta Traffic Controller: головы светофоров окрашены по выбранной фазе (север-юг зелёный, восток-запад красный), вдоль каждой управляемой полосы линия. Сцены пока нет: перекрёсток + 4 сигнала + контроллер с двумя фазами. Вид три четверти, только вьюпорт."
   },
   {

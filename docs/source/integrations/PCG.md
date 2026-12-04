@@ -8,7 +8,7 @@ mesh (**Dynamic Mesh**). Samples: the level **PCG** and 29 graphs in `/MetaRoad/
 The nodes let Unreal's Procedural Content Generation (PCG) place content from your roads. They read the
 [Road Snapshot](/concepts/RoadSnapshot.md): build the roads, no bake is needed.
 
-![The PCG sample level: rows of short sample roads, each labeled with its graph, such as Street lights, Roadside trees and Zone furniture](/img/integrations/pcg-sample-level.png)
+![The PCG sample level in the Preview view: rows of short sample roads, each labeled with its graph, Street lights, Kerb litter and Zone furniture in front, Roadside trees behind](/img/integrations/pcg-sample-level.png)
 
 ## The nodes
 

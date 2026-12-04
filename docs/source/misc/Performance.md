@@ -11,7 +11,7 @@ Only the level viewports' drawing changes. Road data, [baked meshes](/baking/Bak
 and [Landscape](/integrations/Landscape.md) do not. Asset and Blueprint editors, the
 [Road Profile](/profiles/RoadProfile.md) preview, Play In Editor and packaged games draw in full.
 
-![The same network from far away: at full detail with every lane line, and simplified to fills only](/img/bake/performance-levels.png)
+![The same network from far away, side by side: on the left at full detail with every lane line, on the right simplified to fills only](/img/bake/performance-levels.png)
 
 ## My roads disappear when I zoom out
 
@@ -42,7 +42,7 @@ under the camera keeps full detail. There is no fade.
 | **Visualization Cull World Per Pixel** | 120 | Top, Front and Side (orthographic) viewports: when one screen pixel covers more than this many cm, nothing is drawn |
 | **Visualization Simplify World Per Pixel** | 30 | Top, Front and Side viewports: above this, only fills are drawn |
 
-![The Project Settings tab at MetaRoad Editor, its Performance category](/img/bake/performance-settings.png)
+![The Performance category of Project Settings at MetaRoad Editor, its five settings at their defaults](/img/bake/performance-settings.png)
 
 Perspective viewports use the two distances. Top, Front and Side viewports use the two per-pixel values, because zooming
 does not move their camera.
