@@ -539,6 +539,16 @@ def picture(still_name, file, crop="panel+viewport", pointer=False, callouts=Tru
     return item
 
 
+def side_by_side(stills, file, crop="viewport", pointer=False, callouts=True):
+    """Stills cut by the same crop and set left to right in one picture of the standard width (a setting off, then on);
+    the rest as picture()."""
+    if len(stills) < 2:
+        raise CaptureError(f"side_by_side({file!r}) needs two stills or more, got {list(stills)}")
+    item = picture(stills[0], file, crop, pointer, callouts)
+    del item["source"]
+    return {**item, "kind": "side_by_side", "sources": list(stills)}
+
+
 # -- the runner -------------------------------------------------------------------------------------------------------
 
 class Runner:

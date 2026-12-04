@@ -1,7 +1,7 @@
 """Runs storyboards in a host project's editor and turns what they deliver into the docs' pictures.
 
     python capture.py run --out <folder> [--timeout 900] <board.py> [<board.py> ...]
-    python capture.py encode --out <folder> [--publish <docs/source>]
+    python capture.py encode --out <folder> [--publish <docs/source>] [--only <board or picture> ...]
 
 `run` starts the editor of the host project with run_boards.py, which plays the boards one after another and quits;
 each board writes into <folder>/<board name>/. The editor and the project come from --editor / --project or the
@@ -111,6 +111,7 @@ def encode(args):
     out = os.path.abspath(args.out)
     publish = os.path.abspath(args.publish) if args.publish else os.path.join(out, "_publish")
     failures = []
+    only = set(args.only or [])   # Boards and pictures named by --only; each must be found.
     for board in sorted(os.listdir(out)):
         deliver_path = os.path.join(out, board, "_deliver.json")
         if not os.path.isfile(deliver_path):
@@ -118,9 +119,14 @@ def encode(args):
         with open(deliver_path, encoding="utf-8") as handle:
             items = json.load(handle)
         for item in items:
+            if args.only:
+                named = {board, item["file"]} & set(args.only)
+                if not named:
+                    continue
+                only -= named
             target = os.path.join(publish, item["file"])
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            source = os.path.join(out, board, item["source"])
+            source = os.path.join(out, board, item["source"] if "source" in item else item["sources"][0])
             crop = item["crop"]
             if crop == DIALOG_CROP:
                 # A dialog is a still of its own window (still(name, Window(title))): all of it.
@@ -137,7 +143,10 @@ def encode(args):
                            "--max-seconds", str(MAX_VIDEO_SECONDS)] + common
                 checks = [target, poster]
             else:
-                command = [sys.executable, ENCODE, "--still", source + ".png", "--out", target] + common
+                # A still, or several set side by side ("sources", in order from the left).
+                names = item["sources"] if "sources" in item else [item["source"]]
+                stills = [os.path.join(out, board, name) + ".png" for name in names]
+                command = [sys.executable, ENCODE, "--still", *stills, "--out", target] + common
                 if not item.get("pointer"):
                     command.append("--no-pointer")
                 if item.get("callouts") is False:
@@ -152,6 +161,8 @@ def encode(args):
                 continue
             for path in checks:
                 print(f"  {os.path.relpath(path, publish)}  {os.path.getsize(path) // 1000} KB")
+    for name in sorted(only):
+        failures.append(f"--only {name}: no board or picture of this run has that name")
     for failure in failures:
         print("FAILED " + failure)
     return 1 if failures else 0
@@ -170,6 +181,8 @@ def main():
     encode_parser = sub.add_parser("encode", help="encode what the boards of a run deliver")
     encode_parser.add_argument("--out", required=True)
     encode_parser.add_argument("--publish", help="docs/source: write the pictures at their final paths")
+    encode_parser.add_argument("--only", nargs="+", metavar="NAME",
+                               help="encode only these boards (folder names) or pictures (their file, as delivered)")
     args = parser.parse_args()
     return run(args) if args.command == "run" else encode(args)
 

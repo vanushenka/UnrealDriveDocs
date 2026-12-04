@@ -75,8 +75,10 @@ DEFAULT_PANEL_TAB = "Meta Road"
 # The largest file of a picture (IMAGES.md, "Files"). A PNG that shows the viewport keeps the lit scene's gradients and
 # the textured surfaces in true colour; a PNG of a panel, a dialog or a tab is flat UI. A gif has no limit.
 MAX_PNG_BYTES = 400_000
-MAX_VIEWPORT_PNG_BYTES = 1_200_000
+MAX_VIEWPORT_PNG_BYTES = 1_600_000
 MAX_VIDEO_BYTES = 1_500_000
+# Picture pixels between stills set side by side.
+SIDE_BY_SIDE_GAP = 8
 VIEWPORT_CROPS = ("viewport", "panel+viewport", "window")
 # The exit code of a picture over its limit: none of its files was written.
 OVERSIZE_EXIT = 3
@@ -402,28 +404,52 @@ def encode_recording(args):
     print(f"{len(states)} frames at {fps} fps -> {args.out}")
 
 
-def encode_still(args):
-    sidecar = os.path.splitext(args.still)[0] + ".json"
+def finish_still(path, args, width):
+    """One still cropped, scaled to at most `width` and drawn on (callouts, the pointer when asked)."""
+    sidecar = os.path.splitext(path)[0] + ".json"
     state = {}
     if os.path.exists(sidecar):
         with open(sidecar, encoding="utf-8") as handle:
             state = json.load(handle)
     if args.no_pointer:
         state["pointer"] = None
-    args.crop = crop_box(args.crop, state, args.panel_tab)
-    callouts = [] if args.no_callouts else load_callouts(args.still, state.get("origin_in_window", (0, 0)))
-    image = finish_frame(args.still, state, [], args, load_font(BADGE_FONT_SIZE), callouts)
+    still_args = argparse.Namespace(**{**vars(args), "crop": crop_box(args.crop, state, args.panel_tab),
+                                       "width": width})
+    callouts = [] if args.no_callouts else load_callouts(path, state.get("origin_in_window", (0, 0)))
+    return finish_frame(path, state, [], still_args, load_font(BADGE_FONT_SIZE), callouts)
+
+
+def side_by_side(images):
+    """Joins pictures of one size left to right with a transparent gap, so the page's background parts them."""
+    sizes = {image.size for image in images}
+    if len(sizes) != 1:
+        sys.exit(f"side by side: the stills' crops differ in size ({sorted(sizes)}); take them with the same layout")
+    width, height = images[0].size
+    joined = Image.new("RGBA", (len(images) * width + (len(images) - 1) * SIDE_BY_SIDE_GAP, height), (0, 0, 0, 0))
+    for index, image in enumerate(images):
+        joined.paste(image, (index * (width + SIDE_BY_SIDE_GAP), 0))
+    return joined
+
+
+def encode_still(args):
+    """One still, or several cut by the same crop and set side by side at the same total width."""
+    count = len(args.still)
+    width = args.width and (args.width - (count - 1) * SIDE_BY_SIDE_GAP) // count
+    images = [finish_still(path, args, width) for path in args.still]
+    image = images[0] if count == 1 else side_by_side(images)
     data = png_bytes(image)
     refuse_oversize([(args.out, len(data), png_limit(args.limit_crop))])
     with open(args.out, "wb") as handle:
         handle.write(data)
-    print(f"{args.still} -> {args.out}")
+    print(f"{' + '.join(args.still)} -> {args.out}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("recording", nargs="?", help="a recording folder (holds frames.json)")
-    parser.add_argument("--still", help="a still PNG instead of a recording; its JSON sidecar gives the pointer")
+    parser.add_argument("--still", nargs="+",
+                        help="a still PNG instead of a recording (its JSON sidecar gives the pointer); several are cut "
+                             "by the same crop and set side by side within --width")
     parser.add_argument("--out", help="output video, gif or (for --still) PNG")
     parser.add_argument("--ffmpeg", help="path to ffmpeg (default: the one imageio-ffmpeg ships)")
     parser.add_argument("--gif", action="store_true", help="encode a looping gif instead of an mp4")

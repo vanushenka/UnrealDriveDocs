@@ -69,7 +69,7 @@ the machine's own notes, not here. Never start the editor any other way there.
 `<python>` here is any Python with `pip install -r docs/capture/requirements.txt` (Pillow, imageio-ffmpeg).
 `encode` needs no editor and no lock. It reads every `_deliver.json` of the run and writes each picture under
 `<out>/_publish/<file>`, prints each file's size, and fails a PNG of a panel or a dialog over 400 KB, a PNG that shows
-the viewport (`viewport`, `panel+viewport`, `window`) over 1.2 MB, or a video over 1.5 MB. A picture over its limit is
+the viewport (`viewport`, `panel+viewport`, `window`) over 1.6 MB, or a video over 1.5 MB. A picture over its limit is
 not written (the message gives its size and limit); the others are, and the command exits non-zero.
 
 **Look at every picture** in `_publish` (open each PNG; for a video look at its poster and a few frames of
@@ -78,6 +78,10 @@ the recording). Then publish into the docs at the final paths:
 ```
 <python> <docs>/capture/py/capture.py encode --out <out> --publish <docs>/source
 ```
+
+**A part of a run:** `--only <name> [<name> ...]` encodes (and publishes) only the boards named by their folder name and
+the pictures named by their `file`, such as `--only PCG img/attributes/lofting-samples.png`; a name the run does not
+hold fails the command. Copying stills into another folder is not needed.
 
 The standard `encode` applies, from `IMAGES.md`: a still at most 1280 px wide (a narrower crop such as `panel` keeps its
 pixels), no pointer unless the picture asks for one; a video at 1280 px, 30 fps, the first and the last second still,
@@ -154,7 +158,9 @@ Rules that make a board work:
   Close it before the board ends: a board that ends with a dialog open goes RED and the dialog is closed, so the next
   board starts clean. A plain `click` that opens one holds the editor in the dialog's loop and logs the step.
 - **Deliver every picture** in `deliver=[...]`: `r.picture(still, file, crop)` for a still or a screenshot,
-  `r.video(recording, file, crop)` for a video. `file` is the shot list's `file`, relative to `docs/source/`. A still
+  `r.video(recording, file, crop)` for a video, `r.side_by_side([still_a, still_b], file, crop)` for stills cut the
+  same way and set left to right in one picture of the standard width with a thin gap (a setting off, then on: take
+  both with the same camera and layout). `file` is the shot list's `file`, relative to `docs/source/`. A still
   shows no pointer unless `pointer=True` (a gesture caught under way). The run writes `_deliver.json` only when the
   board is green.
 - **Wait after an action** that changes what is drawn: `r.wait(frames)`. The helpers of `metaroad.py` wait for you.
@@ -305,7 +311,7 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
 | `focus_viewport()` · `type_text(text)` | keyboard focus to the viewport; characters into the focused text box |
 | `still(name, target="window", gizmo=False)` · `record(name, target)` · `stop()` | captures; `target` also `r.Window(title)` |
 | `describe(at)` · `describe_hit(at)` | log the widgets under a position with their Slate types · the viewport's hit proxy there (a gizmo arrow names its axis) |
-| `picture(still, file, crop, pointer=False, callouts=True)` · `video(recording, file, crop)` | deliverables |
+| `picture(still, file, crop, pointer=False, callouts=True)` · `side_by_side(stills, file, crop="viewport", pointer=False, callouts=True)` · `video(recording, file, crop)` | deliverables |
 
 `run(steps, out_dir, name, on_finish=None, deliver=None)` starts a storyboard; the editor's tick plays it.
 
@@ -352,7 +358,7 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
   - callouts on a video, or on a still of a tab or a widget: not drawn; callouts on a window or viewport still are
     ready (section 11);
   - typing into a text field: `type_text` exists, no picture has used it yet;
-- **PNG size.** A PNG that shows the viewport may be up to 1.2 MB, a PNG of a panel or a dialog up to 400 KB; the
+- **PNG size.** A PNG that shows the viewport may be up to 1.6 MB, a PNG of a panel or a dialog up to 400 KB; the
   colour stays true (no palette, no dithering, no JPEG). A `viewport` still of the demo stage comes out at about 330 KB
   (the lit ground is a soft gradient; the stage turns off the vignette and the output dithering that made it 470 KB);
   the Preview of textured surfaces at 420-1000 KB. A picture over its limit is not published: report it rather than

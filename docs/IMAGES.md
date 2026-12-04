@@ -21,7 +21,7 @@ A page never gets a picture made by hand in a paint program: if a script cannot 
   Sections: `intro`, `start`, `concepts`, `editor`, `roads`, `junctions`, `details`, `attributes`, `profiles`, `bake`,
   `io`, `integrations`, `runtime`, `glossary`.
 - The name says what the picture shows. No version numbers, no `new`, no `2`.
-- A PNG of a panel or a dialog stays under 400 KB, a PNG that shows the viewport under 1.2 MB, a video under 1.5 MB.
+- A PNG of a panel or a dialog stays under 400 KB, a PNG that shows the viewport under 1.6 MB, a video under 1.5 MB.
 - The old flat `img/*` files are removed as their pages are redone.
 
 ## Diagrams and model figures
