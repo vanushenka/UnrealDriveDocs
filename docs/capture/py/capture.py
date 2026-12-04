@@ -129,10 +129,13 @@ def encode(args):
             source = os.path.join(out, board, item["source"] if "source" in item else item["sources"][0])
             crop = item["crop"]
             if crop == DIALOG_CROP:
-                # A dialog is a still of its own window (still(name, Window(title))): all of it.
-                with open(source + ".json", encoding="utf-8") as handle:
+                # A dialog is a still or a recording of its own window (still(name, Window(title)),
+                # record(name, Window(title))): all of it.
+                sidecar = os.path.join(source, "frames.json") if item["kind"] == "video" else source + ".json"
+                with open(sidecar, encoding="utf-8") as handle:
                     if "window_title" not in json.load(handle):
-                        failures.append(f"{item['file']}: crop 'dialog' needs a still of a window by its title")
+                        failures.append(f"{item['file']}: crop 'dialog' needs a still or a recording of a window by "
+                                        f"its title")
                         continue
                 crop = "window"
             common = ["--crop", crop, "--width", str(VIDEO_WIDTH), "--limit-for", item["crop"]]

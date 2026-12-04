@@ -305,6 +305,11 @@ A recording captures one frame each editor tick; frame N shows the editor after 
 fps: a gesture's steps add up to at most about 180 frames. Keys held with `r.key_down("SpaceBar")` ... `r.key_up(...)`
 show as a key cap. The pointer never moves the real mouse: the plugin gives Slate a faux cursor.
 
+A window of its own (an asset editor) is recorded as `r.record(name, r.Window(title))` and delivered with the `dialog`
+crop: its frames are the main window's with the windows and menus over it, cut to that window, so a menu opened in it
+shows. The window must lie inside the main window when the recording starts (the step fails otherwise):
+`rn.ed.reshape_titled_window(title, w, h)` puts it at the main window's corner (`profile_windows.place_window`).
+
 ### All steps (`runner.py`)
 
 | Step | Does |
@@ -322,7 +327,7 @@ show as a key cap. The pointer never moves the real mouse: the plugin gives Slat
 | `wheel(delta, at)` | wheel notches, positive up |
 | `key_down(name)` · `key_up(name)` · `tap(name)` | Unreal key names: `SpaceBar`, `LeftShift`, `LeftControl`, `LeftAlt`, `Escape`, `Enter`, `W` ... Keys go to the focused widget |
 | `focus_viewport()` · `type_text(text)` | keyboard focus to the viewport; characters into the focused text box |
-| `still(name, target="window", gizmo=False)` · `record(name, target)` · `stop()` | captures; `target` also `r.Window(title)` |
+| `still(name, target="window", gizmo=False)` · `record(name, target)` · `stop()` | captures; `target` also `r.Window(title)` (a recording: section 8) |
 | `describe(at)` · `describe_hit(at)` | log the widgets under a position with their Slate types · the viewport's hit proxy there (a gizmo arrow names its axis) |
 | `picture(still, file, crop, pointer=False, callouts=True)` · `side_by_side(stills, file, crop="viewport", pointer=False, callouts=True)` · `video(recording, file, crop)` | deliverables |
 

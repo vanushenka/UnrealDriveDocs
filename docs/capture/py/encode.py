@@ -149,6 +149,11 @@ def crop_box(crop, meta, panel_tab):
     if crop == "window":
         if meta.get("target") != "window":
             sys.exit(f"crop 'window' needs a window capture, this one is a {meta.get('target')} capture")
+        if "window_rect" in meta:
+            # A window of its own: its rectangle in the capture (all of a still of it; a part of a recording's frames,
+            # which are the main window's).
+            x, y, w, h = meta["window_rect"]
+            return [int(x - ox), int(y - oy), int(w), int(h)]
         return None
     rects = []
     if crop in ("viewport", "panel+viewport"):

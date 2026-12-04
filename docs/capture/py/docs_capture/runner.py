@@ -450,7 +450,8 @@ class WidgetAt:
 
 
 class Window:
-    """still() target: the visible window of its own with exactly this title (a dialog, an asset editor)."""
+    """still() and record() target: the visible window of its own with exactly this title (a dialog, an asset
+    editor)."""
     def __init__(self, title):
         self.title = title
 
@@ -507,8 +508,10 @@ def describe_hit(at):
 
 
 def record(name, target="window", fps=DEFAULT_FPS):
-    """Starts capturing a frame on every tick into <out_dir>/<name>/ (target "window" or "viewport"), once the editor
-    compiles nothing."""
+    """Starts capturing a frame on every tick into <out_dir>/<name>/ (target "window", "viewport" or Window(title)),
+    once the editor compiles nothing. A Window's frames are the main window's, with the windows and menus over it, cut
+    to the window by the `dialog` crop: the window must lie inside the main window (reshape_titled_window puts it at
+    the main window's corner), so its menus are in the frames as a person sees them."""
     def step(rn):
         yield from _wait_compiled(rn)
         yield from _decorations_off(rn)
@@ -804,20 +807,36 @@ class Runner:
     def start_recording(self, name, target, fps):
         if self.recording is not None:
             raise CaptureError(f"recording '{self.recording['name']}' is still on: stop() it first")
-        origin = self._target_origin(target)
         folder = os.path.join(self.out_dir, name)
         os.makedirs(folder, exist_ok=True)
+        if isinstance(target, Window):
+            meta = self._window_recording_meta(target.title, folder)
+            target, origin = "window", (0.0, 0.0)
+        else:
+            origin = self._target_origin(target)
+            meta = self._meta(target, origin)
         self.recording = {"name": name, "folder": folder, "target": target, "origin": origin, "fps": fps,
-                          "meta": self._meta(target, origin), "frames": []}
+                          "meta": meta, "frames": []}
         self._pressed_since.clear()
         self._released_since.clear()
+
+    def _window_recording_meta(self, title, folder):
+        """The metadata of a recording of a window of its own: the main window's, with the window's title and its
+        rectangle (the crop). The window is taken alone once, into window.png, which also finds it by its title."""
+        x, y, w, h = self.ed.capture_titled_window(title, os.path.join(folder, "window.png"))
+        width, height = self.ed.window_size()
+        if x < 0 or y < 0 or x + w > width or y + h > height:
+            raise CaptureError(f"recording the window {title!r}: it stands at {(x, y, w, h)}, not inside the main window "
+                               f"({width} x {height}), and a frame is the main window with the windows over it: put it "
+                               f"inside first (reshape_titled_window)")
+        return {**self._meta("window", (0.0, 0.0)), "window_title": title, "window_rect": [x, y, w, h]}
 
     def _capture_frame(self):
         rec = self.recording
         index = len(rec["frames"])
         file_name = f"frame_{index:05d}.png"
         path = os.path.join(rec["folder"], file_name)
-        (self.ed.capture_window if rec["target"] == "window" else self.ed.capture_viewport)(path)
+        (self.ed.capture_viewport if rec["target"] == "viewport" else self.ed.capture_window)(path)
         rec["frames"].append({"file": file_name, "tick": self.tick_index, **self._pointer_record(rec["origin"])})
         self._pressed_since.clear()
         self._released_since.clear()

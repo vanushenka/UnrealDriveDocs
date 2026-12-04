@@ -179,19 +179,58 @@ def open_meta_road_menu(category):
 EDITOR_STILL = "editor"
 
 
-def editor_board(name, out_dir, path, file, in_editor=None, callouts=None, frame=None, frame_size=None):
-    """The board of one shipped profile's editor: open it, `in_editor(editor)` steps (expand, click), its window
-    alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop, or, where the
-    subject is a part of the large window, cut to `frame(editor)` (a place: a control or co.Around(first row, last
-    row)), grown to `frame_size` (window pixels) to keep the rows' values in."""
+def editor_steps(path, file, in_editor=None, callouts=None, frame=None, frame_size=None):
+    """The steps and the picture of one shipped profile's editor: open it, `in_editor(editor)` steps (expand, click),
+    its window alone as a still with `callouts(editor)` marked on it, close it. Delivered with the `dialog` crop, or,
+    where the subject is a part of the large window, cut to `frame(editor)` (a place: a control or co.Around(first row,
+    last row)), grown to `frame_size` (window pixels) to keep the rows' values in."""
     from docs_capture import callouts as co
     editor = AssetEditor(path)
-    steps = [r.window(), *mr.enter(), editor.open(), *(in_editor(editor) if in_editor else []),
-             *editor_still(editor, EDITOR_STILL)]
+    steps = [editor.open(), *(in_editor(editor) if in_editor else []), *editor_still(editor, EDITOR_STILL)]
     if frame:
         steps.append(co.frame(EDITOR_STILL, frame(editor), min_size=frame_size))
     if callouts:
         steps.append(co.mark(EDITOR_STILL, *callouts(editor)))
     steps.append(editor.close())
     crop = "frame" if frame else "dialog"
-    r.run(steps, out_dir=out_dir, name=name, deliver=[r.picture(EDITOR_STILL, file, crop=crop)])
+    return steps, r.picture(EDITOR_STILL, file, crop=crop)
+
+
+def editor_board(name, out_dir, path, file, **options):
+    """The board of one shipped profile's editor (editor_steps)."""
+    steps, picture = editor_steps(path, file, **options)
+    r.run([r.window(), *mr.enter(), *steps], out_dir=out_dir, name=name, deliver=[picture])
+
+
+# -- a new profile's editor --------------------------------------------------------------------------------------------
+
+# Where a new asset is made, in memory only: a board never saves it. Not /Temp: a read-only root, where the asset
+# tools refuse to make an asset, with a message box.
+NEW_ASSET_DIR = "/Game/DocsCapture"
+
+
+def new_asset(name, asset_class, factory):
+    """A step: a new asset of `asset_class` made by `factory` at NEW_ASSET_DIR/name, as the Content Browser's add menu
+    makes one, never saved; and the object path an AssetEditor opens."""
+    path = f"{NEW_ASSET_DIR}/{name}"
+    def step(rn):
+        if unreal.EditorAssetLibrary.does_asset_exist(path):
+            raise CaptureError(f"{path} exists already: one board a session makes it")
+        made = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, NEW_ASSET_DIR, asset_class, factory)
+        if made is None:
+            raise CaptureError(f"no {asset_class} made at {path}")
+        unreal.log(f"[docs_capture] made {made.get_path_name()}")
+        return
+        yield
+    return step, f"{path}.{name}"
+
+
+def place_window(editor, width, height):
+    """A step: the editor's window put at the main window's corner at `width` x `height`, inside the main window, so a
+    recording of it (r.record(name, editor.window)) holds its menus. The size an asset editor's window opens at is the
+    editor's (its layout keeps the last one), so it differs from host to host: the board sets it."""
+    def step(rn):
+        rn.ed.reshape_titled_window(editor.window.title, width, height)
+        for _ in range(OPEN_FRAMES):
+            yield
+    return step
