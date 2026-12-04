@@ -1,9 +1,9 @@
 """The pictures of attributes/SidewalkHeightAttribute.md (shot list: docs/capture/shots/attributes/SidewalkHeightAttribute.json).
 
 A straight road of one driving lane and one sidewalk each side; the right sidewalk carries Sidewalk Height keys at
-15 m (15 cm) and 25 m (0 cm): it steps down to road level; the right driving lane carries width keys of its own width
-at 0, 15 and 25 m, which give the sidewalk's mesh points at the two keys. Preview, a low camera on the road beside the
-high end, looking along the kerb toward the low end.
+18 m (15 cm) and 20 m (0 cm): a short ramp down to road level; the right driving lane carries width keys of its own
+width at 0, 18 and 20 m, which give the sidewalk's mesh points at the two keys. Preview, a low camera on the road
+before the ramp, looking along the kerb across it.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -38,7 +38,9 @@ CM = 100.0
 # Sidewalk Height adds no vertices to the mesh: it is read at the vertices the sidewalk's edges already have, and an
 # edge breaks where a lane inside it has a width key. Width keys of the same width on the right driving lane at the two
 # height keys give the kerb line vertices there, so the ramp runs between the keys.
-HEIGHT_KEYS_M = (15, 25)
+# The keys 2 m apart: a ramp of 15 cm over 10 m is a few pixels of kerb face in any frame that holds it, one over 2 m
+# bends the sidewalk visibly.
+HEIGHT_KEYS_M = (18, 20)
 ROAD_START_M = -attribute_scenes.ROAD_LENGTH_M / 2.0
 
 
@@ -47,24 +49,13 @@ def kerb_cm(station_m):
     return ((ROAD_START_M + station_m) * CM, attribute_scenes.LANE_WIDTH_M * CM, 0.0)
 
 
-# The ramp is 15 cm over 10 m: seen whole it is a few pixels of kerb face. The camera stands on the road beside the
-# high end and looks along the kerb toward the low end, as low as the stage allows (the viewport sees 32 degrees above
-# its axis and the stage has no sky): the full kerb near, its face narrowing over the ramp, the sidewalk flush with the
-# road beyond the second key.
+# The camera stands on the road before the ramp and looks along the kerb across it, as low as the stage allows (the
+# viewport sees 32 degrees above its axis and the stage has no sky): the full kerb near, the sidewalk bending down and
+# the kerb's face closing at the ramp, the sidewalk flush with the road beyond it.
 RAMP_PITCH = -36.0
 RAMP_YAW = 60.0
-RAMP_FOCUS_M = 20.0
-RAMP_WIDTH_CM = 1000.0
-# Candidates kept as unpublished stills of the same run, to choose the framing: closer to the high end; square on.
-NEAR_STILL, NEAR_FOCUS_M, NEAR_WIDTH_CM, NEAR_YAW = "ramp-near", 18.0, 700.0, 50.0
-SQUARE_STILL, SQUARE_WIDTH_CM, SQUARE_YAW = "ramp-square", 1400.0, 90.0
-# Evidence, not published: the kerb's face square on from the road, nearly level (the sky shows), so the ramp reads as
-# the kerb's top line falling toward the road line.
-SIDE_STILL = "ramp-side"
-SIDE_PITCH = -3.0
-SIDE_YAW = 90.0
-SIDE_FOCUS_CM = (0.0, attribute_scenes.LANE_WIDTH_M * CM, 10.0)
-SIDE_WIDTH_CM = 900.0
+RAMP_FOCUS_M = sum(HEIGHT_KEYS_M) / 2.0
+RAMP_WIDTH_CM = 700.0
 
 
 def build():
@@ -80,12 +71,6 @@ r.run([
     r.call(build),
     *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(kerb_cm(RAMP_FOCUS_M), RAMP_WIDTH_CM,
                                                                          pitch=RAMP_PITCH, yaw=RAMP_YAW)),
-    *attribute_scenes.preview_still(S, NEAR_STILL, attribute_scenes.low_view(kerb_cm(NEAR_FOCUS_M), NEAR_WIDTH_CM,
-                                                                             pitch=RAMP_PITCH, yaw=NEAR_YAW)),
-    *attribute_scenes.preview_still(S, SQUARE_STILL, attribute_scenes.low_view(kerb_cm(RAMP_FOCUS_M), SQUARE_WIDTH_CM,
-                                                                               pitch=RAMP_PITCH, yaw=SQUARE_YAW)),
-    *attribute_scenes.preview_still(S, SIDE_STILL, attribute_scenes.low_view(SIDE_FOCUS_CM, SIDE_WIDTH_CM, pitch=SIDE_PITCH,
-                                                                             yaw=SIDE_YAW)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("ramp", "img/attributes/sidewalk-height-attribute-ramp.png", crop="viewport"),
 ])

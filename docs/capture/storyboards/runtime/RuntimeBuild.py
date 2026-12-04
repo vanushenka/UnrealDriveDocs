@@ -39,8 +39,8 @@ HOST = "/Script/MetaRoadMeshBuild.MetaRoadRuntimeBuildHost"
 HOST_VARIABLE = "BuildHost"
 ROAD_END_CM = "10000.0,0.0,0.0"
 ORIGIN = "0.0,0.0,0.0"
-# FTransform as a pin's default text: translation | rotation | scale.
-TRANSFORM_AT_ORIGIN = "0.000000,0.000000,0.000000|0.000000,0.000000,0.000000|1.000000,1.000000,1.000000"
+# Spawn Runtime Road takes its transform by reference: a pin that must be wired, here to the Blueprint's own.
+ACTOR_TRANSFORM = "/Script/Engine.Actor.GetTransform"
 LANE_WIDTH_CM = "350.0"
 # Graph positions: the calls in a row, what feeds them in the rows below.
 ROW, DATA, DATA2 = 0, 260, 460
@@ -59,7 +59,8 @@ def make_graph():
 
     begin = g.event("ReceiveBeginPlay", (0, ROW))
     spawn = g.call(f"{HOST}.SpawnRuntimeRoad", (240, ROW))
-    g.value(spawn, "Transform", TRANSFORM_AT_ORIGIN)
+    where = g.call(ACTOR_TRANSFORM, (0, DATA))
+    g.connect(where, "ReturnValue", spawn, "Transform")
     g.connect(begin, "then", spawn, "execute")
 
     points = g.node(make_array, (560, DATA))
