@@ -346,5 +346,5 @@ link = [
 r.run([r.window()] + preview + phases + link, out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("preview", "img/junctions/traffic-controller-preview.png", crop="viewport"),
     PHASES_PICTURE,
-    r.video("link", "img/junctions/traffic-controller-link.mp4", crop="viewport"),
+    r.video("link", "img/junctions/traffic-controller-link.mp4", crop="panel+viewport"),
 ])

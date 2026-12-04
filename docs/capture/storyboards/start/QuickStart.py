@@ -31,6 +31,7 @@ for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_c
 from docs_capture import callouts as co
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
+from docs_capture.ue import CaptureError
 import quick_start_scenes as qs
 
 NAME = "QuickStart"
@@ -41,12 +42,16 @@ P = mr.PANEL_TAB
 # the standard camera and aimed past the road's middle towards its near end, so that the road spans most of the
 # viewport's width with its near end in, in the panel's viewport and in the wider one with the mode off alike. Worked
 # out for road 1's 72 m and its 17 m with the borders: its corners stand within 81 % of the viewport's half-width from
-# the centre sideways, and within 43 % of it up and down, which the lower viewport with the mode off still holds.
+# the centre sideways, and within 43 % of it up and down.
 ROAD_CAMERA_PITCH_DEG = -35.0
 ROAD_CAMERA_YAW_DEG = -50.0
 ROAD_CAMERA_AIM_M = (-16.0, 6.0)
 ROAD_CAMERA_DISTANCE_M = 32.0
 CM = 100.0
+# The result is a viewport picture of the size of the others, the viewport beside the mode's panel; with the mode off
+# the panel is gone and the viewport takes its place. For the result the main window is narrowed by the panel's width,
+# so the viewport has the size it had beside the panel (and the same camera the same view), then given back its size.
+PANEL_VIEWPORT = {"size": None}
 # The Bake panel's Generation Mode that saves nothing: the baked meshes stay unsaved assets.
 NO_AUTOSAVE = "Auto Generate But Do Not Autosave"
 # The level editor's mode list: the toolbar's drop-down (its label names the active mode), the mode's entry in it, and
@@ -74,6 +79,28 @@ def road_camera():
     distance = ROAD_CAMERA_DISTANCE_M * CM
     return (unreal.Vector(aim.x - forward.x * distance, aim.y - forward.y * distance, aim.z - forward.z * distance),
             rotation)
+
+
+def note_panel_viewport(rn):
+    """The size of the viewport beside the mode's panel, kept for the result's cut."""
+    _, _, width, height = rn.ed.viewport_rect()
+    PANEL_VIEWPORT["size"] = (width, height)
+    return
+    yield
+
+
+def narrow_window(rn):
+    """With the mode off: the main window narrowed until the viewport is as wide as it was beside the mode's panel."""
+    if PANEL_VIEWPORT["size"] is None:
+        raise CaptureError("the viewport beside the mode's panel was not measured before the result")
+    _, _, width, _ = rn.ed.viewport_rect()
+    window_width, window_height = rn.ed.window_size()
+    yield from r.window(int(round(window_width - (width - PANEL_VIEWPORT["size"][0]))), window_height)(rn)
+    _, _, width, height = rn.ed.viewport_rect()
+    unreal.log(f"[docs_capture] QuickStart result: viewport {width:.0f} x {height:.0f}, beside the panel "
+               f"{PANEL_VIEWPORT['size'][0]:.0f} x {PANEL_VIEWPORT['size'][1]:.0f}")
+    if abs(width - PANEL_VIEWPORT["size"][0]) > 1:
+        raise CaptureError(f"the narrowed window's viewport is {width:.0f} wide, not {PANEL_VIEWPORT['size'][0]:.0f}")
 
 
 def baked():
@@ -132,6 +159,7 @@ r.run([
     qs.park(),
     qs.wait_seconds(qs.TOAST_SECONDS),
     r.still("preview"),
+    note_panel_viewport,
     co.mark("preview", co.Callout(co.Around(r.Text(mr.VIEW_SCHEMATIC, tab=P), r.Text(mr.VIEW_PREVIEW, tab=P)),
                                   side="left", box=True)),
     r.selection_outline(True),
@@ -170,9 +198,11 @@ r.run([
     *B.deselect(),
     *B.leave_mode(),
     *B.deselect(),
+    narrow_window,
     r.camera(road_camera, settle=10),
     qs.wait_seconds(qs.TOAST_SECONDS),
     r.still("result"),
+    r.window(),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("mode-list", "img/start/quick-start-mode-list.png", crop="window"),
     r.video("draw", "img/start/quick-start-draw.mp4"),

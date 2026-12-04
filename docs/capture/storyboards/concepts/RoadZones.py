@@ -75,7 +75,13 @@ CURB_EDGE_AIM = unreal.Vector(-DECK_HALF_M * CM, 3.5 * CM, DECK_HEIGHT_M * CM)
 CURB_PITCH_DEG = -34.0
 CURB_YAW_DEG = -10.0
 CURB_DISTANCE_CM = 2.0 * CM
-DRIVING_WITH_OUTSIDE_CURB = '/Script/MetaRoad.RoadZoneDriving(ZoneType=(TypeName="Driving"),bOutsideCurb=True)'
+# The deck's shadow falls under the deck, out of the close-ups: the stage's sun turned to shine from behind the cameras,
+# along the deck, lower than the cameras look down (the ground the cameras see under the deck's cut end stays lit), and
+# brighter, so the deck's top keeps the brightness the higher sun gave it.
+DECK_SUN_PITCH_DEG = -28.0
+DECK_SUN_YAW_DEG = 0.0
+DECK_SUN_LUX = 10.0
+DRIVING_WITH_OUTSIDE_CURB ='/Script/MetaRoad.RoadZoneDriving(ZoneType=(TypeName="Driving"),bOutsideCurb=True)'
 
 PREVIEW_BUILD_FRAMES = 120
 
@@ -142,12 +148,22 @@ def with_outside_curb(road):
     ed.done(ed.LIB.replace_layout(road, sections), "Outside Curb on the deck's driving lane")
 
 
+def sun_along_the_deck():
+    suns = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+            if isinstance(a, unreal.DirectionalLight)]
+    if len(suns) != 1:
+        raise CaptureError(f"the stage holds {len(suns)} suns, not one")
+    suns[0].set_actor_rotation(unreal.Rotator(roll=0.0, pitch=DECK_SUN_PITCH_DEG, yaw=DECK_SUN_YAW_DEG), False)
+    suns[0].light_component.set_intensity(DECK_SUN_LUX)
+
+
 def build_deck():
     scenes.new_stage()
     actor = ed.actor("Deck")
     road = ed.road(actor, [(-DECK_HALF_M, 0.0, DECK_HEIGHT_M), (DECK_HALF_M, 0.0, DECK_HEIGHT_M)],
                    left=DECK_LEFT, right=DECK_RIGHT)
     with_outside_curb(road)
+    sun_along_the_deck()
     finish([actor], {"road": road})
     height = road.get_location_at_spline_point(0, unreal.SplineCoordinateSpace.WORLD).z
     unreal.log(f"[docs_capture] RoadZones: the deck's west end stands {height:.0f} cm over the ground")

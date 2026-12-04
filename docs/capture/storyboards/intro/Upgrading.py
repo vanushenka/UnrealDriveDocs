@@ -75,9 +75,15 @@ MOST_SUGGESTIONS = 99
 INSIDE_ROAD_M = 20.0
 # ... and of those, the ones this near the middle of them all (the level's main crossing).
 JUNCTIONS_RADIUS_M = 150.0
-# The whole level, then the selected actor's junction roads, framed this many times their extent.
+# The whole level framed this many times its extent.
 LEVEL_MARGIN = 1.2
-FIND_MARGIN = 2.0
+# The suggestion framed: Find Junctions draws a dashed outline round the selected actor's short road whose end meets a
+# road end of another actor (two ends this near); the leftmost such road in the top view, from this wide a view -- the
+# outline fills about a third of the viewport and its dashes read. The 3.3 sample's road carries its four lanes on the
+# right of its line: the view is centred this far right of the line's middle, on the lanes (measured on the picture).
+SEAM_ENDS_CM = 50.0
+SUGGESTION_VIEW_WIDTH_CM = 30.0 * CM
+LANES_RIGHT_OF_LINE_CM = 6.5 * CM
 # Frames for the level's load and upgrade, and for the suggestions to be drawn.
 LOAD_FRAMES = 60
 FOUND_FRAMES = 30
@@ -183,6 +189,30 @@ def select_busiest_actor():
     unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([busiest])
 
 
+def road_ends(spline):
+    last = spline.get_number_of_spline_points() - 1
+    return [spline.get_location_at_spline_point(index, unreal.SplineCoordinateSpace.WORLD) for index in (0, last)]
+
+
+def suggested_road():
+    """The middle of the lanes of the selected actor's road whose end meets a road end of another actor -- a 3.x link the upgrade
+    made no junction of, the road a Find Junctions suggestion outlines -- the leftmost in the top view (+x right)."""
+    selected = OLD["scene"].road(OLD["framed"][0]).get_owner()
+    others = [end for spline in OLD["scene"].roads.values() if spline.get_owner() != selected for end in road_ends(spline)]
+    meeting = [spline for spline in OLD["scene"].roads.values() if spline.get_owner() == selected
+               and any((end - other).length() < SEAM_ENDS_CM for end in road_ends(spline) for other in others)]
+    if not meeting:
+        raise CaptureError(f"no road end of {selected.get_actor_label()} meets another actor's road end")
+    road = min(meeting, key=lambda spline: middle(spline).x)
+    right = road.get_right_vector_at_distance_along_spline(road.get_spline_length() / 2.0,
+                                                           unreal.SplineCoordinateSpace.WORLD)
+    line = middle(road)
+    at = unreal.Vector(line.x + right.x * LANES_RIGHT_OF_LINE_CM, line.y + right.y * LANES_RIGHT_OF_LINE_CM, line.z)
+    unreal.log(f"[docs_capture] {len(meeting)} roads of {selected.get_actor_label()} meet another actor's; framed "
+               f"{road.get_name()} ({road.get_spline_length() / CM:.1f} m) at ({at.x:.0f}, {at.y:.0f})")
+    return at
+
+
 def lay_ground():
     """The other pictures' stage under the old level's roads, in memory only: every actor of the level but its MetaRoad
     actors (its ground, lights, sky, fog and tile window) hidden in the editor, and the stage's grey ground, sun and
@@ -222,7 +252,7 @@ find_junctions = [
     r.click(r.Text(FIND_JUNCTIONS, tab=P)),
     r.wait(FOUND_FRAMES),
     r.call(find_create_all),
-    r.camera(cameras.top_of(OLD, margin=FIND_MARGIN, roads=OLD["framed"]), settle=10),
+    r.camera(lambda: cameras.top(suggested_road(), SUGGESTION_VIEW_WIDTH_CM), settle=10),
     r.jump(REST),
     r.wait(FOUND_FRAMES),
     r.call(lay_ground),
