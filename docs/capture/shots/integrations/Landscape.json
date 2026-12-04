@@ -13,7 +13,7 @@
   {
     "file": "img/integrations/landscape-setup.png",
     "kind": "screenshot",
-    "scene": "the same hilly Landscape with one road",
+    "scene": "the same hilly Landscape with one road; the Details panel widened so the Landscape field reads whole",
     "crop": "window",
     "shows": "The Landscape Edit Layers list with the RoadSplines layer, and the Landscape group of a MetaRoad actor with its Landscape set.",
     "steps": ["Landscape Mode → Sculpt → Edit Layers: unfold the Layers row, click + and pick the class Landscape Edit Layer Road Splines", "Lock the Details panel on the MetaRoad actor (Landscape Mode selects only Landscapes)", "Details → Landscape: set Landscape"],

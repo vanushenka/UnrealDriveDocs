@@ -13,11 +13,11 @@
   {
     "file": "img/details/mark-spline-features.png",
     "kind": "still",
-    "scene": "crossing, with mark splines: a yellow stripe on the east arm's center line, a chevron island in the west arm's middle, turn arrows stamped on the south arm's northbound lane, a closed spline filled with a zone in the north arm's middle, and a closed spline with Waffle (Box Junction) on the north arm where it leaves the junction",
+    "scene": "crossing, with mark splines gathered round the junction: a closed spline with Waffle (Box Junction) on the west arm where it leaves the junction (a white box with a yellow ladder), a chevron island behind it on the west arm, turn arrows stamped on a lane of the south arm, a closed spline filled with a zone (a green diamond) on the east arm, and a white stripe along the north arm",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
     "shows": "A mark spline's five features on the arms of a crossing: a stripe, a chevron island, stamped arrows, a filled island and a box pattern where an arm leaves the junction.",
-    "ru": "Пять возможностей сплайна разметки на перекрёстке: линия, шевронный островок, отштампованные стрелки, залитый островок и сетка Waffle (Box Junction) там, где северная ветка выходит из перекрёстка (не над его серединой). Вид три четверти, Preview, только вьюпорт."
+    "ru": "Пять возможностей сплайна разметки на перекрёстке: на западной ветке у выхода из перекрёстка сетка Waffle (Box Junction) — белая рамка с жёлтой лесенкой, за ней шевронный островок; на южной ветке отштампованные стрелки; на восточной залитый островок (зелёный ромб); вдоль северной ветки белая линия. Вид три четверти, Preview, только вьюпорт."
   }
 ]

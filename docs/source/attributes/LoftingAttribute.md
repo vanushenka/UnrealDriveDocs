@@ -49,7 +49,7 @@ double-click it to draw its cross-section. It appears in the attribute tree unde
 
 Samples in `/MetaRoad/MetaRoad/Profiles/Lofting`: **TunnelSample1**, **BridgeSample1**, **BridgeSample2**.
 
-![The three sample profiles built on a road: a tunnel and two bridge decks](/img/attributes/lofting-samples.png)
+![Two sample profiles built on two roads: TunnelSample1's shell over one, BridgeSample1's deck with its beams under the other](/img/attributes/lofting-samples.png)
 
 ```{tip}
 An **Absolute (cm)** curve ignores the keys: **Alignment**, **Scale**, **Offset**, **Roll** and the width overrides

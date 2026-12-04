@@ -26,14 +26,14 @@
   {
     "file": "img/attributes/lofting-samples.png",
     "kind": "still",
-    "scene": "three short straight roads side by side, one with TunnelSample1, one with BridgeSample1, one with BridgeSample2 on the center lane",
+    "scene": "two short straight roads side by side, 10 m apart, one with TunnelSample1, one with BridgeSample1 on the center lane; a low view along the roads at their ends",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "The three sample profiles built on a road: a tunnel and two bridge decks.",
+    "shows": "Two sample profiles built on two roads: TunnelSample1's shell over one, BridgeSample1's deck with its beams under the other.",
     "steps": [
-      "Add TunnelSample1, BridgeSample1 and BridgeSample2 each to the center lane of its own road"
+      "Add TunnelSample1 and BridgeSample1 each to the center lane of its own road"
     ],
-    "ru": "Три короткие дороги рядом, вид три четверти, Preview: на одной туннель (TunnelSample1), на двух других мостовые настилы (BridgeSample1, BridgeSample2)."
+    "ru": "Две короткие дороги рядом, низкий вид вдоль дорог с их концов, Preview: над одной оболочка туннеля (TunnelSample1), видна дорога внутри; под другой мостовой настил с балками (BridgeSample1). BridgeSample2 в кадр не входит: его открытая оболочка смотрит вниз и сверху не видна."
   }
 ]

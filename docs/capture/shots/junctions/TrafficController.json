@@ -16,10 +16,10 @@
     "scene": "the same crossing with signals, one signal not linked yet",
     "camera": "three-quarter",
     "view": "schematic",
-    "crop": "viewport",
-    "shows": "A signal head is right-clicked and linked to the selected controller with Link to; it turns to its colour in the previewed phase.",
+    "crop": "panel+viewport",
+    "shows": "With the controller component selected and the Meta Road mode on the Create palette (the panel reads \"Select a road spline to edit.\"), a signal head is right-clicked and linked to the controller with Link to; it turns to its color in the previewed phase.",
     "steps": ["Select the Meta Traffic Controller component", "Right-click the unlinked signal head", "Click Link to <controller>"],
-    "ru": "Правый клик по голове несвязанного светофора, пункт Link to <контроллер>: светофор связывается и окрашивается в цвет своей фазы (красный). Та же сцена перекрёстка со светофорами, вид три четверти, только вьюпорт."
+    "ru": "Правый клик по голове несвязанного светофора, пункт Link to <контроллер>: светофор связывается и окрашивается в цвет своей фазы (красный). Выбран компонент контроллера, режим Meta Road на палитре Create, в панели «Select a road spline to edit.». Та же сцена перекрёстка со светофорами, вид три четверти, панель и вьюпорт."
   },
   {
     "file": "img/junctions/traffic-controller-phases.png",

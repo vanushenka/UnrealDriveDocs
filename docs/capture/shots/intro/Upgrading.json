@@ -18,11 +18,11 @@
   {
     "file": "img/intro/upgrading-find-junctions.png",
     "kind": "screenshot",
-    "scene": "the old town sample level as MetaRoad 3.3 saved it, with junctions built by the 3.x solver, opened in 4.0; the level's own ground, sky and map tiles hidden, plain gray ground under the roads; one MetaRoad actor selected, its 3.x junction framed",
+    "scene": "the old town sample level as MetaRoad 3.3 saved it, with junctions built by the 3.x solver, opened in 4.0; the level's own ground, sky and map tiles hidden, plain gray ground under the roads; one MetaRoad actor selected; the camera close on ONE suggestion, where the selected actor's road meets another actor's road",
     "camera": "top",
     "view": "schematic",
     "crop": "panel+viewport",
-    "shows": "Find Junctions in a level made in 3.x: the selected actor's suggested junction dashed orange in the viewport (other actors' suggestions are not drawn), the panel with \"20 suggested junction(s) in the level\" and Create All 20.",
+    "shows": "Find Junctions in a level made in 3.x: up close, one suggestion as a dashed orange box where the selected actor's road (lanes in color) meets another actor's road (gray), the panel with Find Junctions, \"20 suggested junction(s) in the level\" and Create All 20.",
     "steps": [
       "Open the 3.x level in the 4.0 editor",
       "Select exactly one MetaRoad actor (with several selected the panel has no Find Junctions)",
@@ -30,6 +30,6 @@
       "Click Find Junctions"
     ],
     "callouts": ["Find Junctions", "Create All N"],
-    "ru": "Пример старого города, сохранённый в MetaRoad 3.3, открыт в 4.0, на простой серой земле (земля, небо и тайлы карты уровня скрыты). Выбран один MetaRoad actor, режим Edit → Junction, нажата кнопка Find Junctions: во вьюпорте оранжевым пунктиром обведён перекрёсток 3.x только этого actor (предложения других actor не рисуются), в панели строка «20 suggested junction(s) in the level, dashed orange» и кнопка Create All 20 — счёт и Create All охватывают весь уровень. Отметить номерами 1 — Find Junctions, 2 — Create All N. Вид сверху, схема, панель слева."
+    "ru": "Пример старого города, сохранённый в MetaRoad 3.3, открыт в 4.0, на простой серой земле (земля, небо и тайлы карты уровня скрыты). Выбран один MetaRoad actor, режим Edit → Junction, нажата кнопка Find Junctions: во вьюпорте крупно одно предложение: оранжевая пунктирная рамка там, где дорога выбранного actor (полосы в цвете) встречает дорогу другого actor (серую), в панели строка «20 suggested junction(s) in the level, dashed orange» и кнопка Create All 20 — счёт и Create All охватывают весь уровень. Отметить номерами 1 — Find Junctions, 2 — Create All N. Вид сверху, схема, панель слева."
   }
 ]

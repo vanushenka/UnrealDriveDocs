@@ -2,31 +2,31 @@
   {
     "file": "img/attributes/spline-mesh-guardrail.png",
     "kind": "still",
-    "scene": "straight-road with one gentle curve; a Spline Mesh profile with a guardrail span mesh on the outer right lane",
+    "scene": "a road with one gentle curve; a Spline Mesh profile whose Static Mesh is a plain low gray rail (a box shape made for the picture), on the outer right lane",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A guardrail bent along a curved road, its pieces meeting without gaps.",
+    "shows": "A plain low rail bent along the edge of a curved road, its pieces meeting without gaps.",
     "steps": [
       "Select the outer right lane",
-      "Add the guardrail Spline Mesh profile from the attribute tree",
+      "Add the Spline Mesh profile with the rail mesh from the attribute tree",
       "Set Alpha of its key to 1"
     ],
-    "ru": "Дорога с плавным поворотом, вид три четверти, режим Preview, только вьюпорт. Вдоль правого края изогнутой дороги идёт отбойник (Spline Mesh), его куски изгибаются по дороге и стыкуются без щелей."
+    "ru": "Дорога с плавным поворотом, вид три четверти, режим Preview, только вьюпорт. По внешнему правому краю изогнутой дороги идёт простой низкий серый брус без стоек (Spline Mesh), его куски изгибаются по дороге и стыкуются без щелей."
   },
   {
     "file": "img/attributes/spline-mesh-end-pieces.png",
     "kind": "still",
-    "scene": "straight-road; a guardrail Spline Mesh profile with Start Mesh and End Mesh set to a sloped terminal; three keys, the middle one with Skip Segment on",
+    "scene": "a straight road; the same rail profile with Start Mesh and End Mesh set to a yellow cone shape made for the picture; three keys on the outer right lane, the middle one with Skip Segment on",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
-    "shows": "A guardrail run with a sloped terminal piece at each end and a gap where a key skips a segment.",
+    "shows": "A rail in two runs with a gap where a key skips a segment, a yellow end piece closing each run at the gap.",
     "steps": [
-      "Set Start Mesh and End Mesh of the profile to a terminal piece",
+      "Set Start Mesh and End Mesh of the profile to the end piece",
       "Add three keys on the lane",
       "Tick Skip Segment on the middle key"
     ],
-    "ru": "Прямая дорога, вид три четверти, Preview. Отбойник из двух участков: средний ключ с Skip Segment оставляет разрыв; у каждого участка на обоих концах наклонный концевой элемент (Start Mesh / End Mesh)."
+    "ru": "Прямая дорога, вид три четверти, Preview. Тот же серый брус из двух участков: средний ключ с Skip Segment оставляет разрыв; у разрыва каждый участок закрыт жёлтым концевым элементом в форме конуса (End Mesh у ближнего, Start Mesh у дальнего)."
   }
 ]

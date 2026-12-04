@@ -34,7 +34,7 @@ Opening a 3.x level in the 4.0 editor changes it at once: its road links become 
    The panel counts the suggested junctions of the whole level; the viewport draws dashed orange only those on the
    selected actor's roads.
 
-   ![Find Junctions in a level made in 3.x: the selected actor's suggested junction dashed orange in the viewport, the panel with 20 suggested junctions and Create All 20](/img/intro/upgrading-find-junctions.png)
+   ![Find Junctions in a level made in 3.x: up close, a dashed orange box where the selected actor's road meets another actor's road; the panel with 20 suggested junctions in the level and Create All 20](/img/intro/upgrading-find-junctions.png)
 
 7. **Confirm them.** Click **Create All N** to make every suggestion of the level a junction in one undo step, or
    confirm them one by one

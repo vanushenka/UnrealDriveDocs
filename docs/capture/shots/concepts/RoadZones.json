@@ -24,11 +24,11 @@
   {
     "file": "img/concepts/road-zones-curb.png",
     "kind": "still",
-    "scene": "a road on a raised deck over flat ground: a Sidewalk lane with its default curbs on the left, a Driving lane with Outside Curb ticked on the right, the same DefaultCurb profile on both, landscape fit off",
+    "scene": "a road on a raised deck over flat ground: a Sidewalk lane with its default curbs on the left, a Driving lane with Outside Curb ticked on the right, the same DefaultCurb profile on both, landscape fit off; two low views side by side, the sidewalk's curb on the left, the driving lane's outer edge on the right",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
     "shows": "The same curb profile on a sidewalk, where it steps down to the carriageway, and on a driving lane's outer edge, where it forms the slab edge.",
-    "ru": "Дорога на приподнятом настиле над ровной землёй, вид три четверти, Preview. Слева тротуар (Sidewalk) со своими бордюрами по умолчанию — обычный бордюр, спадающий к проезжей части; справа у полосы Driving включён Outside Curb — тот же профиль DefaultCurb свисает вниз от уровня полосы и образует край плиты. Подгонка ландшафта выключена."
+    "ru": "Дорога на приподнятом настиле над ровной землёй, два низких вида рядом, Preview. Слева тротуар (Sidewalk) со своими бордюрами по умолчанию — обычный бордюр, спадающий к проезжей части; справа у полосы Driving включён Outside Curb — тот же профиль DefaultCurb свисает вниз от уровня полосы и образует край плиты. Подгонка ландшафта выключена."
   }
 ]

@@ -18,7 +18,7 @@
     "view": "preview",
     "crop": "viewport",
     "shows": "A sidewalk island with its curb lowered into a ramp at one point, where a crossing meets it.",
-    "steps": ["Select one point of the sidewalk spline", "Tick Curb Cut in Selected Points > Point Settings"],
-    "ru": "Островок тротуара: бордюр опущен в пандус в одной точке, там, где к нему подходит переход. Вид три четверти, Preview, только вьюпорт."
+    "steps": ["Select one point of the sidewalk spline", "Tick Curb Cut in Selected Points > Point Settings", "Deselect: the built ramp alone, no tool overlay"],
+    "ru": "Островок тротуара: бордюр опущен в пандус в одной точке, там, где к нему подходит переход; готовый результат, без оверлея инструмента. Низкий вид три четверти, Preview, только вьюпорт."
   }
 ]

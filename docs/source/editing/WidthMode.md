@@ -16,6 +16,8 @@ smoothly. Widths are in centimeters.
 3. The selected key and its tangent handles.
 4. The **Width Key** overlay: **S**, the key's distance from the start of the lane's section, and **Width**.
 5. The **Selection** panel.
+6. At the lower left, the status line: what a drag of the selected key would change. "lane +1: nothing follows" means
+   only this lane.
 
 ## You want / you do
 

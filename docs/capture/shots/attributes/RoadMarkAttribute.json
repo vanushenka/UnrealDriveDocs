@@ -16,13 +16,13 @@
     "camera": "top",
     "view": "schematic",
     "crop": "window",
-    "shows": "Two lanes are selected, a Mark Profile is dragged from the Content Browser onto one of them, and both get a Mark key at their start; the mode switches to Attribute.",
+    "shows": "Two lanes are selected, a Mark Profile is dragged from the Content Browser onto one of them, and both get a Mark key at their start; the mode switches to Attribute. The editor draws a key's square on the selected lane only: the outer lane's key shows first, the inner lane's after a click on that lane.",
     "steps": [
       "Select the road, open Edit > Section",
       "Click the right inner lane, Ctrl+click the right outer lane",
       "Drag broked_150_3000_4500 from the Content Browser onto the right outer lane and release",
-      "Hold the last second: Attribute mode, Mark chosen in the tree, a key at the start of each lane"
+      "Attribute mode, Mark chosen in the tree: the outer lane's key square at its start", "Click the right inner lane: its own key square at its start"
     ],
-    "ru": "Сцена straight-road. Edit > Section, клик по правой внутренней полосе, Ctrl+клик по правой крайней. Из Content Browser перетаскивают Mark Profile broked_150_3000_4500 на правую крайнюю полосу и отпускают: режим переключается на Attribute, в дереве выбран Mark, в начале обеих полос по ключу. Вид сверху, схема, панель слева и вьюпорт; Content Browser нужен в кадре только на время перетаскивания."
+    "ru": "Сцена straight-road. Edit > Section, клик по правой внутренней полосе, Ctrl+клик по правой крайней. Из Content Browser перетаскивают Mark Profile broked_150_3000_4500 на правую крайнюю полосу и отпускают: режим переключается на Attribute, в дереве выбран Mark. Ключ получают обе полосы, но квадрат ключа рисуется только на выбранной полосе: сначала виден ключ в начале крайней полосы, после клика по внутренней — её ключ. Вид сверху, схема, панель слева и вьюпорт; Content Browser нужен в кадре только на время перетаскивания."
   }
 ]

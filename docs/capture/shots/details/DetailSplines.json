@@ -2,13 +2,13 @@
   {
     "file": "img/details/detail-splines-overview.png",
     "kind": "still",
-    "scene": "t-junction, with a mark spline (a chevron island at the side road's mouth and turn arrows stamped on one lane), a sidewalk island in the side road's mouth and a crosswalk across the main road",
+    "scene": "t-junction, compact: a sidewalk island on the side road, a mark spline's chevron island beside it, turn arrows stamped on a lane of the side road, and a zebra crosswalk across the main road",
     "camera": "three-quarter",
     "view": "preview",
     "crop": "viewport",
     "shows": "A road actor with a chevron island, stamped arrows, a sidewalk island and a crosswalk drawn on its roads.",
-    "steps": ["Draw a mark spline with Draw on in Chevron Profile and a Polygon Profile set", "Draw a sidewalk spline in the side road's mouth", "Drag a crosswalk across the main road"],
-    "ru": "Т-образный перекрёсток: шевронный островок в устье боковой дороги, стрелки, отштампованные по одной полосе, островок тротуара и пешеходный переход через главную дорогу. Вид три четверти, Preview, только вьюпорт."
+    "steps": ["Draw a mark spline with Draw on in Chevron Profile and a Polygon Profile set", "Draw a sidewalk spline on the side road", "Drag a crosswalk across the main road"],
+    "ru": "Т-образный перекрёсток крупно: на боковой дороге островок тротуара, рядом шевронный островок, стрелки, отштампованные по полосе боковой дороги; «зебра» через главную дорогу. Вид три четверти, Preview, только вьюпорт."
   },
   {
     "file": "img/details/detail-splines-link.mp4",

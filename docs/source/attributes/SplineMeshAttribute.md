@@ -3,7 +3,7 @@
 Bends a static mesh along a lane, piece after piece, so it follows every curve and slope: guardrails, barriers, fences,
 curbs.
 
-![A guardrail bent along a curved road, its pieces meeting without gaps](/img/attributes/spline-mesh-guardrail.png)
+![A plain low rail bent along the edge of a curved road, its pieces meeting without gaps](/img/attributes/spline-mesh-guardrail.png)
 
 ## Where it goes
 
@@ -25,7 +25,7 @@ Any lane. On the center lane it spans the whole road.
 - A closed loop has no ends and takes neither.
 - **Revers Spline Direction** swaps the start and the end.
 
-![A guardrail run with a sloped terminal piece at each end and a gap where a key skips a segment](/img/attributes/spline-mesh-end-pieces.png)
+![A rail in two runs with a gap where a key skips a segment, a yellow end piece closing each run at the gap](/img/attributes/spline-mesh-end-pieces.png)
 
 ## Make a profile
 
