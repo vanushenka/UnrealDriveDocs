@@ -118,15 +118,17 @@ CM = 100.0
 LANE_RIGHT_CM = 175.0
 CLICK_LANE_AT_CM = 1000.0
 SIGNAL_AT_CM = SIGNAL_AT_M * CM
-# The west approach and the junction: the camera's centre and the width that fills 60 % of the frame.
-PLACE_CENTER_CM = (-1300.0, 0.0, 0.0)
+# The west approach and the junction: the camera's centre and the width that fills 60 % of the frame. The centre stands
+# north of the road (the level's -y), so the road sits low in the frame and the key's right-click menu, which opens
+# upward from the click, shows whole under the viewport's top edge.
+PLACE_CENTER_CM = (-1300.0, -1150.0, 0.0)
 PLACE_WIDTH_CM = 3600.0
 LINK_TO = "Link to Crossing"
 GLIDE_FRAMES = 8
 CLICK_SETTLE_FRAMES = 4
 MENU_FRAMES = 12
 DRAG_FRAMES = 32
-END_FRAMES = 12
+END_FRAMES = 6
 PLACE = {"scene": None}
 signal_drag = attribute_scenes.key_drag(PLACE, SELECTED, 0.0, SIGNAL_AT_CM, LANE_RIGHT_CM)
 
@@ -187,7 +189,9 @@ place = [
     r.click(west_lane(SIGNAL_AT_CM), button="right", frames=GLIDE_FRAMES),
     r.wait(MENU_FRAMES),
     r.check(r.text_visible(LINK_TO), "the key's right-click menu has no " + LINK_TO),
-    r.click(r.Text(LINK_TO), frames=GLIDE_FRAMES + 4),
+    r.move(r.Text(LINK_TO), frames=GLIDE_FRAMES + 4),
+    r.wait(CLICK_SETTLE_FRAMES + 2),     # the pointer rests on the entry, as a reader's eye does, before the click
+    r.click(r.Text(LINK_TO)),
     r.wait(END_FRAMES),
     r.stop(),
     r.check(attribute_scenes.key_selected_near(SIGNAL, SIGNAL_AT_M), "the Signal key does not stand 2 m before the junction"),

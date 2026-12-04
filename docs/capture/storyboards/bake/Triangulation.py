@@ -97,7 +97,10 @@ OVER_HALF_M = 20.0
 OVER_HEIGHT_M = 1.5         # above Overlap Blend Height (60 cm): the two surfaces are not averaged
 OVER_STRATEGIES = ("useMaxZ", "useMinZ")   # Overlap Strategy, as the document words it; left to right in the picture
 OVER_VIEW_M = 24.0          # the crossing and the ramps either side of it
-OVER_PITCH, OVER_YAW = -33.0, -40.0        # low, so the over / under reads, the horizon above the frame
+# Looking along the upper street, so the lower one crosses the view side on and each street's slope shows against the
+# ground and its shadow; as low as the stage allows (the viewport sees 32 degrees above its axis and the stage has no
+# sky above the horizon).
+OVER_PITCH, OVER_YAW = -34.0, -70.0
 
 
 def build_overlap():
@@ -121,9 +124,10 @@ GUTTER_HEIGHT_M = 0.6
 GUTTER_HALF_M = 20.0
 GUTTER_DEPTH_CM = 50.0      # the Cross Section key's Depth: the Details' slider top
 GUTTER_TRIANGLE_CM = 50     # Triangle Size: the gutter's 150 cm falloff gets vertices to curve through
-# The camera looks along the street at its west (cut) end, low, so the end's cross section faces it.
-GUTTER_FOCUS_M = (-GUTTER_HALF_M + 3.0, 0.0, GUTTER_HEIGHT_M)
-GUTTER_VIEW_M = 13.0
+# The camera looks along the street at its west (cut) end, low, so the end's cross section faces it; the focus a few
+# metres in from the end puts the cut edge in the lower part of the frame and the street fills about 70 % of its width.
+GUTTER_FOCUS_M = (-GUTTER_HALF_M + 4.0, 0.0, GUTTER_HEIGHT_M)
+GUTTER_VIEW_M = 10.0
 GUTTER_PITCH, GUTTER_YAW = -33.0, 0.0     # the horizon above the frame
 
 
@@ -144,6 +148,27 @@ EDIT_BUTTON = "Edit..."
 BUILD_SETTINGS_WINDOW = "Road Build Settings"
 
 
+# The window opens 420 px wide, too narrow for its longest names: the splitter between the name and the value column is
+# dragged right first (the window's own details view keeps no column width, so nothing outlives the window). The
+# splitter is found from a row's name: it stands this far right of the name's left edge (window pixels).
+SPLITTER_ROW = "Vertex Snap Tolerance"
+SPLITTER_FROM_LABEL_PX = 124.0
+NAME_COLUMN_WIDER_PX = 72.0
+# Where the row's name stood in the window as it opened before (window pixels): used only if the text is not found.
+SPLITTER_ROW_FALLBACK = (573.0, 402.0, 125.0, 14.0)
+
+
+def name_column_splitter(wider):
+    def at(rn):
+        found = rn.ed.find_text(SPLITTER_ROW)
+        if found is None:
+            unreal.log_warning(f"[docs_capture] '{SPLITTER_ROW}' not found in the window: its last known place used")
+            found = SPLITTER_ROW_FALLBACK
+        x, y, _, height = found
+        return (x + SPLITTER_FROM_LABEL_PX + (NAME_COLUMN_WIDER_PX if wider else 0.0), y + height / 2.0)
+    return at
+
+
 def build_street():
     scenes.new_stage()
     copy = bs.street("Street", (-20.0, 0.0), (20.0, 0.0))
@@ -162,7 +187,11 @@ r.run([
     *mr.select_actors(S),
     r.wait(20),
     r.check(r.text_visible(EDIT_BUTTON, DETAILS), f"no '{EDIT_BUTTON}' button in Details"),
-    *bs.window_still("build_settings", BUILD_SETTINGS_WINDOW, r.Text(EDIT_BUTTON, tab=DETAILS)),
+    *bs.window_still("build_settings", BUILD_SETTINGS_WINDOW, r.Text(EDIT_BUTTON, tab=DETAILS), before=[
+        r.drag(name_column_splitter(False), name_column_splitter(True), frames=15),
+        r.jump(r.ViewportFrac(0.05, 0.95)),
+        r.wait(10),
+    ]),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[bs.restore_settings], deliver=[
     r.picture("build_settings", "img/bake/triangulation-build-settings.png", crop="dialog"),
     r.picture("density", "img/bake/triangulation-density-modes.png", crop="viewport"),

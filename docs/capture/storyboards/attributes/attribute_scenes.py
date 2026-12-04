@@ -282,16 +282,39 @@ def import_roads(roads, document_path, extra_types=(), actor_fields=None):
     return scenes.read_document(document_path, ids)
 
 
-def straight_road(out_dir, file_name, sections, length=ROAD_LENGTH_M, extra_types=(), actor_fields=None, height=0.0):
+def straight_road(out_dir, file_name, sections, length=ROAD_LENGTH_M, extra_types=(), actor_fields=None, height=0.0,
+                  profile_marks=False):
     """One straight road `road` of `length` metres along x, centred on the origin, `height` metres above the ground,
-    on the actor ROADS_ACTOR."""
+    on the actor ROADS_ACTOR. `profile_marks`: the road then takes the lane markings of the shipped road profile with
+    its driving lanes, as a drawn road carries them (scenes.mark_as_profile)."""
     half = length / 2.0
     points = scenes.straight((-half, 0.0), (half, 0.0))
     for point in points:
         point["p"][2] = height
-    return import_roads([("road", ROADS_ACTOR, points, sections)],
-                        os.path.join(out_dir, file_name), extra_types,
-                        {ROADS_ACTOR: actor_fields} if actor_fields else None)
+    scene = import_roads([("road", ROADS_ACTOR, points, sections)],
+                         os.path.join(out_dir, file_name), extra_types,
+                         {ROADS_ACTOR: actor_fields} if actor_fields else None)
+    if profile_marks:
+        mark_as_profile(scene.road("road"), sections)
+    return scene
+
+
+def _lane_texts(side):
+    """A document side's lanes (sections' "left" / "right") in the plugin's lane grammar ("Driving:350")."""
+    return [f"{lane['zone']['zoneType']}:{round(lane['width'] * CM_PER_M)}" for part in side for lane in part["lanes"]]
+
+
+CM_PER_M = 100.0
+
+
+def mark_as_profile(road, sections):
+    """The markings of the shipped road profile with the road's driving lanes written onto a road read from a document,
+    section by section (scenes.mark_as_profile); the road's Schematic made again from its lanes, as scenes.lay_road
+    does."""
+    scenes.mark_as_profile(road, [(section_["s"], _lane_texts(section_["left"]), _lane_texts(section_["right"]))
+                                  for section_ in sections])
+    road.set_visibility(False)
+    road.set_visibility(True)
 
 
 def build_settings(**triangulation):

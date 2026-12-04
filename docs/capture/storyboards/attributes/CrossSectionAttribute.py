@@ -43,11 +43,11 @@ CM = 100.0
 ROAD_HEIGHT_M = 1.0
 ROAD_LENGTH_M = 40.0
 # A little way into the road from its start, the road running on away from the camera: the cut end, its edge dipping
-# into a gutter at each curb, stands about two thirds down the frame, the road above it to the top, and both curbs sit
-# near the frame's sides (projected: the end at y 490 of 724, the curbs at x 140 and 1010 of 1146).
-FOCUS_INTO_ROAD_M = 3.5
+# into a gutter at each curb, stands at about the lower fifth of the frame, the road above it to the top, and both
+# sidewalks reach the frame's sides.
+FOCUS_INTO_ROAD_M = 5.5
 FOCUS_CM = ((-ROAD_LENGTH_M / 2.0 + FOCUS_INTO_ROAD_M) * CM, 0.0, ROAD_HEIGHT_M * CM)
-SUBJECT_WIDTH_CM = 1430.0
+SUBJECT_WIDTH_CM = 1650.0
 # As low as the stage allows: the viewport sees 32 degrees above its axis and the stage has no sky.
 END_ON_PITCH = -36.0
 # Looking straight along the road, so the cut end faces the camera.
@@ -63,7 +63,7 @@ def build():
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "cross-section.mrn", [
         section([driving(), driving(), sidewalk()], [driving(), driving(), sidewalk()],
                 centre={"CrossSection": attribute(key(0))})], length=ROAD_LENGTH_M,
-        actor_fields=settings, height=ROAD_HEIGHT_M)
+        actor_fields=settings, height=ROAD_HEIGHT_M, profile_marks=True)
 
 
 r.run([

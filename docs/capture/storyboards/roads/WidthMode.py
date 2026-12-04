@@ -59,6 +59,8 @@ SELECTION_TITLE = "Width Key 1"
 # The panel's title text spans its whole row: its disc goes in the empty row right of the words (window px from the
 # row's centre), not past the panel's edge onto the viewport.
 SELECTION_DISC_OFFSET = (-60.0, 0.0)
+# Disc 1 sits on the edge line it names (window px from the point on the edge).
+UNSELECTED_EDGE_DISC_OFFSET = (0.0, 0.0)
 S = {"scene": None}
 
 
@@ -201,7 +203,7 @@ r.run([
     r.wait(6),
     r.still("overview"),
     co.mark("overview",
-            co.Callout(on_road(UNSELECTED_EDGE_AT), side="above"),
+            co.Callout(on_road(UNSELECTED_EDGE_AT), offset=UNSELECTED_EDGE_DISC_OFFSET),
             co.Callout(on_road(FIRST_KEY_AT), side="left"),
             co.Callout(selected_key, side="below"),
             co.Callout(r.Text(OVERLAY_TITLE), side="left"),

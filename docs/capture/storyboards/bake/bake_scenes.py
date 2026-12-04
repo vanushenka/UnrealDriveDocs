@@ -359,9 +359,9 @@ def _window_titled(rn, title):
     return [line for line in rn.ed.other_windows() if line.startswith(f"'{title}'")]
 
 
-def window_still(name, title, open_at):
-    """Steps: a click that opens the window `title`, a still of it alone (the `dialog` crop), a click on its close
-    button (found from the still's rectangle), each checked."""
+def window_still(name, title, open_at, before=()):
+    """Steps: a click that opens the window `title`, then `before` (steps inside the open window), a still of it alone
+    (the `dialog` crop), a click on its close button (found from the still's rectangle), each checked."""
     from docs_capture import runner as r
     import json
     import os
@@ -383,6 +383,7 @@ def window_still(name, title, open_at):
         r.click(open_at),
         r.wait(WINDOW_FRAMES),
         window_is(True, "did not open"),
+        *before,
         r.still(name, r.Window(title)),
         r.click(close_button),
         r.wait(WINDOW_FRAMES),

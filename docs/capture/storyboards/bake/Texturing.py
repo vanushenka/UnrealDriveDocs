@@ -38,7 +38,7 @@ UV_SPACING_M = 28.0         # between the copies' centres: a 4 m gap between the
 # Each still: the junction's mouth, where UV0 bends with the turning lanes, UV1 spans the road and UV2 keeps the world's
 # grid -- close enough that the debug texture's grid reads.
 UV_STRETCH_M = (0.0, -3.0)    # the view's centre, from the copy's centre: the mouth and the main street over it
-UV_VIEW_M = 20.0              # the view's width
+UV_VIEW_M = 10.0              # the view's width: close enough that the texture's cell letters read in a pane of three
 
 
 def uv_camera(index):

@@ -76,10 +76,25 @@ ADD_KEY_AT_CM = 2000.0
 MOVE_KEY_TO_CM = 3000.0
 ADD_KEY = "Add Key"
 GLIDE_FRAMES = 10
-MENU_FRAMES = 12
+MENU_FRAMES = 8
+MENU_HOVER_FRAMES = 4
 DRAG_FRAMES = 36
-END_FRAMES = 10
+END_FRAMES = 6
 new_key = attribute_scenes.key_drag(S, "road", ADD_KEY_AT_CM, MOVE_KEY_TO_CM, KEY_RIGHT_CM)
+# The lane's right-click menu opens upward from the click and is taller than the room above the road in the middle of
+# the frame: the video's camera stands this far north of the still's (viewport pixels), so the road sits lower and the
+# whole menu shows under the viewport's top edge.
+MENU_ROOM_PX = 80.0
+VIEWPORT_WIDTH_PX = 1146.0   # the level viewport beside the mode panel
+
+
+def video_camera():
+    import unreal
+    location, rotation = cameras.top_of(S, margin=TOP_MARGIN)()
+    # Straight down with a 90 degree field of view, the viewport spans twice the camera's height; the top view's up
+    # is north, the level's -y.
+    cm_per_px = 2.0 * location.z / VIEWPORT_WIDTH_PX
+    return (unreal.Vector(location.x, location.y - MENU_ROOM_PX * cm_per_px, location.z), rotation)
 
 
 def plain_road():
@@ -91,7 +106,7 @@ def plain_road():
 add_keys = [
     r.call(plain_road),
     *mr.enter(),
-    r.camera(cameras.top_of(S, margin=TOP_MARGIN), settle=10),
+    r.camera(video_camera, settle=10),
     *mr.select_road(S, "road"),
     *mr.open_tile(mr.EDIT_PALETTE, attribute_scenes.ATTRIBUTE_TILE),
     *mr.view(mr.VIEW_SCHEMATIC),
@@ -110,7 +125,9 @@ add_keys = [
     r.click(attribute_scenes.on_lane(S, "road", ADD_KEY_AT_CM, KEY_RIGHT_CM), button="right", frames=GLIDE_FRAMES + 4),
     r.wait(MENU_FRAMES),
     r.check(r.text_visible(ADD_KEY), "the lane's right-click menu has no " + ADD_KEY),
-    r.click(r.Text(ADD_KEY), frames=GLIDE_FRAMES),
+    r.move(r.Text(ADD_KEY), frames=GLIDE_FRAMES),
+    r.wait(MENU_HOVER_FRAMES),           # the pointer rests on the entry before the click
+    r.click(r.Text(ADD_KEY)),
     r.wait(8),
     r.check(attribute_scenes.key_selected_near(attribute_scenes.SPEED, ADD_KEY_AT_CM / CM),
             "Add Key did not select a Speed key at 20 m"),

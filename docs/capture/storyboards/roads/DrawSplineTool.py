@@ -6,7 +6,7 @@ draw-spline-from-lane: the straight road selected in Edit > Spline; Space held, 
 at its far end clicked, Space let go, the disc of the lane beside it clicked, two points, Create New Actor.
 draw-spline-inside-junction: the crossing, its south road selected in Edit > Spline; Space held, the south arm's
 entering arrow at the junction clicked, Space let go, a point inside the junction, the arm's leaving arrow, Add to
-Selected Actor: a U-turn inside the junction.
+Selected Actor: a U-turn inside the junction; then Edit > Junction, where the junction's outline shows violet (Assembled).
 draw-spline-end-targets: the crossing and a straight road south of its east arm, on an actor of its own; Create > Spline,
 two points clicked across the straight road, the pointer moved near the east arm's free end.
 """
@@ -116,7 +116,11 @@ ENTERING_ARROW = (LANE_CM / 2.0, 700.0, 0.0)
 INSIDE_POINT = (0.0, 250.0, 0.0)
 LEAVING_ARROW = (-LANE_CM / 2.0, 700.0, 0.0)
 INSIDE_CENTRE = (0.0, 200.0, 0.0)
-INSIDE_FRAME_CM = 3600.0
+INSIDE_FRAME_CM = 2600.0
+# The video ends in Edit > Junction, the junction's actor selected (the drawn road's): the junction's outline is drawn
+# there in the colour of what is inside it, violet once the U-turn has made it Assembled.
+JUNCTION_TILE_GLIDE_FRAMES = 12
+OUTLINE_SHOWN_FRAMES = 30
 GLIDE_FRAMES = 12
 SHOWN_FRAMES = 10
 # A still frame of empty ground, clicked to select nothing once the road is made, and where the pointer rests.
@@ -184,8 +188,9 @@ inside_junction = [
     *draw_from_arrow(ENTERING_ARROW, [INSIDE_POINT, LEAVING_ARROW]),
     r.click(r.Text(ADD_TO_ACTOR), frames=GLIDE_FRAMES),
     r.wait(BUILT_FRAMES),
-    *roads_scenes.calm_end(EMPTY_GROUND),
-    r.wait(SHOWN_FRAMES),
+    r.click(r.Text(mr.JUNCTION_TILE, tab=mr.PANEL_TAB), frames=JUNCTION_TILE_GLIDE_FRAMES),
+    r.move(EMPTY_GROUND, frames=GLIDE_FRAMES),
+    r.wait(OUTLINE_SHOWN_FRAMES),
     r.stop(),
 ]
 

@@ -40,8 +40,11 @@ S = {"scene": None}
 
 
 # The camera looks at the centre line where it turns broken (20 m along the road: its middle).
+# Low and close, along the road and turned a little toward its right side, at the key: the solid line runs in from
+# the frame's foot, the change stands mid-frame, the dashes beyond it.
 FOCUS_CM = (0.0, 0.0, 0.0)
-SUBJECT_WIDTH_CM = 1500.0
+SUBJECT_WIDTH_CM = 900.0
+ALONG_ROAD_YAW = -20.0
 
 
 def build():
@@ -61,8 +64,21 @@ SECTION_TILE = "Section"
 INNER_RIGHT_CM = 0.5 * attribute_scenes.LANE_WIDTH_M * CM
 OUTER_RIGHT_CM = 1.5 * attribute_scenes.LANE_WIDTH_M * CM
 CLICK_AT_CM = 1000.0
-DROP_AT_CM = 2000.0
-TOP_MARGIN = 0.7
+DROP_AT_CM = 1400.0
+# The top camera close on the right lanes' first 35 m, where the new Mark keys stand at the lanes' start, so their
+# squares and the dashes read (the viewport is short over the Content Browser).
+VIDEO_CENTER_CM = (-1100.0, 1.3 * attribute_scenes.LANE_WIDTH_M * CM, 0.0)
+VIDEO_WIDTH_CM = 2200.0
+# After the drop the panel shows the Attribute sub-mode with Mark chosen; its tree, three rows high over the Content
+# Browser, is scrolled one notch down from its column header so the Mark row shows.
+TREE_HEADER = "Type"
+TREE_BELOW_HEADER_PX = 30.0
+TREE_SCROLL_NOTCHES = -1
+
+
+def attribute_tree(rn):
+    x, y = r.Text(TREE_HEADER, tab=mr.PANEL_TAB).resolve(rn)
+    return (x, y + TREE_BELOW_HEADER_PX)
 GLIDE_FRAMES = 10
 DRAG_FRAMES = 40
 END_FRAMES = 30
@@ -82,7 +98,7 @@ drop_profile = [
     *mr.open_tile(mr.EDIT_PALETTE, SECTION_TILE),
     *mr.view(mr.VIEW_SCHEMATIC),
     *attribute_scenes.show_in_content_browser(attribute_scenes.MARKS + DROPPED),
-    r.camera(cameras.top_of(PLAIN, margin=TOP_MARGIN), settle=10),
+    r.camera(*cameras.top(VIDEO_CENTER_CM, VIDEO_WIDTH_CM), settle=10),
     r.gizmo(False),
     r.move(r.ViewportFrac(*attribute_scenes.POINTER_REST), frames=6),
     r.wait(10),
@@ -97,6 +113,8 @@ drop_profile = [
     r.wait(mr.SELECT_FRAMES),
     r.check(attribute_scenes.lanes_selected(PLAIN, "road", "R1", "R2"),"the right inner and outer lanes are not the selection"),
     *attribute_scenes.drag_asset(attribute_scenes.on_lane(PLAIN, "road", DROP_AT_CM, OUTER_RIGHT_CM), DRAG_FRAMES),
+    r.wait(mr.SELECT_FRAMES),
+    r.wheel(TREE_SCROLL_NOTCHES, attribute_tree),
     r.wait(END_FRAMES),
     r.stop(),
 ]
@@ -105,7 +123,8 @@ drop_profile = [
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "solid-to-broken", lambda: cameras.three_quarter(FOCUS_CM, SUBJECT_WIDTH_CM)),
+    *attribute_scenes.preview_still(S, "solid-to-broken", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM,
+                                                                                   yaw=ALONG_ROAD_YAW)),
     *drop_profile,
 ], out_dir=OUT_DIR, name=NAME, on_finish=[attribute_scenes.close_content_browser], deliver=[
     r.picture("solid-to-broken", "img/attributes/road-mark-attribute-solid-to-broken.png", crop="viewport"),

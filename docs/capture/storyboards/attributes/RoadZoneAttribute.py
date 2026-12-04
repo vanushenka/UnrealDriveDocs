@@ -38,7 +38,9 @@ PAVING = attribute_scenes.asset(attribute_scenes.MATERIALS, "MI_Bus")
 CM = 100.0
 # The camera looks at the right outer lane around the stretch (15 m to 25 m: the road's middle).
 FOCUS_CM = (0.0, 1.5 * attribute_scenes.LANE_WIDTH_M * CM, 0.0)
-SUBJECT_WIDTH_CM = 1500.0
+SUBJECT_WIDTH_CM = 1100.0
+# A low look along the road, turned a little toward the right lanes: the road runs across the whole frame.
+ALONG_ROAD_YAW = -20.0
 
 
 def build():
@@ -46,13 +48,13 @@ def build():
     zone = attribute(key(15, roadZone={"bOverrideMaterial": True, "extensions": {"METAROAD": {"overrideMaterial": PAVING}}}),
                      key(25))
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "road-zone.mrn", [
-        section([driving(), driving()], [driving(), driving(Zone=zone)])])
+        section([driving(), driving()], [driving(), driving(Zone=zone)])], profile_marks=True)
 
 
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "stretch", lambda: cameras.three_quarter(FOCUS_CM, SUBJECT_WIDTH_CM)),
+    *attribute_scenes.preview_still(S, "stretch", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, yaw=ALONG_ROAD_YAW)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("stretch", "img/attributes/road-zone-attribute-stretch.png", crop="viewport"),
 ])

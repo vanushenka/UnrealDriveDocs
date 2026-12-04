@@ -38,22 +38,24 @@ S = {"scene": None}
 CONES = attribute_scenes.CONES
 ROAD_LENGTH_M = 40.0
 CM = 100.0
-# The middle of the right lane, a few cones on either side of it.
-FOCUS_CM = (0.0, attribute_scenes.LANE_WIDTH_M / 2.0 * CM, 0.0)
-SUBJECT_WIDTH_CM = 1200.0
+# A low look along the right lane from just past the road's start, turned a little toward the lane: the cone at 3 m
+# stands whole near the frame's foot, the row runs away along the lane, the road fills the frame's width.
+FOCUS_CM = ((-ROAD_LENGTH_M / 2.0 + 5.3) * CM, attribute_scenes.LANE_WIDTH_M / 2.0 * CM, 0.0)
+SUBJECT_WIDTH_CM = 800.0
+ALONG_LANE_YAW = -25.0
 
 
 def build():
     scenes.new_stage()
     S["scene"] = attribute_scenes.straight_road(OUT_DIR, "cones.mrn", [
         section([driving()], [driving(**{CONES: attribute(key(0, offset=[0.0, attribute_scenes.CONE_LIFT_CM]))})])], length=ROAD_LENGTH_M,
-        extra_types=[attribute_scenes.shape_profile_type(CONES)])
+        extra_types=[attribute_scenes.shape_profile_type(CONES)], profile_marks=True)
 
 
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "cones", lambda: cameras.three_quarter(FOCUS_CM, SUBJECT_WIDTH_CM),
+    *attribute_scenes.preview_still(S, "cones", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, yaw=ALONG_LANE_YAW),
                                     checks=[r.call(attribute_scenes.check_shapes_placed, CONES, attribute_scenes.CONE_MESH)]),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("cones", "img/attributes/spline-component-cones.png", crop="viewport"),

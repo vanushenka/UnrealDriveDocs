@@ -41,7 +41,8 @@ MAX_TILES_OF_A_LABEL = 4
 # window edits; it is set without the edit's notification (so nothing is written to the config) and put back at the end.
 SETTINGS_CLASS = "/Script/MetaRoadEditor.MetaRoadFbxExportSettings"
 OUTPUT_DIRECTORY = "OutputDirectory"   # By its native name: the class is not exposed to Python by type.
-SHOWN_OUTPUT_DIRECTORY = "C:/Unreal Projects/MyProject/Saved/Export/FBX"      # A label shows at most once in each of the I/O groups.
+# Short enough to read whole in the window's field.
+SHOWN_OUTPUT_DIRECTORY = "C:/MyProject/Saved/Export/FBX"
 # How much taller the window is made (window pixels): its last row, Open Folder After Export, and the margin under it.
 EXTRA_HEIGHT = 80
 RESIZE_FRAMES = 20

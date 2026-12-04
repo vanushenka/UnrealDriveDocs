@@ -36,8 +36,10 @@ S = {"scene": None}
 CM = 100.0
 # The camera looks at the right sidewalk at the key (the road's middle is at 20 m), from the road, square to it: the
 # cut's two ramps and its flat bottom across the frame.
-FOCUS_CM = (0.0, (attribute_scenes.LANE_WIDTH_M + attribute_scenes.SIDEWALK_WIDTH_M / 2.0) * CM, 0.0)
-SUBJECT_WIDTH_CM = 600.0
+# Close, and steeper than the low view, so the sidewalk and the lane under it fill the frame with little ground beyond.
+FOCUS_CM = (0.0, (attribute_scenes.LANE_WIDTH_M + 0.8) * CM, 0.0)
+SUBJECT_WIDTH_CM = 520.0
+CURB_PITCH = -55.0
 FROM_ROAD_SQUARE_YAW = 90.0
 
 
@@ -50,7 +52,8 @@ def build():
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, yaw=FROM_ROAD_SQUARE_YAW)),
+    *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, pitch=CURB_PITCH,
+                                                                         yaw=FROM_ROAD_SQUARE_YAW)),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("ramp", "img/attributes/curb-cut-attribute-ramp.png", crop="viewport"),
 ])

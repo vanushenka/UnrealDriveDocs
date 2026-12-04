@@ -39,8 +39,9 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 # The side road from the south: its middle point well off the middle of its length, where a click selects the road.
 SIDE_POINTS_M = [(0.0, -24.0), (0.0, -18.5), (0.0, 2.0)]
 MIDDLE_POINT = 1
-# The framing (scene metres, cm): the whole side road and the junction's edge; the main road framed out.
-OVERVIEW_CENTRE_M = (0.0, -14.0)
+# The framing (scene metres, cm): the whole T, the side road from its first point to the main road's far sidewalk, the
+# side road's first point above the viewport's Space hint.
+OVERVIEW_CENTRE_M = (0.0, -11.5)
 OVERVIEW_FRAME_CM = 3400.0
 # Where the pointer rests while a still is taken: a corner of the viewport, over nothing.
 REST = r.ViewportFrac(0.98, 0.97)
