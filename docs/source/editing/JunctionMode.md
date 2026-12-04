@@ -1,105 +1,113 @@
-# Junction Mode
+# Edit a Junction
 
 ```{note}
-This is the **Junction** tile in the **Edit** palette of the Meta Road editor mode, next to **Width**
-(see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)). Free and Pro.
+**Edit → Junction** in the Meta Road mode. Select a MetaRoad actor first: the mode edits the junctions stored on it.
 ```
 
-<!-- ![Junction sub-mode: a crossing selected, its card in the panel](/img/junction-mode.png) -->
+## What you see
 
-**Junction Mode** shows the [junctions](/concepts/Junctions.md) of the selected road actor and edits them: which way
-each lane may drive, the traffic control, the shape of the inside. It also finds junctions the level does not record yet,
-and makes junctions out of roads you drew yourself — ramps, an interchange.
+![A selected crossing in Junction mode: the View row, the Junction List with the state badge, the junction's card, and in the viewport the orange outline, the seams and the lane arrows](/img/junctions/junction-mode-card.png)
 
-Select a road actor, then click **Junction**. Only that actor's junctions are edited here; a junction kept on another
-actor is drawn grey, "belongs to …" — **Select Owner Actor** goes to it.
+1. **View**: **Select** edits a junction; **Assemble** and **Find Junctions** make new ones
+   ([Find Junctions and Assemble](/junctions/FindAndAssemble.md)).
+2. **Junction List**: the actor's junctions; the selected row shows its state badge.
+3. The selected junction's [card](#the-card).
+4. The outline: green built by MetaRoad, violet kept as it stands, grey not built, orange selected.
+5. The seams, where the junction meets its roads.
+6. The lane arrows: white the junction's own, yellow set by you or an import, grey nothing to set.
 
-## Select, Assemble, Find Junctions
+Click an outline, a seam, a lane or a list row to select a junction. One stored on another actor is grey; its card
+offers **Select Owner Actor**.
 
-The panel's first row:
+## You want / you do
 
-| | You see | You do |
-|------|---------|--------|
-| **Select** | the junctions' outlines, coloured by what is inside: **green** built by MetaRoad, **violet** assembled (kept as it stands), **grey** not built; on the selected one (orange) its inside and lane arrows | click a junction and edit it in its card |
-| **Assemble** | only the seams (the lines where roads meet) | click seams (Ctrl/Shift+click for more), then **Make Junction**: the seams held are its boundary, everything they close in is its inside |
-| **Find Junctions** | dashed orange suggestions: places that look like a junction the level does not record | click one: **Create Junction**, or **Adjust Seams…** (its seams held in Assemble); **Create All** takes them all; **Hide** goes back |
+| You want | You do |
+|---|---|
+| Set where a lane may go | Click its lane arrow: [Lane arrows](#lane-arrows) |
+| Lead a lane into another by hand, as for a U-turn | Right-click the lane's end on the seam → **Set a pair...**; **Clear a pair...** removes one |
+| Set who has priority | **Traffic Control**; for lights that change, add a [Traffic Controller](/traffic/TrafficController.md) |
+| Add or take off arms | **Change Arms...** opens the [Junction tool](/create-tools/JunctionTool.md) on the junction: click its nodes, then **Accept** |
+| Round the corners | **Change Arms...** → **Corners** in the tool's options → **Accept**. The card has no corners field |
+| Let traffic turn off a road that runs through | **Cut Through Roads**: [below](#cut-through-roads) |
+| Lay the junction again MetaRoad's way | **Rebuild** (kept as it stands) or **Full Rebuild** (built, with kept roads) |
+| Drop a movement table an import wrote | **Hand Over to MetaRoad**, shown where **Reset to Default** cannot give the junction back |
+| Take one road end off the junction | Right-click its seam → **Disconnect this end** |
+| Remove the junction | **Dissolve**: the junction and its inside go; the roads around it stay, their ends free |
+| Paste the junction's address into a chat or `meta.road.Focus` | Right-click → **Copy Address** |
 
-<!-- ![Assemble: the seams round an interchange held, before Make Junction](/img/junction-mode-assemble.png) -->
+While you drag a road end onto a road, the mouse wheel sets the corners: [Connect Roads by Dragging](/junctions/ConnectByDragging.md).
 
-## The junction's card
+## The card
 
-Click a junction in **Select**, or pick it in the list of the actor's junctions — each row has a dot in its outline's colour. The
-selected row shows what it is (*Junction · 4 arms*, *Slip Road*, *Joint*) and its state:
+Each edit on the card applies at once and is one undo step.
 
-| Badge | Means |
-|-------|-------|
-| **Built** | MetaRoad built the inside; every change below rebuilds it **at once**, one undo step |
-| **Built · N kept roads** | the same; N roads you reshaped keep their shape through the rebuild |
-| **Built · lane pairs set inside** | built, with lane pairs you set on its roads: kept as they stand |
-| **Assembled** | made of roads somebody named (an import, a merge, a road you took in): **kept as it stands**, see [below](#kept-as-it-stands) |
-| **Not built** | nothing inside yet: **Build…** |
-| **Can't be rebuilt** | several built junctions merged with the roads between kept: arrows work, shape options and Rebuild do not |
-
-| Row | Does |
-|-----|------|
-| **Traffic Control** | None, Uncontrolled, Stop, Yield, Signal — for traffic and export; the mesh is the same |
-| **Change Arms…** | opens the [Junction Tool](/create-tools/JunctionTool.md) on the junction: take arms off, add more; **Accept** rebuilds it, **Cancel** leaves it as it was |
-| **Dissolve** | removes the junction and the roads inside it; the roads around it stay, their ends free |
-| **Movement Table** | **Default**, or **Authored · N lane pairs** (an arrow or an import wrote it). Where **Reset to Default** cannot give the junction back, **Hand Over to MetaRoad**: the authored table is dropped and the inside is laid again as for an ordinary junction; **Ctrl+Z** brings it all back |
-| **Without a Road** | only when there are some: *N movements — no traffic drives them*. The table lists them, no road carries them (after a Rebuild of an imported junction). Untick them on their arrows, or Hand Over. Pavement and shoulder links straight across the junction are not counted |
-| **Lane Directions** | only where a lane's directions are not its default (you set them, or an import did): how many lanes; **Reset to Default** |
-| **Shape Options** | Straight Roads, Turn Roads, Arm Stubs, Stub Length, Stub in Mouth — how the inside is laid |
-| **Technical Details** | collapsed: the last action's message, and the record as stored — seams, roads inside, the movement table, lane pairs. A refusal also pops up as a notification |
+| Field | What it shows or sets |
+|---|---|
+| Note line | How an edit is treated, in one line |
+| **Kept as It Stands**, **Locked**, **Kept Roads** | Where it applies: the inside is [kept as it stands](#kept-as-it-stands); cannot be rebuilt (why, in red); how many roads keep their shape |
+| **Traffic Control** | **None**, **Uncontrolled**, **Stop**, **Yield** or **Signal**. Traffic and exports read it; the mesh does not change |
+| Buttons | **Change Arms...** (**Build...** when not built), **Rebuild**, **Full Rebuild**, **Hand Over to MetaRoad**, **Cut Through Roads** where they apply; **Dissolve** |
+| **Through Roads** | How many roads run through the junction |
+| **Movement Table** | **Default** or **Authored · N lane pairs** |
+| **Without a Road** | Movements the table lists that no road carries, so no traffic drives them. Untick them on their arrows, or **Hand Over to MetaRoad** |
+| **Lane Directions** | How many lanes differ from **Default**; **Reset to Default** |
+| **Shape Options** | How the inside is laid; "-- wait for Rebuild" or "-- locked" when they cannot act |
+| **Straight Roads** | Roads straight through, between arms that face each other |
+| **Turn Roads** | The left and right turns between neighbouring arms |
+| **Arm Stubs** | A short road in front of each road end. Off: the turns start at the road ends |
+| **Stub Length (cm)** | How far the stubs reach into the junction |
+| **Stub in Mouth** | A stub where a road comes into another road's side; shown only there |
+| **Technical Details** | The last action's message and the junction as stored: id, actor, seams, roads inside, lane pairs |
 
 ## Lane arrows
 
-Each lane that enters the selected junction shows an arrow. **Click it** for the **Traffic Direction** menu — the same
-menu as in the [Junction Tool](/create-tools/JunctionTool.md#turn-directions): tick **Forward**, **Left**,
-**Right** (untick all three to close the lane -- **No Entry**), or pick **Default**. The junction is rebuilt with the new turns at once; **Ctrl+Z** takes back
-both.
+```{video} /img/junctions/junction-mode-lane-arrow.mp4
+:autoplay:
+:loop:
+:muted:
+:playsinline:
+```
 
-An arrow's colour says whose it is: **white** -- the junction's own; **yellow** -- set by you or by an import (**Reset to Default** in the card
-gives every lane back); **grey** -- nothing to set (a through lane goes straight on only) or the lane leads nowhere.
+Click a junction's lane arrow for its **Traffic Direction** menu. Tick where the lane may go: **Forward**, **Left**,
+**Right**. **Default** gives the lane its own directions; no box ticked closes the lane. Each tick rebuilds a built
+junction at once. A greyed box says why in its tooltip.
 
-<!-- ![Clicking a lane's arrow and ticking Left: the turn road appears](/img/junction-mode-arrows.gif) -->
+**Movement Table** on the card says whose movements the junction drives:
 
-Right-click for more: on a road, **Take into Inside** / **Release from Inside**; on a lane end, **Set a pair…** /
-**Clear a pair…** (a U-turn is only ever such a pair).
+- **Default**: what MetaRoad lays, plus the lane pairs you set.
+- **Authored**: only what the table lists. An arrow or an import makes it; **Reset to Default** gives it back.
 
 ## Kept as it stands
 
-When the inside is **Assembled** (made from seams or a suggestion, taken in, merged, or imported — for example from
-OpenDRIVE), or has lane pairs set on it, a lane's arrow changes only the turns it touches. The roads of the other turns stay as
-they are; a road no turn uses any more is removed. **Ctrl+Z** takes the whole arrow back.
+A junction you assembled, imported or set lane pairs on has a violet outline. An arrow changes only the roads of its
+movements; the **Shape Options** wait for **Rebuild**. More: [Find Junctions and Assemble](/junctions/FindAndAssemble.md).
 
-The card counts the roads inside: *N roads inside: K kept, M MetaRoad's own*, and marks each road in its list **(kept)** or
-**(MetaRoad's)**. An arrow lays MetaRoad's own roads again, grouped as Rebuild groups them: three lanes set to **Forward** give
-**one road of three lanes**, and a lane you close makes its road one lane narrower. A **kept** road is never touched by an arrow.
-This reaches only roads that run alone from street to street, never behind an Arm Stub; a regrouped road is a new road, so a
-selection of it is lost.
+## Cut Through Roads
 
-A shape option would lay the whole inside again, so the card shows one row, **Kept as It Stands**, with **Rebuild**: MetaRoad lays
-its roads in place of the kept ones and keeps the shape of each wherever it lays a road between the same ends; the others are laid
-MetaRoad's way and you are told which. After that, shape options work and the shapes stay. **Ctrl+Z** takes it back.
-**Traffic Control** is never locked.
+A road that runs through a junction always goes straight on; its arrows set only its turns. **Cut Through Roads** cuts
+such roads at the junction and lays it again: straight on becomes a box like the others. {kbd}`Ctrl+Z` joins the roads back.
 
-A road you **draw inside the junction** ([Draw Spline Tool](/create-tools/DrawSplineTool.md#drawing-inside-a-junction): hold **Space**,
-start on a lane arrow inside it, end on one where traffic leaves) makes the junction **Assembled** when it adds a turn MetaRoad does not
-lay (a U-turn, a turn into another lane): the outline turns **violet**, and a **Rebuild** lays MetaRoad's inside again without your
-road, as the line before **Accept** tells you. Draw over a turn MetaRoad already laid and nothing changes: that turn takes your shape
-and stays green.
+It is on the card, the right-click menu and a through lane's **Traffic Direction** menu. Greyed, its tooltip says why:
 
-A **kept road** is one MetaRoad does not lay again by itself — you reshaped it, or a Rebuild carried its shape. Reshaping a road
-inside changes nothing else, and its shape stays: a lane direction, a shape option or a new arm lays the junction again and puts your
-curve on the road in its place. Where that road's turn is gone, or its ends or lanes changed, it is laid as MetaRoad lays it and you
-are told which; **Ctrl+Z** brings your shape back. The **Kept Roads** row counts them, and its **Full Rebuild** gives you MetaRoad's
-roads instead.
+| The tooltip says | You do |
+|---|---|
+| "... has no inside yet -- build it first" | **Build...**, then cut |
+| "... its inside is assembled ... Rebuild it first" | **Rebuild**, then cut |
+| "... a road it stands on is not loaded or gone" | Load that road's part of the level |
 
-An imported junction keeps its authored table through **Rebuild**, which lays a road for every movement of that table. A movement
-stays **Without a Road** only where MetaRoad has no way to lay it (it is then named). To stop honouring the file's table, **Hand Over
-to MetaRoad**.
+## Keys
+
+| Key | Does |
+|---|---|
+| Click | Selects a junction; on a lane arrow, opens **Traffic Direction** |
+| Right-click | The menu of what is under the cursor |
+| {kbd}`Esc` | Clears the selection |
+| {kbd}`Ctrl+Z` | Undoes the last edit |
 
 ## See also
 
-- [Intersections and Junctions](/concepts/Junctions.md) — what a junction is.
-- [Junction Tool](/create-tools/JunctionTool.md) — build a junction from road ends.
+- [Junctions](/concepts/Junctions.md)
+- [Find Junctions and Assemble](/junctions/FindAndAssemble.md)
+- [Junction Tool](/create-tools/JunctionTool.md)
+- [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
+- [Traffic Controller](/traffic/TrafficController.md)

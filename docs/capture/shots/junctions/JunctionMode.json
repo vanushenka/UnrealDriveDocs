@@ -1,0 +1,25 @@
+[
+  {
+    "file": "img/junctions/junction-mode-card.png",
+    "kind": "screenshot",
+    "scene": "crossing",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A selected crossing in Junction mode: the View row, the Junction List with the state badge, the junction's card, and in the viewport the orange outline, the seams and the lane arrows.",
+    "steps": ["Select the crossing's MetaRoad actor", "Click Edit > Junction", "Click the crossing's outline", "Expand Shape Options"],
+    "callouts": ["View row (Select, Assemble, Find Junctions)", "Junction List, the selected row with its Built badge", "The junction's card", "The selected junction's outline", "A seam", "A junction's lane arrow"],
+    "ru": "Перекрёсток выбран в режиме Edit > Junction: сверху панели ряд View, ниже Junction List с бейджем Built у выбранной строки, под ним карточка перекрёстка с раскрытыми Shape Options; во вьюпорте оранжевый контур, швы и стрелки полос. Вид сверху, схема, панель слева. Шесть номеров: ряд View, строка списка с бейджем, карточка, контур, шов, стрелка полосы."
+  },
+  {
+    "file": "img/junctions/junction-mode-lane-arrow.mp4",
+    "kind": "video",
+    "scene": "crossing",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A junction's lane arrow is clicked, Left is unticked in its Traffic Direction menu, and the left-turn road of that lane disappears at once.",
+    "steps": ["Select the crossing in Edit > Junction", "Click the lane arrow of the leftmost entering lane of one arm", "Untick Left in the Traffic Direction menu", "Close the menu"],
+    "ru": "В режиме Edit > Junction кликают по стрелке левой полосы одного плеча перекрёстка, в меню Traffic Direction снимают галку Left: левый поворот из этой полосы сразу исчезает, стрелка становится жёлтой. Вид сверху, схема, панель слева."
+  }
+]

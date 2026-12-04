@@ -1,0 +1,36 @@
+[
+  {
+    "file": "img/junctions/traffic-controller-preview.png",
+    "kind": "still",
+    "scene": "crossing with a Signal key (traffic light) on the last metres of every entering lane and a Meta Traffic Controller on the junction's actor, all four signals linked, two phases (north-south green, east-west green); not a demo scene yet",
+    "camera": "three-quarter",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "A crossing with a selected Traffic Controller: the signal heads in the colours of the previewed phase, a line along each controlled lane.",
+    "steps": ["Select the junction's actor", "Select the Meta Traffic Controller component in the Details components tree", "Select the first phase in the Phases list"],
+    "ru": "Перекрёсток со светофорами (ключи Signal на въезжающих полосах), выбран компонент Meta Traffic Controller: головы светофоров окрашены по выбранной фазе (север-юг зелёный, восток-запад красный), вдоль каждой управляемой полосы линия. Сцены пока нет: перекрёсток + 4 сигнала + контроллер с двумя фазами. Вид три четверти, только вьюпорт."
+  },
+  {
+    "file": "img/junctions/traffic-controller-link.mp4",
+    "kind": "video",
+    "scene": "the same crossing with signals, one signal not linked yet",
+    "camera": "three-quarter",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "A signal head is right-clicked and linked to the selected controller with Link to; it turns to its colour in the previewed phase.",
+    "steps": ["Select the Meta Traffic Controller component", "Right-click the unlinked signal head", "Click Link to <controller>"],
+    "ru": "Правый клик по голове несвязанного светофора, пункт Link to <контроллер>: светофор связывается и окрашивается в цвет своей фазы (красный). Та же сцена перекрёстка со светофорами, вид три четверти, только вьюпорт."
+  },
+  {
+    "file": "img/junctions/traffic-controller-phases.png",
+    "kind": "screenshot",
+    "scene": "the same crossing with signals and a controller of two phases",
+    "camera": "three-quarter",
+    "view": "schematic",
+    "crop": "panel",
+    "shows": "The phase editor: the Phases list with one phase selected, and its Signal States list with a state per linked signal.",
+    "steps": ["Select the Meta Traffic Controller component", "Select the first phase in the Phases list"],
+    "callouts": ["Add and Duplicate", "The selected phase: name and duration", "Signal States of the selected phase", "A signal's state drop-down"],
+    "ru": "Панель Details выбранного Meta Traffic Controller: список Phases (две фазы, первая выбрана, кнопки Add и Duplicate), под ним Signal States этой фазы: строка на каждый связанный светофор с выпадающим состоянием и кнопкой отвязки. Кроп: панель Details."
+  }
+]
