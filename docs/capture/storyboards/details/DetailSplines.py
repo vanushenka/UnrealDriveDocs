@@ -54,6 +54,7 @@ TOP_CENTRE = (0.0, -18.0)   # the view the tools draw in: the mouth, the island 
 TOP_WIDTH_M = 46.0
 CHEVRON_V = [(-1.2, -23.0), (0.0, -31.0), (1.2, -23.0)]       # a taper ending at the island, its tip to the south
 ISLAND = [(0.0, -12.0), (1.2, -17.0), (0.0, -22.0), (-1.2, -17.0)]
+ON_SIDE_ROAD = "side"   # the chevron and the island lie on the side road: drawn on its actor
 CROSS_X_M = 14.0                                              # the crossing over the main road's east arm
 CROSS_HALF_M = ds.LANE_M + ds.WALK_M - 0.5
 ARROWS = [(-24.0, -ds.LANE_M / 2.0), (-12.0, -ds.LANE_M / 2.0)]   # the eastbound lane of the west arm, towards the T
@@ -140,11 +141,12 @@ def build(scene_function, *args):
 
 
 def count(cls):
-    return len(ds.home(S, "main").get_components_by_class(cls))
+    return sum(len(actor.get_components_by_class(cls)) for actor in ds.LEVEL_ROADS["scene"].actors)
 
 
-def tool(tile):
-    return [*ds.select_actor(S), *mr.open_tile(CREATE_PALETTE, tile), r.wait(6)]
+def tool(tile, road="main"):
+    """A detail tool on the actor holding `road`: a detail spline is built into its own actor's surface only."""
+    return [*ds.select_actor(S, road), *mr.open_tile(CREATE_PALETTE, tile), r.wait(6)]
 
 
 def link_the_edge():
@@ -171,11 +173,12 @@ r.run([
     *mr.enter(),
     r.camera(lambda: cameras.top(ds.at(*TOP_CENTRE), TOP_WIDTH_M * ds.CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
-    *tool(MARK_TILE),
+    ds.log_homes(S),
+    *tool(MARK_TILE, ON_SIDE_ROAD),
     ds.tool_settings(MARK_SETTINGS, bDrawChevrons=True),
     *ds.clicks(CHEVRON_V),
     *ds.accept(),
-    *tool(SIDEWALK_TILE),
+    *tool(SIDEWALK_TILE, ON_SIDE_ROAD),
     *ds.clicks(ISLAND),
     *ds.accept(),
     *tool(CROSSWALK_TILE),

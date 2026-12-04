@@ -152,6 +152,7 @@ r.run([
     *ds.accept(),
     r.check(lambda: marks() == 1, "Accept left no chevron island"),
     *ds.select_none(),
+    ds.log_homes(S),
     ds.add_mark(S, STRIPE, profile="solid_150_y", road=MARK_HOME),
     ds.add_mark(S, ARROWS, polygon=ARROW, interval=ARROW_INTERVAL_CM, no_stripe=True, road=MARK_HOME),
     ds.add_mark(S, ISLAND, closed=True, looped_zone=ISLAND_ZONE, inlay=True, road=MARK_HOME),

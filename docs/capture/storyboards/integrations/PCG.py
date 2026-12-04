@@ -37,8 +37,8 @@ ROW_YAW = 0.0                 # Looking along +x: +y runs to the right.
 # The part of the viewport's width the row fills at the camera's aim, which lies AIM_TOWARD_ROADS of the way from the
 # labels to their roads' middles (further aims leave less empty ground in front of the labels): the labels stand nearer
 # the camera and spread wider than that.
-ROW_FILL = 0.7
-AIM_TOWARD_ROADS = 0.75
+ROW_FILL = 0.5
+AIM_TOWARD_ROADS = 2.0           # Past the roads: the labels then stand near the frame's lower edge.
 PREVIEW_FRAMES = 90           # The Preview's meshes of every road of the sample, and the graphs' answer to them.
 # The sample's PCG volumes draw as boxes in the editor; they are hidden for the picture by the show flag's console
 # variable, its override taken back at the end.

@@ -52,18 +52,15 @@ ROUNDABOUT = "RoadActor"
 # (still, sample, the actor framed or LEVEL, the subject's width over the actor's extent, camera yaw in degrees). The
 # pitch is the library's three-quarter one.
 VIEWS = (
-    ("roundabout_a", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW),
-    ("roundabout_b", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW + 180.0),
-    ("roundabout_c", "roundabout", ROUNDABOUT, 0.75, cameras.THREE_QUARTER_YAW + 90.0),
-    ("komenda_a", "komenda", KOMENDA_CROSSING, 1.3, cameras.THREE_QUARTER_YAW + 180.0),
+    ("roundabout_a", "roundabout", ROUNDABOUT, 0.7, cameras.THREE_QUARTER_YAW),
+    ("roundabout_d", "roundabout", ROUNDABOUT, 0.7, cameras.THREE_QUARTER_YAW - 60.0),
+    ("roundabout_e", "roundabout", ROUNDABOUT, 0.7, cameras.THREE_QUARTER_YAW - 90.0),
     ("komenda_b", "komenda", KOMENDA_CROSSING, 1.6, cameras.THREE_QUARTER_YAW + 180.0),
-    ("komenda_c", "komenda", KOMENDA_CROSSING, 1.4, cameras.THREE_QUARTER_YAW + 150.0),
-    ("komenda_d", "komenda", KOMENDA_CROSSING, 1.4, cameras.THREE_QUARTER_YAW + 210.0),
 )
 PREVIEW_FRAMES = 120          # The Preview's meshes of every road of the sample.
 CAMERA_SETTLE = 20
 # The still delivered: chosen by looking at a run's candidates.
-PICK = "komenda_b"
+PICK = "roundabout_a"
 
 S = {}                        # sample -> {"scene": Scene, "extents": {actor label: (centre, width)}, "level": ...}
 

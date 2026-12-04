@@ -124,6 +124,14 @@ def select_road(scene_ref, road):
     return [*mr.select_road(scene_ref, road), r.check(actor_selected, f"the click on road {road} did not select its actor")]
 
 
+def log_homes(scene_ref):
+    """The actor holding each road of the scene, logged (a build may move a road to an actor of its own)."""
+    def log():
+        for name, spline in scene_ref["scene"].roads.items():
+            unreal.log(f"[docs_capture] road {name} is on {spline.get_owner().get_name()}")
+    return r.call(log)
+
+
 def select_none():
     def select():
         unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([])

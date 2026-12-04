@@ -101,18 +101,20 @@ DRAW_KEY = "SpaceBar"
 ADD_TO_ACTOR = "Add to Selected Actor"
 LANE_CM = roads_scenes.LANE_WIDTH_CM
 # The straight road runs from x = -2000 to 2000 cm; at its high end the white arrow of its first right lane (its centre
-# 175 cm right of the line; the level's +y is south), the disc of the lane beside it, then two points away.
+# 175 cm right of the line; the level's +y is south), the disc of the lane beside it -- the discs stand this far past
+# the road's end -- then two points away.
 ROAD_END_X_CM = roads_scenes.ROAD_LENGTH_M * roads_scenes.CM / 2.0
+DISCS_PAST_END_CM = 150.0
 START_ARROW = (ROAD_END_X_CM, LANE_CM / 2.0, 0.0)
-BESIDE_DISC = (ROAD_END_X_CM, LANE_CM * 1.5, 0.0)
+BESIDE_DISC = (ROAD_END_X_CM + DISCS_PAST_END_CM, LANE_CM * 1.5, 0.0)
 FROM_LANE_POINTS = [(3000.0, 600.0, 0.0), (3900.0, 1200.0, 0.0)]
 FROM_LANE_CENTRE = (2500.0, 300.0, 0.0)
 FROM_LANE_FRAME_CM = 3600.0
-# The crossing's south arm (the level's +y): its entering lane east of the line, its leaving lane west. The arrows stand
-# at the junction's mouth, the entering one clicked on its tip; a point inside the junction; the leaving arrow.
+# The crossing's south arm (the level's +y): its entering lane east of the line, its leaving lane west. Both arrows
+# stand at the junction's mouth, 7 m south of the centre; a point inside the junction between them.
 ENTERING_ARROW = (LANE_CM / 2.0, 700.0, 0.0)
 INSIDE_POINT = (0.0, 250.0, 0.0)
-LEAVING_ARROW = (-LANE_CM / 2.0, 900.0, 0.0)
+LEAVING_ARROW = (-LANE_CM / 2.0, 700.0, 0.0)
 INSIDE_CENTRE = (0.0, 200.0, 0.0)
 INSIDE_FRAME_CM = 3600.0
 GLIDE_FRAMES = 12
