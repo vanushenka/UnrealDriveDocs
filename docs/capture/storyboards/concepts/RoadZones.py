@@ -8,7 +8,9 @@ of the selected actors).
   img/concepts/road-zones-overview.png   a street whose driving, bike, parking and sidewalk lanes each wear their zone
                                          type's material
   img/concepts/road-zones-curb.png       a road on a raised deck: a sidewalk with its default curbs on the far side, a
-                                         driving lane with Outside Curb ticked on the near side, the same DefaultCurb
+                                         driving lane with Outside Curb ticked on the near side, the same DefaultCurb;
+                                         two close-ups of the deck's cut end side by side, the sidewalk's step and the
+                                         slab edge
 
   img/concepts/road-zones-project-settings.png   Edit > Project Settings at Plugins > MetaRoad, Road Zone Types and its
                                          Driving entry expanded, three callouts. Project Settings opens as a tab of the
@@ -62,11 +64,17 @@ DECK_HEIGHT_M = 3.0
 DECK_HALF_M = 30.0
 DECK_LEFT = ["Driving:350", "Sidewalk:250"]
 DECK_RIGHT = ["Driving:350"]
-# Seen at its west end, whose cut face shows the slab: the sidewalk's curb stepping down to the carriageway, the near
-# driving lane's curb hanging below the slab's edge, the deck's height over the ground.
-DECK_END_INSIDE_M = 1.0
-DECK_CENTRE = unreal.Vector((-DECK_HALF_M + DECK_END_INSIDE_M) * CM, 0.0, DECK_HEIGHT_M * CM)
-DECK_VIEW_WIDTH_CM = 7.0 * CM
+# The curb picture: two close-ups set side by side, each a camera before the deck's west cut end looking along the deck
+# at its cut face, where the curb's cross-section shows: left, the sidewalk's inner edge (3.5 m left of the line, past
+# the left driving lane), where the curb steps down to the carriageway; right, the right driving lane's outer edge
+# (3.5 m right of the line), where the same curb forms the slab edge. Nearly head-on; at this distance the 90-degree view
+# is about 4 m wide at the edge, so the curb's few tens of centimetres read. No lower than the viewport's half-height
+# below the horizon: a lower camera sees the sky above the stage, which draws black.
+CURB_STEP_AIM = unreal.Vector(-DECK_HALF_M * CM, -3.5 * CM, DECK_HEIGHT_M * CM)
+CURB_EDGE_AIM = unreal.Vector(-DECK_HALF_M * CM, 3.5 * CM, DECK_HEIGHT_M * CM)
+CURB_PITCH_DEG = -34.0
+CURB_YAW_DEG = -10.0
+CURB_DISTANCE_CM = 2.0 * CM
 DRIVING_WITH_OUTSIDE_CURB = '/Script/MetaRoad.RoadZoneDriving(ZoneType=(TypeName="Driving"),bOutsideCurb=True)'
 
 PREVIEW_BUILD_FRAMES = 120
@@ -92,9 +100,14 @@ WHEEL_FRAMES = 3
 ARROW_FROM_NAME = (-12, 0)
 FIRST_ENTRY_ARROW_FROM_NAME = (4, 34)
 SETTINGS_FRAMES = 30
-# The picture takes the rows from Road Zone Types down to Material Priority, and the value column as far as this from
-# the map's name (window pixels): the material pickers and the map's add / clear buttons.
-VALUES_RIGHT_FROM_NAME = (760, 0)
+# The picture takes whole rows from Road Zone Types down to Material Priority (from a name's middle, half a row up; down
+# to the border of the row beyond, short of its text, room for the last disc), its expansion arrow on the left, and the value column as far as this from the map's
+# name (window pixels): the material pickers, the map's add / clear buttons and the Description's whole text. The frame
+# keeps only a few pixels round them.
+ROWS_TOP_LEFT_FROM_NAME = (-30, -10)
+ROWS_BOTTOM_FROM_NAME = (0, 14)
+VALUES_RIGHT_FROM_NAME = (1000, 0)
+ROWS_FRAME_PAD_PX = 4
 
 S = {"scene": None}
 
@@ -140,9 +153,17 @@ def build_deck():
     unreal.log(f"[docs_capture] RoadZones: the deck's west end stands {height:.0f} cm over the ground")
 
 
-def preview_still(name, centre, width):
+def curb_camera(aim):
+    """A close-up camera of CURB_* at `aim`: (location, rotation) for r.camera."""
+    rotation = unreal.Rotator(roll=0.0, pitch=CURB_PITCH_DEG, yaw=CURB_YAW_DEG)
+    forward = rotation.get_forward_vector()
+    return (unreal.Vector(aim.x - forward.x * CURB_DISTANCE_CM, aim.y - forward.y * CURB_DISTANCE_CM,
+                          aim.z - forward.z * CURB_DISTANCE_CM), rotation)
+
+
+def preview_still(name, camera):
     return [
-        r.camera(*cameras.three_quarter(centre, width), settle=10),
+        r.camera(*camera, settle=10),
         *mr.result_view(S),
         r.wait(PREVIEW_BUILD_FRAMES),
         r.still(name),
@@ -181,10 +202,18 @@ r.run([
     r.window(),
     r.call(build_street),
     *mr.enter(),
-    *preview_still("overview", STREET_CENTRE, STREET_VIEW_WIDTH_CM),
+    *preview_still("overview", cameras.three_quarter(STREET_CENTRE, STREET_VIEW_WIDTH_CM)),
     r.call(build_deck),
     *mr.enter(),
-    *preview_still("curb", DECK_CENTRE, DECK_VIEW_WIDTH_CM),
+    r.camera(*curb_camera(CURB_STEP_AIM), settle=10),
+    *mr.result_view(S),
+    r.wait(PREVIEW_BUILD_FRAMES),
+    r.still("curb_step"),
+    r.camera(*curb_camera(CURB_EDGE_AIM), settle=10),
+    r.wait(PREVIEW_BUILD_FRAMES),
+    r.still("curb_edge"),
+    r.selection_outline(True),
+    *mr.view(mr.VIEW_SCHEMATIC),
     r.open_tab(SETTINGS_TAB_ID),
     r.wait(SETTINGS_FRAMES),
     scroll_to_section,
@@ -205,11 +234,13 @@ r.run([
             co.Callout(r.Text(ZONE_TYPES, tab=PS), side="right"),
             co.Callout(r.Text(MESH_MATERIAL, tab=PS), side="right"),
             co.Callout(r.Text(MATERIAL_PRIORITY, tab=PS), side="right")),
-    co.frame("project_settings", co.Around(r.Text(ZONE_TYPES, tab=PS), r.Text(MATERIAL_PRIORITY, tab=PS),
-                                           from_name(ZONE_TYPES, VALUES_RIGHT_FROM_NAME))),
+    co.frame("project_settings", co.Around(from_name(ZONE_TYPES, ROWS_TOP_LEFT_FROM_NAME),
+                                           from_name(MATERIAL_PRIORITY, ROWS_BOTTOM_FROM_NAME),
+                                           from_name(ZONE_TYPES, VALUES_RIGHT_FROM_NAME)),
+             pad=ROWS_FRAME_PAD_PX),
     r.close_tabs(PS),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/concepts/road-zones-overview.png", crop="viewport"),
-    r.picture("curb", "img/concepts/road-zones-curb.png", crop="viewport"),
+    r.side_by_side(["curb_step", "curb_edge"], "img/concepts/road-zones-curb.png", crop="viewport"),
     r.picture("project_settings", "img/concepts/road-zones-project-settings.png", crop="frame"),
 ])

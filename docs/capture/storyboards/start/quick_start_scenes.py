@@ -49,6 +49,19 @@ TOAST_SECONDS = 7.0
 TOP_ROAD_1 = ((0.0, 0.0), 70.0)
 TOP_THREE_ROADS = ((18.0, 13.0), 112.0)
 TOP_T = ((0.0, 6.0), 52.0)
+# The T's mouth close, where road 3 meets road 1's near edge: from above (its arm and stub read), and from three-quarter
+# view (its corners fill the frame).
+TOP_MOUTH = ((0.0, 8.0), 32.0)
+THREE_QUARTER_MOUTH = ((0.0, 8.0), 40.0)
+# Empty ground under those cameras, clicked to end the editing of a road: well off road 1 (its edges 8.5 m off its line)
+# and, under the T's camera, west of road 3.
+GROUND_ROAD_1 = (0.0, 20.0)
+GROUND_T = (-28.0, 24.0)
+# A point inside road 1's first driving lane (half a lane off its line), west of the T: a click there takes the road
+# (a click on the line itself may take its end's key, whose handle is drawn over it).
+ROAD_1_LANE = (-24.0, 1.75)
+# The hint the Spline sub-mode shows beside the road it edits.
+LANE_HINT = "Hold to draw a road from a lane"
 # The three-quarter cameras frame the roads named with this margin.
 THREE_QUARTER_MARGIN = 0.85
 # The road is clicked this far along it to select it (its middle may be a junction's inside).
@@ -168,6 +181,28 @@ class Board:
             unreal.get_editor_subsystem(unreal.EditorActorSubsystem).set_selected_level_actors([])
         return [r.call(clear), r.wait(mr.SELECT_FRAMES)]
 
+    def let_go(self, lane, ground):
+        """The Spline sub-mode lets go of what it holds, as a person makes it: a click on a road's lane (the road is taken
+        in place of a junction the Junction tool left selected, whose cut lines the viewport draws across its seams), then
+        a click on empty ground (the editing of the road ends, and with it the key hint beside it), then nothing
+        selected. For a result's still: neither the cut lines nor the hint belong to a result. `lane`, `ground`: points
+        (m) inside a lane and on empty ground under the current camera."""
+        def road_alone():
+            addresses = mr.selection()
+            if len(addresses) != 1 or "/P#" in addresses[0]:
+                unreal.log_warning(f"[docs_capture] selection is {addresses}")
+                return False
+            return True
+        return [
+            r.click(r.World(_at(lane))),
+            r.wait(mr.SELECT_FRAMES),
+            r.check(road_alone, "the click on the lane did not select its road alone"),
+            r.click(r.World(_at(ground))),
+            r.wait(mr.SELECT_FRAMES),
+            *self.deselect(),
+            r.check(lambda: not r.text_visible(LANE_HINT)(), "the key hint of an edited road stayed in the viewport"),
+        ]
+
     # -- cameras --
 
     def top(self, framing):
@@ -176,6 +211,10 @@ class Board:
 
     def three_quarter(self, names=None, margin=THREE_QUARTER_MARGIN):
         return r.camera(cameras.three_quarter_of(self.S, margin=margin, roads=names), settle=10)
+
+    def three_quarter_at(self, framing):
+        (x, y), width = framing
+        return r.camera(*cameras.three_quarter(_at((x, y)), width * CM), settle=10)
 
     # -- the library's steps --
 

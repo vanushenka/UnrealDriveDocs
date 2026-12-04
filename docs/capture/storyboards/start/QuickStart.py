@@ -37,11 +37,16 @@ NAME = "QuickStart"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 ROAD = "road 1"
 P = mr.PANEL_TAB
-# The three-quarter camera's margin round the one road in the Preview: as close as keeps its near end in, near the
-# size it has in the drawing's top view.
-ROAD_MARGIN = 1.0
-# The result with the mode off: the viewport is wider and lower, the road's near end needs more room.
-RESULT_MARGIN = 1.3
+# The three-quarter camera on the one road, for the Preview and the baked result: turned further across the road than
+# the standard camera and aimed past the road's middle towards its near end, so that the road spans most of the
+# viewport's width with its near end in, in the panel's viewport and in the wider one with the mode off alike. Worked
+# out for road 1's 72 m and its 17 m with the borders: its corners stand within 81 % of the viewport's half-width from
+# the centre sideways, and within 43 % of it up and down, which the lower viewport with the mode off still holds.
+ROAD_CAMERA_PITCH_DEG = -35.0
+ROAD_CAMERA_YAW_DEG = -50.0
+ROAD_CAMERA_AIM_M = (-16.0, 6.0)
+ROAD_CAMERA_DISTANCE_M = 32.0
+CM = 100.0
 # The Bake panel's Generation Mode that saves nothing: the baked meshes stay unsaved assets.
 NO_AUTOSAVE = "Auto Generate But Do Not Autosave"
 # The level editor's mode list: the toolbar's drop-down (its label names the active mode), the mode's entry in it, and
@@ -59,6 +64,16 @@ LANE_AT = r.World(unreal.Vector(0.0, 187.5, 0.0))
 ADD_LANE_TO_RIGHT = "Add Lane to Right"
 
 B = qs.Board()
+
+
+def road_camera():
+    """The camera of ROAD_CAMERA_*: (location, rotation) for r.camera."""
+    rotation = unreal.Rotator(roll=0.0, pitch=ROAD_CAMERA_PITCH_DEG, yaw=ROAD_CAMERA_YAW_DEG)
+    forward = rotation.get_forward_vector()
+    aim = unreal.Vector(ROAD_CAMERA_AIM_M[0] * CM, ROAD_CAMERA_AIM_M[1] * CM, 0.0)
+    distance = ROAD_CAMERA_DISTANCE_M * CM
+    return (unreal.Vector(aim.x - forward.x * distance, aim.y - forward.y * distance, aim.z - forward.z * distance),
+            rotation)
 
 
 def baked():
@@ -108,9 +123,11 @@ r.run([
     r.still("accept"),
     co.mark("accept", co.Callout(r.Text(qs.CREATE_NEW_ACTOR), side="above", box=True)),
     *B.create_actor(ROAD),
-    # Step 5: the Preview view of the road, still selected (its outline off: the picture shows the mesh).
+    # Step 5: the Preview view of the road, still selected (its outline off: the picture shows the mesh); its editing
+    # ended first, so the key hint beside an edited road is not in the picture.
     *B.fresh(),
-    B.three_quarter(margin=ROAD_MARGIN),
+    *B.let_go(qs.ROAD_1_LANE, qs.GROUND_ROAD_1),
+    r.camera(road_camera, settle=10),
     *B.result_view(),
     qs.park(),
     qs.wait_seconds(qs.TOAST_SECONDS),
@@ -124,6 +141,8 @@ r.run([
     B.top(qs.TOP_ROAD_1),
     qs.park(),
     B.count_lanes(ROAD),
+    # Nothing is moved in this gesture: the selected actor's move gizmo stays out of the recording.
+    r.gizmo(False),
     r.record("add-lane", "window"),
     r.wait(10),
     r.click(LANE_AT),
@@ -134,6 +153,7 @@ r.run([
     r.click(r.Text(ADD_LANE_TO_RIGHT), frames=16),
     r.wait(30),
     r.stop(),
+    r.gizmo(True),
     r.check(B.lane_added(ROAD), "Add Lane to Right added no lane"),
     *B.fresh(),
     # Step 8: Create > Bake with the road selected, then Bake Selected.
@@ -150,7 +170,7 @@ r.run([
     *B.deselect(),
     *B.leave_mode(),
     *B.deselect(),
-    B.three_quarter(margin=RESULT_MARGIN),
+    r.camera(road_camera, settle=10),
     qs.wait_seconds(qs.TOAST_SECONDS),
     r.still("result"),
 ], out_dir=OUT_DIR, name=NAME, deliver=[

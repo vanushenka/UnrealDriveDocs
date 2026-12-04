@@ -43,8 +43,6 @@ P = mr.PANEL_TAB
 # The list's title spans the panel's width with its words at the left: its disc goes in the middle of the row, on the
 # empty part after the words (a disc to the left or the right of the row falls outside the panel).
 TITLE_DISC_OFFSET = (0.0, 0.0)
-# The result's frame around the first and the third road: wide enough that the first road's far end stays in it.
-RESULT_MARGIN = 1.0
 # Where the selected T's orange outline (its slanted side) and the side road's lane arrow stand in the viewport, as
 # fractions of it, under the top camera on the T (measured on the still).
 OUTLINE_AT = (0.397, 0.607)
@@ -99,7 +97,9 @@ r.run([
             co.Callout(r.ViewportFrac(*ARROW_AT), side="right"),
             co.Callout(co.Around(qs.LateText(B.row_label, tab=P), r.Text("Dissolve", tab=P),
                                  r.Text("Technical Details", tab=P)), side="right", box=True)),
-    # Step 4: the third road's lane arrow clicked, Left unticked in its menu, a click outside closes it (recorded).
+    # Step 4: the third road's lane arrow clicked, Left unticked in its menu, a click outside closes it (recorded). Nothing
+    # is moved: the selected road's move gizmo stays out of the recording.
+    r.gizmo(False),
     r.record("arrow", "window"),
     r.wait(10),
     r.click(r.ViewportFrac(*ARROW_AT)),
@@ -114,6 +114,7 @@ r.run([
     qs.park(),
     r.wait(10),
     r.stop(),
+    r.gizmo(True),
     r.check(B.authored, "unticking Left wrote nothing on the T"),
     # The arrow's click may leave the T's whole actor selected, which draws its other roads in the dark checker of a
     # selected actor: the T picked again by its row, as in the picture of the selected T.
@@ -127,9 +128,11 @@ r.run([
     r.still("control"),
     co.mark("control", co.Callout(co.Around(r.Text("Traffic Control", tab=P), r.Text("Stop", tab=P), signs_end),
                                   side="above", box=True)),
-    # Step 6: Stub Length (cm) 300, the Shape Options group open.
+    # Step 6: Stub Length (cm) 300, the Shape Options group open; the camera close on the side road's mouth, where the
+    # shorter stub between the arm's seam and the inside shows (the through road has no stub).
     *B.stub_length(),
     *B.fresh(),
+    B.top(qs.TOP_MOUTH),
     # The group opened once: a card rebuilt keeps it as it was.
     r.when(lambda: not r.text_visible(STUB_LENGTH, P)(), r.click(r.Text(qs.SHAPE_OPTIONS, tab=P))),
     r.wait(qs.SETTLE_FRAMES),
@@ -139,6 +142,7 @@ r.run([
     r.still("stubs"),
     co.mark("stubs", co.Callout(r.Text(STUB_LENGTH, tab=P), side="right", box=True)),
     # Steps 7-9: Own corners of 1000 cm, Change Arms...: the Junction tool on the T.
+    B.top(qs.TOP_T),
     *B.own_corners(),
     *B.open_junction_tool(),
     *B.fresh(),
@@ -148,10 +152,12 @@ r.run([
     co.mark("corners",
             co.Callout(r.Text("Corners", tab=P), side="right", box=True),
             co.Callout(r.Text("Own Corner Kerb (cm)", tab=P), side="right", box=True)),
-    # Step 10 and the result.
+    # Step 10 and the result: the T let go of first (no cut lines across its seams).
     *B.accept(),
+    *B.let_go(qs.ROAD_1_LANE, qs.GROUND_T),
     *B.result_view(),
-    B.three_quarter([FIRST, THIRD], margin=RESULT_MARGIN),
+    # Close on the side road's mouth: the wider corners fill the frame.
+    B.three_quarter_at(qs.THREE_QUARTER_MOUTH),
     *B.fresh(),
     qs.park(),
     qs.wait_seconds(qs.TOAST_SECONDS),

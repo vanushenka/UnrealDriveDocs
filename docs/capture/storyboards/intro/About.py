@@ -43,10 +43,12 @@ POINTER_REST = r.ViewportFrac(0.99, 0.99)
 # The camera: aimed at a scene point north-east of the crossing (m), so the crossing stands in the lower middle and the
 # roundabout and the T lead the eye away; the network this wide across the view (m); turned to look north-east, and a
 # little steeper than the library's three-quarter view, so the far edge of the stage's ground stays out of the frame.
-AIM_M = (12.0, 30.0)
-WIDTH_M = 95.0
+# Aimed and sized so the crossing stands whole with its four crosswalks above the bottom edge and the T's mouth well
+# inside the right edge, its side road leading out of the frame.
+AIM_M = (12.0, 20.0)
+WIDTH_M = 115.0
 YAW_DEG = -50.0
-PITCH_DEG = -36.0
+PITCH_DEG = -38.0
 
 
 class _LevelRoads:

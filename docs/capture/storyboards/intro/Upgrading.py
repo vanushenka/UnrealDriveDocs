@@ -1,15 +1,15 @@
-"""The picture of introduction/Upgrading.md that a script can take (shot list: docs/capture/shots/intro/Upgrading.json).
+"""The pictures of introduction/Upgrading.md (shot list: docs/capture/shots/intro/Upgrading.json).
 
-The scene: three straight streets with sidewalks on a plain Actor (not a MetaRoad actor), as a level of an older version
-may hold them; the Meta Road mode's viewport notice counts them and offers Convert.
-
+  img/intro/upgrading-find-junctions.png   a level saved by MetaRoad 3.3 opened in 4.0: Edit > Junction, Find Junctions,
+                                           the 3.x junctions dashed orange, the panel with Create All N (callouts on
+                                           Find Junctions and Create All N)
   img/intro/upgrading-convert-notice.png   the viewport with the notice "3 roads not on MetaRoad actors" and Convert
                                            (its callout on Convert)
 
-Not taken here: img/intro/upgrading-find-junctions.png -- it needs a level made in 3.x whose 3.x junctions open as plain
-roads. None of the plugin's levels is one: Find Junctions in the 3.3 test level Upgrade_3_3 (two parallel roads), in the
-corpus copy of Komenda and in the Komenda sample says "No place in the level looks like a junction that is not recorded
-as one.", with no Create All.
+The first scene is a level saved by MetaRoad 3.3 whose junctions the 3.x solver built (the Komenda sample as 3.3 saved
+it), at OLD_LEVEL in the capture project's own content; it is opened and never saved. The second: three straight streets
+with sidewalks on a plain Actor (not a MetaRoad actor), as a level of an older version may hold them; the Meta Road mode's
+viewport notice counts them and offers Convert.
 
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
 """
@@ -53,9 +53,34 @@ TEMPLATE_LABEL = "LanesTemplate"
 # The Convert button's icon stands left of its label: the box reaches this far left of the label (window pixels).
 CONVERT_ICON_PX = 20
 CONVERT_BUTTON = "Convert"
+# The picture: the viewport's top-right part, the notice with a part of the first road beside and under it, as
+# fractions of the viewport (its top-right corner just inside, the toolbar left out; down past the first road, short of
+# the second).
+NOTICE_FRAME_TOP_RIGHT = (0.995, 0.006)
+NOTICE_FRAME_BOTTOM_LEFT = (0.5, 0.36)
+NOTICE_FRAME_PAD_PX = 0
 NOTICE_FRAMES = 30
 
 S = {"scene": None}
+
+# A level saved by MetaRoad 3.3 with junctions built by 3.x (needs to be in the capture project; not shipped).
+OLD_LEVEL = "/Game/DocsUpgrade/Samples3/Komenda"
+P = mr.PANEL_TAB
+FIND_JUNCTIONS = "Find Junctions"
+CREATE_ALL = "Create All {}"
+# The most suggestions the panel's Create All button is looked for with.
+MOST_SUGGESTIONS = 99
+# The roads the 3.x solver laid inside its junctions are short: the camera frames the roads shorter than this.
+INSIDE_ROAD_M = 20.0
+# The whole level, then the junctions, framed this many times their extent.
+LEVEL_MARGIN = 1.2
+FIND_MARGIN = 1.3
+# Frames for the level's load and upgrade, and for the suggestions to be drawn.
+LOAD_FRAMES = 60
+FOUND_FRAMES = 30
+OLD = {"scene": None, "inside": [], "create_all": r.Text("", tab=P)}
+PICKED_ROAD = "picked"
+REST = r.ViewportFrac(0.98, 0.97)
 # The folded notices' badge: this far in from the viewport's top right corner (window pixels at scale 1).
 BADGE_FROM_RIGHT_PX = 36
 BADGE_FROM_TOP_PX = 21
@@ -127,6 +152,8 @@ r.run([
     r.check(r.text_visible(CONVERT_BUTTON), "the viewport shows no Convert notice"),
     r.still("convert_notice"),
     co.mark("convert_notice", co.Callout(co.Around(convert_icon, r.Text(CONVERT_BUTTON)), box=True, side="below")),
+    co.frame("convert_notice", co.Around(r.ViewportFrac(*NOTICE_FRAME_TOP_RIGHT), r.ViewportFrac(*NOTICE_FRAME_BOTTOM_LEFT)),
+             pad=NOTICE_FRAME_PAD_PX),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
-    r.picture("convert_notice", "img/intro/upgrading-convert-notice.png", crop="viewport"),
+    r.picture("convert_notice", "img/intro/upgrading-convert-notice.png", crop="frame"),
 ])

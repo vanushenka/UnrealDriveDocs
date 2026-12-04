@@ -41,6 +41,8 @@ FIRST, SECOND, THIRD = "road 1", "road 2", "road 3"
 
 P = mr.PANEL_TAB
 SPACE = "SpaceBar"
+# The result's frame round the first and the third road: wide enough that the first road's ends stay in it.
+RESULT_MARGIN = 1.0
 
 B = qs.Board()
 counts = {}
@@ -129,9 +131,12 @@ r.run([
     r.still("accept"),
     co.mark("accept", co.Callout(r.Text(qs.ACCEPT), side="above", box=True)),
     *B.accept(),
-    # Steps 8-9: every MetaRoad actor selected, Preview, the selection's outline off.
+    # Steps 8-9: the T let go of (no cut lines across its seams, no key hint), every MetaRoad actor selected, Preview,
+    # the selection's outline off.
+    *B.let_go(qs.ROAD_1_LANE, qs.GROUND_T),
     *B.result_view(),
-    B.three_quarter(),
+    # Framed on the T's roads, the first road whole: the second road's far bend may leave the frame.
+    B.three_quarter([FIRST, THIRD], margin=RESULT_MARGIN),
     *B.fresh(),
     qs.park(),
     qs.wait_seconds(qs.TOAST_SECONDS),

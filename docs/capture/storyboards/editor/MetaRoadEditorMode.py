@@ -68,11 +68,15 @@ DRAG_FRAMES = 30
 TILE_ICON_PX = 24
 # The Accept / Cancel buttons reach this far round their labels: their box takes the whole buttons in.
 BAR_BUTTON_PAD_PX = 10
+# The bar's disc, from the middle of the two buttons' box (window pixels): beside the bar's left end, on the ground,
+# clear of the bar's own icon and of the roads.
+BAR_DISC_OFFSET_PX = (-130, 0)
 # The Accept / Cancel picture: the bar and the T above it, at the window's own pixels -- from this fraction of the
 # viewport's height down to the bar, this wide. The camera stands north of the T so the T sits just above the bar.
 BAR_FRAME_TOP = 0.4
 BAR_FRAME_WIDTH_PX = 720
 BAR_CENTRE = unreal.Vector(0.0, -3.5 * CM, 0.0)
+SPACE = "SpaceBar"
 
 S = {"scene": None}
 
@@ -143,6 +147,23 @@ class FreeEndDrag(mr.GizmoDrag):
 drag = FreeEndDrag(S, "side", None, "y", towards_main)
 
 
+def build_open_t():
+    """The T before it is built: the side street's end short of the main street, for the Junction tool to take."""
+    scenes.new_stage()
+    S["scene"] = scenes.t_junction_open()
+    deselect()
+
+
+def side_end(rn):
+    return r.World(S["scene"].end_location("side", True))
+
+
+def side_line_on_main(rn):
+    """Where the side street's line meets the main street's line: the cut a Space-click makes there."""
+    end = S["scene"].end_location("side", True)
+    return r.World(unreal.Vector(end.x, S["scene"].end_location("main", False).y, end.z))
+
+
 def rebuild():
     """The dragged end's road built again: the next still shows no out-of-date notice."""
     scenes._rebuild(S["scene"].actors)
@@ -196,14 +217,26 @@ r.run([
     r.wait(PANEL_FRAMES),
     r.call(rebuild),
     r.call(deselect),
+    # The Junction tool with something to write: the side street's end clicked, then the main street cut where the
+    # side street's line meets it (a click with Space held); its preview stands and Accept is enabled.
+    r.call(build_open_t),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
     r.camera(*cameras.top(BAR_CENTRE, WIDE_WIDTH_CM), settle=10),
     *mr.open_tile(CREATE_PALETTE, mr.JUNCTION_TILE),
-    r.jump(r.ViewportFrac(0.9, 0.1)),
+    r.click(side_end),
     r.wait(PANEL_FRAMES),
+    r.key_down(SPACE),
+    r.wait(4),
+    r.click(side_line_on_main),
+    r.wait(4),
+    r.key_up(SPACE),
+    r.jump(r.ViewportFrac(0.9, 0.1)),
+    r.wait(PREVIEW_BUILD_FRAMES),
     r.check(r.text_visible(mr.ACCEPT_BUTTON), "the Junction tool shows no Accept"),
     r.still("accept_cancel"),
     co.mark("accept_cancel",
-            co.Callout(co.Around(r.Text(mr.ACCEPT_BUTTON), r.Text("Cancel")), box=True, side="above",
+            co.Callout(co.Around(r.Text(mr.ACCEPT_BUTTON), r.Text("Cancel")), box=True, offset=BAR_DISC_OFFSET_PX,
                        pad=BAR_BUTTON_PAD_PX)),
     co.frame("accept_cancel", co.Around(r.Text(mr.ACCEPT_BUTTON), r.Text("Cancel"), r.ViewportFrac(0.5, BAR_FRAME_TOP)),
              min_size=(BAR_FRAME_WIDTH_PX, 0)),

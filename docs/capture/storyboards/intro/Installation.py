@@ -61,8 +61,9 @@ PLUGINS_FILTER_FRAMES = 60
 # empty part right of the typed name, where its disc stands; the plugin's tick box, its disc on its left.
 SEARCH_DISC_FROM_TITLE = (-220, -62)
 TICK_FROM_TITLE = (-113, 31)
-# The Plugins picture, from the same corner: the search field's left part down to the plugin row's links.
-PLUGINS_FRAME_FROM_TITLE = ((-345, -80), (310, 70))
+# The Plugins picture, from the same corner: from the search field's top (the window's tab row above it left out) and
+# far enough left that the category list shows its names with their counts, down to the plugin row's links.
+PLUGINS_FRAME_FROM_TITLE = ((-550, -58), (310, 70))
 # The mode list picture: the toolbar's mode button with its disc on the left, down to the list's last entry and across
 # its shortcut column; the disc's room left of the button (window pixels).
 LAST_SHORTCUT = "SHIFT+9"
