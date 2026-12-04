@@ -61,6 +61,7 @@ PROPERTIES_AT = (0.5, 0.75)
 PROPERTY_SCROLL_NOTCHES = 3
 PROPERTY_SCROLLS = 12
 # The phase editor's texts.
+CATEGORY = "Traffic Controller"
 PHASES_CAPTION = "Phases"
 ADD = "Add"
 DUPLICATE = "Duplicate"
@@ -210,17 +211,26 @@ def mark_and_cut_phases():
         if editor is None:
             raise CaptureError("the phase editor is not whole on screen at the still")
         caption, states_caption, states, tab = editor["caption"], editor["states_caption"], editor["states"], editor["tab"]
-        # The first phase's row: under the Phases caption, as tall as the caption's row, across the panel.
+        add, duplicate = editor["add"], editor["duplicate"]
+        # The first phase's row: under the Phases caption, as tall as the caption's row, across the panel. Its disc sits
+        # on the caption's row, in the gap between the caption and Add.
         row_top = caption[1] + caption[3] + CROP_PAD_PX
-        first_phase = co.Rect(caption[0], row_top, tab[0] + tab[2] - caption[0] - CROP_PAD_PX * 4, caption[3] + CROP_PAD_PX)
-        first_state = states[0]
+        first_phase = (caption[0], row_top, tab[0] + tab[2] - caption[0] - CROP_PAD_PX * 4, caption[3] + CROP_PAD_PX)
+        gap_x = (caption[0] + caption[2] + add[0]) / 2.0
+        phase_disc = (gap_x - (first_phase[0] + first_phase[2] / 2.0),
+                      (caption[1] + caption[3] / 2.0) - (first_phase[1] + first_phase[3] / 2.0))
+        # Signal States: its caption and a row per linked light, down to the last state drop-down.
+        last = states[-1]
+        states_box = co.Rect(states_caption[0], states_caption[1], states_caption[2],
+                             last[1] + last[3] - states_caption[1])
         yield from co.mark(
             "phases",
-            co.Callout(co.Around(co.Rect(*editor["add"]), co.Rect(*editor["duplicate"])), box=True, side="left"),
-            co.Callout(first_phase, box=True, side="right"),
-            co.Callout(co.Rect(*states_caption), side="right"),
-            co.Callout(co.Rect(*first_state), side="left"))(rn)
-        top = caption[1] - CROP_PAD_PX
+            co.Callout(co.Around(co.Rect(*add), co.Rect(*duplicate)), box=True, side="above"),
+            co.Callout(co.Rect(*first_phase), box=True, offset=phase_disc),
+            co.Callout(states_box, box=True, side="right"),
+            co.Callout(co.Rect(*states[0]), side="left"))(rn)
+        category = _on_the_row_of(rn, CATEGORY, CATEGORY)
+        top = (category[1] if category is not None and category[1] < caption[1] else caption[1]) - CROP_PAD_PX
         bottom = states[-1][1] + states[-1][3] + CROP_PAD_PX
         PHASES_PICTURE["crop"] = f"{int(tab[0])},{int(top)},{int(tab[2])},{int(bottom - top)}"
         unreal.log(f"[docs_capture] phase editor cut {PHASES_PICTURE['crop']}")

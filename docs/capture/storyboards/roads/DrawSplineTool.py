@@ -7,6 +7,8 @@ at its far end clicked, Space let go, the disc of the lane beside it clicked, tw
 draw-spline-inside-junction: the crossing, its south road selected in Edit > Spline; Space held, the south arm's
 entering arrow at the junction clicked, Space let go, a point inside the junction, the arm's leaving arrow, Add to
 Selected Actor: a U-turn inside the junction.
+draw-spline-end-targets: the crossing and a straight road south of its east arm, on an actor of its own; Create > Spline,
+two points clicked across the straight road, the pointer moved near the east arm's free end.
 """
 
 import importlib
@@ -25,11 +27,13 @@ import docs_capture.runner
 import docs_capture.scenes
 import docs_capture.cameras
 import docs_capture.metaroad
+import docs_capture.callouts
 import roads_scenes
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad,
-               roads_scenes):
+               docs_capture.callouts, roads_scenes):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
 from docs_capture import cameras
+from docs_capture import callouts as co
 from docs_capture import metaroad as mr
 from docs_capture import runner as r
 
@@ -154,6 +158,8 @@ def draw_from_arrow(arrow, then):
 
 from_lane = [
     r.call(build_straight),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
     r.camera(*cameras.top(FROM_LANE_CENTRE, FROM_LANE_FRAME_CM), settle=10),
     *mr.select_road(F, "road"),
     *mr.open_spline_mode(),
@@ -170,6 +176,8 @@ from_lane = [
 
 inside_junction = [
     r.call(build_crossing),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
     r.camera(*cameras.top(INSIDE_CENTRE, INSIDE_FRAME_CM), settle=10),
     *mr.select_actors(F),
     *mr.select_road(F, "south"),
@@ -185,8 +193,59 @@ inside_junction = [
 ]
 
 
-r.run([r.window()] + four_clicks + from_lane + inside_junction, out_dir=OUT_DIR, name=NAME, deliver=[
+# -- end targets: a road being drawn across a straight road, the pointer near a free road end ---------------------------
+
+CANCEL = "Cancel"
+# Scene metres (x east, y north). The crossing's east arm ends free at (40, 0); a straight road of its own runs west to
+# east south of it; the drawn road's two points cross it, and the pointer rests near the east arm's free end.
+STRAIGHT_POINTS_M = [(8.0, -18.0), (36.0, -18.0)]
+STRAIGHT_LANES = [roads_scenes.LANE, roads_scenes.WALK]
+DRAWN_POINTS_M = [(20.0, -26.0), (26.0, -9.0)]
+NEAR_FREE_END_M = (41.0, -2.5)
+END_TARGETS_CENTRE_M = (20.0, -12.0)
+END_TARGETS_FRAME_CM = 5600.0
+HOVER_FRAMES = 12
+# The callouts (scene metres): the east arm's lane arrows at its free end, where the drawn road crosses the straight
+# road (the cross button), the south-east diagonal of the crossing's built outline.
+FREE_END_ARROWS_M = (40.0, -1.75)
+CROSSING_POINT_M = (22.8, -18.0)
+OUTLINE_M = (9.2, -9.2)
+
+
+def build_end_targets():
+    docs_capture.scenes.new_stage()
+    docs_capture.scenes.crossing()
+    straight = roads_scenes.ed.road(roads_scenes.ed.actor("Straight road"), STRAIGHT_POINTS_M, left=STRAIGHT_LANES,
+                                    right=STRAIGHT_LANES)
+    F["scene"] = roads_scenes.finish({"straight": straight})
+
+
+def scene_at(point_m):
+    return r.World(roads_scenes.ed.world_point(point_m))
+
+
+end_targets = [
+    r.call(build_end_targets),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
+    r.camera(*cameras.top(roads_scenes.ed.world_point(END_TARGETS_CENTRE_M), END_TARGETS_FRAME_CM), settle=10),
+    *mr.open_tile(CREATE_PALETTE, SPLINE_TILE),
+    *[step for point in DRAWN_POINTS_M for step in (r.click(scene_at(point)), r.wait(SETTLE_FRAMES))],
+    r.move(scene_at(NEAR_FREE_END_M), frames=HOVER_FRAMES),
+    r.wait(HOVER_FRAMES),
+    r.still("end-targets"),
+    co.mark("end-targets",
+            co.Callout(scene_at(FREE_END_ARROWS_M), side="right"),
+            co.Callout(scene_at(CROSSING_POINT_M), side="left"),
+            co.Callout(scene_at(OUTLINE_M), side="left")),
+    r.click(r.Text(CANCEL)),
+    r.wait(SETTLE_FRAMES),
+]
+
+
+r.run([r.window()] + four_clicks + from_lane + inside_junction + end_targets, out_dir=OUT_DIR, name=NAME, deliver=[
     r.video("four-clicks", "img/roads/draw-spline-four-clicks.mp4", crop="panel+viewport"),
     r.video("from-lane", "img/roads/draw-spline-from-lane.mp4", crop="panel+viewport"),
     r.video("inside-junction", "img/roads/draw-spline-inside-junction.mp4", crop="panel+viewport"),
+    r.picture("end-targets", "img/roads/draw-spline-end-targets.png", crop="panel+viewport"),
 ])

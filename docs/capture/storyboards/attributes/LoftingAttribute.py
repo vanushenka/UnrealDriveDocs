@@ -77,8 +77,8 @@ CANVAS_PROBE = (0.4, 0.6)
 CANVAS_TYPES = ("SLoftingDescriptorCanvas", "SCurve2DCanvas")
 # The canvas frames every curve's box grown by this much (its Fit view, made when the editor opens).
 FIT_GROWTH = 1.3
-# Interior points are searched for on a grid of this many steps across the deck's box.
-GRID_STEPS = 24
+# The deck is clicked this far along its longest segment: clear of its points and of the canvas' axes.
+LINE_CLICK_ALONG = 0.3
 # The callout on the canvas sits this far (window pixels) in from its top left corner.
 CANVAS_CALLOUT_INSET_PX = 40.0
 editor = pw.AssetEditor(LOFTING + EDITED)
@@ -100,29 +100,12 @@ def _items():
     return items
 
 
-def _inside(point, polygon):
-    x, y = point
-    inside = False
-    for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]):
-        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
-            inside = not inside
-    return inside
-
-
 def _deck_point(points, looped):
-    """A point of the deck to click: inside its fill when it is closed (nearest its box's centre), else the middle of its
-    longest segment (on its line)."""
-    if not looped:
-        a, b = max(zip(points, points[1:]), key=lambda ab: (ab[1][0] - ab[0][0]) ** 2 + (ab[1][1] - ab[0][1]) ** 2)
-        return ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    centre = ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
-    grid = [(min(xs) + (max(xs) - min(xs)) * i / GRID_STEPS, min(ys) + (max(ys) - min(ys)) * j / GRID_STEPS)
-            for i in range(1, GRID_STEPS) for j in range(1, GRID_STEPS)]
-    inside = [p for p in grid if _inside(p, points)]
-    if not inside:
-        raise CaptureError(f"no point inside the deck's curve {points}")
-    return min(inside, key=lambda p: (p[0] - centre[0]) ** 2 + (p[1] - centre[1]) ** 2)
+    """A point on the deck's line to click, LINE_CLICK_ALONG of the way along its longest segment: the Lofting canvas
+    fills no curve, so a curve is made active by a click on its line, away from its points and from the axes."""
+    segments = list(zip(points, points[1:] + (points[:1] if looped else [])))
+    a, b = max(segments, key=lambda ab: (ab[1][0] - ab[0][0]) ** 2 + (ab[1][1] - ab[0][1]) ** 2)
+    return (a[0] + (b[0] - a[0]) * LINE_CLICK_ALONG, a[1] + (b[1] - a[1]) * LINE_CLICK_ALONG)
 
 
 def canvas_at(rn, x, y):

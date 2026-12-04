@@ -1,6 +1,6 @@
 """The pictures of create-tools/DrawCrosswalkTool.md (shot list: docs/capture/shots/details/DrawCrosswalkTool.json).
 
-A straight road with sidewalks, its actor selected; Create > Crosswalk, then a press on one sidewalk and a drag across the
+A straight road with sidewalks, clicked (its actor selected); Create > Crosswalk, then a press on one sidewalk and a drag across the
 road to the other. Top camera, Schematic, the mode panel and the viewport.
 
 Run through capture.py (or in the editor: py "<this file>"); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -63,8 +63,8 @@ r.run([
     *mr.enter(),
     r.gizmo(False),            # the road actor stands at the origin, in the middle of the frame
     r.camera(lambda: cameras.top(ds.at(0.0, 0.0), VIEW_WIDTH_M * ds.CM), settle=10),
-    *ds.select_actor(S),
     *mr.view(mr.VIEW_SCHEMATIC),
+    *ds.select_road(S, "main"),   # clicked: its actor is the tool's, and the road keeps its zone colours
     r.click(r.Text(CREATE_PALETTE, tab=mr.PANEL_TAB)),
     r.wait(mr.SELECT_FRAMES),
     r.move(r.ViewportFrac(0.5, 0.9), frames=4),

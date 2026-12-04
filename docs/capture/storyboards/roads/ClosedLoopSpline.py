@@ -41,8 +41,8 @@ ARROW_M = [(4.5, -1.5), (8.0, -1.5), (8.0, -0.9), (10.5, -1.75), (8.0, -2.6), (8
 # The fills' materials: the plugin's own -- a restricted area's for the crossing, a road marking's white for the arrow.
 CROSSING_ZONE = "Driving@/MetaRoad/MetaRoad/Materials/MI_Restricted.MI_Restricted"
 ARROW_ZONE = "Driving@/MetaRoad/MetaRoad/Materials/M_Mark.M_Mark"
-CENTRE = (-1.25 * roads_scenes.CM, 0.0, 0.0)
-FRAME_CM = 1900.0
+CENTRE = (-3.0 * roads_scenes.CM, 0.0, 0.0)
+FRAME_CM = 2100.0
 REST = r.ViewportFrac(0.98, 0.97)
 S = {"scene": None}
 
@@ -96,6 +96,7 @@ def scene_point(point_m):
 draw = [
     r.selection_outline(True),
     r.call(build_draw),
+    *mr.enter(),
     r.camera(*cameras.top((0.0, 0.0, 0.0), DRAW_FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_actors(D),

@@ -42,9 +42,10 @@ CM = 100.0
 # stage's ground so they stay above it.
 ROAD_HEIGHT_M = 1.0
 ROAD_LENGTH_M = 40.0
-# The road's start, the road running on away from the camera: the cut end shows the whole cross section, a gutter at
-# each curb.
-FOCUS_CM = (-ROAD_LENGTH_M / 2.0 * CM, 0.0, ROAD_HEIGHT_M * CM)
+# A little way into the road from its start, the road running on away from the camera: the cut end shows the whole
+# cross section, a gutter at each curb, and stands below the frame's middle with the road's first metres above it.
+FOCUS_INTO_ROAD_M = 6.0
+FOCUS_CM = ((-ROAD_LENGTH_M / 2.0 + FOCUS_INTO_ROAD_M) * CM, 0.0, ROAD_HEIGHT_M * CM)
 # The cross section from sidewalk to sidewalk.
 SUBJECT_WIDTH_CM = 1300.0
 # Looking straight along the road, so the cut end faces the camera.

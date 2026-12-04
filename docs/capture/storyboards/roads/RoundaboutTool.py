@@ -44,9 +44,9 @@ DRAG_FRAMES = 32
 SETTLE_FRAMES = 5
 BUILT_FRAMES = 10
 DESELECT_FRAMES = 10
-# Shown in the panel once nothing is selected; a click on it takes the keyboard focus off the viewport, whose
-# focus frame would stand round the result.
-NOTHING_SELECTED = "Select a road spline to edit."
+# A click on the panel's Schematic button (the view already shown) takes the keyboard focus off the viewport, whose
+# focus frame would stand round the result; a click on the panel's text does not (a text takes no focus).
+FOCUS_OFF_VIEWPORT = mr.VIEW_SCHEMATIC
 REST = r.ViewportFrac(0.98, 0.97)
 EMPTY_GROUND = r.ViewportFrac(0.9, 0.12)
 
@@ -79,7 +79,7 @@ drag = [
     # A click on empty ground leaves nothing selected: the result shows in its zones' colours.
     r.click(EMPTY_GROUND, frames=DESELECT_FRAMES),
     r.wait(BUILT_FRAMES),
-    r.click(r.Text(NOTHING_SELECTED, tab=mr.PANEL_TAB), frames=DESELECT_FRAMES),
+    r.click(r.Text(FOCUS_OFF_VIEWPORT, tab=mr.PANEL_TAB), frames=DESELECT_FRAMES),
     r.wait(BUILT_FRAMES),
     r.stop(),
     r.check(lambda: roads_in_level() >= 1, "Create New Actor made no ring"),

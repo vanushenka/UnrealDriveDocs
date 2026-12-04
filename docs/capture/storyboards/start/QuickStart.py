@@ -95,17 +95,15 @@ r.run([
     r.wait(MENU_FRAMES),
     r.check(lambda: not r.text_visible(MODE_ITEM_HINT)(), "the mode list stayed open"),
     qs.park(),
-    # Steps 2-3: Create > Spline and four clicks; nothing selected as the recording starts. The Draw Spline tool shows a
-    # move gizmo for a moment as it opens, over the empty viewport: hidden for the recording.
+    # Steps 2-3: Create > Spline and four clicks; nothing selected as the recording starts. (The gizmo the video shows for a
+    # moment as the tool opens is the tool's own construction plane, at the world's origin, not a selection.)
     *B.deselect(),
-    r.gizmo(False),
     r.record("draw", "window"),
     r.wait(10),
     *B.begin_road(),
     *B.points(qs.ROAD_1),
     r.wait(20),
     r.stop(),
-    r.gizmo(True),
     # Step 4: the road drawn, the bar with Create New Actor at the bottom of the viewport.
     r.still("accept"),
     co.mark("accept", co.Callout(r.Text(qs.CREATE_NEW_ACTOR), side="above", box=True)),

@@ -592,6 +592,13 @@ class Runner:
                 yield
             else:
                 raise CaptureError("no level viewport appeared")
+            # One look for every capture: no ground grid and no axis triad, in Schematic, Preview and Game View alike.
+            # (Transition: a host whose helper predates the call says so and keeps them; removed once both hosts have it.)
+            if hasattr(rn.ed.sub, "set_viewport_decorations"):
+                rn.ed.set_viewport_decorations(False)
+            else:
+                unreal.log_warning("[docs_capture] this host's DocsCapture helper is older than set_viewport_decorations:"
+                                   " the grid and the axis triad stay in this run's pictures")
             for _ in range(WARMUP_FRAMES):
                 yield
         return step

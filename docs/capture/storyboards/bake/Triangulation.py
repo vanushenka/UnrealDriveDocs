@@ -59,9 +59,10 @@ def build_density():
 
 
 # -- a camera at one copy: the pairs below are two stills, each of one copy, joined side by side ----------------------
-# Copies of a pair stand this far apart along x, so a still of one shows nothing of the other.
-PAIR_SPACING_M = 120.0
-PAIR_AT = ((-PAIR_SPACING_M / 2.0, 0.0), (PAIR_SPACING_M / 2.0, 0.0))
+# Copies of a pair stand this far apart across the three-quarter camera's view, so a still of one shows nothing of the
+# other.
+PAIR_SPACING_M = 150.0
+PAIR_AT = (bs.beside(0, 2, PAIR_SPACING_M), bs.beside(1, 2, PAIR_SPACING_M))
 
 
 def look_at(center_m, width_m, pitch, yaw):
@@ -94,7 +95,11 @@ OVER_HALF_M = 20.0
 OVER_HEIGHT_M = 1.5         # above Overlap Blend Height (60 cm): the two surfaces are not averaged
 OVER_STRATEGIES = ("useMaxZ", "useMinZ")   # Overlap Strategy, as the document words it; left to right in the picture
 OVER_VIEW_M = 24.0          # the crossing and the ramps either side of it
-OVER_PITCH, OVER_YAW = -20.0, -40.0        # low, so the over / under reads
+OVER_PITCH, OVER_YAW = -28.0, -40.0        # low, so the over / under reads, the horizon above the frame
+# A third copy, Use Min Z with the Decals layer off, behind the cameras: a probe of the light patches Use Min Z shows in
+# the overlap (not delivered).
+PROBE_AT = (0.0, -150.0)
+DECAL_SECTION = "/Script/MetaRoadMeshBuild.RoadDecalToolProperties"
 
 
 def build_overlap():
@@ -107,6 +112,13 @@ def build_overlap():
         ], at=at)
         bs.set_build(copy, bs.TRIANGULATION, overlapStrategy=strategy)
         copies.append(copy)
+    probe = bs.lay_copy("Overlap Probe", [
+        ("low", [(-OVER_HALF_M, 0.0, 0.0), (OVER_HALF_M, 0.0, 0.0)], scenes.street()),
+        ("high", [(0.0, -OVER_HALF_M, OVER_HEIGHT_M), (0.0, OVER_HALF_M, OVER_HEIGHT_M)], scenes.street()),
+    ], at=PROBE_AT)
+    bs.set_build(probe, bs.TRIANGULATION, overlapStrategy="useMinZ")
+    bs.set_build(probe, DECAL_SECTION, build=False)
+    copies.append(probe)
     S["scene"] = bs.realize(copies, OUT_DIR, "overlap")
 
 
@@ -178,6 +190,14 @@ r.run([
     *bs.preview_still(S, "density", build_density, density_camera, wireframe=True),
     *pair_stills(("overlap_max", "overlap_min"), build_overlap, (0.0, 0.0, OVER_HEIGHT_M / 2.0), OVER_VIEW_M,
                  OVER_PITCH, OVER_YAW),
+    r.camera(look_at(_moved((0.0, 0.0, OVER_HEIGHT_M / 2.0), PROBE_AT), OVER_VIEW_M, OVER_PITCH, OVER_YAW), settle=10),
+    r.wait(bs.PREVIEW_FRAMES),
+    r.still("probe_min_no_decals"),
+    r.camera(look_at(_moved((0.0, 0.0, OVER_HEIGHT_M / 2.0), PAIR_AT[1]), OVER_VIEW_M, OVER_PITCH, OVER_YAW), settle=10),
+    r.call(bs.visibility, bShowWireframe=True),
+    r.wait(bs.PREVIEW_FRAMES),
+    r.still("probe_min_wireframe"),
+    r.call(bs.visibility, bShowWireframe=False),
     *bs.preview_still(S, "gutter", build_gutter, look_at(GUTTER_FOCUS_M, GUTTER_VIEW_M, GUTTER_PITCH, GUTTER_YAW)),
     r.camera(look_at(GUTTER_FOCUS_M, GUTTER_VIEW_M, GUTTER_PITCH, GUTTER_SIDE_YAW), settle=10),
     r.wait(bs.PREVIEW_FRAMES),

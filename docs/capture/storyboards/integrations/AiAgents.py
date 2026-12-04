@@ -40,12 +40,13 @@ SCROLL_NOTCHES = 3
 MAX_SCROLLS = 40
 SCROLL_FRAMES = 3
 # The cut: the Server group from its header to its last row, right to the end of the Port box (this many window pixels
-# right of the start of the rows' names; the value column starts about 390 px right of them in the window's own size).
+# right of the start of the rows' names; the value column starts about 520 px right of them in the window's own size).
+# The header's text block stretches across the pane: its top-left corner is the anchor.
 SERVER_GROUP = "Server"
 AUTO_START = "Auto Start"
 LAST_ROW = "Register Tools in Epic's Toolset Registry"
-PORT_BOX_END_RIGHT_OF_NAMES = 510
-SETTINGS_FRAME_PAD = 16
+PORT_BOX_END_RIGHT_OF_NAMES = 650
+SETTINGS_FRAME_PAD = 12       # Small: the section's description stands just above the header.
 
 
 def build():
@@ -97,6 +98,14 @@ def port_box_end(rn):
     return (rect[0] + PORT_BOX_END_RIGHT_OF_NAMES, rect[1] + rect[3] / 2.0)
 
 
+def server_corner(rn):
+    """The Server group header's top-left corner."""
+    rect = rn.ed.find_text(SERVER_GROUP, PREFERENCES_TITLE, 0)
+    if rect is None:
+        raise CaptureError(f"no group {SERVER_GROUP!r} in {PREFERENCES_TITLE}")
+    return (rect[0], rect[1])
+
+
 def close_preferences():
     """The preferences' tab, closed when the board ends however it ends: a window left open fails the next board."""
     editor = Editor()
@@ -128,8 +137,8 @@ r.run([
     r.jump((0, 0)),
     r.wait(5),
     r.still("settings", r.Window(PREFERENCES_TITLE)),
-    co.frame("settings", co.Around(r.Text(SERVER_GROUP, tab=PREFERENCES_TITLE), r.Text(LAST_ROW, tab=PREFERENCES_TITLE),
-                                   port_box_end), pad=SETTINGS_FRAME_PAD),
+    co.frame("settings", co.Around(server_corner, r.Text(LAST_ROW, tab=PREFERENCES_TITLE), port_box_end),
+             pad=SETTINGS_FRAME_PAD),
     r.close_tabs(PREFERENCES_TITLE),
     r.wait(10),
     expect_window(PREFERENCES_TITLE, False),

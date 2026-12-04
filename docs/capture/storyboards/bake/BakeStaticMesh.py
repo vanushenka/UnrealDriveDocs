@@ -53,10 +53,16 @@ GENERATED_SUFFIX = "_Gen"       # the generated actor's label: the MetaRoad acto
 BAKE_FRAMES = 240               # the bake of a T-junction and its notification
 COMPONENT_SCROLL_NOTCHES = -1   # the Details' component tree scrolled past its root rows to the mesh components
 SURFACE_COMPONENT = "SM_RoadSurface_0"   # the generated actor's first mesh component, the driving surface
-# The Outliner's rows of the MetaRoad actor and of its generated actor, in window pixels: the Outliner's text is not
-# found by its words, and the host's layout docks the Outliner at the window's top right.
-OUTLINER_ROADS = co.Rect(1285, 277, 36, 15)
-OUTLINER_ROADS_GEN = co.Rect(1285, 297, 66, 15)
+# The Outliner's rows, found from its tab's rectangle: its text is not found by its words. Rows top down: the world, the
+# folder the model document puts its actors in, the two MetaRoad actors, the folder Stage and its three actors, then
+# the two generated actors (the folders open, as the Outliner shows a new folder).
+OUTLINER = "Outliner"
+OUTLINER_FIRST_ROW_PX = 73.0     # the world row's centre below the tab's top
+OUTLINER_ROW_PX = 20.0
+OUTLINER_INDENT_PX = 12.0        # a row's label moves this far right a level deeper
+OUTLINER_LABEL_PX = 68.0         # a top-level row's label starts this far right of the tab's left
+ROADS_ROW, ROADS_DEPTH, ROADS_LABEL_PX = 2, 2, 72.0         # the first MetaRoad actor, its label's width
+GEN_ROW, GEN_DEPTH, GEN_LABEL_PX = 8, 1, 102.0              # its generated actor
 
 
 # The stage's own actors (ground, sun, exposure) go into a folder of the Outliner, so its rows are the roads'.
@@ -89,8 +95,19 @@ def baked():
 
 
 def select_generated():
-    """The generated actor selected, as a click on its Outliner row selects it."""
-    _actors().set_selected_level_actors(_generated())
+    """The first MetaRoad actor's generated actor selected, as a click on its Outliner row selects it: Details then
+    lists its mesh components."""
+    label = S["scene"].actors[0].get_actor_label() + GENERATED_SUFFIX
+    _actors().set_selected_level_actors([a for a in _generated() if a.get_actor_label() == label])
+
+
+def outliner_row_end(row, depth, label_px):
+    """The right end of a row's label in the Outliner, window pixels."""
+    def at(rn):
+        x, y, _, _ = rn.ed.tab_rect(OUTLINER)
+        return (x + OUTLINER_LABEL_PX + depth * OUTLINER_INDENT_PX + label_px,
+                y + OUTLINER_FIRST_ROW_PX + row * OUTLINER_ROW_PX)
+    return at
 
 
 def component_tree(rn):
@@ -132,8 +149,8 @@ r.run([
     r.check(r.text_visible(SURFACE_COMPONENT, DETAILS), f"'{SURFACE_COMPONENT}' is not in the Details' component tree"),
     r.still("outliner"),
     co.mark("outliner",
-            co.Callout(OUTLINER_ROADS, side="right"),
-            co.Callout(OUTLINER_ROADS_GEN, side="right"),
+            co.Callout(outliner_row_end(ROADS_ROW, ROADS_DEPTH, ROADS_LABEL_PX), side="right"),
+            co.Callout(outliner_row_end(GEN_ROW, GEN_DEPTH, GEN_LABEL_PX), side="right"),
             co.Callout(r.Text(SURFACE_COMPONENT, tab=DETAILS), side="right")),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[bs.restore_settings], deliver=[
     r.picture("bake_panel", "img/bake/bake-static-mesh-panel.png", crop="panel"),

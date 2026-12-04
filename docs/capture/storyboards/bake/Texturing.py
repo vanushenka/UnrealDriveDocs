@@ -1,6 +1,5 @@
 """Texturing (baking/Texturing.md): Preview stills from above -- three T-junctions under the shipped build presets
-UV0_Debug, UV1_Debug and UV2_Debug (west to east), each still close on the same stretch of its side street, joined
-left to right; and a crossing whose driving surface shows the rut mask (the vertex color's red channel) in the plugin's
+UV0_Debug, UV1_Debug and UV2_Debug (west to east), each still close on its junction's mouth, joined left to right; and a crossing whose driving surface shows the rut mask (the vertex color's red channel) in the plugin's
 debug vertex-color material.
 Every copy is a MetaRoad actor of its own, so each takes its own preset.
 Run through capture.py (docs/capture/README.md); output: DOCS_CAPTURE_OUT, else docs/capture/out/<name>.
@@ -36,10 +35,10 @@ UV_PRESETS = ("UV0_Debug", "UV1_Debug", "UV2_Debug")
 UV_HALF_M = 12.0            # the main street's half length
 UV_SIDE_M = 25.0            # the side street's length
 UV_SPACING_M = 28.0         # between the copies' centres: a 4 m gap between the main streets
-# Each still: the side street's lanes and sidewalks across, a stretch below the junction's mouth, close enough that
-# the debug texture's grid reads.
-UV_STRETCH_M = (0.0, -15.0)   # the stretch's centre, from the copy's centre
-UV_VIEW_M = 13.0              # the view's width: the street's 11 m and a little ground
+# Each still: the junction's mouth, where UV0 bends with the turning lanes, UV1 spans the road and UV2 keeps the world's
+# grid -- close enough that the debug texture's grid reads.
+UV_STRETCH_M = (0.0, -3.0)    # the view's centre, from the copy's centre: the mouth and the main street over it
+UV_VIEW_M = 20.0              # the view's width
 
 
 def uv_camera(index):

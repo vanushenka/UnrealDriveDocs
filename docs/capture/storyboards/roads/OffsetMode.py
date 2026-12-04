@@ -75,6 +75,88 @@ def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
 
+def key_selected(station_m):
+    """A check: an offset key at this station (whole metres) is what is selected."""
+    def predicate():
+        addresses = mr.selection()
+        unreal.log(f"[docs_capture] selection {addresses}")
+        return any(address.endswith(f"offset@{station_m:.0f}") for address in addresses)
+    return r.check(predicate, f"the offset key at {station_m:.0f} m is not selected")
+
+
+# -- the drag video: a key added at 20 m and dragged to the right ------------------------------------------------------
+
+VIDEO_KEYS = [(0.0, 0.0), (4000.0, 0.0)]
+ADD_KEY_S_CM = 2000.0
+DRAG_RIGHT_CM = 300.0
+ADD_KEY_ITEM = "Add Key"
+GLIDE_FRAMES = 14
+MENU_FRAMES = 12
+DRAG_FRAMES = 30
+HOLD_FRAMES = 10
+END_FRAMES = 20
+V = {"scene": None}
+
+
+def video_scene():
+    docs_capture.scenes.new_stage()
+    roads = roads_scenes.straight_road()
+    for s_cm, offset_cm in VIDEO_KEYS:
+        roads_scenes.ed.done(roads_scenes.LIB.set_offset_key(roads["road"], s_cm, offset_cm), f"offset key at {s_cm}")
+    V["scene"] = roads_scenes.finish(roads)
+
+
+def on_video_road(s_cm, right_cm):
+    def at(rn):
+        return r.World(roads_scenes.station(V["scene"].road("road"), s_cm, right_cm))
+    return at
+
+
+class _NewKey:
+    """mr.GizmoDrag's scene for the added key: its 'end' is the key on the center lane, where the gizmo stands."""
+
+    def end_location(self, road, high_s):
+        return roads_scenes.station(V["scene"].road("road"), ADD_KEY_S_CM, 0.0)
+
+
+def drag_key():
+    drag = mr.GizmoDrag({"scene": _NewKey()}, "road", True, "y",
+                        lambda scene: roads_scenes.station(V["scene"].road("road"), ADD_KEY_S_CM, DRAG_RIGHT_CM))
+    return [
+        r.call(video_scene),
+        r.camera(*cameras.top((0.0, 0.0, 0.0), FRAME_CM), settle=10),
+        # A new level leaves the Meta Road mode: on again.
+        *mr.enter(),
+        *mr.view(mr.VIEW_SCHEMATIC),
+        *mr.select_road(V, "road"),
+        # The road actor's move gizmo takes a click before the lane under it does: hidden until the new key holds it.
+        r.gizmo(False),
+        *mr.open_tile(mr.EDIT_PALETTE, OFFSET_TILE),
+        r.jump(REST),
+        r.wait(6),
+        r.record("drag-key", "window"),
+        r.wait(6),
+        r.click(on_video_road(ADD_KEY_S_CM, 0.0), button="right", frames=GLIDE_FRAMES),
+        r.wait(MENU_FRAMES),
+        r.click(r.Text(ADD_KEY_ITEM), frames=MENU_FRAMES),
+        r.wait(MENU_FRAMES),
+        key_selected(ADD_KEY_S_CM / roads_scenes.CM),
+        r.gizmo(True),
+        r.wait(3),
+        r.move(drag.grab, frames=GLIDE_FRAMES),
+        r.press(),
+        r.wait(3),
+        r.move(drag.at(1.0), frames=DRAG_FRAMES),
+        r.wait(HOLD_FRAMES),
+        r.release(),
+        r.wait(HOLD_FRAMES),
+        r.gizmo(False),
+        r.move(REST, frames=GLIDE_FRAMES),
+        r.wait(END_FRAMES),
+        r.stop(),
+    ]
+
+
 r.run([
     r.window(),
     r.call(build),
@@ -82,14 +164,17 @@ r.run([
     r.camera(*cameras.top((0.0, 0.0, 0.0), FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "road"),
+    # The road actor's move gizmo takes a click before the key under it does.
+    r.gizmo(False),
     *mr.open_tile(mr.EDIT_PALETTE, OFFSET_TILE),
-    # The first click selects the road's centre lane, the second its key there, as in the Width sub-mode.
+    # The first click selects the road's centre lane (its keys are drawn from then on), the second its key there.
+    r.click(selected_key),
+    r.wait(20),
+    r.call(log_selection),
+    r.describe_hit(selected_key),
     r.click(selected_key),
     r.wait(8),
-    r.call(log_selection),
-    r.click(selected_key),
-    r.wait(8),
-    r.call(log_selection),
+    key_selected(OVERVIEW_KEYS[SELECTED_KEY][0] / roads_scenes.CM),
     r.jump(REST),
     r.wait(6),
     r.still("overview"),
@@ -99,6 +184,8 @@ r.run([
             co.Callout(on_road(FIRST_KEY_AT), side="left"),
             co.Callout(selected_key, side="below"),
             co.Callout(r.Text(OVERLAY_TITLE), side="left")),
+    *drag_key(),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/offset-mode-overview.png", crop="panel+viewport"),
+    r.video("drag-key", "img/roads/offset-mode-drag-key.mp4", crop="panel+viewport"),
 ])

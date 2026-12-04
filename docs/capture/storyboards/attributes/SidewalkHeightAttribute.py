@@ -40,6 +40,11 @@ SUBJECT_WIDTH_CM = 1200.0
 # edge breaks where a lane inside it has a width key. Width keys of the same width on the right driving lane at the two
 # height keys give the kerb line vertices there, so the ramp runs between the keys.
 HEIGHT_KEYS_M = (15, 25)
+# A second still, not published: the curb's face square on from across the road, nearly level, so the ramp's slope
+# reads as a line falling from 15 cm to the road.
+SIDE_STILL = "ramp-side"
+SIDE_PITCH = -4.0
+SIDE_YAW = 90.0
 
 
 def build():
@@ -54,6 +59,8 @@ r.run([
     r.window(),
     r.call(build),
     *attribute_scenes.preview_still(S, "ramp", attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM)),
-], out_dir=OUT_DIR, name=NAME, deliver=[
+    *attribute_scenes.preview_still(S, SIDE_STILL, attribute_scenes.low_view(FOCUS_CM, SUBJECT_WIDTH_CM, pitch=SIDE_PITCH,
+                                                                             yaw=SIDE_YAW)),
+],out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("ramp", "img/attributes/sidewalk-height-attribute-ramp.png", crop="viewport"),
 ])

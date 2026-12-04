@@ -30,24 +30,24 @@ NAME = "Decals"
 OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 TIRE_TRACK = "/MetaRoad/MetaRoad/Materials/MI_TireTrack"
-# The copies stand this far apart along x: a still of one shows nothing of the other.
-SPACING_M = 120.0
-COPIES = (("No Decals", -SPACING_M / 2.0, None), ("Decals", SPACING_M / 2.0, TIRE_TRACK))
+# The copies stand this far apart across the three-quarter camera's view: a still of one shows nothing of the other.
+SPACING_M = 150.0
+COPIES = (("No Decals", bs.beside(0, 2, SPACING_M), None), ("Decals", bs.beside(1, 2, SPACING_M), TIRE_TRACK))
 # The junction's centre and the start of its arms fill the view.
 VIEW_M = 22.0
 
 
-def camera_at(east_m):
+def camera_at(at):
     def framing():
-        return cameras.three_quarter(bs.world_point((east_m, 0.0)), VIEW_M * bs.CM)
+        return cameras.three_quarter(bs.world_point((0.0, 0.0), at), VIEW_M * bs.CM)
     return framing
 
 
 def build():
     scenes.new_stage()
     copies = []
-    for label, east, decal in COPIES:
-        copy = bs.crossing(label, at=(east, 0.0))
+    for label, at, decal in COPIES:
+        copy = bs.crossing(label, at=at)
         if decal is not None:
             bs.set_build(copy, bs.TRIANGULATION, overrideMaterials=bs.zone_materials([bs.ZONE_DRIVING], decal=decal))
         copies.append(copy)

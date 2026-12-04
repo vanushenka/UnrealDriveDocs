@@ -70,6 +70,73 @@ def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
 
+# -- the video: the right side split at the middle, a lane added to the right of the new section -------------------------
+# The same road, whole. Section mode, the road selected; the outer right driving lane clicked at the road's middle,
+# right-click > Split Right section; the outer right driving lane of the new section clicked, right-click > Add Lane to
+# Right: the new lane opens from zero.
+
+V = {"scene": None}
+VIDEO_SPLIT_S_CM = 2000.0
+VIDEO_SECOND_CLICK_S_CM = 3000.0
+# The outer right driving lane, at its middle across (two driving lanes of 3.5 m right of the reference line).
+OUTER_RIGHT_LANE_CM = 1.5 * roads_scenes.LANE_WIDTH_CM
+SPLIT_RIGHT_ITEM = "Split Right section"
+ADD_LANE_RIGHT_ITEM = "Add Lane to Right"
+# The camera's centre this far south of the road's line (cm): the road stands high in the view, so the menus that open
+# under the pointer on the right lanes stay inside the viewport.
+VIDEO_CENTRE_SOUTH_CM = 500.0
+VIDEO_FRAME_CM = 3400.0
+GLIDE_FRAMES = 12
+MENU_FRAMES = 8
+END_FRAMES = 20
+
+
+def video_scene():
+    docs_capture.scenes.new_stage()
+    V["scene"] = roads_scenes.finish(roads_scenes.straight_road())
+
+
+def on_video_road(s_cm, right_cm):
+    def at(rn):
+        return r.World(roads_scenes.station(V["scene"].road("road"), s_cm, right_cm))
+    return at
+
+
+def lane_command(s_cm, label):
+    """The outer right lane clicked at a station, right-clicked there, and the menu's item `label` chosen."""
+    return [
+        r.click(on_video_road(s_cm, OUTER_RIGHT_LANE_CM), frames=GLIDE_FRAMES),
+        r.wait(MENU_FRAMES),
+        r.call(log_selection),
+        r.click(on_video_road(s_cm, OUTER_RIGHT_LANE_CM), button="right", frames=MENU_FRAMES),
+        r.wait(MENU_FRAMES),
+        r.click(r.Text(label), frames=GLIDE_FRAMES),
+        r.wait(MENU_FRAMES),
+    ]
+
+
+def split_add_lane():
+    return [
+        r.call(video_scene),
+        r.camera(*cameras.top((0.0, VIDEO_CENTRE_SOUTH_CM, 0.0), VIDEO_FRAME_CM), settle=10),
+        # A new level leaves the Meta Road mode: on again.
+        *mr.enter(),
+        *mr.view(mr.VIEW_SCHEMATIC),
+        *mr.select_road(V, "road"),
+        *mr.open_tile(mr.EDIT_PALETTE, SECTION_TILE),
+        r.gizmo(False),
+        r.jump(REST),
+        r.wait(6),
+        r.record("split-add-lane", "window"),
+        r.wait(6),
+        *lane_command(VIDEO_SPLIT_S_CM, SPLIT_RIGHT_ITEM),
+        *lane_command(VIDEO_SECOND_CLICK_S_CM, ADD_LANE_RIGHT_ITEM),
+        r.move(REST, frames=GLIDE_FRAMES),
+        r.wait(END_FRAMES),
+        r.stop(),
+    ]
+
+
 r.run([
     r.window(),
     r.call(build),
@@ -91,6 +158,8 @@ r.run([
             co.Callout(on_road(CLICK_LINE_AT), side="right"),
             co.Callout(r.Text("S"), side="left"),
             co.Callout(r.Text("Lane 1", tab=mr.PANEL_TAB), side="right")),
+    *split_add_lane(),
 ], out_dir=OUT_DIR, name=NAME, deliver=[
     r.picture("overview", "img/roads/section-mode-overview.png", crop="panel+viewport"),
+    r.video("split-add-lane", "img/roads/section-mode-split-add-lane.mp4", crop="panel+viewport"),
 ])

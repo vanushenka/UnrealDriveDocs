@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(CAPTURE_ROOT, "py"))
 import docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad
 for module in (docs_capture.ue, docs_capture.runner, docs_capture.scenes, docs_capture.cameras, docs_capture.metaroad):
     importlib.reload(module)   # Several boards run in one editor: each reloads the library.
+import math
 import unreal
 from docs_capture import cameras, scenes
 from docs_capture import metaroad as mr
@@ -18,8 +19,10 @@ from docs_capture.ue import CaptureError
 # The sample level is opened as it is shipped and only looked at: nothing is saved. Its PCG components make their
 # results when the level loads; the board waits for them.
 #
-# The sample is a gallery: each PCG use case on a road of its own, its name written on the ground beside it. The picture
-# frames four neighbouring exhibits, found by those labels, so their roads and what the graphs scatter fill the frame.
+# The sample is a gallery: each PCG use case on a road of its own, its name written on the ground beside it. Street
+# lights, Kerb litter and Zone furniture stand in one column along +y, their labels written along +y in front of them
+# (-x); Roadside trees stands behind them (+x). The camera looks along +x at that column, so the three stand in a row
+# across the frame with their labels reading left to right, the trees behind. The exhibits are found by their labels.
 # It is a result: every road actor selected (the Preview builds the meshes of the selected actors) and Game View, so no
 # selection drawing covers them.
 
@@ -28,8 +31,10 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"centre": None, "width": None}
 SAMPLE_LEVEL = "/MetaRoad/MetaRoad/Samples/PCG"
 GENERATE_FRAMES = 240         # The level's PCG components generate after the load.
-EXHIBITS = ("Street lights", "Roadside trees", "Kerb litter", "Zone furniture")
-FRAME_MARGIN = 1.1            # The frame's width over the exhibits' extent.
+ROW = ("Street lights", "Kerb litter", "Zone furniture")    # Framed across the picture, left to right.
+BEHIND = ("Roadside trees",)  # Found and reported, framed only as far as the row's camera shows it.
+ROW_YAW = 0.0                 # Looking along +x: +y runs to the right.
+ROW_FILL = 0.9                # The part of the viewport's width the row fills.
 PREVIEW_FRAMES = 90           # The Preview's meshes of every road of the sample, and the graphs' answer to them.
 # The sample's PCG volumes draw as boxes in the editor; they are hidden for the picture by the show flag's console
 # variable, its override taken back at the end.
@@ -81,39 +86,45 @@ def _roads():
 
 
 def find_exhibits():
-    """The frame of the exhibits named EXHIBITS: each one's label (a text written on the ground) and the road nearest
-    to it. Fails naming the labels the level holds when one is missing."""
+    """The frame of the ROW: each exhibit's label (a text written on the ground) and the road nearest to it. Fails
+    naming the labels the level holds when one is missing."""
     labels = {}
     for actor in _actors().get_all_level_actors():
         for component in actor.get_components_by_class(unreal.TextRenderComponent):
             labels[str(component.get_editor_property("text")).strip().lower()] = component
-    missing = [name for name in EXHIBITS if name.lower() not in labels]
+    missing = [name for name in ROW + BEHIND if name.lower() not in labels]
     if missing:
         raise CaptureError(f"no label {missing} in the sample level; its labels: {sorted(labels)}")
     roads = _roads()
     xs, ys = [], []
-    for name in EXHIBITS:
+    for name in ROW + BEHIND:
         label = labels[name.lower()]
-        unreal.log(f"[docs_capture] label {name!r}: hidden in game {label.get_editor_property('hidden_in_game')}, "
-                   f"editor only {label.get_editor_property('is_editor_only')}")
         if label.get_editor_property("hidden_in_game"):
             label.set_editor_property("hidden_in_game", False)   # Game View shows only what a game draws.
         at = label.get_world_location()
         road = min(roads, key=lambda a: (a.get_actor_location() - at).length())
         origin, extent = road.get_actor_bounds(False)
-        xs += [at.x, origin.x - extent.x, origin.x + extent.x]
-        ys += [at.y, origin.y - extent.y, origin.y + extent.y]
-        unreal.log(f"[docs_capture] exhibit {name!r}: label at ({at.x:.0f}, {at.y:.0f}), road {road.get_actor_label()}")
+        unreal.log(f"[docs_capture] exhibit {name!r}: label at ({at.x:.0f}, {at.y:.0f}), road {road.get_actor_label()} "
+                   f"at ({origin.x:.0f}, {origin.y:.0f}) +- ({extent.x:.0f}, {extent.y:.0f})")
+        if name in ROW:
+            xs += [at.x, origin.x - extent.x, origin.x + extent.x]
+            ys += [at.y, origin.y - extent.y, origin.y + extent.y]
     S["centre"] = unreal.Vector((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0, 0.0)
-    S["width"] = max(max(xs) - min(xs), max(ys) - min(ys)) * FRAME_MARGIN
+    S["width"] = max(ys) - min(ys)
 
 
 def select_roads():
     _actors().set_selected_level_actors(_roads())
 
 
-def exhibits():
-    return cameras.three_quarter(S["centre"], S["width"])
+def row_camera():
+    """Pitched as the three-quarter camera, looking along +x at the row's middle, the row filling ROW_FILL of the
+    viewport's width."""
+    rotation = unreal.Rotator(roll=0.0, pitch=cameras.THREE_QUARTER_PITCH, yaw=ROW_YAW)
+    forward = rotation.get_forward_vector()
+    distance = S["width"] / (ROW_FILL * 2.0 * math.tan(math.radians(cameras.FOV_DEG) / 2.0))
+    c = S["centre"]
+    return (unreal.Vector(c.x - forward.x * distance, c.y - forward.y * distance, c.z - forward.z * distance), rotation)
 
 
 r.run([
@@ -123,7 +134,7 @@ r.run([
     *mr.enter(),
     r.call(show_volumes, False),
     r.call(find_exhibits),
-    r.camera(exhibits, settle=10),
+    r.camera(row_camera, settle=10),
     r.call(select_roads),
     *mr.view(mr.VIEW_PREVIEW),
     r.selection_outline(False),

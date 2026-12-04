@@ -64,11 +64,13 @@ SCROLL_FRAMES = 3
 EXPAND_FRAMES = 15
 # The picture is cut to the section's title and its Zone Graph group: from the title "Plugins - MetaRoad Editor" down to
 # the Link Source row, and right to the end of the map entry's dropdowns (the Driving value's combo box and its arrow,
-# this many window pixels right of the value's text). Callouts sit right of their labels, inside the cut.
+# this many window pixels right of the value's text). The title's text block stretches across the pane, so its top-left
+# corner is the anchor, moved left over the rows' expander arrows. Callouts sit right of their labels, inside the cut.
 SECTION_TITLE = "Plugins - " + SECTION
 MAP_KEY_VALUE = "Driving"
 DROPDOWN_END_RIGHT_OF_VALUE = 170
-SETTINGS_FRAME_PAD = 24
+ARROWS_LEFT_OF_TITLE = 8
+SETTINGS_FRAME_PAD = 6        # Small: the filter buttons stand just above the title, the next group just below the cut.
 
 
 def build():
@@ -141,6 +143,14 @@ def dropdown_end(rn):
     if rect is None:
         raise CaptureError(f"no value {MAP_KEY_VALUE!r} in {SETTINGS_TITLE}: is Lane to Zone Graph's entry open?")
     return (rect[0] + DROPDOWN_END_RIGHT_OF_VALUE, rect[1] + rect[3] / 2.0)
+
+
+def title_corner(rn):
+    """The section title's top-left corner, left over the rows' expander arrows."""
+    rect = rn.ed.find_text(SECTION_TITLE, SETTINGS_TITLE, 0)
+    if rect is None:
+        raise CaptureError(f"no title {SECTION_TITLE!r} in {SETTINGS_TITLE}")
+    return (rect[0] - ARROWS_LEFT_OF_TITLE, rect[1])
 
 
 def expander_of(name):
@@ -217,8 +227,8 @@ r.run([
     r.still("settings"),
     co.mark("settings", *(co.Callout(r.Text(name, tab=SETTINGS_TITLE), side="right")
                           for name in (LANE_TO_ZONE_GRAPH, CALL_BUILD_DONE, LINK_SOURCE))),
-    co.frame("settings", co.Around(r.Text(SECTION_TITLE, tab=SETTINGS_TITLE), r.Text(LINK_SOURCE, tab=SETTINGS_TITLE),
-                                   dropdown_end), pad=SETTINGS_FRAME_PAD),
+    co.frame("settings", co.Around(title_corner, r.Text(LINK_SOURCE, tab=SETTINGS_TITLE), dropdown_end),
+             pad=SETTINGS_FRAME_PAD),
     r.close_tabs(SETTINGS_TITLE),
 ], out_dir=OUT_DIR, name=NAME, on_finish=[put_back], deliver=[
     r.picture("lanes", "img/integrations/zone-graph-lanes.png", crop="viewport"),

@@ -81,6 +81,15 @@ def log_selection():
     unreal.log(f"[docs_capture] selection {mr.selection()}")
 
 
+def key_selected(station_m):
+    """A check: a width key at this station (whole metres) is what is selected."""
+    def predicate():
+        addresses = mr.selection()
+        unreal.log(f"[docs_capture] selection {addresses}")
+        return any(address.endswith(f"width@{station_m:.0f}") for address in addresses)
+    return r.check(predicate, f"the width key at {station_m:.0f} m is not selected")
+
+
 # -- the drag videos: road A's width key at its far end, where road B carries the lane on -------------------------------
 
 # Road A's lane 1 has a key at its far end (the joint), the lane's own width.
@@ -92,8 +101,8 @@ LANE_CLICK_BEFORE_KEY_CM = 800.0
 DRAG_OUT_CM = 150.0
 # The joint framed this wide (cm): the last metres of road A and the first of road B.
 DRAG_FRAME_CM = 3000.0
-GLIDE_FRAMES = 12
-DRAG_FRAMES = 30
+GLIDE_FRAMES = 20
+DRAG_FRAMES = 36
 HOLD_FRAMES = 15
 END_FRAMES = 30
 DRAG_KEY = "SpaceBar"
@@ -131,13 +140,18 @@ def width_drag(name, this_lane_only):
     return [
         r.call(drag_scene),
         r.camera(*cameras.top((0.0, 0.0, 0.0), DRAG_FRAME_CM), settle=10),
+        # A new level leaves the Meta Road mode: on again.
+        *mr.enter(),
+        *mr.view(mr.VIEW_SCHEMATIC),
         *mr.select_road(D, "A"),
+        # The road actor's move gizmo takes a click before the lane under it does: hidden until the key holds it.
+        r.gizmo(False),
         *mr.open_tile(mr.EDIT_PALETTE, WIDTH_TILE),
         r.click(on_road_a(JOINT_S - LANE_CLICK_BEFORE_KEY_CM, KEY_WIDTH_CM)),
         r.wait(8),
         r.click(on_road_a(JOINT_S, KEY_WIDTH_CM)),
         r.wait(8),
-        r.call(log_selection),
+        key_selected(JOINT_S / roads_scenes.CM),
         r.gizmo(True),
         r.jump(REST),
         r.wait(6),
@@ -151,8 +165,10 @@ def width_drag(name, this_lane_only):
         r.wait(HOLD_FRAMES),
         r.release(),
         *let_go,
+        r.wait(HOLD_FRAMES),
+        # The gizmo would stand over the joint the last second is about.
         r.gizmo(False),
-        r.jump(REST),
+        r.move(REST, frames=GLIDE_FRAMES),
         r.wait(END_FRAMES),
         r.stop(),
     ]
@@ -165,13 +181,15 @@ r.run([
     r.camera(*cameras.top((0.0, 0.0, 0.0), FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "road"),
+    # The road actor's move gizmo takes a click before the lane under it does.
+    r.gizmo(False),
     *mr.open_tile(mr.EDIT_PALETTE, WIDTH_TILE),
     r.click(selected_key),
     r.wait(8),
     r.call(log_selection),
     r.click(selected_key),
     r.wait(8),
-    r.call(log_selection),
+    key_selected(OVERVIEW_KEYS[SELECTED_KEY][0] / roads_scenes.CM),
     r.jump(REST),
     r.wait(6),
     r.still("overview"),

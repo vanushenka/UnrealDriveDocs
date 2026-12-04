@@ -38,9 +38,9 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 # The side road from the south: its middle point well off the middle of its length, where a click selects the road.
 SIDE_POINTS_M = [(0.0, -22.0), (0.0, -15.0), (0.0, 2.0)]
 MIDDLE_POINT = 1
-# The framing: the side road and the junction's edge, with a margin round them.
-FRAME_MARGIN = 1.1
-FRAMED_ROADS = ["side"]
+# The framing (scene metres, cm): the whole side road and the junction's edge, the main road's near half above it.
+OVERVIEW_CENTRE_M = (0.0, -9.5)
+OVERVIEW_FRAME_CM = 4400.0
 # Where the pointer rests while a still is taken: a corner of the viewport, over nothing.
 REST = r.ViewportFrac(0.98, 0.97)
 # Where the reference line is marked: this far along the side road from its first point (cm), between its first two.
@@ -132,6 +132,8 @@ follow_drag = mr.GizmoDrag({"scene": roads_scenes.PointHandle(F, roads_scenes.ed
 
 follow = [
     r.call(build_follow),
+    *mr.enter(),
+    *mr.view(mr.VIEW_SCHEMATIC),
     r.camera(*cameras.top(FOLLOW_CENTRE, FOLLOW_FRAME_CM), settle=10),
     r.click(scene_point(MAIN_CLICK_M)),
     r.wait(8),
@@ -161,7 +163,7 @@ r.run([
     r.window(),
     r.call(build),
     *mr.enter(),
-    r.camera(cameras.top_of(S, margin=FRAME_MARGIN, roads=FRAMED_ROADS), settle=10),
+    r.camera(*cameras.top(roads_scenes.ed.world_point(OVERVIEW_CENTRE_M), OVERVIEW_FRAME_CM), settle=10),
     *mr.view(mr.VIEW_SCHEMATIC),
     *mr.select_road(S, "side"),
     *mr.open_spline_mode(),
