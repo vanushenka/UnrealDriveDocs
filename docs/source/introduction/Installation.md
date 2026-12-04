@@ -1,19 +1,57 @@
 # Installation
 
+## What it runs on
+
+| | Free | Pro |
+|---|---|---|
+| Unreal Engine | 5.6, 5.7, 5.8 | 5.6, 5.7, 5.8 |
+| Editor | Windows, Linux, macOS | Windows, Linux, macOS |
+| A game that uses the plugin at run time | Windows, Linux, macOS | Windows, Linux, macOS |
+
+Baked roads are plain static meshes and go to any platform the engine builds for. A game needs the plugin only to
+read road data or build roads while it runs.
+
 ```{important}
-You can't install both MetaRoad Free and MetaRoad Pro plugins simultaneously in a single Unreal Engine. Make sure you only have one version installed. 
-You can remove the extra version of the plugin through Epic Game Launcher here:  
-![Removing a MetaRoad plugin version from the Epic Games Launcher](/img/uninstall-plugin.png)   
+Free and Pro are the same plugin, `MetaRoad`: install one of them in an engine, never both. To switch, remove the
+other one first.
 ```
 
-**MetaRoad** is a plugin for Unreal Engine, so the installation procedure for MetaRoad is the same as for a regular Unreal Engine plugin (see [Working with Plugins in Unreal Engine](https://dev.epicgames.com/documentation/en-us/unreal-engine/working-with-plugins-in-unreal-engine)):  
-  1. Copy the **MetaRoad Plugin** folder to the **Plugins** folder of your Unreal Engine project (next to the .uproject file) or to the **Engine\Plugins** folder of the engine. If you purchased and installed the plugin through [fab.com](https://www.fab.com/), it will already be copied to the **Engine\Plugins\Marketplace** folder.  
-  2. From the main menu, go to **Edit -> Plugins**. This opens the **Plugins** window and enables the **MetaRoad** plugin:  
-    ![The Plugins window with the MetaRoad plugin enabled](/img/plugins.png "Plugins Window")
-  3. Make sure that **Translucent Selection** is allowed, otherwise there may be problems with selecting road lanes:  
-     ![The Allow Translucent Selection option enabled in the editor](/img/allow-translucent-selection.png)
+## Install and enable
+
+1. In the Epic Games Launcher, open your **Fab Library**, find MetaRoad and click **Install to Engine**. Pick the
+   engine version.
+   To use it in one project only, copy the `MetaRoad` folder into the project's `Plugins` folder instead.
+2. Open your project and choose **Edit → Plugins**. Search for `MetaRoad`, tick it and restart the editor.
+
+   ![The Plugins window filtered to MetaRoad, with the plugin ticked](/img/intro/installation-plugins.png)
+
+3. In the level editor toolbar, open the mode list and choose **Meta Road**. The mode panel opens on the left with
+   the **Create**, **Edit**, **I/O** and **Misc** palettes: MetaRoad works.
+
+   ![The level editor's mode list open, with Meta Road highlighted](/img/intro/installation-mode-list.png)
+
+MetaRoad turns on the engine plugins it needs by itself:
+
+| Engine plugin | Free | Pro |
+|---|---|---|
+| Geometry Processing, Mesh Modeling Toolset, Modeling Tools Editor Mode | Yes | Yes |
+| ZoneGraph, Engine Asset Definitions | Yes | Yes |
+| Procedural Content Generation Framework (PCG), and its Geometry Script Interop | -- | Yes |
+| Python Editor Script Plugin | -- | Yes |
+
+## Sample levels
+
+The samples are in the plugin's content, folder `MetaRoad/Samples`. In the Content Browser, turn on
+**Show Plugin Content** in **Settings** to see it.
+
+| Level | Edition | What it shows |
+|---|---|---|
+| `Komenda` | Free and Pro | Streets, junctions and slip roads |
+| `BigRoundabout` | Pro | A large roundabout with marks, sidewalk islands and road arrows |
+| `PCG` | Pro | The PCG sample graphs |
 
 ## Next steps
 
-- [Quick Start](/getting-started/QuickStart.md) — build your first road.
-- [The MetaRoad Workflow](/concepts/Workflow.md) — how create → edit → bake fit together.   
+- [Quick Start: Create a Road](/getting-started/QuickStart.md)
+- [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)
+- [Pro vs Free](/introduction/ProVsFree.md)

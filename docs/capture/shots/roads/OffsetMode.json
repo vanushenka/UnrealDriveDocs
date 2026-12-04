@@ -1,0 +1,18 @@
+[
+  {
+    "file": "img/roads/offset-mode-drag-key.mp4",
+    "kind": "video",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; offset keys at 0 m and 40 m, both R = 0)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "An offset key added in the middle of the road and dragged sideways: all lanes shift off the pink reference line, and the Offset Key overlay shows S and R as it moves.",
+    "steps": [
+      "Select the road, open Edit > Offset",
+      "Right-click the center lane at 20 m > Add Key",
+      "Drag the new key 3 m to the right; the lanes shift with it and the overlay's R follows",
+      "Release; hold the last second on the shifted lanes beside the reference line"
+    ],
+    "ru": "В середине дороги добавляют ключ смещения и тянут вбок: все полосы смещаются от розовой опорной линии, плашка Offset Key показывает S и R. Сцена straight-road: прямая двусторонняя дорога 40 м, ключи смещения на 0 и 40 м, R = 0. Правый клик по центральной линии на 20 м > Add Key, тянуть ключ на 3 м вправо. Вид сверху, схема, панель слева."
+  }
+]

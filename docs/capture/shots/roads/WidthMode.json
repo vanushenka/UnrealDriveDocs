@@ -1,0 +1,56 @@
+[
+  {
+    "file": "img/roads/width-mode-overview.png",
+    "kind": "screenshot",
+    "scene": "straight-road (one straight two-way road of 40 m, two lanes each side, on one MetaRoad actor; lane 1 has three width keys: 350 cm at 0 m, 450 cm at 20 m, 350 cm at 40 m)",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A road in Width mode: every lane's outer edge drawn, the selected lane's width keys on its edge, a selected key with its tangent handles, the Width Key overlay with its S and Width fields, and the Selection panel.",
+    "steps": [
+      "Select the road, open Edit > Width",
+      "Click lane 1 so its keys show on its outer edge",
+      "Click the key at 20 m so it is selected and its tangent handles and the Width Key overlay show"
+    ],
+    "callouts": [
+      "The outer edge of an unselected lane",
+      "A width key of the selected lane, on its outer edge",
+      "The selected key and its two tangent handles",
+      "The Width Key overlay with its S and Width fields",
+      "The Selection panel titled Width Key 1, with Tangent Mode, SOffset and Value"
+    ],
+    "ru": "Дорога в режиме Width: внешние края всех полос, на выбранной полосе её ключи ширины, выбранный ключ с ручками касательных, плашка Width Key с полями S и Width, панель Selection. Сцена straight-road: прямая двусторонняя дорога 40 м, по две полосы на сторону; у полосы 1 три ключа (350 см на 0 м, 450 см на 20 м, 350 см на 40 м). Выбрать полосу 1, кликнуть ключ на 20 м. Вид сверху, схема, панель слева, номера на пяти элементах."
+  },
+  {
+    "file": "img/roads/width-mode-drag-followers.mp4",
+    "kind": "video",
+    "scene": "two-roads, joined end to end (road A's right end joined to road B's left end, a joint), each a straight two-way road of 40 m with two lanes each side; lane 1 of road A has one width key",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "A width key at the end of road A's lane dragged outward: the lane on road B that carries it on is lit cyan, the drag hint counts the lanes that follow, and both lanes widen together at the joint.",
+    "steps": [
+      "Select road A, open Edit > Width",
+      "Click lane 1 of road A, then its width key",
+      "Drag the key outward about 1.5 m; the lane of road B that carries it on lights cyan, the drag hint reads \"Hold to change only this lane -- now N lanes on M roads follow it\" with the counts",
+      "Release; hold the last second on the two lanes meeting at one width"
+    ],
+    "ru": "Ключ ширины в конце полосы дороги A тянут наружу: полоса дороги B, продолжающая её, подсвечена голубым, подсказка внизу считает полосы, которые следуют; у стыка обе полосы расширяются вместе. Сцена two-roads, дороги соединены встык, у полосы 1 дороги A один ключ. Вид сверху, схема, панель слева."
+  },
+  {
+    "file": "img/roads/width-mode-drag-this-lane-only.mp4",
+    "kind": "video",
+    "scene": "the same as width-mode-drag-followers",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "panel+viewport",
+    "shows": "The same width key dragged with Space held: nothing is lit, the drag hint reads \"Only this lane changes\", and a width step is left at the joint.",
+    "steps": [
+      "Select road A, open Edit > Width",
+      "Click lane 1 of road A, then its width key",
+      "Hold Space and drag the key outward about 1.5 m; no lane is lit, the drag hint reads \"Only this lane changes\"",
+      "Release the mouse button, then Space; hold the last second on the step between the two lanes at the joint"
+    ],
+    "ru": "Тот же ключ ширины тянут с зажатым Space: ничего не подсвечено, подсказка «Only this lane changes», у стыка остаётся ступенька ширины. Та же сцена, вид сверху, схема, панель слева, в левом нижнем углу клавиша Space, пока зажата."
+  }
+]

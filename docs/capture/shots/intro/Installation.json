@@ -1,0 +1,33 @@
+[
+  {
+    "file": "img/intro/installation-plugins.png",
+    "kind": "screenshot",
+    "crop": "dialog",
+    "shows": "The Plugins window filtered to MetaRoad, with the plugin ticked.",
+    "steps": [
+      "Choose Edit > Plugins",
+      "Type MetaRoad in the search field"
+    ],
+    "callouts": [
+      "The search field with MetaRoad typed",
+      "The MetaRoad plugin's tick box, ticked"
+    ],
+    "ru": "Окно Plugins (Edit > Plugins), в поиске набрано MetaRoad, видна карточка плагина MetaRoad с поставленной галочкой. Только окно (crop dialog). Две выноски: поле поиска и галочка плагина."
+  },
+  {
+    "file": "img/intro/installation-mode-list.png",
+    "kind": "screenshot",
+    "scene": "straight-road",
+    "crop": "window",
+    "shows": "The level editor's mode list open, with Meta Road highlighted.",
+    "steps": [
+      "Open the mode list on the level editor toolbar",
+      "Hover Meta Road so it is highlighted"
+    ],
+    "callouts": [
+      "The mode list on the level editor toolbar",
+      "The Meta Road entry"
+    ],
+    "ru": "Редактор уровня, на тулбаре открыт выпадающий список режимов (Selection Mode), курсор на пункте Meta Road, пункт подсвечен. Кадр -- верхняя часть окна редактора с тулбаром и открытым списком. Две выноски: список режимов и пункт Meta Road."
+  }
+]

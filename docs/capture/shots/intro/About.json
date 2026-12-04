@@ -1,0 +1,17 @@
+[
+  {
+    "file": "img/intro/about-interchange.png",
+    "kind": "still",
+    "scene": "interchange",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A built interchange in the Preview view, seen at three-quarter angle.",
+    "steps": [
+      "Choose Meta Road in the level editor's mode list",
+      "Switch the mode panel to Preview",
+      "Deselect everything so no outline or gizmo shows"
+    ],
+    "ru": "Построенная развязка (сцена interchange) в виде Preview, камера three-quarter, только вьюпорт: асфальт, разметка, съезды, ничего не выделено, нет гизмо и контуров. Это первая картинка сайта: развязка должна заполнять около 60 % кадра."
+  }
+]

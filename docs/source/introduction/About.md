@@ -1,41 +1,46 @@
 # About MetaRoad
 
-**MetaRoad** turns Unreal Engine into a procedural road-network and **HD-map** editor. You author roads
-interactively — draw, edit, preview, bake — and get real, game-ready meshes plus a logical road graph.
+**MetaRoad** is an Unreal Engine plugin for building road networks in the editor: roads with lanes, the junctions
+between them, and the meshes they make. It also keeps the network as data -- lanes, junctions and the movements
+through them -- for traffic, navigation, export and games.
 
-**Built for:** digital twins of cities · ADAS / autonomous-driving validation · games & cinematics.
+![A built interchange in the Preview view, seen at three-quarter angle](/img/intro/about-interchange.png)
 
-## What it does
+## What you can make
 
-- **Author roads interactively** — draw splines, roundabouts {{pro}}, intersections, exits/entrances, and interchanges; edit
-  lanes, sections, offsets, and widths in a dedicated editor mode with a live mesh preview.
-- **Rich lane model** — any number of lanes with asymmetric sections and per-lane types: driving, sidewalk, bicycle,
-  bus, parking, tram, and more.
-- **Road markings** — configurable lane markings, stop lines {{pro}}, arrows, chevron guide-islands {{pro}} and pedestrian crossings {{pro}}.
-- **Attributes** — data and geometry sampled along lanes: speed limits and metadata, guardrails/barriers/fences, lamp
-  posts, landscape deformation {{pro}}, sidewalk ramps {{pro}} and fully custom types. Attributes are the plugin's main extension
-  point — no core changes needed.
-- **Bake to meshes** — generate static/spline meshes (drive surface, sidewalks, curbs, marks, decals) with materials,
-  multi-channel UVs, and vertex colors. Export to **FBX** for any pipeline.
-- **Logical road graph** — connections and junctions for traffic, pathfinding, and **ZoneGraph** {{pro}} AI navigation.
-- **Landscape integration** — deform the Unreal landscape to follow the roads {{pro}}.
-- **Road data** — every build stores the [built road as data](/concepts/RoadSnapshot.md) for ZoneGraph {{pro}}, PCG {{pro}}
-  and Blueprint queries; roads can also be [spawned and built at runtime](/baking/RuntimeBuild.md).
-- **Extensible** — C++ and Blueprint APIs to add lane types, custom attributes, generators, and importers/exporters.
+- **Roads** with any lanes, sections and widths: [draw](/create-tools/DrawSplineTool.md) them point by point, then
+  [edit](/editing/SplineMode.md) them in the **Meta Road** mode with a live preview.
+- **Junctions**: [connect roads by dragging](/junctions/ConnectByDragging.md) one onto another, or build one with the
+  [Junction tool](/create-tools/JunctionTool.md). Where roads already meet, as at an interchange,
+  [Find Junctions and Assemble](/junctions/FindAndAssemble.md) make junctions of them.
+- **Roundabouts** {{pro}} with the [Roundabout tool](/create-tools/RoundaboutTool.md).
+- **Surface details** {{pro}}: [marks, sidewalk islands and crosswalks](/concepts/DetailSplines.md) on top of the roads.
+- **Props and data along lanes**: [attributes](/editing/AttributeMode.md) place meshes, signals and data, and
+  [Traffic Controller](/traffic/TrafficController.md) runs traffic lights.
+- **Meshes**: [bake](/baking/BakeStaticMesh.md) the network into static meshes, or
+  [export it to FBX](/baking/FbxExport.md).
+- **Files**: [MR Network (.mrn)](/io/MRN.md) in and out; [OpenStreetMap](/integrations/OpenStreetMap.md) {{pro}}
+  {{experimental}} and [OpenDRIVE](/integrations/OpenDrive.md) {{pro}} import, OpenDRIVE export.
+- **Engine links** {{pro}}: [Landscape](/integrations/Landscape.md), [PCG](/integrations/PCG.md),
+  [Zone Graph](/integrations/ZoneGraph.md), [AI agents over MCP](/integrations/AiAgents.md),
+  [Eyes](/integrations/Eyes.md).
+- **Roads in a running game**: [Blueprint nodes](/runtime/NetworkBlueprint.md) add roads and build junctions;
+  [runtime build](/baking/RuntimeBuild.md) makes their meshes.
 
-## Free vs Pro
+What is in Free and what needs Pro: [Pro vs Free](/introduction/ProVsFree.md).
 
-Core authoring, junctions (the Junction tool too) and baking are in the Free version; the Roundabout, Crosswalk,
-Mark and Sidewalk tools, ZoneGraph, PCG, Landscape support, the OpenStreetMap and OpenDRIVE imports, the eyes, the MCP server for AI agents and several
-attributes are Pro — see [Pro vs Free](/introduction/ProVsFree.md).
+## Who it is for
+
+Level designers and technical artists who build cities and road scenes, for games, cinematics, digital twins and
+driving simulation.
 
 ## Good to know
 
-Baked content is plain `StaticMesh` assets and works **without** the plugin. The plugin is only required at runtime if
-you use the road **data** in-game — the road graph for traffic, the PCG nodes, Blueprint road queries — or build
-roads at runtime.
+Baked roads are plain static meshes in a plain actor: they work without the plugin. A game needs the plugin only to
+read road data or build roads while it runs.
 
 ## See also
 
-- [Installation](/introduction/Installation.md) → [Quick Start](/getting-started/QuickStart.md) →
-  [The MetaRoad Workflow](/concepts/Workflow.md).
+- [Installation](/introduction/Installation.md)
+- [Quick Start: Create a Road](/getting-started/QuickStart.md)
+- [The MetaRoad Workflow](/concepts/Workflow.md)
