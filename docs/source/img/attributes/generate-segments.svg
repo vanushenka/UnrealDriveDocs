@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 303.1" width="980" height="303.1" font-family="Segoe UI, system-ui, sans-serif">
+<defs><style>.lead{stroke:#1f2733;stroke-width:1.1;fill:none}.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.n{fill:#1f2733;font-weight:600;font-size:11px}</style><clipPath id="map"><rect x="14" y="98" width="952" height="107.1"/></clipPath></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g clip-path="url(#map)">
+<path d="M43.75,121.8 L155.31,121.8 L266.88,121.8 L378.44,121.8 L490,121.8 L601.56,121.8 L713.12,121.8 L824.69,121.8 L936.25,121.8 L936.25,173.86 L824.69,173.86 L713.12,173.86 L601.56,173.86 L490,173.86 L378.44,173.86 L266.88,173.86 L155.31,173.86 L43.75,173.86 Z" fill="#7fb2e8" stroke="#7fb2e8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M43.75,121.8 L155.31,121.8 L266.88,121.8 L378.44,121.8 L490,121.8 L601.56,121.8 L713.12,121.8 L824.69,121.8 L936.25,121.8" fill="none" stroke="#e8559a" stroke-width="1.6"/>
+<path d="M46.25,147.83 L55.34,147.84 L64.43,147.86 L73.52,147.88 L82.6,147.92 L91.69,147.96 L100.78,148.01 L109.87,148.08 L118.96,148.15 L128.05,148.22 L137.14,148.31 L146.22,148.4 L155.31,148.5 L164.4,148.61 L173.49,148.73 L182.58,148.85 L191.67,148.98 L200.76,149.11 L209.84,149.25 L218.93,149.4 L228.02,149.55 L237.11,149.71 L246.2,149.88 L255.29,150.05 L264.38,150.22" fill="none" stroke="#5b6470" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M269.38,150.32 L278.46,150.5 L287.55,150.69 L296.64,150.88 L305.73,151.08 L314.82,151.28 L323.91,151.48 L332.99,151.69 L342.08,151.9 L351.17,152.11 L360.26,152.33 L369.35,152.55 L378.44,152.77 L387.53,153 L396.61,153.23 L405.7,153.45 L414.79,153.69 L423.88,153.92 L432.97,154.15 L442.06,154.39 L451.15,154.62 L460.23,154.86 L469.32,155.1 L478.41,155.34 L487.5,155.58" fill="none" stroke="#5b6470" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M492.5,155.71 L501.59,155.94 L510.68,156.18 L519.77,156.42 L528.85,156.66 L537.94,156.89 L547.03,157.13 L556.12,157.36 L565.21,157.6 L574.3,157.83 L583.39,158.06 L592.47,158.28 L601.56,158.51 L610.65,158.73 L619.74,158.95 L628.83,159.17 L637.92,159.38 L647.01,159.59 L656.09,159.8 L665.18,160 L674.27,160.2 L683.36,160.4 L692.45,160.59 L701.54,160.78 L710.62,160.96" fill="none" stroke="#5b6470" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M715.62,161.06 L724.71,161.23 L733.8,161.4 L742.89,161.57 L751.98,161.73 L761.07,161.88 L770.16,162.03 L779.24,162.17 L788.33,162.31 L797.42,162.43 L806.51,162.56 L815.6,162.67 L824.69,162.78 L833.78,162.88 L842.86,162.97 L851.95,163.06 L861.04,163.14 L870.13,163.21 L879.22,163.27 L888.31,163.32 L897.4,163.36 L906.48,163.4 L915.57,163.43 L924.66,163.44 L933.75,163.45" fill="none" stroke="#5b6470" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M43.75,139.83 L43.75,155.83" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M266.88,142.27 L266.88,158.27" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M490,147.64 L490,163.64" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M713.12,153.01 L713.12,169.01" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M936.25,155.45 L936.25,171.45" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M490,190.22 L499.3,190.22 L508.59,190.22 L517.89,190.22 L527.19,190.22 L536.48,190.22 L545.78,190.22 L555.08,190.22 L564.38,190.22 L573.67,190.22 L582.97,190.22 L592.27,190.22 L601.56,190.22 L610.86,190.22 L620.16,190.22 L629.45,190.22 L638.75,190.22 L648.05,190.22 L657.34,190.22 L666.64,190.22 L675.94,190.22 L685.23,190.22 L694.53,190.22 L703.83,190.22 L713.12,190.22" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M490,195.22 L490,185.23" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M713.12,195.22 L713.12,185.23" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M43.75,141.33 L50.25,147.83 L43.75,154.33 L37.25,147.83 Z" fill="#1f2733"/>
+<path d="M936.25,156.95 L942.75,163.45 L936.25,169.95 L929.75,163.45 Z" fill="#1f2733"/>
+</g>
+<path d="M43.75,147.83 L69.75,20.45" class="lead"/>
+<circle cx="43.75" cy="147.83" r="2.6" fill="#1f2733"/>
+<text x="75.75" y="25.25" class="h" text-anchor="start">Key</text>
+<text x="75.75" y="44.25" class="s" text-anchor="start">Alpha 0.5 here, 0.8 at the next key;</text>
+<text x="75.75" y="60.25" class="s" text-anchor="start">the run blends from one to the other</text>
+<path d="M378.44,132.21 L404.44,20.45" class="lead"/>
+<circle cx="378.44" cy="132.21" r="2.6" fill="#1f2733"/>
+<text x="410.44" y="25.25" class="h" text-anchor="start">Segment</text>
+<text x="410.44" y="44.25" class="s" text-anchor="start">the 60 m from key to key</text>
+<text x="410.44" y="60.25" class="s" text-anchor="start">cut into four equal parts</text>
+<path d="M601.56,190.22 L627.56,245.55" class="lead"/>
+<circle cx="601.56" cy="190.22" r="2.6" fill="#1f2733"/>
+<text x="633.56" y="250.35" class="h" text-anchor="start">Length Of Segment</text>
+<text x="633.56" y="269.35" class="s" text-anchor="start">1500 cm: the length each</text>
+<text x="633.56" y="285.35" class="s" text-anchor="start">segment comes out close to</text>
+<path d="M824.69,162.78 L836.5,245.55" class="lead"/>
+<circle cx="824.69" cy="162.78" r="2.6" fill="#1f2733"/>
+<text x="842.5" y="250.35" class="h" text-anchor="start">Piece</text>
+<text x="842.5" y="269.35" class="s" text-anchor="start">one guardrail piece</text>
+<text x="842.5" y="285.35" class="s" text-anchor="start">in each segment</text>
+</svg>

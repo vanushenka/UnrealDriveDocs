@@ -10,15 +10,21 @@ The spec (`<name>.figure.json`, beside its `.mrn`):
       "width": 980,
       "out": "<the SVG, relative to the spec>",
       "draw": ["lanes", "lane-lines", "centre-lane", "reference-line", "offset-keys", "section-boundaries", "lane-numbers",
-               "direction-arrows", "seams", "inside", "junction-outlines", "actors", "movements", "lane-arrows"],
+               "direction-arrows", "seams", "inside", "inside-lanes", "junction-outlines", "actors", "movements", "lane-arrows"],
       "highlight": ["<address>", ...],
       "axes": "<a point of a road: r:<road>@<s>,<t>>",
-      "labels": [{"target": "<address>" | [east, north], "title": "...", "text": ["...", "..."],
+      "generate": {"lane": "<lane address>", "keys": [[<s>, <alpha>], ...], "segment": <m>, "dimension": [<n>, <t>],
+                   "anchors": [<s>, [<alpha>, ...]], "widths": [<s>, <alpha>]},
+      "labels":[{"target": "<address>" | [east, north], "title": "...", "text": ["...", "..."],
                   "side": "left" | "right" | "top" | "bottom"}]
     }
 
 `axes` draws the road's two axes to a point: S along its reference line from the road's start to the point's station, with
-a mark there, and R from that mark across to the point. Lanes are numbered as the editor and the docs number them: 1, 2, ...
+a mark there, and R from that mark across to the point. `generate` draws a Generate attribute's run on one lane as the
+build places it: its keys (station in metres, Alpha) as diamonds; with `segment` (Length Of Segment, metres) the run from
+the first key to the lane's end cut into equal segments, one piece each, Alpha blended from key to key; `dimension` one
+segment's length along S at a lateral offset t; `anchors` rings across the lane at a station, one an Alpha; `widths` Left
+Width and Right Width, arrows from the anchor at a station and an Alpha to the lane's edges. Lanes are numbered as the editor and the docs number them: 1, 2, ...
 on the right of the reference line, -1, -2, ... on the left.
 
 Everything about the network -- reading the document, the lanes' edges in metres, section boundaries, seams, the inside's
@@ -27,8 +33,8 @@ environment variable METAROAD_PLUGIN). This file adds only the look of the docs'
 "Diagrams and model figures"), the placing of labels and the writing of the SVG. The same spec gives the same bytes.
 
 A layer a document cannot give is refused in one line with exit code 1, never drawn half: `movements` and `lane-arrows`
-need the block `junction.movements` a document gets only from the editor; `inside` over a junction with no inside needs
-`junction.firstPlace` (the eyes' outline of where a record is).
+need the block `junction.movements` a document gets only from the editor; `junction-outlines` needs `junction.firstPlace`
+(the eyes' outline of where a record is).
 """
 
 import argparse
@@ -68,7 +74,7 @@ WHITE = '#ffffff'
 INK = '#1f2733'
 INK_SECONDARY = '#5b6470'
 ACCENT = '#1b6ca8'              # the site's brand colour (docs/source/conf.py, color-brand-primary)
-ZONE_FILL = {'Driving': '#7fb2e8', 'Sidewalk': '#8cc79a'}
+ZONE_FILL = {'Driving': '#7fb2e8', 'Parking': '#b4c3d3', 'Sidewalk': '#8cc79a'}
 REFERENCE_LINE = '#e8559a'
 SEAM = '#f08a1c'
 INSIDE_FILL = {'built': '#4fae69', 'assembled': '#8a63c9', 'none': '#9aa3ad'}
@@ -110,6 +116,12 @@ LANE_ARROW_LONG_PX = 22.0       # a lane arrow's stem and branches, before the j
 LANE_ARROW_SETBACK_PX = 10.0    # from the lane's end to the arrow's tip
 LANE_ARROW_PX = 2.2
 LANE_NUMBER_ROOM_PX = 12.0      # the least width of a lane on the canvas its number is written in
+GENERATE_PIECE_PX = 5.0         # a generated piece (a guardrail's run) along its segment
+GENERATE_PIECE_GAP_PX = 2.5     # left open at each end of a piece, so the pieces read one by one
+GENERATE_PIECE_SAMPLES = 24     # stations a piece is drawn through
+GENERATE_KNOT_PX = 16.0         # the tick across the run where two segments meet
+GENERATE_KEY_PX = 6.5           # a key's diamond, half its diagonal (as the attribute diagrams draw a key)
+DIMENSION_TICK_PX = 10.0        # the ticks at the ends of a dimension line
 COORDINATE_PLACES = 2           # an SVG coordinate's decimals
 
 # Zones a lane line is drawn between (two neighbours both of one of them) and a direction arrow is drawn on.
@@ -120,10 +132,11 @@ SEAM_ONLY_KINDS = ('link',)
 # Records whose movements need an inside: one without is a junction not built (a `direct` record joins its roads at seams).
 INSIDE_KINDS = ('junction',)
 # The layers a spec may draw, in the order they are painted.
-LAYERS = ('lanes', 'inside', 'actors', 'lane-lines', 'centre-lane', 'reference-line', 'offset-keys', 'section-boundaries',
+LAYERS = ('lanes', 'inside', 'inside-lanes', 'actors','lane-lines', 'centre-lane', 'reference-line', 'offset-keys', 'section-boundaries',
           'seams', 'junction-outlines', 'movements', 'lane-arrows', 'direction-arrows', 'lane-numbers')
 SPEC_SUFFIX = '.figure.json'
-SPEC_KEYS = {'network', 'frame', 'width', 'out', 'draw', 'highlight', 'axes', 'labels'}
+SPEC_KEYS = {'network', 'frame', 'width', 'out', 'draw', 'highlight', 'axes', 'generate', 'labels'}
+GENERATE_KEYS = {'lane', 'keys', 'segment', 'dimension', 'anchors', 'widths'}
 # A lane's short name in an address (MR Network: side and number) and its sign in the docs' numbering.
 LANE_SIGN = {'R': '', 'L': '−'}
 LABEL_KEYS = {'target', 'title', 'text', 'side'}
@@ -192,6 +205,13 @@ def read_spec(path):
         text = label.get('text', [])
         if isinstance(text, str) or len(text) > MAX_TEXT_LINES:
             raise Refused('%s: text is a list of at most %d lines' % (where, MAX_TEXT_LINES))
+    gen = spec.get('generate')
+    if gen is not None:
+        if not isinstance(gen, dict) or 'lane' not in gen or set(gen) - GENERATE_KEYS:
+            raise Refused('%s: generate holds a lane and any of %s' % (path, ', '.join(sorted(GENERATE_KEYS - {'lane'}))))
+        stations = [float(s) for s, _ in gen.get('keys', [])]
+        if stations != sorted(set(stations)) or (('segment' in gen or 'dimension' in gen) and not stations):
+            raise Refused('%s: generate: the keys stand in growing stations, and a segment needs them' % path)
     return spec
 
 
@@ -324,19 +344,22 @@ def draw_lanes(fig, source, ctx):
 
 
 def draw_inside(fig, source, ctx):
-    """The inside of each junction tinted by its state: the roads of a built or an assembled inside, lane by lane; a record
-    with no inside by the eyes' outline of where it is (the `junctions` type)."""
+    """The inside of each junction tinted by its state: the roads of a built or an assembled inside, lane by lane. A junction
+    not built has nothing inside and stays empty: `junction-outlines` says where it is."""
     for p in source.pieces:
         state = ctx.inside.get(p.road.id)
         if state is not None:
             zone_fill(p, source)
             colour = INSIDE_WALK_FILL[state] if p.zone == 'Sidewalk' else INSIDE_FILL[state]
             fill(fig, outline(p), colour, p.row)
-    if any(not j.interior_roads for j in source.net.junctions):
-        fs = source.features('junctions', '/draw/inside')
-        for f in range(len(fs)):
-            if fs.props['interior'][f] == 'none' and fs.props['kind'][f] in INSIDE_KINDS:
-                fill(fig, [tuple(q) for q in fs.points[f]], INSIDE_FILL['none'], fs.rows[f])
+
+
+def draw_inside_lanes(fig, source, ctx):
+    """The roads of every inside lane by lane in their zones' colours, as `lanes` draws the others -- where the curb's turn
+    is the point, not the state. Traffic lanes first, so a corner's curb lanes lie on top where the turns overlap."""
+    pieces = [p for p in source.pieces if p.road.id in ctx.inside]
+    for p in sorted(pieces, key=lambda p: p.zone not in TRAFFIC_ZONES):
+        fill(fig, outline(p), zone_fill(p, source), p.row)
 
 
 def draw_lane_lines(fig, source, ctx):
@@ -414,6 +437,85 @@ def draw_axes(fig, source, address, eyes):
     arrow_head(fig, end, across, long_m, wide_m, ACCENT, None)
 
 
+def draw_generate(fig, source, gen, eyes):
+    """A Generate attribute's run on one lane, where the build puts it: the anchor at Alpha across the lane (0 its inner
+    edge, 1 its outer), Alpha blended between two keys by a smoothstep as MetaRoad blends a key's numbers; the run from the
+    first key to the lane's end cut into round(length / Length Of Segment) equal segments, a piece along each. The lane's
+    edges at a station are the eyes' exact ones."""
+    pieces = [p for p in source.pieces if source.rows[p.row]['address'] == gen['lane']]
+    if not pieces:
+        raise Refused('generate: the lane %r is not in this frame' % gen['lane'])
+    road = pieces[0].road
+
+    def edges(s):
+        for p in pieces:
+            if p.s[0] <= s <= p.s[-1]:
+                inner, outer = eyes.roads.lane_at(source, p.road, p.span, p.side, p.number, s)[:2]
+                return tuple(inner[:2]), tuple(outer[:2])
+        raise Refused('generate: the lane %s has no station %s m' % (gen['lane'], num(s)))
+
+    def anchor(s, alpha):
+        inner, outer = edges(s)
+        return inner[0] + alpha * (outer[0] - inner[0]), inner[1] + alpha * (outer[1] - inner[1])
+
+    keys = [(float(s), float(a)) for s, a in gen.get('keys', [])]
+
+    def alpha_at(s):
+        for (s0, a0), (s1, a1) in zip(keys, keys[1:]):
+            if s <= s1:
+                u = min(max((s - s0) / (s1 - s0), 0.0), 1.0)
+                return a0 + (a1 - a0) * u * u * (3.0 - 2.0 * u)
+        return keys[-1][1]
+
+    def stations(s0, s1, count):
+        return [s0 + (s1 - s0) * i / count for i in range(count + 1)]
+
+    gap_m, half_m = GENERATE_PIECE_GAP_PX * fig.k / fig.scale, GENERATE_KNOT_PX * fig.k / fig.scale / 2
+    if 'segment' in gen:
+        start, end = keys[0][0], max(float(p.s[-1]) for p in pieces)
+        knots = stations(start, end, max(1, int(round((end - start) / float(gen['segment'])))))
+        for s0, s1 in zip(knots, knots[1:]):
+            run = [anchor(s, alpha_at(s)) for s in stations(s0 + gap_m, s1 - gap_m, GENERATE_PIECE_SAMPLES)]
+            stroke(fig, run, INK_SECONDARY, GENERATE_PIECE_PX, None, ' stroke-linecap="butt" stroke-linejoin="round"')
+        for s in knots:
+            at, (inner, outer) = anchor(s, alpha_at(s)), edges(s)
+            u = unit(outer[0] - inner[0], outer[1] - inner[1])
+            stroke(fig, [(at[0] - u[0] * half_m, at[1] - u[1] * half_m), (at[0] + u[0] * half_m, at[1] + u[1] * half_m)],
+                   INK, BOUNDARY_PX, None)
+        if 'dimension' in gen:
+            n, t = int(gen['dimension'][0]), float(gen['dimension'][1])
+            if not 1 <= n < len(knots):
+                raise Refused('generate: dimension %d -- the run has segments 1 to %d' % (n, len(knots) - 1))
+            line = [eyes.roads.point_of(source, road, s, t) for s in stations(knots[n - 1], knots[n], GENERATE_PIECE_SAMPLES)]
+            stroke(fig, line, INK, LEADER_WIDTH_PX, None)
+            tick = DIMENSION_TICK_PX * fig.k / fig.scale / 2
+            for s in (knots[n - 1], knots[n]):
+                stroke(fig, [eyes.roads.point_of(source, road, s, t - tick), eyes.roads.point_of(source, road, s, t + tick)],
+                       INK, LEADER_WIDTH_PX, None)
+    for s, a in keys:
+        x, y = fig.px(anchor(s, a))
+        d = GENERATE_KEY_PX * fig.k
+        fig.add('<path d="%s" fill="%s"/>' % (path_of([(x, y - d), (x + d, y), (x, y + d), (x - d, y)], True), INK))
+    if 'widths' in gen:
+        s, a = float(gen['widths'][0]), float(gen['widths'][1])
+        origin, long_m, wide_m = anchor(s, a), AXIS_HEAD_LONG_PX * fig.k / fig.scale, AXIS_HEAD_WIDE_PX * fig.k / fig.scale
+        ringed = gen.get('anchors', [None, []])
+        for edge, alpha in zip(edges(s), (0.0, 1.0)):
+            u = unit(edge[0] - origin[0], edge[1] - origin[1])
+            # An anchor's ring at the edge keeps the arrow's tip on its rim, not under it.
+            back = (OFFSET_KEY_RADIUS_PX + OFFSET_KEY_RING_PX) * fig.k / fig.scale \
+                if ringed[0] is not None and float(ringed[0]) == s and alpha in [float(r) for r in ringed[1]] else 0.0
+            tip = (edge[0] - u[0] * back, edge[1] - u[1] * back)
+            stroke(fig, [origin, (tip[0] - u[0] * long_m * 0.5, tip[1] - u[1] * long_m * 0.5)], ACCENT, AXIS_PX, None)
+            arrow_head(fig, tip, u, long_m, wide_m, ACCENT, None)
+    if 'anchors' in gen:
+        s = float(gen['anchors'][0])
+        for a in gen['anchors'][1]:
+            x, y = fig.px(anchor(s, float(a)))
+            fig.add('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="%s"/>'
+                    % (num(x), num(y), num(OFFSET_KEY_RADIUS_PX * fig.k), WHITE, INK, num(OFFSET_KEY_RING_PX * fig.k)))
+
+
 def draw_reference_line(fig, source, ctx):
     """The reference line of every road of the network outside an inside; a decoration's (a painted shape) is not a road's."""
     fs = source.features('centre', '/draw/reference-line')
@@ -460,12 +562,13 @@ def draw_actors(fig, source, ctx):
 
 
 def through_junctions(source, layer):
-    """The eyes' movements and the indices of those through a junction -- not across a link, a seam where a road goes on."""
+    """The eyes' movements and the indices of those through a junction -- not across a link, a seam where a road goes on --
+    out of a traffic lane: a sidewalk's way round a corner has no lane arrow and is no movement of the docs' pictures."""
     fs = source.features('movements', layer)
     kept = []
     for f in range(len(fs)):
         records = [source.net.junction_by_id[i] for what, i in source.row_objects[fs.rows[f]][0] if what == 'junction']
-        if any(r.kind not in SEAM_ONLY_KINDS for r in records):
+        if fs.props['zone'][f] in TRAFFIC_ZONES and any(r.kind not in SEAM_ONLY_KINDS for r in records):
             kept.append(f)
     return fs, kept
 
@@ -564,7 +667,7 @@ def signed(name):
     return LANE_SIGN[name[0]] + name[1:]
 
 
-DRAW = {'lanes': draw_lanes, 'inside': draw_inside, 'lane-lines': draw_lane_lines, 'centre-lane': draw_centre_lane,
+DRAW = {'lanes': draw_lanes, 'inside': draw_inside, 'inside-lanes': draw_inside_lanes, 'lane-lines': draw_lane_lines, 'centre-lane': draw_centre_lane,
         'reference-line': draw_reference_line, 'offset-keys': draw_offset_keys,
         'section-boundaries': draw_section_boundaries, 'seams': draw_seams, 'junction-outlines': draw_junction_outlines,
         'actors': draw_actors, 'movements': draw_movements,
@@ -712,6 +815,8 @@ def figure(spec_path, eyes):
                 raise Refused('%s cannot be drawn from %s: %s%s' % (layer, spec['network'], r.words, hint))
     if 'axes' in spec:
         draw_axes(fig, source, spec['axes'], eyes)
+    if 'generate' in spec:
+        draw_generate(fig, source, spec['generate'], eyes)
 
     # Labels: each side's in the order of their targets, so no two leaders cross.
     out = []

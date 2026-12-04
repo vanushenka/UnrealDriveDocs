@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 375.2" width="980" height="375.2" font-family="Segoe UI, system-ui, sans-serif">
+<defs><style>.lead{stroke:#1f2733;stroke-width:1.1;fill:none}.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.n{fill:#1f2733;font-weight:600;font-size:11px}</style><clipPath id="map"><rect x="123.6" y="98" width="684.9" height="195.2"/></clipPath></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g clip-path="url(#map)">
+<path d="M-287.34,135.67 L-30.5,135.67 L226.33,135.67 L483.17,135.67 L740.01,135.67 L996.85,135.67 L1253.68,135.67 L1510.52,135.67 L1767.36,135.67 L1767.36,255.53 L1510.52,255.53 L1253.68,255.53 L996.85,255.53 L740.01,255.53 L483.17,255.53 L226.33,255.53 L-30.5,255.53 L-287.34,255.53 Z" fill="#7fb2e8" stroke="#7fb2e8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M-287.34,135.67 L-30.5,135.67 L226.33,135.67 L483.17,135.67 L740.01,135.67 L996.85,135.67 L1253.68,135.67 L1510.52,135.67 L1767.36,135.67" fill="none" stroke="#e8559a" stroke-width="1.6"/>
+<path d="M397.56,195.6 L397.56,147.77" fill="none" stroke="#1b6ca8" stroke-width="2.2"/>
+<path d="M397.56,142.27 L393.06,153.27 L402.06,153.27 Z" fill="#1b6ca8"/>
+<path d="M397.56,195.6 L397.56,243.43" fill="none" stroke="#1b6ca8" stroke-width="2.2"/>
+<path d="M397.56,248.93 L402.06,237.93 L393.06,237.93 Z" fill="#1b6ca8"/>
+<circle cx="397.56" cy="135.67" r="5" fill="#ffffff" stroke="#1f2733" stroke-width="1.6"/>
+<circle cx="397.56" cy="195.6" r="5" fill="#ffffff" stroke="#1f2733" stroke-width="1.6"/>
+<circle cx="397.56" cy="255.53" r="5" fill="#ffffff" stroke="#1f2733" stroke-width="1.6"/>
+</g>
+<path d="M397.56,195.6 L107.6,195.6 L95.6,195.6" class="lead"/>
+<circle cx="397.56" cy="195.6" r="2.6" fill="#1f2733"/>
+<text x="89.6" y="200.4" class="h" text-anchor="end">Alpha 0.5</text>
+<text x="89.6" y="219.4" class="s" text-anchor="end">the middle</text>
+<path d="M397.56,165.63 L824.5,165.63 L836.5,165.63" class="lead"/>
+<circle cx="397.56" cy="165.63" r="2.6" fill="#1f2733"/>
+<text x="842.5" y="170.43" class="h" text-anchor="start">Left Width</text>
+<text x="842.5" y="189.43" class="s" text-anchor="start">from the run to the</text>
+<text x="842.5" y="205.43" class="s" text-anchor="start">lane's left edge</text>
+<path d="M397.56,225.56 L824.5,229.63 L836.5,229.63" class="lead"/>
+<circle cx="397.56" cy="225.56" r="2.6" fill="#1f2733"/>
+<text x="842.5" y="234.43" class="h" text-anchor="start">Right Width</text>
+<text x="842.5" y="253.43" class="s" text-anchor="start">from the run to the</text>
+<text x="842.5" y="269.43" class="s" text-anchor="start">lane's right edge</text>
+<path d="M397.56,135.67 L423.56,20.45" class="lead"/>
+<circle cx="397.56" cy="135.67" r="2.6" fill="#1f2733"/>
+<text x="429.56" y="25.25" class="h" text-anchor="start">Alpha 0</text>
+<text x="429.56" y="44.25" class="s" text-anchor="start">the inner edge</text>
+<path d="M637.27,135.67 L663.27,20.45" class="lead"/>
+<circle cx="637.27" cy="135.67" r="2.6" fill="#1f2733"/>
+<text x="669.27" y="25.25" class="h" text-anchor="start">Reference line</text>
+<text x="669.27" y="44.25" class="s" text-anchor="start">the road's line; this lane's</text>
+<text x="669.27" y="60.25" class="s" text-anchor="start">inner edge runs along it</text>
+<path d="M397.56,255.53 L423.56,333.65" class="lead"/>
+<circle cx="397.56" cy="255.53" r="2.6" fill="#1f2733"/>
+<text x="429.56" y="338.45" class="h" text-anchor="start">Alpha 1</text>
+<text x="429.56" y="357.45" class="s" text-anchor="start">the outer edge</text>
+</svg>

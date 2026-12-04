@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="A curb cut seen from above: a flat bottom of Width A with a ramp of Falloff A on each side at the curb, narrowing to Width B and Falloff B at the far side, Alpha across the lane">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M40,88 L940,88 L940,288 L40,288 Z" fill="#8cc79a"/>
+<path d="M40,288 L940,288 L940,358 L40,358 Z" fill="#7fb2e8"/>
+<path d="M350,288 L650,288 L590,188 L410,188 Z" fill="#dde2e8" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M400,288 L600,288 L550,188 L450,188 Z" fill="#b9c2cc" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M40,288 L940,288" fill="none" stroke="#1f2733" stroke-width="2.2"/>
+<path d="M350,306 L650,306" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M350,301 L350,311" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M400,301 L400,311" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M600,301 L600,311" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M650,301 L650,311" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M410,170 L590,170" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M410,165 L410,175" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M450,165 L450,175" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M550,165 L550,175" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M590,165 L590,175" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M594,188 L696,188" fill="none" stroke="#5b6470" stroke-width="1.1" stroke-dasharray="4 3"/>
+<path d="M690,288 L690,188" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M685,288 L695,288" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<path d="M685,188 L695,188" fill="none" stroke="#1f2733" stroke-width="1.1"/>
+<text x="704" y="234" class="h">Alpha</text>
+<text x="704" y="253" class="s">0.5: half the lane's width</text>
+<path d="M480,170 L346,35.2" class="lead"/>
+<circle cx="480" cy="170" r="2.6" fill="#1f2733"/>
+<text x="340" y="40" class="h" text-anchor="end">Width B</text>
+<text x="340" y="59" class="s" text-anchor="end">the flat bottom at the far side</text>
+<path d="M570,170 L614,35.2" class="lead"/>
+<circle cx="570" cy="170" r="2.6" fill="#1f2733"/>
+<text x="620" y="40" class="h">Falloff B</text>
+<text x="620" y="59" class="s">each ramp there</text>
+<path d="M480,306 L346,391.2" class="lead"/>
+<circle cx="480" cy="306" r="2.6" fill="#1f2733"/>
+<text x="340" y="396" class="h" text-anchor="end">Width A</text>
+<text x="340" y="415" class="s" text-anchor="end">the flat bottom at the curb;</text>
+<text x="340" y="431" class="s" text-anchor="end">the key is in its middle</text>
+<path d="M625,306 L644,391.2" class="lead"/>
+<circle cx="625" cy="306" r="2.6" fill="#1f2733"/>
+<text x="650" y="396" class="h">Falloff A</text>
+<text x="650" y="415" class="s">each ramp at the curb</text>
+<path d="M800,288 L820,391.2" class="lead"/>
+<circle cx="800" cy="288" r="2.6" fill="#1f2733"/>
+<text x="826" y="396" class="h">Curb</text>
+<text x="826" y="415" class="s">where the sidewalk</text>
+<text x="826" y="431" class="s">meets the road</text>
+</svg>

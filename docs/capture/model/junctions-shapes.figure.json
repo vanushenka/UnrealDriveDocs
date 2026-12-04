@@ -1,14 +1,14 @@
 {
   "network": "junction-shapes.mrn",
-  "frame": {"box": [-170, -32, 170, 32]},
+  "frame": {"box": [-142, -25, 142, 25]},
   "width": 980,
   "out": "../../source/img/concepts/junctions-shapes.svg",
   "draw": ["lanes", "inside", "lane-lines", "reference-line", "seams"],
   "labels": [
-    {"target": [-140, -6], "side": "bottom", "title": "Joint"},
-    {"target": [-70, -6], "side": "bottom", "title": "Slip road"},
-    {"target": [0, -6], "side": "bottom", "title": "One-sided T"},
-    {"target": [70, -6], "side": "bottom", "title": "T-junction"},
-    {"target": [140, -6], "side": "bottom", "title": "Crossing"}
+    {"target": "j:2911c0ed", "side": "bottom", "title": "Joint"},
+    {"target": "j:a1b42c3d", "side": "bottom", "title": "Slip road"},
+    {"target": "j:a102f8ff", "side": "bottom", "title": "One-sided T"},
+    {"target": "j:d23ea1b7", "side": "bottom", "title": "T-junction"},
+    {"target": "j:f9ac14fb", "side": "bottom", "title": "Crossing"}
   ]
 }

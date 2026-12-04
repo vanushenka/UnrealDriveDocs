@@ -1,21 +1,15 @@
 {
   "network": "crossing.mrn",
-  "frame": {"box": [-40, -30, 40, 30]},
+  "frame": {"box": [-27, -19, 27, 19]},
   "width": 980,
   "out": "../../source/img/concepts/junctions-parts.svg",
   "draw": ["lanes", "inside", "lane-lines", "reference-line", "seams", "movements", "lane-arrows"],
   "labels": [
-    {"target": [-9, 3], "side": "left", "title": "Seam",
-     "text": ["where the junction", "meets a road"]},
-    {"target": [-6, -6], "side": "left", "title": "Inside",
-     "text": ["its turns and stubs"]},
-    {"target": [0, -1.75], "side": "bottom", "title": "Movement",
-     "text": ["one lane into another"]},
-    {"target": [16, 1.75], "side": "right", "title": "Junction's lane arrow",
-     "text": ["where the lane may go"]},
-    {"target": [8, 8], "side": "right", "title": "Corner",
-     "text": ["the curb's turn between", "two roads"]},
-    {"target": [0, 0], "side": "top", "title": "Traffic control",
-     "text": ["Signal"]}
+    {"target": "j:0613548e/r:b07c4679@hi", "side": "left", "title": "Seam", "text": ["where the junction", "meets a road"]},
+    {"target": [-10, -4.5], "side": "left", "title": "Inside", "text": ["its turns and stubs"]},
+    {"target": [-8.5, 5], "side": "left", "title": "Traffic control", "text": ["Signal"]},
+    {"target": [1.75, -8.5], "side": "bottom", "title": "Movement", "text": ["one lane into another"]},
+    {"target": [15.5, 1.75], "side": "right", "title": "Junction's lane arrow", "text": ["where the lane may go"]},
+    {"target": [5.2, -5.2], "side": "right", "title": "Corner", "text": ["the curb's turn between", "two roads"]}
   ]
 }

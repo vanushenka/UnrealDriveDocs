@@ -1,0 +1,12 @@
+{
+  "network": "junction-tool-corners.mrn",
+  "frame": {"box": [-100, -30, 100, 30]},
+  "width": 980,
+  "out": "../../source/img/junctions/junction-tool-corners.svg",
+  "draw": ["lanes", "inside-lanes", "reference-line", "seams"],
+  "labels": [
+    {"target": [-79, -9], "side": "bottom", "title": "At the Kerb", "text": ["the curb turns; the sidewalk", "keeps its width outside it"]},
+    {"target": [-9, -9], "side": "bottom", "title": "Round the Pavement", "text": ["the sidewalk turns", "at its full width"]},
+    {"target": [61, -9], "side": "bottom", "title": "Own", "text": ["one radius you set:", "here 12 m at the curb"]}
+  ]
+}

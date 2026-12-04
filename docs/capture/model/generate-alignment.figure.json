@@ -1,0 +1,19 @@
+{
+  "network": "generate-lane.mrn",
+  "frame": {"box": [12, -4.6, 32, 1.1]},
+  "width": 980,
+  "out": "../../source/img/attributes/generate-alignment.svg",
+  "draw": ["lanes", "reference-line"],
+  "generate": {"lane": "r:0a4163f5/0/R1", "anchors": [20, [0, 0.5, 1]], "widths": [20, 0.5]},
+  "labels": [
+    {"target": "r:0a4163f5@20,0", "side": "top", "title": "Alpha 0", "text": ["the inner edge"]},
+    {"target": "r:0a4163f5@20,-1.75", "side": "left", "title": "Alpha 0.5", "text": ["the middle"]},
+    {"target": "r:0a4163f5@20,-3.5", "side": "bottom", "title": "Alpha 1", "text": ["the outer edge"]},
+    {"target": "r:0a4163f5@20,-0.875", "side": "right", "title": "Left Width",
+     "text": ["from the run to the", "lane's left edge"]},
+    {"target": "r:0a4163f5@20,-2.625", "side": "right", "title": "Right Width",
+     "text": ["from the run to the", "lane's right edge"]},
+    {"target": "r:0a4163f5@27,0", "side": "top", "title": "Reference line",
+     "text": ["the road's line; this lane's", "inner edge runs along it"]}
+  ]
+}

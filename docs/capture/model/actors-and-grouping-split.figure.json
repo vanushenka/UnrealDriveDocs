@@ -8,6 +8,6 @@
     {"target": [-45, 0], "side": "left", "title": "Road actor 1", "text": ["the west and east roads"]},
     {"target": [0, 40], "side": "top", "title": "Road actor 2", "text": ["the north and south roads"]},
     {"target": [0, 0], "side": "bottom", "title": "Junction actor", "text": ["the junction's inside"]},
-    {"target": [170, 0], "side": "right", "title": "Interchange actor", "text": ["its ramps and roads"]}
+    {"target": [150, -9], "side": "right", "title": "Interchange actor", "text": ["its ramps and roads"]}
   ]
 }

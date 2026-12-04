@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 356" width="980" height="356" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="A cross-section drawn in R and H from -1 to 1, swept along the lane in S into one continuous mesh: a deck under the lane and a parapet at each edge">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="68" y="112" width="200" height="200" fill="none" stroke="#5b6470" stroke-width="1.1" stroke-dasharray="4 3"/>
+<path d="M50,212 L292.6,212" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M298,212 L289,216 L289,208 Z" fill="#5b6470"/>
+<path d="M168,326 L168,91.4" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M168,86 L172,95 L164,95 Z" fill="#5b6470"/>
+<text x="304" y="217" class="h">R</text>
+<text x="182" y="98" class="h">H</text>
+<text x="68" y="330" class="k" text-anchor="middle">−1</text>
+<text x="268" y="330" class="k" text-anchor="middle">1</text>
+<text x="60" y="116" class="k" text-anchor="end">1</text>
+<path d="M68,248 L268,248 L268,212 L68,212 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M68,212 L84,212 L84,168 L68,168 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M252,212 L268,212 L268,168 L252,168 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="68" y="34" class="h">Cross-section</text>
+<text x="68" y="53" class="s">X from the lane's left edge (−1) to its right</text>
+<text x="68" y="69" class="s">edge (1), Y in half lane widths</text>
+<path d="M574,284.32 L843.08,128.08 L843.08,105.76 L574,262 Z" fill="#c6daf2" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M450,262 L574,262 L843.08,105.76 L719.08,105.76 Z" fill="#7fb2e8" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M450,284.32 L574,284.32 L574,262 L450,262 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M459.92,262 L729,105.76 L729,78.48 L459.92,234.72 Z" fill="#c6daf2" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M450,234.72 L459.92,234.72 L729,78.48 L719.08,78.48 Z" fill="#eef4fd" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M450,262 L459.92,262 L459.92,234.72 L450,234.72 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M574,262 L843.08,105.76 L843.08,78.48 L574,234.72 Z" fill="#c6daf2" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M564.08,234.72 L574,234.72 L843.08,78.48 L833.16,78.48 Z" fill="#eef4fd" stroke="#1b6ca8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M564.08,262 L574,262 L574,234.72 L564.08,234.72 Z" fill="#e3eefc" stroke="#1b6ca8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M464.03,205.76 L605.43,123.66" fill="none" stroke="#5b6470" stroke-width="1.2"/>
+<path d="M610.1,120.95 L604.32,128.92 L600.31,122.01 Z" fill="#5b6470"/>
+<text x="604.1" y="110.95" class="h" text-anchor="end">S</text>
+<path d="M332,192 L424.6,192" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M430,192 L421,196 L421,188 Z" fill="#1f2733"/>
+<text x="381" y="182" class="s" text-anchor="middle">swept along the lane</text>
+<path d="M666.19,176.07 L810.19,39.2" class="lead"/>
+<circle cx="666.19" cy="176.07" r="2.6" fill="#1f2733"/>
+<text x="816.19" y="44" class="h">Lane</text>
+<text x="816.19" y="63" class="s">the deck's top lies on it</text>
+<path d="M687.01,208.78 L741.01,321.2" class="lead"/>
+<circle cx="687.01" cy="208.78" r="2.6" fill="#1f2733"/>
+<text x="747.01" y="326" class="h">Lofted mesh</text>
+<text x="747.01" y="345" class="s">one piece, no joints</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 372" width="980" height="372" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="BeginGenerateAsset fires once, GenerateAsset once per segment, EndGenerateAsset once; all three reach one shared component on the target actor through Get Or Add Generated Component">
+<defs><style>.h{fill:#1f2733;font-weight:600;font-size:15px}.s{fill:#5b6470;font-size:12.5px}.k{fill:#1f2733;font-size:12.5px}.lead{stroke:#1f2733;stroke-width:1.1;fill:none}</style></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="45" y="36" width="262" height="74" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="61" y="66" class="h">BeginGenerateAsset</text>
+<text x="61" y="85" class="s">once, before the first segment</text>
+<rect x="371" y="24" width="262" height="74" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<rect x="365" y="30" width="262" height="74" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<rect x="359" y="36" width="262" height="74" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="375" y="66" class="h">GenerateAsset</text>
+<text x="375" y="85" class="s">once per segment</text>
+<path d="M313,73 L347.6,73" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M353,73 L344,77 L344,69 Z" fill="#1f2733"/>
+<rect x="673" y="36" width="262" height="74" rx="8" fill="#e3eefc" stroke="#1f2733" stroke-width="1.4"/>
+<text x="689" y="66" class="h">EndGenerateAsset</text>
+<text x="689" y="85" class="s">once, after the last segment</text>
+<path d="M639,73 L661.6,73" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M667,73 L658,77 L658,69 Z" fill="#1f2733"/>
+<path d="M176,114 L384.26,162.77" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M389.52,164 L379.85,165.84 L381.67,158.05 Z" fill="#1f2733"/>
+<path d="M490,114 L490,158.6" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M490,164 L486,155 L494,155 Z" fill="#1f2733"/>
+<path d="M804,114 L595.74,162.77" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M590.48,164 L598.33,158.05 L600.15,165.84 Z" fill="#1f2733"/>
+<rect x="340" y="164" width="300" height="32" rx="8" fill="#ffffff" stroke="#5b6470" stroke-width="1.4"/>
+<text x="490" y="185" class="k" text-anchor="middle">Get Or Add Generated Component</text>
+<rect x="45" y="236" width="890" height="112" rx="8" fill="#ffffff" stroke="#1f2733" stroke-width="1.4"/>
+<text x="61" y="266" class="h">Target Actor</text>
+<text x="61" y="285" class="s">the actor to build on</text>
+<rect x="340" y="254" width="300" height="76" rx="8" fill="#fff6e0" stroke="#1f2733" stroke-width="1.4"/>
+<text x="356" y="284" class="h">Shared component</text>
+<text x="356" y="303" class="s">made on the first call, found on every later one</text>
+<path d="M490,200 L490,246.6" fill="none" stroke="#1f2733" stroke-width="1.4"/>
+<path d="M490,252 L486,243 L494,243 Z" fill="#1f2733"/>
+</svg>
