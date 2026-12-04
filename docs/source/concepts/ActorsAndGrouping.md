@@ -17,6 +17,8 @@ A MetaRoad actor holds roads, junctions, detail splines and the build settings o
 :alt: A small network split into four tinted MetaRoad actors: two for roads, one for a junction and one for an interchange
 ```
 
+Inside one actor, a **Sub Group** splits the mesh the same way: put the junctions in one **Sub Group** and the streets between them in another. The block stays unpaved only if no **Sub Group** has roads that close a loop by themselves. A street that runs whole through its junctions closes it: cut it at the junctions first with [**Cut Through Roads**](/editing/JunctionMode.md#cut-through-roads). A **Sub Group** does not make edits cheaper: any change still rebuilds every mesh of the actor.
+
 | Put in one actor | Why |
 |---|---|
 | A road, or roads joined end to end along one street | They rebuild and bake as one mesh |
