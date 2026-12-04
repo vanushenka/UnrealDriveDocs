@@ -51,7 +51,7 @@ read why.
 | **Section** | Edits lanes and sections. | [Section Mode](/editing/SectionMode.md) |
 | **Offset** | Moves the road's centre line sideways along the road. | [Offset Mode](/editing/OffsetMode.md) |
 | **Width** | Edits lane width keys. | [Width Mode](/editing/WidthMode.md) |
-| **Junction** | Shows and edits the junctions of the selected road actor. | [Junction Mode](/editing/JunctionMode.md) |
+| **Junction** | Shows and edits the junctions of the selected road actor. | [Edit a Junction](/editing/JunctionMode.md) |
 | **Attribute** | Edits lane attribute keys; pick the attribute in the tree in the panel. | [Attribute Mode](/editing/AttributeMode.md) |
 | **Preset** | Tries build settings on the live preview, then **Apply** writes them to the selected road actors. | [Preset Mode](/editing/PresetMode.md) |
 
@@ -89,7 +89,7 @@ selected roads, such as lanes or width keys, and you edit it in place.
 | View | Shows |
 |---|---|
 | **Schematic** | The roads as lanes drawn in lines: the view you edit in. |
-| **Preview** | The road mesh of the selected road actors, built live and saved nowhere. |
+| **Preview** | The road mesh of the selected road actors, built live; no mesh asset is saved. |
 
 ![The T-junction in the Schematic view, lanes drawn as lines](/img/editor/editor-mode-schematic.png)
 

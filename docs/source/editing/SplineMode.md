@@ -33,7 +33,7 @@ and bend it with tangent handles. Junctions and roads joined to it follow as you
 | Put a point on the ground, another road's point or an actor | Right-click → **Snap/Align** → **Snap to Floor**, **Snap to Nearest Spline Point**, **Snap to Actor** |
 | Make the lanes meet their neighbours' widths at both ends | Right-click → **Fit Lanes Width** |
 | Move the road to another MetaRoad actor | Right-click → **Attach To** |
-| Hide the road while you work | Right-click → **Hide**; **Unhide All** shows the actor's roads again |
+| Hide the road while you work | Right-click → **Hide**; **Unhide All** shows every hidden road again |
 | Join a road on a plain actor to the network | Right-click → **Convert to MetaRoad Actor** |
 
 ## What follows a road

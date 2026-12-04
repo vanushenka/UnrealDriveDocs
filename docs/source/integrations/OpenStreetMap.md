@@ -90,7 +90,7 @@ Not imported: footways, cycleways, paths, areas, buildings, timed turn restricti
 
 ## Check the result
 
-- **Not built junction:** select it in [Junction Mode](/editing/JunctionMode.md), click **Build...**.
+- **Not built junction:** select it in [Junction mode](/editing/JunctionMode.md), click **Build...**.
 - **A shallow slip road** can come out as a junction: redraw it with the [Junction Tool](/create-tools/JunctionTool.md).
 - **Bridges** can sit at road level; close carriageways can overlap.
 - **A sidewalk between parallel carriageways** can remain: delete it.

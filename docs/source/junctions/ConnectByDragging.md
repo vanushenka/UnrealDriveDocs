@@ -123,7 +123,7 @@ One {kbd}`Ctrl+Z` undoes the whole drag.
 
 Dragging a joined end moves the joint; it does not free it. In the **Junction** edit mode, select the junction,
 right-click its seam and choose **Disconnect this end** (**Disconnect All**: both ends of that road). **Dissolve**
-removes the junction ([Junction Mode](/editing/JunctionMode.md)).
+removes the junction ([Edit a Junction](/editing/JunctionMode.md)).
 
 ## Traps
 
@@ -135,6 +135,6 @@ removes the junction ([Junction Mode](/editing/JunctionMode.md)).
 
 - [Junctions](/concepts/Junctions.md)
 - [Junction Tool](/create-tools/JunctionTool.md)
-- [Junction Mode](/editing/JunctionMode.md)
+- [Edit a Junction](/editing/JunctionMode.md)
 - [Spline Mode](/editing/SplineMode.md)
 - [Quick Start: Connect Roads](/getting-started/QuickStartConnect.md)

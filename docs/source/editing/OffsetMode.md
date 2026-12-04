@@ -30,7 +30,7 @@ the reference line. Both are in centimetres.
 | Delete a key | Select it, right-click → **Delete Key** |
 | Make the lanes meet their neighbours' widths at both ends | Right-click → **Fit Lanes Width** ([Width Mode](/editing/WidthMode.md#make-widths-agree)) |
 | Move the road to another MetaRoad actor | Right-click → **Attach To** |
-| Hide the road while you work | Right-click → **Hide**; **Unhide All** shows the actor's roads again |
+| Hide the road while you work | Right-click → **Hide**; **Unhide All** shows every hidden road again |
 
 Roads and junctions joined to the road follow the shift. Keys let go of at one place become one key. A whole drag is
 one undo step.
