@@ -1,0 +1,22 @@
+[
+  {
+    "file": "img/integrations/pcg-sample-level.png",
+    "kind": "still",
+    "scene": "the plugin's sample level /MetaRoad/MetaRoad/Samples/PCG",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The PCG sample level: street lights along the sidewalks, trees beside the road, patches and puddles on the asphalt.",
+    "ru": "Пример-уровень плагина Samples/PCG после генерации графов: фонари вдоль тротуаров, деревья у дороги, заплатки и лужи на асфальте. Камера три четверти, Preview."
+  },
+  {
+    "file": "img/integrations/pcg-roads-from-input.png",
+    "kind": "screenshot",
+    "scene": "a PCG graph from the samples, or a new one",
+    "crop": "dialog",
+    "shows": "One Get Road Info node driving three road nodes through their From Input pins.",
+    "steps": ["Open a PCG graph", "Add Get Road Info and set its Actor Selector", "Add Get Road Lane Data, Get Road Surface and Project To Road, each with Actor Filter set to From Input", "Wire Get Road Info into their In and Roads pins"],
+    "callouts": ["Get Road Info", "Actor Filter: From Input", "The Roads pin of Project To Road"],
+    "ru": "Окно PCG-графа: один узел Get Road Info, от него провода в пины In узлов Get Road Lane Data и Get Road Surface и в пин Roads узла Project To Road; у этих трёх узлов Actor Filter = From Input. Выноски: Get Road Info, настройка Actor Filter, пин Roads."
+  }
+]

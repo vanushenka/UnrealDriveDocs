@@ -1,0 +1,33 @@
+[
+  {
+    "file": "img/integrations/landscape-follow-road.mp4",
+    "kind": "video",
+    "scene": "a road over a gently hilly Landscape that has the RoadSplines edit layer; the road's MetaRoad actor has Landscape set to it (not in the demo scenes yet)",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road's middle point is dragged up and sideways; the terrain under the road flattens and follows it, easing back to the hills beside it.",
+    "steps": ["Select the road's middle point", "Drag it up and to the side", "Release"],
+    "ru": "Дорога на холмистом ландшафте (у ландшафта есть слой RoadSplines, у MetaRoad actor задан Landscape). Среднюю точку дороги тянут вверх и вбок: земля под дорогой выравнивается и идёт за ней, по бокам плавно возвращаясь к холмам. Камера три четверти, Preview. Такой сцены среди демо-сцен пока нет."
+  },
+  {
+    "file": "img/integrations/landscape-setup.png",
+    "kind": "screenshot",
+    "scene": "the same hilly Landscape with one road",
+    "crop": "window",
+    "shows": "The Landscape Edit Layers list with the RoadSplines layer, and the Landscape group of a MetaRoad actor with its Landscape set.",
+    "steps": ["Landscape Mode → Edit Layers: create a layer of the class Landscape Edit Layer Road Splines", "Select the MetaRoad actor", "Details → Landscape: set Landscape"],
+    "callouts": ["The RoadSplines layer", "Landscape", "Fit Mode", "Landscape Layer → Rebuild"],
+    "ru": "Всё окно редактора: слева список Edit Layers режима Landscape со слоем RoadSplines, справа Details выбранного MetaRoad actor, группа Landscape с заданным Landscape. Выноски: слой RoadSplines, поле Landscape, Fit Mode, кнопка Rebuild в строке Landscape Layer."
+  },
+  {
+    "file": "img/integrations/landscape-paint.png",
+    "kind": "still",
+    "scene": "the same hilly Landscape with a material of two paint layers; the road's Landscape Layer Name set to the second layer",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A road on a Landscape with its verge painted by the layer named in Landscape Layer Name.",
+    "ru": "Дорога на ландшафте, материал ландшафта с двумя слоями краски; в Landscape Layer Name задан второй слой: полоса земли вдоль дороги окрашена этим слоем и плавно переходит в основной. Камера три четверти, Preview."
+  }
+]

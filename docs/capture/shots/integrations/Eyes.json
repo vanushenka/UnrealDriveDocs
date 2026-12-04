@@ -1,0 +1,34 @@
+[
+  {
+    "file": "img/integrations/eyes-base.png",
+    "kind": "still",
+    "scene": "crossing",
+    "shows": "The base view of a crossing: lanes coloured by road zone, the reference lines, the legend and the scale bar in the band below.",
+    "steps": ["Open the crossing scene", "Console: meta.road.Eyes.py view -Style=base", "Take <frame>.base.png from Saved/MetaRoad/Eyes/<Map>/door/"],
+    "ru": "Картинка, которую рисуют сами «глаза»: вид base перекрёстка crossing — полосы, окрашенные по road zone, опорные линии, внизу полоса с легендой и масштабной линейкой. Команда в консоли: meta.road.Eyes.py view -Style=base; файл <frame>.base.png в Saved/MetaRoad/Eyes/<Map>/door/."
+  },
+  {
+    "file": "img/integrations/eyes-graph.png",
+    "kind": "still",
+    "scene": "crossing, with one road end left free beside it",
+    "shows": "The graph view of the same crossing: every lane end that leads nowhere marked red.",
+    "steps": ["Open the crossing scene", "Console: meta.road.Eyes.py view -Style=graph", "Take <frame>.graph.png from Saved/MetaRoad/Eyes/<Map>/door/"],
+    "ru": "Вид graph того же перекрёстка (рядом одна дорога со свободным концом): концы полос, ведущие в никуда, отмечены красным. Команда: meta.road.Eyes.py view -Style=graph."
+  },
+  {
+    "file": "img/integrations/eyes-movements.png",
+    "kind": "still",
+    "scene": "crossing",
+    "shows": "The movements view of the crossing: a curve for each movement through the junction, from the lane it enters to the lane it leaves by.",
+    "steps": ["Open the crossing scene", "Console: meta.road.Eyes.py view -Style=movements", "Take <frame>.movements.png from Saved/MetaRoad/Eyes/<Map>/door/"],
+    "ru": "Вид movements перекрёстка: по кривой на каждое движение через перекрёсток, от полосы въезда к полосе выезда. Команда: meta.road.Eyes.py view -Style=movements."
+  },
+  {
+    "file": "img/integrations/eyes-contours-map.png",
+    "kind": "still",
+    "scene": "a small imported area with a Tile Map Window placed on its real place, the tiles of one tile source cached (not in the demo scenes yet)",
+    "shows": "The contours view of a small area drawn over map tiles, the road outlines on the gray map.",
+    "steps": ["Open the area with its Tile Map Window", "Console: meta.road.Eyes.py view -Style=contours -Underlay=\"<source name>;grey;opacity=0.5\"", "Take <frame>.contours.png from Saved/MetaRoad/Eyes/<Map>/door/"],
+    "ru": "Вид contours небольшого района поверх тайлов карты (источник из настроек проекта): контуры дорог на серой карте. В уровне нужен Tile Map Window на реальном месте. Команда: meta.road.Eyes.py view -Style=contours -Underlay=\"<source name>;grey;opacity=0.5\". Такой сцены среди демо-сцен пока нет."
+  }
+]

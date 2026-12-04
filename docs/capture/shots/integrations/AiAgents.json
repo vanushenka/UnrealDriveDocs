@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/integrations/ai-agents-settings.png",
+    "kind": "screenshot",
+    "scene": "any level",
+    "crop": "dialog",
+    "shows": "Editor Preferences, Plugins, MetaRoad MCP: Auto Start off, Port 8010, Register Tools in Epic's Toolset Registry off.",
+    "steps": ["Edit → Editor Preferences", "Plugins → MetaRoad MCP"],
+    "ru": "Окно Editor Preferences, раздел Plugins → MetaRoad MCP, группа Server: Auto Start выключен, Port 8010, Register Tools in Epic's Toolset Registry выключен."
+  },
+  {
+    "file": "img/integrations/ai-agents-copy-address.png",
+    "kind": "screenshot",
+    "scene": "t-junction",
+    "camera": "top",
+    "view": "schematic",
+    "crop": "viewport",
+    "shows": "The right-click menu of a selected road, Utils section, with Copy Address highlighted.",
+    "steps": ["Select the main road", "Right-click it", "Hover Copy Address in the Utils section"],
+    "callouts": ["Copy Address"],
+    "ru": "Т-образный перекрёсток сверху, схема. Главная дорога выбрана, открыто контекстное меню по правому клику; в секции Utils подсвечен пункт Copy Address, на нём выноска."
+  }
+]

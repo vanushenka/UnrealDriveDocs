@@ -1,0 +1,23 @@
+[
+  {
+    "file": "img/integrations/zone-graph-lanes.png",
+    "kind": "still",
+    "scene": "crossing",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "ZoneGraph lanes drawn over a built crossing: one lane per driving lane, with turning lanes through the junction.",
+    "steps": ["Build the roads (Preview)", "Build → Build ZoneGraph", "In the viewport, Show → Navigation on"],
+    "ru": "Построенный перекрёсток (crossing) в виде Preview, камера три четверти. Сначала Build → Build ZoneGraph, затем в окне вьюпорта Show → Navigation: поверх дорог видны линии ZoneGraph, по одной на каждую полосу движения, и поворотные линии через перекрёсток."
+  },
+  {
+    "file": "img/integrations/zone-graph-settings.png",
+    "kind": "screenshot",
+    "scene": "any level",
+    "crop": "dialog",
+    "shows": "The Zone Graph section of the MetaRoad Editor project settings: Lane To Zone Graph, Call Zone Graph Data Build Done and Zone Graph Link Source.",
+    "steps": ["Edit → Project Settings", "Plugins → MetaRoad Editor", "Scroll to the Zone Graph section, expand Lane To Zone Graph"],
+    "callouts": ["Lane To Zone Graph", "Call Zone Graph Data Build Done", "Zone Graph Link Source"],
+    "ru": "Окно Project Settings, раздел Plugins → MetaRoad Editor, секция Zone Graph: развёрнутая карта Lane To Zone Graph (Driving → тег), флажок Call Zone Graph Data Build Done, выпадающий список Zone Graph Link Source со значением Geometry. Три пронумерованные выноски на этих трёх строках."
+  }
+]
