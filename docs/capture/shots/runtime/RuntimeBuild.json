@@ -2,19 +2,31 @@
   {
     "file": "img/runtime/runtime-build-blueprint-graph.png",
     "kind": "screenshot",
-    "scene": "Blueprint editor: the Event Graph of an actor Blueprint placed in an empty level",
+    "scene": "Blueprint editor: the Event Graph of an actor Blueprint BP_RuntimeRoad placed in an empty level; the left half of the graph",
     "crop": "dialog",
-    "shows": "A BeginPlay graph: Spawn Runtime Road, Add Road Spline, Make Road Lane, Make Lane Section, Replace Layout and Build Road in a chain.",
+    "shows": "A BeginPlay graph, steps 1-4: Spawn Runtime Road, Add Road Spline, Make Road Zone Driving into Make Instanced Struct, Make Road Lane.",
     "steps": [
-      "Event BeginPlay into Spawn Runtime Road (Transform at the origin)",
-      "Its Return Value into Add Road Spline's Actor; World Points a Make Array of two vectors, (0,0,0) and (10000,0,0)",
-      "Make Road Zone Driving into Make Instanced Struct's Value, its Return Value into Make Road Lane's Zone (Width Cm 350)",
-      "The lane twice into each of Make Lane Section's Left Lanes and Right Lanes (Make Array)",
-      "Replace Layout: Road from Add Road Spline's Out Road, Sections a Make Array of the section",
-      "Construct Object from Class, Class Meta Road Runtime Build Host, into a variable",
-      "Build Road on that variable, Road the spawned actor"
+      "Event BeginPlay into Spawn Runtime Road, Transform from Get Actor Transform",
+      "Its Return Value into Add Road Spline's Actor; World Points a Make Array of two vectors, (0,0,0) and (10000,0,0); Point Type Curve",
+      "Make Road Zone Driving into Make Instanced Struct's Value",
+      "Make Instanced Struct's Return Value into Make Road Lane's Zone (Width Cm 350)"
     ],
-    "callouts": ["Spawn Runtime Road", "Add Road Spline", "Replace Layout", "Build Road"],
-    "ru": "Граф Event Graph в редакторе Blueprint, цепочка от Event BeginPlay слева направо: Spawn Runtime Road -> Add Road Spline (World Points: Make Array из двух векторов (0,0,0) и (10000,0,0)) -> Replace Layout -> Construct Object from Class (класс Meta Road Runtime Build Host; заголовок узла становится Construct Meta Road Runtime Build Host) -> Build Road. Внизу чистые узлы: Make Road Zone Driving -> Make Instanced Struct -> Make Road Lane (Width Cm 350) -> Make Lane Section (по две полосы слева и справа через Make Array) -> вход Sections узла Replace Layout. В кадре только область графа, все узлы читаемы, провода не перекрещиваются. Выноски: 1 Spawn Runtime Road, 2 Add Road Spline, 3 Replace Layout, 4 Build Road."
+    "callouts": ["Spawn Runtime Road", "Add Road Spline", "Make Road Zone Driving", "Make Road Lane"],
+    "ru": "Левая половина графа Event Graph в редакторе Blueprint (BP_RuntimeRoad), шаги 1-4: Event BeginPlay -> Spawn Runtime Road (Transform от Get Actor Transform) -> Add Road Spline (World Points: Make Array из двух векторов (0,0,0) и (10000,0,0), Point Type Curve). Ниже: Make Road Zone Driving -> Make Instanced Struct -> Make Road Lane (Width Cm 350). Все узлы читаемы. Выноски: 1 Spawn Runtime Road, 2 Add Road Spline, 3 Make Road Zone Driving, 4 Make Road Lane."
+  },
+  {
+    "file": "img/runtime/runtime-build-blueprint-graph-2.png",
+    "kind": "screenshot",
+    "scene": "the same Event Graph of BP_RuntimeRoad; its right half",
+    "crop": "dialog",
+    "shows": "The same graph, steps 5-8: Make Lane Section, Replace Layout, Construct Object from Class with Meta Road Runtime Build Host, Build Road.",
+    "steps": [
+      "Make Road Lane's Return Value into a Make Array of one element; that array into both Left Lanes and Right Lanes of Make Lane Section",
+      "Make Lane Section's Return Value into a Make Array, into Replace Layout's Sections; Road from Add Road Spline's Out Road (Direction Right Hand, Lanes Kept)",
+      "Construct Object from Class, Class Meta Road Runtime Build Host (its title reads Construct Meta Road Runtime Build Host), into the variable Build Host",
+      "Build Road, Target the Build Host variable, Road the spawned actor"
+    ],
+    "callouts": ["Make Lane Section", "Replace Layout", "Construct Meta Road Runtime Build Host", "Build Road"],
+    "ru": "Правая половина того же графа BP_RuntimeRoad, шаги 5-8: Make Road Lane -> Make Array из одной полосы, этот массив идёт и в Left Lanes, и в Right Lanes узла Make Lane Section -> Make Array -> вход Sections узла Replace Layout (Road от Out Road узла Add Road Spline; Direction Right Hand, Lanes Kept). Внизу: Construct Meta Road Runtime Build Host (Construct Object from Class с классом Meta Road Runtime Build Host) -> SET Build Host -> Build Road (Target — переменная Build Host, Road — созданный actor). Выноски: 5 Make Lane Section, 6 Replace Layout, 7 Construct Meta Road Runtime Build Host, 8 Build Road."
   }
 ]

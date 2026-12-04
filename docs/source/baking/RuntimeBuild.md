@@ -17,15 +17,19 @@ shows the shortest way to make and build one road, and what a game cannot do.
 
 ## Build a road from Blueprint
 
-![A BeginPlay graph: Spawn Runtime Road, Add Road Spline, Make Road Lane, Make Lane Section, Replace Layout and Build Road in a chain](/img/runtime/runtime-build-blueprint-graph.png)
-
 Put the graph in any Blueprint, for example on **Event BeginPlay**.
+
+![A BeginPlay graph, steps 1-4: Spawn Runtime Road, Add Road Spline, Make Road Zone Driving into Make Instanced Struct, Make Road Lane](/img/runtime/runtime-build-blueprint-graph.png)
 
 1. **Spawn Runtime Road** (category **MetaRoad → Runtime**): a new MetaRoad actor made by the game.
 2. **Add Road Spline**: **Actor** is that actor, **World Points** the road's points. The road has no lanes yet.
 3. **Make Road Zone Driving** into **Make Instanced Struct**: the zone of a driving lane.
 4. **Make Road Lane**: plug the zone in; **Width Cm** is 350 by default.
-5. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out.
+
+![The same graph, steps 5-8: Make Lane Section, Replace Layout, Construct Object from Class with Meta Road Runtime Build Host, Build Road](/img/runtime/runtime-build-blueprint-graph-2.png)
+
+5. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out. The graph feeds one
+   list of one lane to both.
 6. **Replace Layout**: **Road** is the road from step 2, **Sections** the section from step 5.
 7. **Construct Object from Class**: pick **Meta Road Runtime Build Host**, the object that builds meshes (the node's
    title then reads **Construct Meta Road Runtime Build Host**). Keep it in a variable and reuse it.
@@ -85,7 +89,7 @@ an actor's snapshot is stored.
 
 Make them with [the Network library](/runtime/NetworkBlueprint.md). Three rules:
 
-- **Nothing rebuilds by itself.** After a node, call **Build Road** on every actor in its result's **Actors to
+- **Nothing rebuilds by itself.** After a node, call **Build Road** on every actor in its result's **Actors To
   Rebuild**, before **Compile Channel** (what may be driven) reads the junction.
 - **Remove a road with Remove Road.** A road destroyed directly stays named by its junctions: in a game they read it
   as not loaded, and `meta.road.ValidateNetwork` counts it in `approachesUnloaded`.

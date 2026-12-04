@@ -11,13 +11,16 @@ game. In the editor each node is one undo step.
 
 Three roads whose ends meet at one point become one junction.
 
-![A Blueprint graph: three Road End nodes into a Make Array, into Make Junction; a Branch on Done prints the Verdict, then a loop runs Build Road over Actors to Rebuild](/img/runtime/network-blueprint-make-junction-graph.png)
+![A Blueprint graph, steps 1-2: three Road End nodes into a Make Array, into Make Junction's Ends](/img/runtime/network-blueprint-make-junction-graph.png)
 
 1. **Road End** for each road: **Road** the road, **High S** on for its far end, off for its start.
 2. **Make Array** of the three, into **Make Junction** as **Ends**. Leave the other pins at their defaults.
+
+![The same graph, steps 3-4: the result broken, a Branch on Done prints the Verdict, a For Each Loop runs Build Road over Actors To Rebuild](/img/runtime/network-blueprint-make-junction-graph-2.png)
+
 3. Break the result. **Done** off means nothing changed; print **Verdict** to see why.
 4. In a game, call **Build Road** of the runtime build host ([Runtime Build](/baking/RuntimeBuild.md)) on every actor in
-   **Actors to Rebuild**. Nothing rebuilds a road in a game by itself.
+   **Actors To Rebuild**, in a **For Each Loop**. Nothing rebuilds a road in a game by itself.
 
 Two road ends only? **Create Link** joins them as a joint. Ask **Plan Junction** first, with the same pins, to learn
 what **Make Junction** would do without changing anything.
@@ -33,7 +36,7 @@ Every node except **Make Road Lane**, **Make Lane Section** and **Road End** ret
 | **Junction Id** | The junction the node made, edited or read; empty for a road node |
 | **Approaches**, **Pairs**, **Interior Roads** | That junction afterwards: its seams, its lane pairs, the roads of its inside |
 | **Records Before** / **After**, **Roads Before** / **After** | Junctions and roads in the world before and after the node |
-| **Actors to Rebuild** | MetaRoad actors whose meshes and snapshot are now out of date |
+| **Actors To Rebuild** | MetaRoad actors whose meshes and snapshot are now out of date |
 
 The pins that name a place:
 

@@ -5,7 +5,7 @@ Make an [Attribute Profile](/profiles/AttributeProfile.md) with **RoadLaneAttrib
 as its parent. The build cuts the lane into segments and calls your events; you put the geometry on the actor it hands
 you.
 
-![A Generate profile's Blueprint graph: the GenerateAsset event feeding Calc Slice Transform At Spline Offset and Add Generated Component](/img/attributes/generate-blueprint-graph.png)
+![A Generate profile's GenerateAsset override: Calc Slice Transform at Spline Offset at the segment's middle, Add Generated Component, Set Relative Transform](/img/attributes/generate-blueprint-graph.png)
 
 ## The events
 
@@ -53,8 +53,8 @@ swept from them meet without a gap.
 
 | Node | Returns |
 |---|---|
-| **Calc Slice Transform At Spline Offset** (**Spline Mesh Params**, **Alpha**) | The transform at a point along the segment, relative to the target actor: **Alpha** 0 the start, 0.5 the middle, 1 the end. It applies offset, roll and scale as a spline mesh does, so a piece placed there sits flush with the road. |
-| **Calc Widths At Spline Offset** (**Spline Mesh Params**, **Alpha**) | The lane's left and right width at that point, as X and Y. |
+| **Calc Slice Transform at Spline Offset** (**Spline Mesh Params**, **Alpha**) | The transform at a point along the segment, relative to the target actor: **Alpha** 0 the start, 0.5 the middle, 1 the end. It applies offset, roll and scale as a spline mesh does, so a piece placed there sits flush with the road. |
+| **Calc Widths at Spline Offset** (**Spline Mesh Params**, **Alpha**) | The lane's left and right width at that point, as X and Y. |
 
 Both take **Min T** and **Max T** (0 and 1 by default): the range of the segment that **Alpha** runs over.
 
@@ -71,7 +71,7 @@ level load, undo or Play: it renders for a while, never shows in the Details pan
 | **Get Or Add Generated Component** | Makes the component on the first call, finds it on every later one. **Out Was Created** says which. | One component for the whole run: made in **BeginGenerateAsset**, fetched in **GenerateAsset**. |
 | **Add Generated Component** | Makes another component at every call. | One component per segment, from **GenerateAsset**, as Spline Mesh does. |
 | **Get Default Component** | Finds only; returns nothing if there is none yet. | Asking "is this actor prepared?" |
-| **Spawn Generated Actor** | Spawns an actor of **Actor Class**, attaches it to the target actor and returns it. The transform is relative to the target actor, as **Calc Slice Transform At Spline Offset** gives it. | One actor per segment, as Spline Actor does. |
+| **Spawn Generated Actor** | Spawns an actor of **Actor Class**, attaches it to the target actor and returns it. The transform is relative to the target actor, as **Calc Slice Transform at Spline Offset** gives it. | One actor per segment, as Spline Actor does. |
 
 Every node takes **Target Actor** and the class to make. The two that make components also take **Is Preview**: preview
 components have no collision. Unreal's own **SpawnActor** nodes cannot be placed in this Blueprint; use **Spawn Generated
@@ -88,18 +88,19 @@ replaces what the nodes made for it, the shared component too, and leaves the ot
 
 1. Make the profile and set its [settings](/attributes/GenerateAttributes.md#profile-settings).
 2. Override the events in the profile's graph, by the pattern you need:
-   - **One component per segment:** in **GenerateAsset**, place it with **Calc Slice Transform At Spline Offset**, size
-     it with **Calc Widths At Spline Offset**, make it with **Add Generated Component**.
+   - **One component per segment:** in **GenerateAsset**, make it with **Add Generated Component**, place it with
+     **Set Relative Transform** fed from **Calc Slice Transform at Spline Offset**, size it with **Calc Widths at Spline
+     Offset**.
    - **One shared component** (an instanced mesh, one procedural mesh): make it in **BeginGenerateAsset** with **Get Or
      Add Generated Component**, feed it from **GenerateAsset** with the same node, finish it in **EndGenerateAsset**.
    - **One actor per segment:** in **GenerateAsset**, call **Spawn Generated Actor** with the transform from **Calc
-     Slice Transform At Spline Offset**.
+     Slice Transform at Spline Offset**.
 3. Do one-time setup, such as the mesh and materials, under **Out Was Created**, so it does not run for every segment.
 4. Add the profile to a lane and place keys in [Attribute mode](/editing/AttributeMode.md).
 
 For example, an instanced mesh scattered along the lane takes three nodes: **Get Or Add Generated Component** (class
 **Instanced Static Mesh Component**, mesh set under **Out Was Created**) in **BeginGenerateAsset**; the same node and
-**Add Instance**, fed from **Calc Slice Transform At Spline Offset**, in **GenerateAsset**; and, for a hierarchical
+**Add Instance**, fed from **Calc Slice Transform at Spline Offset**, in **GenerateAsset**; and, for a hierarchical
 instanced mesh, **Build Tree If Outdated** (rebuilds its instance tree) in **EndGenerateAsset**. The sample **InstancedmeshSample** in
 `/MetaRoad/MetaRoad/Profiles/Custom` is built this way.
 

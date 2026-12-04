@@ -2,15 +2,18 @@
   {
     "file": "img/attributes/generate-blueprint-graph.png",
     "kind": "screenshot",
-    "scene": "the sample CustomSample's Blueprint graph rebuilt with GenerateAsset -> Calc Slice Transform At Spline Offset -> Add Generated Component (class Static Mesh Component) -> Set Relative Transform",
-    "crop": "window",
-    "shows": "A Generate profile's Blueprint graph: the GenerateAsset event feeding Calc Slice Transform At Spline Offset and Add Generated Component.",
+    "scene": "the GenerateAsset override of an Attribute Profile Blueprint named GenerateSample, parent RoadLaneAttributeGenerateDescriptor (Generate); the function graph alone",
+    "crop": "dialog",
+    "shows": "A Generate profile's GenerateAsset override: Calc Slice Transform at Spline Offset at the segment's middle (Alpha 0.5), Add Generated Component (Static Mesh Component), Set Relative Transform; the Return Node left unwired.",
     "steps": [
-      "Make an Attribute Profile with RoadLaneAttributeGenerateDescriptor as the parent",
+      "Make an Attribute Profile with RoadLaneAttributeGenerateDescriptor as the parent, named GenerateSample",
       "Override GenerateAsset",
-      "Connect Calc Slice Transform At Spline Offset and Add Generated Component"
+      "Spline Mesh Params into Calc Slice Transform at Spline Offset (Alpha 0.5, Min T 0, Max T 1)",
+      "Target Actor and Is Preview into Add Generated Component, Component Class Static Mesh Component",
+      "Set Relative Transform: Target the new component, New Transform from Calc Slice Transform at Spline Offset"
     ],
-    "ru": "Редактор Blueprint профиля с родителем Generate: событие GenerateAsset, узел Calc Slice Transform At Spline Offset, узел Add Generated Component (класс Static Mesh Component) и Set Relative Transform, соединённые проводами."
+    "callouts": ["Calc Slice Transform at Spline Offset", "Add Generated Component"],
+    "ru": "Граф функции GenerateAsset (const) профиля GenerateSample с родителем Generate: узел входа GenerateAsset -> Calc Slice Transform at Spline Offset (Spline Mesh Params, Alpha 0.5) -> Set Relative Transform; ниже Add Generated Component (Target Actor и Is Preview от входа, Component Class — Static Mesh Component), его Return Value идёт в Target узла Set Relative Transform. Return Node справа не подключён. Выноски: 1 Calc Slice Transform at Spline Offset, 2 Add Generated Component."
   },
   {
     "file": "img/attributes/generate-blueprint-lifecycle.svg",

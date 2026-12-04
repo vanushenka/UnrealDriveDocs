@@ -2,17 +2,28 @@
   {
     "file": "img/runtime/network-blueprint-make-junction-graph.png",
     "kind": "screenshot",
-    "scene": "Blueprint editor: the Event Graph of an actor Blueprint with three Road Spline Component variables (Road A, Road B, Road C) whose ends meet at one point",
+    "scene": "Blueprint editor: the Event Graph of an actor Blueprint BP_MakeJunction with three Road Spline Component variables (Road A, Road B, Road C) whose ends meet at one point; the left half of the graph",
     "crop": "dialog",
-    "shows": "A Blueprint graph: three Road End nodes into a Make Array, into Make Junction; a Branch on Done prints the Verdict, then a loop runs Build Road over Actors to Rebuild.",
+    "shows": "A Blueprint graph, steps 1-2: three Road End nodes into a Make Array, into Make Junction's Ends.",
     "steps": [
       "Three Road End nodes: Road A with High S on, Road B and Road C with High S off",
-      "Make Array of the three into Make Junction's Ends; World Context self, the other pins at their defaults",
+      "Make Array of the three into Make Junction's Ends, Make Junction run from Event BeginPlay; the other pins at their defaults"
+    ],
+    "callouts": ["Road End", "Make Junction"],
+    "ru": "Левая половина графа Event Graph в редакторе Blueprint (BP_MakeJunction), шаги 1-2: три узла Road End (Road A с включённым High S, Road B и Road C с выключенным) -> Make Array -> вход Ends узла Make Junction, который запускает Event BeginPlay (остальные пины по умолчанию). Все узлы читаемы. Выноски: 1 Road End, 2 Make Junction."
+  },
+  {
+    "file": "img/runtime/network-blueprint-make-junction-graph-2.png",
+    "kind": "screenshot",
+    "scene": "the same Event Graph of BP_MakeJunction; its right half",
+    "crop": "dialog",
+    "shows": "The same graph, steps 3-4: the result broken, a Branch on Done prints the Verdict, a For Each Loop runs Build Road over Actors To Rebuild.",
+    "steps": [
       "Break Road Network Operation Result on Make Junction's Return Value",
       "Branch on Done: False into Print String of Verdict",
-      "True into For Each Loop over Actors to Rebuild, its body Build Road on a Meta Road Runtime Build Host variable, Road the array element"
+      "True into For Each Loop over Actors To Rebuild, its Loop Body into Build Road, Target the Build Host variable (a Meta Road Runtime Build Host), Road the Array Element"
     ],
-    "callouts": ["Road End", "Make Junction", "Done and Verdict", "Build Road"],
-    "ru": "Граф Event Graph в редакторе Blueprint, слева направо: три узла Road End (Road A с включённым High S, Road B и Road C с выключенным) -> Make Array -> вход Ends узла Make Junction (остальные пины по умолчанию). Выход Return Value -> Break Road Network Operation Result -> Branch по Done: ветка False -> Print String с Verdict; ветка True -> For Each Loop по Actors to Rebuild -> Build Road на переменной Meta Road Runtime Build Host (Road = элемент массива). В кадре только область графа, все узлы читаемы, провода не перекрещиваются. Выноски: 1 Road End, 2 Make Junction, 3 Done и Verdict, 4 Build Road."
+    "callouts": ["Done and Verdict", "Build Road"],
+    "ru": "Правая половина того же графа BP_MakeJunction, шаги 3-4: Break Road Network Operation Result на выходе Make Junction; Branch по Done: ветка False -> Print String с Verdict; ветка True -> For Each Loop по Actors To Rebuild -> Build Road (Target — переменная Build Host, Road — Array Element). Выноски: 3 рамка вокруг Done и Verdict, 4 Build Road."
   }
 ]
