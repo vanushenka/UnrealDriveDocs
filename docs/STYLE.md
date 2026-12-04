@@ -28,6 +28,9 @@ A page that explains everything is a page nobody reads.
   pages use them freely.
 - No history: "since 4.0", "no longer", "used to" belong only in What's New, Upgrading and the Release Notes.
 - No filler: "simply", "just", "note that", "please", "in order to", "it is important to".
+- American spelling in prose, as the editor's own labels: color, center, gray. A label keeps the spelling its screen
+  shows, whatever it is.
+- One fact lives on one page. Another page that needs it says it in one line and links there.
 - Do not explain why an algorithm works or what was tried. Say what to set, which option to pick, what breaks.
 
 ## Budgets
