@@ -1,0 +1,30 @@
+[
+  {
+    "file": "img/concepts/road-model-overview.svg",
+    "kind": "model",
+    "scene": "straight-road with two lanes each way (lanes -2, -1 left, 1, 2 right) and one full section boundary at mid-length after which the right side has a third lane (3), widening from 0",
+    "shows": "A road from above with five labels: Reference line (the pink line, which is also the center lane 0), Left lanes -1 and -2, Right lanes 1 and 2, Section boundary (the line across the road), Lane 3 (the right-side lane that starts at that boundary); each lane carries its index.",
+    "ru": "Прямая дорога сверху, слева направо: по две полосы с каждой стороны, слева номера -1 и -2, справа 1 и 2; посередине граница секции поперёк всей дороги, после неё справа появляется полоса 3 (расширяется от нуля). На каждой полосе её номер. Пять подписей с выносками: Reference line (розовая линия, она же center lane 0), Left lanes -1, -2, Right lanes 1, 2, Section boundary, Lane 3."
+  },
+  {
+    "file": "img/concepts/road-model-s-r.svg",
+    "kind": "model",
+    "scene": "one curved road (a gentle S-bend), one lane each way, no offset",
+    "shows": "A curved road from above with two labels: S (an arrow along the pink reference line from the road's start, with a distance mark at one point) and R (an arrow from that point across the road, pointing to the right of the direction of S).",
+    "ru": "Изогнутая дорога сверху (плавная S-образная), по одной полосе в каждую сторону, без смещения. Две подписи: S (стрелка вдоль розовой reference line от начала дороги, с отметкой расстояния в одной точке) и R (стрелка из этой точки поперёк дороги, вправо относительно направления S)."
+  },
+  {
+    "file": "img/concepts/road-model-side-section.svg",
+    "kind": "model",
+    "scene": "straight-road, one lane each way plus sidewalks; the right side split by a side section at mid-length, after which a right-turn lane is added next to the driving lane; the left side not split",
+    "shows": "A road from above with three labels: Side-section boundary (a line across the right side only), New right lane (the turn lane that starts there), Left side unchanged (the left lanes running on with no boundary).",
+    "ru": "Прямая дорога сверху: по одной полосе в сторону и тротуары. Правая сторона разрезана посередине (side section), после разреза справа добавляется полоса для поворота; левая сторона не разрезана. Три подписи: Side-section boundary (линия только поперёк правой стороны), New right lane (новая полоса), Left side unchanged (левые полосы идут дальше без границы)."
+  },
+  {
+    "file": "img/concepts/road-model-offset.svg",
+    "kind": "model",
+    "scene": "straight-road, one lane each way; the offset has two keys, 0 at the first and 350 cm at the second, so all lanes shift to one side after the first key",
+    "shows": "A road from above with three labels: Reference line (the straight pink line), Center lane (the white line between left and right lanes, leaving the pink line), Offset key (one of the two keys, with its R value).",
+    "ru": "Прямая дорога сверху, по одной полосе в сторону. У смещения (offset) два ключа: 0 и 350 см; после первого ключа все полосы плавно уходят в одну сторону от розовой линии. Три подписи: Reference line (прямая розовая линия), Center lane (линия между левыми и правыми полосами, отходящая от розовой), Offset key (один из ключей, с его значением R)."
+  }
+]

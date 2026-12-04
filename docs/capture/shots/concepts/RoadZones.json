@@ -1,0 +1,34 @@
+[
+  {
+    "file": "img/concepts/road-zones-overview.png",
+    "kind": "still",
+    "scene": "a straight road: two Driving lanes, a Biking lane and a Parking lane on one side, Sidewalk lanes with curbs on both outer edges, built with the default zone-type materials",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "A built road whose driving lanes, bike lane, parking lane and sidewalks each wear their zone type's material.",
+    "ru": "Построенная дорога, вид три четверти, режим Preview: две полосы Driving, полоса Biking и полоса Parking с одной стороны, по краям тротуары (Sidewalk) с бордюрами; у каждой зоны свой материал по умолчанию. Кадр только вьюпорт."
+  },
+  {
+    "file": "img/concepts/road-zones-project-settings.png",
+    "kind": "screenshot",
+    "scene": "none: the project's default settings",
+    "camera": "none",
+    "view": "none",
+    "crop": "dialog",
+    "steps": ["Open Edit > Project Settings", "Choose Plugins > MetaRoad", "Expand Road Zone Types", "Expand the Driving entry"],
+    "callouts": ["Road Zone Types", "the Driving entry's Mesh Material", "Material Priority"],
+    "shows": "Project Settings open at MetaRoad, the Road Zone Types list expanded with the Driving type opened.",
+    "ru": "Окно Project Settings, раздел Plugins > MetaRoad: список Road Zone Types раскрыт, запись Driving раскрыта (Mesh Material, Decal Material, Material Priority, Editor Color, UV Density). Выноски: 1 — Road Zone Types, 2 — Mesh Material у Driving, 3 — Material Priority. Кадр — одно окно."
+  },
+  {
+    "file": "img/concepts/road-zones-curb.png",
+    "kind": "still",
+    "scene": "a road on a raised deck over flat ground: a Sidewalk lane with its default curbs on the left, a Driving lane with Outside Curb ticked on the right, the same DefaultCurb profile on both, landscape fit off",
+    "camera": "three-quarter",
+    "view": "preview",
+    "crop": "viewport",
+    "shows": "The same curb profile on a sidewalk, where it steps down to the carriageway, and on a driving lane's outer edge, where it forms the slab edge.",
+    "ru": "Дорога на приподнятом настиле над ровной землёй, вид три четверти, Preview. Слева тротуар (Sidewalk) со своими бордюрами по умолчанию — обычный бордюр, спадающий к проезжей части; справа у полосы Driving включён Outside Curb — тот же профиль DefaultCurb свисает вниз от уровня полосы и образует край плиты. Подгонка ландшафта выключена."
+  }
+]

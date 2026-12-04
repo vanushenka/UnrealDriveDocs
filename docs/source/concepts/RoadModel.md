@@ -1,79 +1,93 @@
-# Road Model
+# Roads
 
-## Basic concepts
-The ActorComponent `URoadSplineComponent` forms the basis of the roads, roads network model and the entire MetaRoad plugin. 
-`URoadSplineComponent` is the **primary** component and the only one that makes up the road network graph — it carries the lanes, sections, and connections. Although the component itself describes only a single simple road segment, a combination of `URoadSplineComponent` can describe even very complex road networks, interchanges, and intersections.  
-Any section of the road network on the scene is an arbitrary `AActor` that includes one or more `URoadSplineComponent`, with one road typically consisting of one `URoadSplineComponent` and intersections or junctions consisting of several.  
-Alongside the road splines you can place supplementary **[detail splines](/concepts/DetailSplines.md)** {{pro}} — Mark and Sidewalk splines that add markings and pedestrian surfaces. They live on the same actor and can magnetically follow the road, but they carry no lanes or connections and are **not** part of the network graph.
-Those familiar with the [ASAM OpenDrive](https://www.asam.net/standards/detail/opendrive/) specification will find all the ideas implemented in `URoadSplineComponent` very familiar.  
-Indeed, MetaRoad has emphasized much of this specification.
+A road is a curve, its reference line, with lanes on both sides of it. Along the road the lanes change by sections.
 
-You author every part of this model inside the **Meta Road** editor mode, using one **Edit** sub-mode per aspect of the road (Spline / Section / Offset / Width / Attribute). Each section below links to the sub-mode that edits it — see [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md) for the overview.
+![A road from above with five labels: Reference line (the pink line, which is also the center lane 0), Left lanes -1 and -2, Right lanes 1 and 2, Section boundary (the line across the road), Lane 3 (the right-side lane that starts at that boundary); each lane carries its index](/img/concepts/road-model-overview.svg)
 
-## Road Reference Line
-`URoadSplineComponent` - inherits from [USplineComponent](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/USplineComponent), i.e. it has all the properties of the base spline, which is the reference line along which the road is generated.  
-The reference line is marked in pink. It is a left-handed coordinate system. The S-axis (or S-Offset in UI) follows the tangent of the road reference line. The R-axis (R-Offset in UI) is orthogonal to the S-axis and may be rotated around the S-axis by superelevation. The left-handed coordinate system is completed by defining the up-direction H orthogonal to S-axis and R-axis.  
-![The road reference line drawn in pink with the S, R and H axes](/img/ref-line.png)  
+How roads, junctions and actors fit together: [Data Model](/concepts/DataModel.md).
 
-*Edit the reference line — its points, tangents and arc nodes — in [Spline Mode](/editing/SplineMode.md).*
+(road-reference-line)=
 
-## Road Lanes
-Lanes are an essential part of all roads. Lanes are attached to the road reference line of the road and are defined from inside to outside. A minimum road definition requires a center lane and an additional lane with a defined width. The number of lanes per road is not limited.
-The center lane has no width and serves as reference for lane numbering. The center lane itself has the lane index 0. The numbering of the other lanes starts at the center lane: Lane numbers descend to the right, meaning a positive  R-direction, and ascend to the left, meaning a negative R-direction.
-![Lane index numbering with the center lane at index 0, descending right and ascending left](/img/lane-indexes.png "Lane Indexes")  
-This figure shows the center lane for a road with multiple traffic lanes and different driving directions. In this case, the center lane separates the driving directions, depending on left- and right-hand traffic, specified in Road type. Because no lane offset is used, the center lane is identical to the road reference line.
+## The reference line
 
-*Add and configure lanes in [Section Mode](/editing/SectionMode.md); edit each lane's width curve along the road in [Width Mode](/editing/WidthMode.md).*
+The pink line in the viewport is the road's reference line. Every place on the road is measured from it.
 
-### Zone Types
-A **Zone Type** defines the surface of a lane or polygon (driving, sidewalk, shoulder, marking, …) — its material, decal, priority and color. Types are registered project-wide in **Project Settings → Plugins → Meta Road → Road Zone Types** (built-in + user-defined); a lane or closed-loop fill then uses a **Road Zone** — a Zone Type plus optional overrides. Full details: [Road Zones and Zone Types](/concepts/RoadZones.md).  
-![Different lane surface Zone Types shown on a road](/img/lane-types.png "Zone Types")  
+![A curved road from above with two labels: S (an arrow along the pink reference line from the road's start, with a distance mark at one point) and R (an arrow from that point across the road, pointing to the right of the direction of S)](/img/concepts/road-model-s-r.svg)
 
-*Assign a lane's Road Zone and Zone Type in [Section Mode](/editing/SectionMode.md).*
+| Axis | Runs | Where you see it |
+|---|---|---|
+| **S** | Along the reference line, from the road's start | The **S** field of a selected key or section boundary |
+| **R** | Across the reference line, positive to the right | The **R** field of an offset key |
 
-### Lane Direction
-Each road lane has a direction. On the graphs, this direction is shown by white moving arrows. This direction is specified by a combination of different elements and attributes. For any individual lane, you can change the direction of movement.  
-![Lane direction shown by white arrows, with lane index -1 reversed](/img/lane-dir.png "Lane Direction")  
-This figure shows that the line with index -1 has an inverted direction.
+The reference line passes through its spline points. Move them, turn their tangents and set their **Spline Point Type**
+in [Spline mode](/editing/SplineMode.md). A selected point's **Location** and **Rotation** in the **Selection** panel
+set its height and its roll; roll tilts the road across, for a banked curve.
 
-*Flip a lane's direction in [Section Mode](/editing/SectionMode.md) (**Reverse Direction**).*
+(lane-sections)=
+(asymmetric-lane-sections)=
 
-### Lane Groups
-For easier navigation through road description, the lanes within a lane section are grouped into left, center, and right lanes.
-![Lanes in a section grouped into left, center and right lane groups](/img/lane-group.png "Lane Groups")
+## Sections and side sections
 
-### Lane Sections
-Lanes may be split into multiple lane sections. Each lane section contains a **fixed number of lanes**.  
-![A road split into lane sections where the number of lanes changes](/img/lane-sections.png "Lane Sections")  
-This figure shows that every time the number of lanes changes, a new lane section is required. Lane sections are defined in ascending order along the road reference line.  
+A section is a stretch of road with one set of lanes. Where a lane starts or ends, a new section begins at a section
+boundary.
 
-*Split and remove lane sections in [Section Mode](/editing/SectionMode.md).*
+A side section lets one side change its lanes in its own place. A right-turn lane can start at 50 m while the left
+side runs on unchanged.
 
-### Asymmetric Lane Sections
-![Asymmetric lane sections defined for the left, right or both sides of a road](/img/lane-sections-adv.png "Lane Sections Advanced")  
-This figure shows how lane sections for complex roads may be defined for one side of the road only - left, right and both sides
-In these cases the left and right sides of a road need section boundaries at **different** positions along the reference line — for example, when a right-turn lane starts at S=500 m while the left side remains unchanged. This is called an asymmetric layout.
+![A road from above with three labels: Side-section boundary (a line across the right side only), New right lane (the turn lane that starts there), Left side unchanged (the left lanes running on with no boundary)](/img/concepts/road-model-side-section.svg)
 
-*Create one-sided (asymmetric) splits with a section's **Side** in [Section Mode](/editing/SectionMode.md).*
+| You want | In Section mode, right-click a lane and choose |
+|---|---|
+| A boundary across the whole road | **Split Full Section** |
+| A boundary on the selected lane's side only | **Split Left section** or **Split Right section** |
+| To remove the section | **Delete Section** |
 
-### Lane Offset
-A lane offset may be used to shift the center lane away from the road reference line. This makes it easier to model local lateral shifts of lanes on roads, for example for left turn lanes.  
-A combination of lane offset and shape definition can lead to inconsistencies depending on the interpolation used for the lane offset. Because linear interpolation is used for the road shape along the road reference line, linear interpolation should also be used for the offset definition to enable consistent combined use of both definitions.  
-![The center lane offset laterally away from the road reference line](/img/lane-offset.png "Lane Offset")  
-This figure shows the offset of the center lane away from the road reference line.
+In the **Details** panel, **Road Layout** lists the sections; each holds a **Left Side** and a **Right Side**.
 
-*Edit the offset curve in [Offset Mode](/editing/OffsetMode.md).*
+(road-lanes)=
+(lane-direction)=
 
-### Lane Attributes
-**Lane attributes** are typed metadata sampled along a **Road Lane** by arc-length (`SOffset`). A single lane can carry
-many attributes at once, and they are the plugin's **primary extensibility layer** — used for road markings, speed
-limits, traffic priorities, geometry generated along the lane (fences, guardrails, vegetation), landscape deformation,
-and arbitrary custom data. Full data model and the catalog of available types: [Attributes](/concepts/Attributes.md).
-To add and edit them in the editor, see [Attribute Mode](/editing/AttributeMode.md).
+## Lanes
+
+The center lane, index 0, is the line between the left and the right lanes. It has no width; with no offset it lies
+on the reference line. Lane indexes count outwards from it: 1, 2, 3 on the right, -1, -2, -3 on the left. The
+**Selection** panel names a selected lane by its index, for example **Lane -1**.
+
+| A lane has | What it is | Where you edit it |
+|---|---|---|
+| An index | Its place counted from the center lane; it follows from where the lane is | Not edited: add or delete lanes with **Add Lane to Left**, **Add Lane to Right**, **Delete Lane** in [Section mode](/editing/SectionMode.md) |
+| A road zone | What the lane is: driving, sidewalk, parking, bike, ... | **Road Zone** in the **Selection** panel; see [Road Zones](/concepts/RoadZones.md) |
+| A width | Keys along the road; between keys the width changes smoothly | [Width mode](/editing/WidthMode.md) |
+| A direction | **Default** runs with its side's traffic, **Invert** against it | **Direction** in the **Selection** panel, or **Reverse Direction** on right-click in Section mode |
+| Attributes | Data along the lane: speed limits, marks, props | [Attribute mode](/editing/AttributeMode.md); see [Attributes](/concepts/Attributes.md) |
+
+A lane narrower than 2 cm along its whole length is removed when the road updates.
+
+(lane-offset)=
+
+## Offset
+
+The offset shifts all lanes sideways off the reference line, for example to make room for a left-turn lane. It is a
+curve of keys along the road, each with an **S** and an **R**; edit it in [Offset mode](/editing/OffsetMode.md).
+
+![A road from above with three labels: Reference line (the straight pink line), Center lane (the white line between left and right lanes, leaving the pink line), Offset key (one of the two keys, with its R value)](/img/concepts/road-model-offset.svg)
+
+## Road direction
+
+**Direction** in **Details > Road Layout** says which side traffic drives on. With **Right Hand**, the default, the
+right lanes run the way the reference line runs and the left lanes run against it; **Left Hand** is the mirror.
+
+## A closed road
+
+A road can close on itself, its **Looped Road Zone** filling the middle: see
+[Closed-Loop Splines](/concepts/ClosedLoopSpline.md).
+
+How roads join is a junction's matter: see [Junctions](/concepts/Junctions.md).
 
 ## See also
 
-- [Attributes](/concepts/Attributes.md) — the attribute data model, keys, and the catalog of types.
-- [Intersections and Junctions](/concepts/Junctions.md) — how roads link into intersections (the connection graph).
-- [Closed-Loop Splines](/concepts/ClosedLoopSpline.md) — islands, crossings and arrow fills.
-- [Road Zones and Zone Types](/concepts/RoadZones.md) — lane surface types and their materials.
+- [Draw Spline](/create-tools/DrawSplineTool.md)
+- [Section mode](/editing/SectionMode.md)
+- [Width mode](/editing/WidthMode.md)
+- [Road Zones](/concepts/RoadZones.md)
+- [Attributes](/concepts/Attributes.md)

@@ -68,9 +68,9 @@ Lane arrow
 : At a road end, a lane you can draw from or end on; at a junction, where a lane may go (**Traffic Direction**). [Edit a Junction](/editing/JunctionMode.md)
 
 Lane index
-: A lane's number: 0 is the center lane, left lanes count up, right lanes count down. [Road Model](/concepts/RoadModel.md)
+: A lane's number, counted from the reference line out: 1, 2 on the right, -1, -2 on the left. [Road Model](/concepts/RoadModel.md)
 
-<!-- ![A road's lanes numbered from the center lane: 1 and 2 on the left, -1 and -2 on the right](/img/glossary/lane-index-numbering.png) -->
+<!-- ![A road's lanes numbered from the reference line out: 1 and 2 on the right, -1 and -2 on the left](/img/glossary/lane-index-numbering.png) -->
 
 Lane pair
 : A link you set by hand from one lane into another, for example a U-turn. **Set a pair...** [Edit a Junction](/editing/JunctionMode.md)
@@ -142,7 +142,7 @@ Section
 : A stretch of road with one set of lanes. **Road Section** [Section Mode](/editing/SectionMode.md)
 
 Side section
-: A stretch of one side's lanes, so each side can change lanes in its own place. **Split Side Section** [Section Mode](/editing/SectionMode.md)
+: A stretch of one side's lanes, so each side can change lanes in its own place. **Split Left section** [Section Mode](/editing/SectionMode.md)
 
 Slip road
 : A one-way road joining another road's side at a shallow angle. **Slip Road** [Connect Roads by Dragging](/junctions/ConnectByDragging.md)
