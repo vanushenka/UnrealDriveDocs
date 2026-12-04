@@ -18,48 +18,42 @@
 A notification shows the progress, with **Cancel**. At the end it counts the files written and the actors skipped, with
 **Show in Explorer**.
 
-The buttons are greyed while a bake or another export runs, and once the Meta Road mode is closed.
+The buttons are gray while a bake or another export runs, and after you leave the Meta Road mode.
 
 ## Options
 
 | Option | Default | What it does |
 |---|---|---|
-| **Mesh Source** | **Generated assets** | **Generated assets**: the meshes **Bake** made. **From scratch (in RAM)**: builds the meshes in memory; the level and the Content Browser stay as they are. |
+| **Mesh Source** | **Generated assets** | **Generated assets**: the meshes **Bake** made; an actor never baked is skipped. **From scratch (in RAM)**: builds the meshes in memory; the level and the Content Browser stay as they are. |
 | **Output Directory** | `<Project>/Saved/Export/FBX` | The folder the files go to. |
-| **File Layout** | **One file per road** | **One file per road**: a file per MetaRoad actor. **Single combined file**: everything in one file. **One file per mesh**: a file per mesh component. |
+| **File Layout** | **One file per road** | What one file holds. **One file per road**: one MetaRoad actor, all its roads. **Single combined file**: every actor. **One file per mesh**: one mesh of an actor. |
 | **Combined File Name** | `MetaRoadExport` | The file name for **Single combined file**. |
 | **File Name Prefix** | empty | Put before every file name. |
 | **Overwrite Existing** | on | Off: a file that exists is skipped. |
-| **Export Static Meshes** | on | Include the static meshes. |
-| **Export Spline Meshes** | on | Include the spline meshes. |
-| **Pivot** | **Centered at road origin** | **Centered at road origin**: each file around its actor's origin. **Keep world position**: the level's coordinates. |
+| **Export Static Meshes** | on | Include the static meshes: the road surface and other built meshes. |
+| **Export Spline Meshes** | on | Include the meshes bent along lanes by a [Spline Mesh Attribute](/attributes/SplineMeshAttribute.md). |
+| **Pivot** | **Centered at road origin** | **Centered at road origin**: each file around its actor's origin. **Keep world position**: the level's coordinates. **Single combined file** always keeps the world position, so the roads keep their layout. |
 | **Fbx Version** | **FBX 2013** | The FBX version written, 2013 to 2020. |
 | **Export as Text** | off | Text FBX instead of binary: larger, for debugging. |
-| **Force Front XAxis** | off | X forward instead of -Y. |
-| **Export Vertex Color** | on | Write vertex colours. |
+| **Force Front XAxis** | off | Turns the model so X points forward instead of -Y. |
+| **Export Vertex Color** | on | Write vertex colors. |
 | **Export LOD** | off | Write the meshes' levels of detail. |
 | **Export Collision** | off | Write collision, for static meshes. |
 | **Open Folder After Export** | on | Shows the folder when the export ends. |
 
 ## What the file holds
 
-| | |
+| Item | Value |
 |---|---|
-| Units | Centimetres, as in Unreal |
+| Units | Centimeters, as in Unreal |
 | Axes | Z up, -Y forward (X with **Force Front XAxis**) |
 | Materials | One per material slot, with the name of the material in Unreal |
 | File names | `<Prefix><actor label>.fbx`; `<Prefix><actor label>_<component>.fbx` for **One file per mesh**; `<Prefix><Combined File Name>.fbx` |
 
 Two files of one export never share a name: the second gets `_2`, the next `_3`.
 
-```{important}
-With **Generated assets**, a MetaRoad actor that was never baked is skipped. Bake it, or use **From scratch (in RAM)**.
-```
-
-**Single combined file** keeps every mesh at its world position, whatever **Pivot** says, so the roads keep their layout.
-
 ## See also
 
-- [Bake](/baking/BakeStaticMesh.md)
+- [Baking (Mesh Generation)](/baking/BakeStaticMesh.md)
 - [MR Network (MRN)](/io/MRN.md)
 - [The Meta Road Editor Mode](/editor-mode/MetaRoadEditorMode.md)

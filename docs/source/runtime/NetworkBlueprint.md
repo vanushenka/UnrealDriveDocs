@@ -1,10 +1,10 @@
 # The Network Blueprint Library
 
 The Network library (`UMetaRoadNetworkLibrary`) adds roads, joins them and builds junctions from a Blueprint or a
-script, in the editor and in a packaged game. Use it whenever a Blueprint changes roads: a road edited around it (its
-points set, its component destroyed) leaves its junctions behind.
+script, in the editor and in a packaged game. Change roads only through it: a road changed some other way leaves its
+junctions behind ([Runtime Build](/baking/RuntimeBuild.md#junctions-in-a-game)).
 
-Every node is in the Blueprint menu under **MetaRoad > Network**, and every node works in the editor and in a packaged
+Every node is in the Blueprint menu under **MetaRoad > Network**. All of them work in the editor and in a packaged
 game. In the editor each node is one undo step.
 
 ## Example: build a T-junction
@@ -24,7 +24,7 @@ what **Make Junction** would do without changing anything.
 
 ## What every node answers
 
-Every node except **Make Road Lane**, **Make Lane Section** and **Road End** answers a result. Break it for these pins:
+Every node except **Make Road Lane**, **Make Lane Section** and **Road End** returns a result. Break it for these pins:
 
 | Pin | What it holds |
 |---|---|
@@ -35,10 +35,14 @@ Every node except **Make Road Lane**, **Make Lane Section** and **Road End** ans
 | **Records Before** / **After**, **Roads Before** / **After** | Junctions and roads in the world before and after the node |
 | **Actors to Rebuild** | MetaRoad actors whose meshes and snapshot are now out of date |
 
-A junction meets a road at a **Road End Address**: a road's own end (**Road End**), or one side of a cut across a
-road (**Node on Body** gives the two). **S** is the distance in centimetres along the road from its start. A lane is
-named by **Span Index** (the stretch between two section boundaries, 0 the first) and **Lane Index** (+1 the first lane
-right of the center lane, -1 the first left).
+The pins that name a place:
+
+| Name | What it is |
+|---|---|
+| **Road End Address** | Where a junction meets a road: a road's own end (**Road End**), or one side of a cut across a road (**Node on Body** gives the two) |
+| **S** | Distance along the road from its start, in centimeters |
+| **Span Index** | The stretch of road between two section boundaries; 0 is the first |
+| **Lane Index** | +1 is the first lane right of the center lane, -1 the first left |
 
 ## Road
 
@@ -52,8 +56,8 @@ right of the center lane, -1 the first left).
 | **Sync Joints Of** | Makes the road's junctions follow its points after you moved them some other way |
 | **Set Width Key** | Sets a lane's width at **S**; the lanes joined to it follow |
 | **Set Offset Key** | Shifts every lane sideways at **S**, in cm, positive to the right |
-| **Set Attribute Key** | Writes an attribute key on a lane at **S**: **Kind** by name (Speed, Mark, Signal or an Attribute Profile's name), **Fields** as struct text, for example `(MaxSpeed=13.9)` in metres per second |
-| **Carry Width Along Route** | Carries one lane's width out of both its ends, across simple joints, to the next roads |
+| **Set Attribute Key** | Writes an attribute key on a lane at **S**: **Kind** by name (Speed, Mark, Signal or an Attribute Profile's name), **Fields** as struct text, for example `(MaxSpeed=13.9)` in meters per second |
+| **Carry Width Along Route** | Passes one lane's width from both its ends on to the roads joined to it, as **Width Along Route** in Width mode |
 | **Split Section** | Adds a section boundary at **S** |
 | **Delete Section** | Removes the section boundary that opens **Span Index** (1 or more) |
 | **Split Road** | Cuts the road in two at **Spline Key** (2.5: halfway from point 2 to 3); the halves stay joined. **Out New Road** is the far half |
@@ -77,7 +81,7 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 | **Find Lane** | Where a lane is, by road id and lane id: its road, section, lane index and side |
 | **Resolve End** | The road and **S** of a road end address |
 
-## Record
+## Junction (category Record)
 
 | Node | What it does |
 |---|---|
@@ -87,7 +91,7 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 | **Add Approaches** | Adds several at once, such as both sides of a cut from **Node on Body** |
 | **Remove Approach** | Takes a road end off a junction. A built junction is built again; a junction left with nothing set by hand is removed |
 | **Remove Seams** | Takes seams off a junction in one step, as **Remove Seam** in Junction mode |
-| **Node on Body** | Cuts a road at **S**, or reuses a section boundary within **Tolerance Cm** (200), and gives the cut's two road end addresses. **Cut**: **Full Width**, or **One Side** for **Side** |
+| **Node on Body** | Cuts a road at **S**, or reuses a section boundary within **Tolerance Cm** (200). Returns the cut's two road end addresses. Pin **Cut**: **Full Width**, or **One Side** on the **Side** you give |
 | **Land on One Side** | Lands a slip road's end on a road's side at **S**, coming from **Near Side**. Nothing is built between them: the slip road itself carries the traffic on |
 | **Merge Junctions** | Makes several junctions one, with these seams and extra **Interior Roads**. The result is assembled |
 | **Split Junction to Places** | One junction per place the junction stands on, as **Split to Places** |
@@ -97,13 +101,13 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 | **Level Seam Widths** | Makes the lanes at this seam take the widths across it, as **Level width here** |
 | **Set Boundary Width** | Widens a cut in a road's side to the full width, or narrows it to one side |
 
-## Interior
+## Junction inside (category Interior)
 
 | Node | What it does |
 |---|---|
 | **Make Junction** | A junction over these road ends with its inside built, all or nothing. Ends at one point get a MetaRoad actor of their own; a junction on a road's side goes into that road's actor; **Into New Actor** always makes a new one |
 | **Plan Junction** | The same pins as **Make Junction**; writes nothing. **Verdict** says what it would build, or why it would refuse |
-| **Land End** | Lands a road end on another road's side and builds it. **Width** **Full Width**: a T-junction. **One Side**: a slip road or a one-sided T, read from the lanes and the angle |
+| **Land End** | Lands a road end on another road's side and builds it. Pin **Width**: **Full Width** makes a T-junction; **One Side** makes a slip road or a one-sided T, read from the lanes and the angle |
 | **Cross Roads** | Crosses two roads: both are cut where they cross, one junction, its inside built. **Near A Point** and **Point** pick one crossing of several. Refused for roads meeting at less than 30° |
 | **Can Build Interior** | Whether **Rebuild Interior** would lay an inside here; writes nothing |
 | **Rebuild Interior** | Lays the inside again MetaRoad's way; your edits to the inside are lost, the Movement Table stays |
@@ -112,7 +116,7 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 | **Cut the Through Roads** | Cuts the roads that run through a built crossing or T into road ends, keeping its arrows and lane pairs |
 | **Set Junction Corners** | Rebuilds a built junction with **Corners**: **At the Kerb**, **Round the Pavement** or **Own** (**Own Corner Kerb Cm**, 500) |
 | **Take Into Interior** | Adds a road to the junction's inside; the junction becomes assembled |
-| **Put Road Drawn Inside** | A road you made from a lane end in (**From**) to a lane end out (**To**) of a built junction: it reshapes the inside road between them, or joins the inside as a movement of its own |
+| **Put Road Drawn Inside** | Takes a road you drew from a lane end in (**From**) to a lane end out (**To**) of a built junction. If an inside road lies between them, it is reshaped; if not, the road joins the inside as a movement of its own |
 | **Release from Interior** | Lets a road out of the inside: an ordinary road again |
 | **Release from Interior by Id** | The same by road id, for a road no longer in the level. Until it leaves, **Rebuild Interior** and **Dissolve Junction** refuse |
 
@@ -120,7 +124,7 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 
 | Node | What it does |
 |---|---|
-| **Set Lane Exit** | Sets a junction's lane arrow. **Movements**: **Straight**, **Left**, **Right**; none is No Entry, all three is Default; **Any Direction** allows every legal way. Makes the Movement Table **Authored** |
+| **Set Lane Exit** | Sets a junction's lane arrow. **Movements**: **Straight**, **Left**, **Right**; none closes the lane, all three is **Default**; **Any Direction** allows every legal way. Makes the Movement Table **Authored** |
 | **Set Pair** | Sets a lane pair from a lane leaving its road (**From**) into a lane arriving (**To**), for example a U-turn |
 | **Clear Pair** | Removes a lane pair |
 
@@ -130,8 +134,8 @@ Three more nodes are on the MetaRoad subsystem (`UMetaRoadSubsystem`), category 
 |---|---|
 | **Compile Channel** | What may be driven on an actor: its lanes and movements, read from its snapshot and junctions, as last built. In a game, rebuild the actor first |
 | **Movement Rows Of** | A junction's movements, row by row, from a channel **Compile Channel** gave |
-| **Validate Network** | Checks the whole level, as `meta.road.ValidateNetwork` does: every counter by name, the damage counters above zero in **Out Damage** (empty: nothing to repair), and where each count is in **Out Places** |
-| **Joint Records Of** | The junction as the joints between its roads that the mesh reads |
+| **Validate Network** | Checks the whole level, as `meta.road.ValidateNetwork` does: every count by name in **Out Counters**, the damage counts above zero in **Out Damage** (empty: nothing to repair), and where each count is in **Out Places** |
+| **Joint Records Of** | The junction read as the joints between its roads, as the mesh build reads them |
 | **Zone Types** | The project's zone types. In a packaged game their descriptions are empty |
 
 ## See also

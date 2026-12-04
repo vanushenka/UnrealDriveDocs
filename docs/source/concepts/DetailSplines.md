@@ -9,29 +9,40 @@ belongs to no junction: it only adds geometry, built into the same mesh as the r
 
 | Kind | Draws | Shape | Tool |
 |---|---|---|---|
-| Mark spline | A painted line, chevron islands, stamped shapes such as arrows, a fill or a hatch inside a closed loop | An open or closed curve | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
-| Sidewalk spline | A raised island of sidewalk with a curb round its edge | Always a closed curve | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
+| Mark spline | Painted lines; chevron islands (V-shaped stripes where lanes split or merge); stamped shapes such as arrows; a fill or a pattern of lines inside a closed loop | An open or closed curve | [Mark Spline Tool](/create-tools/MarkSplineTool.md) |
+| Sidewalk spline | A raised island of sidewalk with a curb around its edge | Always a closed curve | [Sidewalk Spline Tool](/create-tools/SidewalkSplineTool.md) |
 | Crosswalk | Stripes across a road | A straight strip with a handle at each end; it does not follow the road | [Draw Crosswalk Tool](/create-tools/DrawCrosswalkTool.md) |
 
-Each is drawn on the one selected MetaRoad actor that holds a road, and becomes a component of that actor. The rest
+Select one MetaRoad actor that holds a road, then draw. The new spline becomes a component of that actor. The rest
 of this page is about mark and sidewalk splines.
+
+## Where clicks land
+
+The three tools share these options:
+
+| Option | Default | What it does |
+|---|---|---|
+| **World Objects** | on | Clicks land on objects in the level |
+| **Ground Plane** | on; off in the Crosswalk tool | Where nothing is hit, clicks land on the plane through the world's origin |
+| **Click Offset** | 5 | Height of the points above the surface hit, cm |
 
 ## Selecting and editing points
 
-A spline shows its points only while it is selected. Click its stripe, fill or outline, then a point or a segment.
+A spline shows its points only while it is selected. Click its stripe, fill or outline to select it. Then click a
+point or a segment.
 
 Right-click a point or a segment:
 
 | Entry | On | What it does |
 |---|---|---|
-| **Spline Point Type** | a point | **Linear**, **Constant**, or a curve: **Auto** (smooth), **Aligned** (smooth, each tangent its own length), **Broken** (a corner) |
-| **Magnetic Segment** | a point, a segment | The segment follows the road. On a point: the segment leaving it |
+| **Spline Point Type** | a point | **Linear**, **Constant** (a step), or a curve: **Auto** (smooth), **Aligned** (smooth; the point's two handles keep their own lengths), **Broken** (a corner) |
+| **Magnetic Segment** | a point, a segment | The segment follows the road ([Magnetic segments](#magnetic-segments)). On a point: the segment leaving it |
 | **Unlink** | a point | The point stops following the road and moves freely |
 | **Add Spline Point Here** | a segment | Adds a point at the cursor |
 | **Delete Spline Point**, **Duplicate Spline Point** | a point | As on any spline |
 | **Closed Loop** | both | Closes or opens the spline |
 
-A linked point is always **Broken**: the road sets its tangents, so **Auto** and **Aligned** are grey.
+A linked point is always **Broken**: the road sets its tangents, so **Auto** and **Aligned** are gray.
 
 ## Linking points to the road
 
@@ -46,8 +57,8 @@ A linked point sticks to the road: edit the road, and the point moves with it.
 
 1. Select one point.
 2. Drag it with the move gizmo. The actor's lane corners, road points and other detail splines' points light up.
-3. Drop it on one. It snaps to the nearest within **Link Snap Radius Pixels** (20 px, Project Settings), drawn bold.
-   Dropped elsewhere, the point stays unlinked.
+3. Drop it on one. The nearest one within **Link Snap Radius Pixels** (20 px, Project Settings) turns bold, and the
+   point snaps to it. Dropped elsewhere, the point stays unlinked.
 
 Where lane corners meet at one spot, move the cursor toward the lane you mean until its corner turns bold. A corner
 another point already holds is not offered.
@@ -55,8 +66,8 @@ another point already holds is not offered.
 ### Magnetic segments
 
 A **Magnetic Segment** follows the road between two linked ends: along a lane edge, or across the road at a lane's
-start or end. Unlinked points between the ends slide along that line; a linked point in the middle splits the
-stretch in two. Where the ends lie on no common line, the segment stays an ordinary curve.
+start or end. Unlinked points between the ends slide along that line. A linked point in the middle splits the segment
+in two. If the ends share no line, the segment stays an ordinary curve.
 
 ![A sidewalk island whose magnetic segments, drawn as green dashes, follow a lane edge between two linked points](/img/details/detail-splines-magnetic.png)
 
@@ -83,8 +94,8 @@ Each kind's own point settings follow in the same group (see its tool's page).
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Sub Group** | empty | The actor's mesh it is built into: give it its roads' **Sub Group** ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)) |
-| **Chord Tolerance (cm²)** | 1.0 | How near the mesh keeps to the curve: 1.0 is within 1 cm. Lower is smoother, with more vertices |
+| **Sub Group** | empty | Which mesh of the actor it is built into. Use the **Sub Group** of the roads it lies on ([Actors and Grouping](/concepts/ActorsAndGrouping.md#how-to-split)) |
+| **Chord Tolerance (cm²)** | 1.0 | How closely the mesh follows the curve, as a squared distance: 1.0 is within 1 cm. Lower is smoother and heavier |
 
 A closed spline flattens the [Landscape](/integrations/Landscape.md#detail-splines) under the area it encloses; an
 open one leaves the landscape alone.

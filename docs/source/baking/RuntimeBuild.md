@@ -19,29 +19,39 @@ shows the shortest way to make and build one road, and what a game cannot do.
 
 ![A BeginPlay graph: Spawn Runtime Road, Add Road Spline, Make Road Lane, Make Lane Section, Replace Layout and Build Road in a chain](/img/runtime/runtime-build-blueprint-graph.png)
 
+Put the graph in any Blueprint, for example on **Event BeginPlay**.
+
 1. **Spawn Runtime Road** (category **MetaRoad → Runtime**): a new MetaRoad actor made by the game.
 2. **Add Road Spline**: **Actor** is that actor, **World Points** the road's points. The road has no lanes yet.
-3. **Make Instanced Struct** of **Road Zone Driving** into **Make Road Lane** (**Width Cm**, 350 by default).
-4. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out.
-5. **Replace Layout**: the road and its sections.
-6. **Construct Object from Class**: **Meta Road Runtime Build Host**. Keep it in a variable and reuse it.
-7. **Build Road**: **Road** is the actor. The mesh is there when the node returns.
+3. **Make Instanced Struct**: pick **Road Zone Driving**, the zone of a driving lane.
+4. **Make Road Lane**: plug the zone in; **Width Cm** is 350 by default.
+5. **Make Lane Section**: **Left Lanes** and **Right Lanes**, each listed from the center lane out.
+6. **Replace Layout**: **Road** is the road from step 2, **Sections** the section from step 5.
+7. **Construct Object from Class**: pick **Meta Road Runtime Build Host**, the object that builds meshes. Keep it in a
+   variable and reuse it.
+8. **Build Road**: **Road** is the actor. The mesh is there when the node returns.
 
-Each Network node answers a result. **Done** off means it refused and changed nothing; **Verdict** says why.
+Each Network node returns a result. **Done** off means it refused and changed nothing; **Verdict** says why.
 
 The build host has two settings:
 
 | Option | Default | What it does |
 |---|---|---|
-| **Mesh Output** | **Dynamic Mesh Component** | What each built layer becomes. **Dynamic Mesh Component**: cheap to rebuild, for a road that changes in play. **Transient Static Mesh**: a cheaper draw for roads built once. **None**: the snapshot only, no mesh |
-| **Require Runtime Authored** | On | Keeps the snapshot of roads placed in the editor |
+| **Mesh Output** | **Dynamic Mesh Component** | What each built layer becomes (below) |
+| **Require Runtime Authored** | On | Keeps the stored snapshot of roads placed in the editor ([why](#roads-placed-in-the-editor)) |
+
+| Mesh Output | Use it for |
+|---|---|
+| **Dynamic Mesh Component** | Roads that change in play: cheap to rebuild |
+| **Transient Static Mesh** | Roads built once: cheaper to draw |
+| **None** | The snapshot only, no mesh |
 
 A lane's material comes from **Override Material** in its zone (set it in **Make Instanced Struct**). The zone types'
 materials in Project Settings exist in the editor only.
 
 ## The same in C++
 
-Add `MetaRoad` and `MetaRoadMeshBuild` to your module's dependencies.
+Module dependencies: [C++ API](/reference/CPP_API.md#modules).
 
 ```cpp
 #include "MetaRoadNetworkLibrary.h"
@@ -66,27 +76,30 @@ UMetaRoadRuntimeBuildHost* Host = NewObject<UMetaRoadRuntimeBuildHost>(this);
 Host->BuildRoad(Actor);
 ```
 
-The actor builds with the default [build settings](/baking/Triangulation.md); change them through
-`UMetaRoadBuildSettings::GetForActor(Actor, true)` before **Build Road**. To react to every built road, subscribe to
-`FMetaRoadDelegates::OnRoadSnapshotCommittedDelegate`.
+The actor builds with the default [build settings](/baking/Triangulation.md). To change them, get them with
+`UMetaRoadBuildSettings::GetForActor(Actor, true)` (`true`: create them if the actor has none) before **Build Road**.
+To react to every built road, subscribe to `FMetaRoadDelegates::OnRoadSnapshotCommittedDelegate`: it fires each time
+an actor's snapshot is stored.
 
 ## Junctions in a game
 
 Make them with [the Network library](/runtime/NetworkBlueprint.md). Three rules:
 
 - **Nothing rebuilds by itself.** After a node, call **Build Road** on every actor in its result's **Actors to
-  Rebuild**, before **Compile Channel** reads the junction.
-- **Remove a road with Remove Road.** A road destroyed directly stays named by its junctions.
+  Rebuild**, before **Compile Channel** (what may be driven) reads the junction.
+- **Remove a road with Remove Road.** A road destroyed directly stays named by its junctions: in a game they read it
+  as not loaded, and `meta.road.ValidateNetwork` counts it in `approachesUnloaded`.
 - **Move points with Move Road Points**, or call **Sync Joints Of** after you move them or their actor. Otherwise the
   seams come apart.
 
 ## Roads placed in the editor
 
-**Build Road** builds the meshes of such a road but keeps its stored snapshot, and says so in the log. The editor built
-that snapshot with more than a game has. Untick **Require Runtime Authored** only when you mean to overwrite it.
+**Build Road** builds the meshes of such a road but keeps its stored snapshot, and says so in the log. The editor's
+snapshot holds more than a game can build, so it is kept. Untick **Require Runtime Authored** only when you mean to
+overwrite it.
 
 A junction the game makes between such roads goes into a new MetaRoad actor of its own, which the game builds. The
-roads keep their old snapshot, so a cut the game makes in one of them is not in it.
+roads keep their old snapshot, so a cut the game makes in one of them is missing from it.
 
 ## What costs time
 
@@ -98,4 +111,4 @@ roads keep their old snapshot, so a cut the game makes in one of them is not in 
 - [The Network Blueprint Library](/runtime/NetworkBlueprint.md)
 - [The Road Snapshot](/concepts/RoadSnapshot.md)
 - [Console Commands](/runtime/ConsoleCommands.md): `meta.road.ValidateNetwork` checks the network in a game too.
-- [The C++ API](/reference/CPP_API.md)
+- [C++ API](/reference/CPP_API.md)
