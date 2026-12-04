@@ -1,8 +1,11 @@
 """The pictures of attributes/LoftingAttribute.md (shot list: docs/capture/shots/attributes/LoftingAttribute.json).
 
-Three short straight roads side by side, each with one of the plugin's sample Lofting profiles on its centre
-line: TunnelSample1, BridgeSample1, BridgeSample2; the roads raised 6 m so the decks clear the ground. Preview,
-three-quarter camera.
+Two short straight roads side by side with their lane markings, each with a copy of one of the plugin's sample
+Lofting profiles on its centre line: TunnelSample1 and BridgeSample1; the roads raised 6 m so the deck clears the ground.
+BridgeSample2 is left out: its cross-section is an open shell under the deck whose faces look down, so a camera above
+the horizon (the stage has no sky) sees only the road over it. The samples draw with a debug material, so the copies, made in memory by the board (attribute_scenes, never
+saved), keep each sample's cross-section and draw it in the engine's plain material. Preview, a low camera looking along
+the roads at their west ends, where the tunnel's arch and the decks' cross-sections show.
 The editor: BridgeSample1 opened in the Lofting Descriptor Editor, a window of its own; a click on the deck (the
 widest curve) makes it the active curve, so the Selected Curve tab shows it. The window alone, four callouts.
 
@@ -44,27 +47,43 @@ OUT_DIR = r.default_out_dir(os.path.join(CAPTURE_ROOT, "out", NAME))
 S = {"scene": None}
 
 LOFTING = attribute_scenes.PROFILES + "Lofting/"
-SAMPLES = ("TunnelSample1", "BridgeSample1", "BridgeSample2")
-TYPES = [(name, ("RoadLaneAttributeLoftingValue", attribute_scenes.blueprint_class(LOFTING, name), "step")) for name in SAMPLES]
+SAMPLES = ("TunnelSample1", "BridgeSample1")
+# The samples draw with the plugin's UV debug material: the picture builds copies of them made in memory (their
+# cross-sections, every item in the engine's plain material in a concrete grey), by these names.
+COPIES = {"TunnelSample1": "DocsCaptureTunnel", "BridgeSample1": "DocsCaptureBridge1"}
+CONCRETE = "DocsCaptureConcrete"
+CONCRETE_COLOR = (0.14, 0.135, 0.13)
 ROAD_LENGTH_M = 30.0
-ROAD_SPACING_M = 22.0
+ROAD_SPACING_M = 15.0
 # The roads stand this high above the ground, so a bridge deck's underside is not buried in it.
 ROAD_HEIGHT_M = 6.0
 CM = 100.0
-FRAME_WIDTH_CM = 4800.0
+# The camera looks along the roads at their west ends, where each profile's cross-section shows, a little from the side.
+FRAME_WIDTH_CM = 2800.0
+FOCUS_INTO_ROADS_CM = 500.0
+ALONG_ROADS_YAW = -20.0
 
 
 def build():
     scenes.new_stage()
+    S["concrete"] = attribute_scenes.plain_material(CONCRETE, CONCRETE_COLOR)
+    types = [attribute_scenes.lofting_copy(COPIES[name], attribute_scenes.blueprint_class(LOFTING, name), S["concrete"])
+             for name in SAMPLES]
     roads = []
     for index, name in enumerate(SAMPLES):
-        y = (1 - index) * ROAD_SPACING_M      # The first to the north, the last to the south.
+        y = -index * ROAD_SPACING_M      # The first to the north, the next to the south of it.
         points = scenes.straight((-ROAD_LENGTH_M / 2.0, y), (ROAD_LENGTH_M / 2.0, y))
         for point in points:
             point["p"][2] = ROAD_HEIGHT_M
         roads.append((name, attribute_scenes.ROADS_ACTOR + name, points,
-                      [section([driving()], [driving()], centre={name: attribute(key(0))})]))
-    S["scene"] = attribute_scenes.import_roads(roads, os.path.join(OUT_DIR, "lofting.mrn"), TYPES)
+                      [section([driving()], [driving()], centre={COPIES[name]: attribute(key(0))})]))
+    S["scene"] = attribute_scenes.import_roads(roads, os.path.join(OUT_DIR, "lofting.mrn"), types)
+    for name, _, _, given in roads:
+        attribute_scenes.mark_as_profile(S["scene"].road(name), given)
+
+
+def placed():
+    attribute_scenes.count_placed("lofted meshes", materials=[S["concrete"]])
 
 
 # -- the Lofting Descriptor Editor --------------------------------------------------------------------------------------
@@ -162,7 +181,10 @@ lofting_editor = [
 r.run([
     r.window(),
     r.call(build),
-    *attribute_scenes.preview_still(S, "samples", lambda: cameras.three_quarter((0.0, 0.0, ROAD_HEIGHT_M * CM), FRAME_WIDTH_CM)),
+    *attribute_scenes.preview_still(S, "samples", attribute_scenes.low_view(
+        (-ROAD_LENGTH_M / 2.0 * CM + FOCUS_INTO_ROADS_CM, ROAD_SPACING_M / 2.0 * CM, ROAD_HEIGHT_M * CM), FRAME_WIDTH_CM,
+        yaw=ALONG_ROADS_YAW),
+                                    checks=[r.call(placed)]),
     *lofting_editor,
 ], out_dir=OUT_DIR, name=NAME, on_finish=[close_editor], deliver=[
     r.picture("samples", "img/attributes/lofting-samples.png", crop="viewport"),

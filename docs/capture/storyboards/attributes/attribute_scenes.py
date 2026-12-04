@@ -184,6 +184,116 @@ def check_shapes_placed(name, mesh_path):
         raise RuntimeError(said)
 
 
+# -- plain meshes, materials and profiles made in memory -----------------------------------------------------------------
+#
+# The plugin's Spline Mesh and Lofting samples draw with its UV debug material too. Their pictures use profiles made here
+# as a user makes them, Blueprints of the descriptor class, holding meshes and material
+# instances of the engine's plain shape material: all in TEMP_FOLDER, never saved, the shipped samples only read. A mesh
+# is a copy of one of the engine's basic shapes in such a material: a mesh whose geometry was built here (from a mesh
+# description) was placed by the build but drew nothing as a spline mesh.
+SHAPE_MATERIAL = asset(ENGINE_SHAPES, "BasicShapeMaterial")
+SHAPE_COLOR_PARAMETER = "Color"
+LOFTING_VALUE = "RoadLaneAttributeLoftingValue"
+# A cross-section item's fields, copied from a sample's item to the copy's (its material replaced).
+LOFTING_ITEM_FIELDS = ("curve", "coordinate_system", "chord_tolerance", "uv_scale", "flip_normals", "generate_caps")
+
+
+def _temp(name):
+    import unreal
+    return unreal.find_object(None, f"{TEMP_FOLDER}/{name}.{name}")
+
+
+def plain_material(name, color):
+    """A material instance of the engine's plain shape material in `color` (linear r, g, b), made in memory."""
+    import unreal
+    material = _temp(name)
+    if material is None:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            name, TEMP_FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        if material is None:
+            raise RuntimeError(f"no material instance {name} made in {TEMP_FOLDER}")
+        unreal.MaterialEditingLibrary.set_material_instance_parent(material, unreal.load_asset(SHAPE_MATERIAL))
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(
+            material, SHAPE_COLOR_PARAMETER, unreal.LinearColor(*color, 1.0))
+    return material
+
+
+def shape_copy(name, shape, material):
+    """A copy of the engine's basic shape `shape` ("Cube", "Cone" ...) in `material`, made in memory."""
+    import unreal
+    mesh = _temp(name)
+    if mesh is None:
+        mesh = unreal.EditorAssetLibrary.duplicate_asset(ENGINE_SHAPES + shape, f"{TEMP_FOLDER}/{name}")
+        if mesh is None:
+            raise RuntimeError(f"no copy of {ENGINE_SHAPES + shape} made as {TEMP_FOLDER}/{name}")
+        mesh.set_material(0, material)
+    return mesh
+
+
+def spline_mesh_profile(name, piece, length_of_segment_cm, start=None, end=None):
+    """A Spline Mesh profile bending `piece` into segments of `length_of_segment_cm`, with its Start Mesh and End Mesh:
+    the document type (name, (value struct, class path, interpolation))."""
+    import unreal
+    _, profile = _blueprint(name, unreal.RoadLaneAttributeSplineMeshDescriptor)
+    row = unreal.get_default_object(profile)
+    row.set_editor_property("static_mesh", piece)
+    row.set_editor_property("start_mesh", start)
+    row.set_editor_property("end_mesh", end)
+    row.set_editor_property("length_of_segment", length_of_segment_cm)
+    return name, (GENERATE_VALUE, _class_path(name), "step")
+
+
+def lofting_copy(name, sample_class, material):
+    """A Lofting profile with the cross-section and key template of the sample `sample_class` (a class path), every
+    item in `material`: the document type (name, (value struct, class path, interpolation)). The sample is only read."""
+    import unreal
+    _, profile = _blueprint(name, unreal.RoadLaneAttributeLoftingDescriptor)
+    sample = unreal.get_default_object(unreal.load_class(None, sample_class))
+    items = []
+    for item in sample.get_editor_property("items"):
+        copy = unreal.CrossSectionProfileItem()
+        for field in LOFTING_ITEM_FIELDS:
+            copy.set_editor_property(field, item.get_editor_property(field))
+        copy.set_editor_property("material", material)
+        items.append(copy)
+    row = unreal.get_default_object(profile)
+    row.set_editor_property("items", items)
+    row.set_editor_property("attribute_value_template", sample.get_editor_property("attribute_value_template"))
+    unreal.log(f"[docs_capture] {name}: {len(items)} cross-section item(s) of {sample_class}")
+    return name, (LOFTING_VALUE, _class_path(name), "step")
+
+
+def count_placed(label, meshes=(), materials=()):
+    """Logs, by component class, the mesh components of the level drawing one of `meshes` or `materials` (objects made
+    above); fails, listing what the level holds, when there is none."""
+    import unreal
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    mesh_paths = {m.get_path_name(): m.get_name() for m in meshes}
+    material_paths = {m.get_path_name(): m.get_name() for m in materials}
+    counts, every = {}, {}
+    for component in unreal.ObjectIterator(unreal.MeshComponent):
+        if component.get_world() != world:
+            continue
+        kind = component.get_class().get_name()
+        every[kind] = every.get(kind, 0) + 1
+        hit = None
+        if isinstance(component, unreal.StaticMeshComponent):
+            mesh = component.get_editor_property("static_mesh")
+            hit = mesh_paths.get(mesh.get_path_name()) if mesh is not None else None
+        if hit is None:
+            for material in component.get_materials():
+                if material is not None and material.get_path_name() in material_paths:
+                    hit = material_paths[material.get_path_name()]
+                    break
+        if hit is not None:
+            counts[f"{kind}/{hit}"] = counts.get(f"{kind}/{hit}", 0) + 1
+    said = f"{label}: placed {counts or 'nothing'}; the level's mesh components {every}"
+    unreal.log(f"[docs_capture] {said}")
+    if not counts:
+        raise RuntimeError(said)
+    return counts
+
+
 def _types(extra=()):
     with open(os.path.join(scenes.MODEL_DIR, "crossing.mrn"), encoding="utf-8") as handle:
         types = dict(json.load(handle)["types"])   # RoadZoneDriving, RoadZoneSidewalk
