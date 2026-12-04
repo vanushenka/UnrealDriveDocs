@@ -1,9 +1,13 @@
 # Road Zone Attribute
 
-Changes what a lane is paved with over a stretch, without a new section: a patch of other asphalt, a painted stretch, a
-length with its own texture density. Each key sets the surface from its place to the next key; nothing blends.
+Changes what a lane is paved with from a key to the next, without a new section: a patch of other asphalt, a painted stretch, a
+length with its own texture density.
 
 ![A driving lane in Preview whose surface turns to another material after a Road Zone key part-way along it](/img/attributes/road-zone-attribute-stretch.png)
+
+## Where it goes
+
+A lane, not the center lane.
 
 ## Properties
 
@@ -15,23 +19,18 @@ Each override has a tick box; only ticked ones apply.
 | **Override Material** | off | Another mesh material for the stretch |
 | **Override Decal** | off | Has no effect |
 | **Override Priority** | off | Where surfaces overlap, the higher priority wins the material |
-| **Override UVDensity** | off | Texture density of the stretch, in UV units per cm |
+| **Override UVDensity** | off | How often the texture repeats, in UV units per cm: a higher value gives a smaller pattern |
 
-To end the stretch, add a key with **Zone Type** at **None** and every override off.
-
-A lane takes it; the center lane does not.
+To end the stretch, add a key with **Zone Type** at **None** and every override off. In **Schematic** the stretch takes
+the color of its **Zone Type**; a key that changes only an override shows only in **Preview**.
 
 ```{important}
-The kind of surface and its curb stay the lane's: a driving lane stays a driving lane, a sidewalk keeps its height and
+A key changes how the lane looks, not what it is: a driving lane stays a driving lane, a sidewalk keeps its height and
 curbs. To change them along the road, add a [section](/editing/SectionMode.md) instead.
 ```
 
-In **Schematic** the stretch takes the color of its **Zone Type**. A key that changes only an override looks the same
-there: check it in **Preview**.
-
 ## See also
 
-- [Road Zones](/concepts/RoadZones.md): zone types, and how the material is chosen.
-- [Zone Graph](/integrations/ZoneGraph.md#which-lanes-with-which-tags) {{pro}}: each stretch becomes a lane
-  of its own.
+- [Road Zones and Zone Types](/concepts/RoadZones.md): zone types, and how the material is chosen.
+- [Zone Graph](/integrations/ZoneGraph.md#which-lanes-with-which-tags) {{pro}}: each stretch becomes a lane of its own.
 - [Attribute Mode](/editing/AttributeMode.md): add the attribute and its keys.

@@ -23,9 +23,8 @@ you.
 | **Target Actor** | `AActor` | The actor to build on: the generated actor on **Bake**, a temporary actor in the preview. Not the road's own actor. |
 | **Is Preview** | `bool` | True in the live preview. Keep preview work cheap. |
 
-A road split into several [sub groups](/concepts/ActorsAndGrouping.md) bakes into one generated actor, and
-Begin and End fire once for it. In the preview each sub group is its own actor and the pair fires for each, at every
-rebuild.
+On **Bake**, Begin and End fire once per generated actor. In the preview they fire once per
+[sub group](/concepts/ActorsAndGrouping.md), at every rebuild.
 
 ```{important}
 Your profile's Blueprint runs as one shared object, used by every road at once. Never keep a component or anything
@@ -41,7 +40,7 @@ swept from them meet without a gap.
 | Field | Meaning |
 |---|---|
 | `StartPos`, `EndPos` | The segment's ends. |
-| `StartTangent`, `EndTangent` | The tangents at the ends; the segment curves between them. |
+| `StartTangent`, `EndTangent` | The curve's direction at each end; the segment curves between them. |
 | `StartScale`, `EndScale` · `StartOffset`, `EndOffset` | The keys' **Scale** and **Offset** at each end. |
 | `StartRoll`, `EndRoll` | The keys' **Roll** at each end, in radians. |
 | `StartLeftWidth`, `StartRightWidth` · `EndLeftWidth`, `EndRightWidth` | Distance in cm from the run to the lane's left and right edge at each end. |
@@ -57,7 +56,7 @@ swept from them meet without a gap.
 | **Calc Slice Transform At Spline Offset** (**Spline Mesh Params**, **Alpha**) | The transform at a point along the segment, relative to the target actor: **Alpha** 0 the start, 0.5 the middle, 1 the end. It applies offset, roll and scale as a spline mesh does, so a piece placed there sits flush with the road. |
 | **Calc Widths At Spline Offset** (**Spline Mesh Params**, **Alpha**) | The lane's left and right width at that point, as X and Y. |
 
-Both take **Min T** and **Max T** (0 and 1) for the range **Alpha** runs over.
+Both take **Min T** and **Max T** (0 and 1 by default): the range of the segment that **Alpha** runs over.
 
 (creating-components-that-persist)=
 ## Nodes that make components
@@ -78,18 +77,16 @@ Every node takes **Target Actor** and the class to make. The two that make compo
 components have no collision. Unreal's own **SpawnActor** nodes cannot be placed in this Blueprint; use **Spawn Generated
 Actor**.
 
-The nodes find a component by a tag. Leave the **Tag** pin (in the node's advanced section) empty: it then is your
-profile's class, unique to it. Set it only when one profile makes several components it must tell apart, such as posts
+The nodes find a component by a tag. Leave the **Tag** pin (in the node's advanced section) empty: the tag is then
+your profile's class. Set it only when one profile makes several components it must tell apart, such as posts
 and rails. **Get Default Component** finds only the component made with an empty tag.
 
-In a game, [Build Road](/baking/RuntimeBuild.md) can build a road into an actor again, and several roads into one actor.
-There everything the nodes make belongs to the road being built: a rebuild replaces it, the shared component too, and
-leaves the other roads' alone.
+In a game, [Build Road](/baking/RuntimeBuild.md) can build several roads into one actor. A rebuild of one road
+replaces what the nodes made for it, the shared component too, and leaves the other roads' alone.
 
 ## Build your own
 
-1. Make the profile and set its [settings](/attributes/GenerateAttributes.md#profile-settings): **Length Of
-   Segment**, **Sampler** (**Between Keys** for one object per key interval), **Align World Up Vector**.
+1. Make the profile and set its [settings](/attributes/GenerateAttributes.md#profile-settings).
 2. Override the events in the profile's graph, by the pattern you need:
    - **One component per segment:** in **GenerateAsset**, place it with **Calc Slice Transform At Spline Offset**, size
      it with **Calc Widths At Spline Offset**, make it with **Add Generated Component**.
@@ -103,11 +100,11 @@ leaves the other roads' alone.
 For example, an instanced mesh scattered along the lane takes three nodes: **Get Or Add Generated Component** (class
 **Instanced Static Mesh Component**, mesh set under **Out Was Created**) in **BeginGenerateAsset**; the same node and
 **Add Instance**, fed from **Calc Slice Transform At Spline Offset**, in **GenerateAsset**; and, for a hierarchical
-instanced mesh, **Build Tree If Outdated** in **EndGenerateAsset**. The sample **InstancedmeshSample** in
+instanced mesh, **Build Tree If Outdated** (rebuilds its instance tree) in **EndGenerateAsset**. The sample **InstancedmeshSample** in
 `/MetaRoad/MetaRoad/Profiles/Custom` is built this way.
 
 ## See also
 
 - [Generate Attributes](/attributes/GenerateAttributes.md): the family, its settings and key fields.
 - [Attribute Profile](/profiles/AttributeProfile.md): make the profile this Blueprint lives in.
-- [Attribute mode](/editing/AttributeMode.md): place keys once your type exists.
+- [Attribute Mode](/editing/AttributeMode.md): place keys once your type exists.
