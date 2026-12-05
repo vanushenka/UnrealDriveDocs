@@ -57,7 +57,7 @@ html_theme_options = {
     'light_css_variables': {
         'color-brand-primary': '#1b6ca8',
         'color-brand-content': '#1b6ca8',
-        # The logo is pure white: the sidebar stays dark in light mode too.
+        # The logo is drawn for a dark ground: the sidebar stays dark in light mode too.
         'color-sidebar-background': '#343131',
         'color-sidebar-brand-text': '#f0f0f0',
         'color-sidebar-caption-text': '#9fb3c4',
@@ -81,9 +81,9 @@ html_theme_options = {
 # These folders are copied to the documentation's HTML output
 html_static_path = ['_static']
 
-html_logo = "_static/logo_small.png"
+html_logo = "_static/metaroad-wordmark-on-dark.svg"
 
-#html_favicon = 'img/favicon.ico'
+html_favicon = "_static/favicon.ico"
 
 html_css_files = [
     'css/docs.css',
